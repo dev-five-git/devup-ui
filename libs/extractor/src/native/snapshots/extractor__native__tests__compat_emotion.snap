@@ -24,11 +24,7 @@ const __s = StyleSheet.create({
 	f: { transition: "opacity 1s" },
 	g: { padding: 1 }
 });
-const __u = (v, s) => {
-	if (typeof v === "number") return v * s;
-	const m = typeof v === "string" && /^\s*(-?(?:\d+\.?\d*|\.\d+))(px|r?em)?\s*$/.exec(v);
-	return m ? Number(m[1]) * (m[2] ? m[2] === "px" ? 1 : 16 : s) : v;
-};
+import { __devupNativeScale as __u } from "@devup-ui/react/scale";
 export const Named = (__props) => {
 	return <__View {...__props} style={[__s.a, __props.style]} />;
 };
