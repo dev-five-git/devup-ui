@@ -4,14 +4,9 @@ on:
   push:
     branches:
       - main
+  # Every pull request gets the checks, whatever branch it targets, so a
+  # stacked pull request needs no entry here.
   pull_request:
-    branches:
-      - main
-      - feat/napi-binding
-      - feat/react-native-themes
-      # Stacked Korean translation PRs; remove once they merge.
-      - refactor/landing-ko-pages-auto
-      - feat/ko-home
 
 # Pull requests and every job below run read-only. Only the `release` and
 # `deploy-pages` jobs get write permissions, and they run on pushes to main
