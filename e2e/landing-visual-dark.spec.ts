@@ -109,6 +109,15 @@ test.describe('Landing Page - Dark Mode Visual Regression', () => {
         .locator('..')
         .locator('..')
 
+      // TEMP: attach the Linux image for the missing baseline
+      await test.info().attach('react-native-section', {
+        body: await reactNativeSection.screenshot({
+          animations: 'disabled',
+          caret: 'hide',
+          scale: 'css',
+        }),
+        contentType: 'image/png',
+      })
       await expect(reactNativeSection).toHaveScreenshot(
         'dark-section-react-native.png',
       )

@@ -96,6 +96,15 @@ test.describe('Landing Page - Visual Regression', () => {
         .locator('..')
         .locator('..')
 
+      // TEMP: attach the Linux image for the missing baseline
+      await test.info().attach('react-native-section', {
+        body: await reactNativeSection.screenshot({
+          animations: 'disabled',
+          caret: 'hide',
+          scale: 'css',
+        }),
+        contentType: 'image/png',
+      })
       await expect(reactNativeSection).toHaveScreenshot(
         'section-react-native.png',
       )
