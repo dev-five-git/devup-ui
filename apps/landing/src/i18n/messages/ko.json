@@ -80,6 +80,23 @@
     "joinDiscord": "Discord 참여하기",
     "openKakaoTalk": "카카오톡 오픈채팅 열기",
     "preprocessor": "CSS-in-JS 전처리기",
+    "reactNative": {
+      "metro": {
+        "title": "Metro 플러그인",
+        "description": "Expo나 React Native CLI의 Metro 설정을 withDevupUI로 감싸면 됩니다. Box, Text, css, styled는 그대로 @devup-ui/react에서 import합니다."
+      },
+      "runtime": {
+        "description": "정적 스타일에는 런타임이 필요 없습니다. 작은 런타임(gzip 약 1.3 kB)은 테마나 창 크기를 읽는 스타일(테마, 반응형 값 등)에서만 import됩니다. _pressed는 Pressable의 스타일 함수로 컴파일됩니다.",
+        "title": "최소한의 런타임"
+      },
+      "styleSheet": {
+        "description": "각 요소는 React Native 컴포넌트가 되고, 스타일 props는 파일마다 하나의 StyleSheet.create 안의 스타일 객체가 됩니다. 런타임에 CSS를 파싱하는 일은 없습니다.",
+        "title": "빌드 시점의 StyleSheet"
+      }
+    },
+    "reactNativeDescription": "이제 같은 컴포넌트를 React Native용으로도 컴파일할 수 있습니다. 현재는 실험적 기능입니다.",
+    "reactNativeDocs": "React Native 문서 보기",
+    "reactNativeTitle": "React Native",
     "tagline": "CSS-in-JS의 미래를 만듭니다<br></br>가능한 모든 시나리오를 가장 빠르게 분석하고, 최적의 성능으로 스타일을 적용합니다."
   },
   "RightIndex": {

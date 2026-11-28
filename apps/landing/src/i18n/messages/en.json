@@ -80,6 +80,23 @@
     "joinDiscord": "Join our Discord",
     "openKakaoTalk": "Open KakaoTalk",
     "preprocessor": "CSS in JS Preprocessor",
+    "reactNative": {
+      "metro": {
+        "title": "Metro plugin",
+        "description": "Wrap your Metro config with withDevupUI, in Expo or the React Native CLI. Keep importing Box, Text, css and styled from @devup-ui/react."
+      },
+      "runtime": {
+        "description": "Static styles need no runtime. A tiny one (about 1.3 kB gzip) is imported only by styles that read the theme or the window, such as themes and responsive values. _pressed compiles to the Pressable style function.",
+        "title": "Minimal runtime"
+      },
+      "styleSheet": {
+        "description": "Each element becomes a React Native component, and its style props become style objects in one StyleSheet.create per file. CSS is never parsed at runtime.",
+        "title": "StyleSheet at build time"
+      }
+    },
+    "reactNativeDescription": "The same components now compile for React Native too. Experimental for now.",
+    "reactNativeDocs": "Read the React Native docs",
+    "reactNativeTitle": "React Native",
     "tagline": "Building the Future of CSS-in-JS<br></br>Analyze all possible scenarios at the fastest speed and style with optimal performance."
   },
   "RightIndex": {
