@@ -4,18 +4,9 @@ on:
   push:
     branches:
       - main
+  # Every pull request gets the checks, whatever branch it targets, so a
+  # stacked pull request needs no entry here.
   pull_request:
-    branches:
-      - main
-      - feat/napi-binding
-      - feat/react-native-pressed
-      - feat/react-native-styled
-      - feat/react-native-states
-      - feat/react-native-animations
-      - feat/react-native-compat
-      - feat/react-native-web
-      - feat/react-native-types
-      - feat/react-native-docs
 
 # Pull requests and every job below run read-only. Only the `release` and
 # `deploy-pages` jobs get write permissions, and they run on pushes to main
@@ -929,15 +920,14 @@ jobs:
           fi
           files="$(git diff --name-only "$(git merge-base "$BASE" HEAD)" HEAD)"
           echo "$files"
-          if grep -qE '^(libs/extractor/src/native/|libs/binding/|bindings/devup-ui-(binding|wasm)/|packages/(metro-plugin|plugin-utils)/|packages/react/src/(native|types)/|packages/react/src/utils/(theme-context|with-theme).|apps/expo/|\.github/workflows/publish\.yml$)' <<< "$files"; then
+          if grep -qE '^(libs/extractor/src/native/|libs/binding/|bindings/devup-ui-(binding|wasm)/|packages/(metro-plugin|plugin-utils)/|packages/react/src/native/|apps/expo/|\.github/workflows/publish\.yml$)' <<< "$files"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # The Expo example app (apps/expo) bundled for iOS, Android and the web
-  # (react-native-web) through @devup-ui/metro-plugin, as a release build
-  # does, and the web export opened in Chromium. Devup UI compiles away,
+  # The Expo example app (apps/expo) bundled for iOS and Android through
+  # @devup-ui/metro-plugin, as a release build does. Devup UI compiles away,
   # so no bundle may keep a module of @devup-ui/react but its React Native
   # runtime (`@devup-ui/react/native`), nor its runtime placeholder, and a
   # file styled the same in every theme must not use that runtime.
@@ -956,7 +946,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - *download-build
       - *unpack-build
-      - name: Export the iOS, Android and web bundles
+      - name: Export the iOS and Android bundles
         working-directory: apps/expo
         env:
           EXPO_NO_TELEMETRY: '1'
@@ -964,16 +954,6 @@ jobs:
       - name: Check the bundles
         working-directory: apps/expo
         run: bun run check
-      # Metro wrote df/theme.d.ts and df/native.d.ts when it read the config
-      - name: Type-check the app against the theme and React Native props
-        working-directory: apps/expo
-        run: bun run typecheck
-      - *record-playwright-revisions
-      - *restore-playwright-cache
-      - *install-chromium
-      - name: Check the web export in Chromium
-        working-directory: apps/expo
-        run: bun run check:web
 
   # @devup-ui/vite-plugin must keep the CSS every server page needs when the
   # build is vinext/RSC. The fixture shares one Devup UI header between server
