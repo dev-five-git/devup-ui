@@ -1,5 +1,7 @@
 import { expect, type Page, test as base } from '@playwright/test'
 
+import { getUntranslatedRoutes } from './exported-routes'
+
 const test = base.extend<{ browserErrors: string[] }>({
   browserErrors: [
     async ({ page }, use, testInfo) => {
@@ -36,11 +38,15 @@ test.beforeEach(async ({ page }) => {
 const routes = [
   ['/', '/'],
   ['/docs/overview', '/docs/overview'],
-  ['/ko', '/'],
   ['/ko/docs/overview', '/ko/docs/overview'],
+  ['/ko/docs/features', '/ko/docs/features'],
   ['/team', '/team'],
   ['/components/button', '/components/button'],
-  ['/ko/docs/features', '/docs/features'],
+  // Any page still untranslated covers the English fallback; none once every
+  // page has a Korean translation.
+  ...getUntranslatedRoutes()
+    .slice(0, 1)
+    .map((route) => [route, route.slice('/ko'.length) || '/'] as const),
 ] as const
 
 /**
@@ -151,7 +157,7 @@ for (const locale of ['en', 'ko'] as const) {
       })
       .first()
       .click()
-    await expect(page).toHaveURL(/(?<!ko)\/docs\/features$/u)
+    await expect(page).toHaveURL(`http://localhost:3098${prefix}/docs/features`)
     await expect(page.locator('main')).toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(`http://localhost:3098${prefix}/docs/overview`)
