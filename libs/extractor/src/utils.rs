@@ -70,15 +70,27 @@ pub(super) fn rewrite_program<'a>(
 pub(super) enum ReservedNames<'s, 'a> {
     Owned(&'s mut rustc_hash::FxHashSet<String>),
     Borrowed(&'s mut rustc_hash::FxHashSet<&'a str>),
+    /// Only names a private styled slot could collide with: every slot is named `__devup*`
     CssSlot(&'s mut rustc_hash::FxHashSet<String>),
+}
+
+/// The prefix shared by every private styled slot name
+const CSS_SLOT_PREFIX: &str = "__devup";
+
+/// Keep a name only when a private styled slot could collide with it.
+fn insert_css_slot_name(names: &mut rustc_hash::FxHashSet<String>, name: &str) {
+    if name.starts_with(CSS_SLOT_PREFIX) {
+        names.insert(name.to_string());
+    }
 }
 
 impl<'a> ReservedNames<'_, 'a> {
     fn binding_or_reference(&mut self, name: &'a str) {
         match self {
-            Self::Owned(names) | Self::CssSlot(names) => {
+            Self::Owned(names) => {
                 names.insert(name.to_string());
             }
+            Self::CssSlot(names) => insert_css_slot_name(names, name),
             Self::Borrowed(names) => {
                 names.insert(name);
             }
@@ -110,29 +122,27 @@ impl<'a> oxc_ast_visit::Visit<'a> for ReservedNames<'_, 'a> {
 
     fn visit_identifier_name(&mut self, it: &IdentifierName<'a>) {
         if let Self::CssSlot(names) = self {
-            names.insert(it.name.to_string());
+            insert_css_slot_name(names, it.name.as_str());
         }
     }
 
     fn visit_jsx_identifier(&mut self, it: &oxc_ast::ast::JSXIdentifier<'a>) {
         if let Self::CssSlot(names) = self {
-            names.insert(it.name.to_string());
+            insert_css_slot_name(names, it.name.as_str());
         }
     }
 
     fn visit_property_key(&mut self, it: &PropertyKey<'a>) {
         if let Self::CssSlot(names) = self
-            && let Some(name) = it
-                .as_expression()
-                .and_then(static_key_name)
-                .map(str::to_string)
-                .or_else(|| {
+            && let Some(name) = it.as_expression().and_then(static_key_name).map_or_else(
+                || {
                     it.static_name()
                         .and_then(oxc_ast::StaticPropertyName::into_cow_str)
-                        .map(std::borrow::Cow::into_owned)
-                })
+                },
+                |name| Some(std::borrow::Cow::Borrowed(name)),
+            )
         {
-            names.insert(name);
+            insert_css_slot_name(names, &name);
         }
         oxc_ast_visit::walk::walk_property_key(self, it);
     }
@@ -145,7 +155,7 @@ impl<'a> oxc_ast_visit::Visit<'a> for ReservedNames<'_, 'a> {
             && let Some(name) =
                 static_key_name(&it.expression).or_else(|| it.static_property_name()?.as_str())
         {
-            names.insert(name.to_string());
+            insert_css_slot_name(names, name);
         }
         oxc_ast_visit::walk::walk_computed_member_expression(self, it);
     }

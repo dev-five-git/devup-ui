@@ -32,14 +32,16 @@ pub(crate) enum CssPropLowering {
 pub(crate) struct StyledCssSlot(String);
 
 impl StyledCssSlot {
-    /// Reserve a private prop before extraction can remove authored names or keys.
-    pub(crate) fn reserve(program: &Program<'_>) -> Self {
-        Self::reserve_named(program, "__devupCss")
-    }
-
-    pub(crate) fn reserve_named(program: &Program<'_>, prefix: &str) -> Self {
+    /// The authored names and keys a private prop could collide with, collected
+    /// before extraction can remove them. One walk serves every slot.
+    pub(crate) fn reserved(program: &Program<'_>) -> FxHashSet<String> {
         let mut names = FxHashSet::default();
         crate::utils::ReservedNames::CssSlot(&mut names).reserve(program);
+        names
+    }
+
+    /// The first `{prefix}{n}` that no reserved name takes.
+    pub(crate) fn free(names: &FxHashSet<String>, prefix: &str) -> Self {
         let mut suffix = 0;
         loop {
             let name = format!("{prefix}{suffix}");
