@@ -19,7 +19,7 @@ use oxc_ast::ast::{
 };
 use oxc_parser::{Parser, ParserReturn};
 use oxc_semantic::{Semantic, SemanticBuilder};
-use oxc_span::GetSpan;
+use oxc_span::{GetSpan, SourceType};
 use oxc_syntax::node::NodeId;
 use oxc_syntax::symbol::SymbolId;
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -1049,7 +1049,11 @@ pub(crate) fn rewrite_parsed(
     resolver: Option<&ModuleResolver>,
     program: &Program<'_>,
 ) -> Barreled {
-    if program.source_type != crate::parsing::path_source_type(filename).unwrap_or_default() {
+    // The parser settles an unambiguous module kind, so only the syntax is compared.
+    let syntax = |source_type: SourceType| source_type.with_module(true);
+    if syntax(program.source_type)
+        != syntax(crate::parsing::path_source_type(filename).unwrap_or_default())
+    {
         return rewrite(code, filename, package, resolver);
     }
     if passes(code, filename, package, resolver) {

@@ -1,7 +1,6 @@
 use std::rc::Rc;
 
 use oxc_allocator::Allocator;
-use oxc_span::SourceType;
 use rstest::rstest;
 
 use super::{Barreled, analyzed, reset_cache, rewrite, rewrite_parsed};
@@ -62,7 +61,8 @@ fn parsed_program_with_nothing_to_follow_is_left_alone() {
     // Given a file that reads neither the package nor any module.
     let code = "export const view = 1;";
     let allocator = Allocator::default();
-    let program = crate::parsing::checked(&allocator, code, SourceType::tsx()).unwrap();
+    let source_type = crate::parsing::path_source_type("app.tsx").unwrap();
+    let program = crate::parsing::checked(&allocator, code, source_type).unwrap();
     // When its imports are rewritten from that program.
     let parsed = rewrite_parsed(code, "app.tsx", PACKAGE, None, &program);
     // Then nothing changes.
