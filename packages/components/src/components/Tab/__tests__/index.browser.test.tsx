@@ -25,7 +25,9 @@ function Tabs(props: Omit<TabProps, 'children'>) {
 
 describe('Tab', () => {
   it('renders tabs', () => {
-    expect(render(<Tabs defaultValue="account" />).container).toMatchSnapshot()
+    expect(
+      render(<Tabs defaultValue="account" id="tabs" />).container,
+    ).toMatchSnapshot()
   })
 
   it('links each tab to its panel', () => {
@@ -42,6 +44,19 @@ describe('Tab', () => {
     expect(panel).toHaveAttribute('aria-labelledby', tab.id)
     expect(panel).toHaveAttribute('tabindex', '0')
     expect(getByRole('tab', { name: 'Team' }).id).not.toMatch(/\s/)
+  })
+
+  it('names its tabs and panels after its id', () => {
+    const { getByRole } = render(<Tabs defaultValue="profile" id="settings" />)
+
+    expect(getByRole('tab', { name: 'Profile' })).toHaveAttribute(
+      'id',
+      'settings-tab-profile',
+    )
+    expect(getByRole('tabpanel')).toHaveAttribute(
+      'id',
+      'settings-panel-profile',
+    )
   })
 
   it('shows only the selected panel', () => {

@@ -63,11 +63,14 @@ export const Tab = forwardRef<HTMLDivElement, TabProps>(function Tab(
     activation = 'automatic',
     colors,
     children,
+    id,
     ...props
   },
   ref,
 ) {
-  const baseId = useId()
+  const generatedId = useId()
+  // The id of the root, when given, names its tabs and panels
+  const baseId = id ?? generatedId
   const [innerValue, setInnerValue] = useState(defaultValue)
   const value = valueProp ?? innerValue
 
@@ -87,6 +90,7 @@ export const Tab = forwardRef<HTMLDivElement, TabProps>(function Tab(
     >
       <Box
         ref={ref}
+        id={id}
         styleVars={{
           primary: colors?.primary,
           tabText: colors?.text,
