@@ -28,6 +28,8 @@ use crate::stylex::StylexFunction;
 use crate::{ExtractOption, ExtractStyleValue, ModuleResolver};
 
 mod initialization;
+mod leaves;
+pub(crate) use leaves::reset as reset_leaves;
 mod lexical;
 #[cfg(test)]
 #[path = "local_capture_coverage_tests.rs"]
@@ -1525,6 +1527,11 @@ impl Modules<'_> {
         if let Some(exports) = self.exports.get(&module.path) {
             return Ok(exports.clone());
         }
+        let leaf = leaves::is_leaf(&module.path, &module.code);
+        if leaf && let Some(exports) = leaves::cached(&module.path, &module.code) {
+            self.exports.insert(module.path, exports.clone());
+            return Ok(exports);
+        }
         if self.loading.contains(&module.path) {
             return Err(ChainReason::Cycle);
         }
@@ -1542,6 +1549,9 @@ impl Modules<'_> {
             None => module.code,
         };
         let exports = Rc::new(self.read(&module.path, &code));
+        if leaf {
+            leaves::keep(&module.path, &code, &exports);
+        }
         self.loading.pop();
         self.exports.insert(module.path, exports.clone());
         Ok(exports)
