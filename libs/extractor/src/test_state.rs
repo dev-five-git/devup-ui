@@ -1,9 +1,10 @@
 //! Cross-crate test cleanup; retain the existing serial lock and keep scopes on
 //! their creating thread. Only reset at quiescent extraction boundaries.
 
-/// Clear imported evaluation and TypeScript caches on the calling thread.
+/// Clear imported evaluation, TypeScript and re-export caches on the calling thread.
 pub fn reset_caches_for_testing() {
     crate::vanilla_extract::test_state::reset();
+    crate::barrel::reset_cache();
 }
 
 /// Clean CSS state and extraction caches, restoring both on scope exit/unwind.

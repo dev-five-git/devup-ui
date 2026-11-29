@@ -599,11 +599,7 @@ pub(crate) fn inline_constants<'a>(
     css_prop: CssProp,
     px: &crate::import_alias_visit::PxMarks,
 ) -> Inlined {
-    let imports_style_package = program.body.iter().any(|statement| {
-        matches!(statement, Statement::ImportDeclaration(import)
-            if import.source.value.as_str().is_some_and(|source| is_style_package(option, source)))
-    });
-    if !imports_style_package && css_prop == CssProp::Off {
+    if !imports_style_package(program, option) && css_prop == CssProp::Off {
         return Inlined::default();
     }
     let scoping = Rc::new(
@@ -623,6 +619,15 @@ pub(crate) fn inline_constants<'a>(
     );
     inlined.scoping = Some(scoping);
     inlined
+}
+
+/// Whether `program` imports the style package, which [`inline_constants`]
+/// analyzes whatever its `css` prop
+pub(crate) fn imports_style_package(program: &Program<'_>, option: &ExtractOption) -> bool {
+    program.body.iter().any(|statement| {
+        matches!(statement, Statement::ImportDeclaration(import)
+            if import.source.value.as_str().is_some_and(|source| is_style_package(option, source)))
+    })
 }
 
 fn is_style_package(option: &ExtractOption, source: &str) -> bool {

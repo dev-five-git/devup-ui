@@ -6,6 +6,7 @@
 //! compiles as it does importing them from the package, and what the build
 //! cannot follow exactly is reported where it is used.
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
@@ -13,7 +14,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
     BindingIdentifier, BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression,
-    ImportDeclarationSpecifier, Statement, StaticMemberExpression, VariableDeclarationKind,
+    ImportDeclarationSpecifier, Program, Statement, StaticMemberExpression,
+    VariableDeclarationKind,
 };
 use oxc_parser::{Parser, ParserReturn};
 use oxc_semantic::{Semantic, SemanticBuilder};
@@ -75,6 +77,44 @@ fn has_reexport_syntax(code: &str) -> bool {
             .trim_start()
             .starts_with(['{', '*'])
     })
+}
+
+/// A module read, by path: the code and package it was read with, and what it exports
+type Analyzed = FxHashMap<String, (String, String, Rc<Exports>)>;
+
+thread_local! {
+    /// What each module last read exported, with the code and package it was
+    /// read with: a module many files import is read once while it holds that code
+    static ANALYZED: RefCell<Analyzed> = RefCell::default();
+}
+
+/// Forget the modules read on the calling thread
+pub(crate) fn reset_cache() {
+    ANALYZED.with_borrow_mut(FxHashMap::clear);
+}
+
+/// What `module` exports, read once for as long as it holds its code
+fn analyzed(module: &ResolvedModule, package: &str) -> Rc<Exports> {
+    if let Some(exports) = ANALYZED.with_borrow(|analyzed| {
+        analyzed
+            .get(&module.path)
+            .filter(|(code, read_for, _)| *code == module.code && read_for == package)
+            .map(|(_, _, exports)| Rc::clone(exports))
+    }) {
+        return exports;
+    }
+    let exports = Rc::new(analyze(module, package));
+    ANALYZED.with_borrow_mut(|analyzed| {
+        analyzed.insert(
+            module.path.clone(),
+            (
+                module.code.clone(),
+                package.to_string(),
+                Rc::clone(&exports),
+            ),
+        );
+    });
+    exports
 }
 
 fn analyze(module: &ResolvedModule, package: &str) -> Exports {
@@ -309,7 +349,7 @@ impl Walker<'_, '_> {
         Some(
             self.modules
                 .entry(resolved.path.clone())
-                .or_insert_with(|| Rc::new(analyze(&resolved, self.package)))
+                .or_insert_with(|| analyzed(&resolved, self.package))
                 .clone(),
         )
     }
@@ -970,6 +1010,12 @@ impl Rewriter<'_, '_, '_, '_> {
     }
 }
 
+/// Whether nothing in `code` can reach Devup UI through a project module or a
+/// namespace
+fn passes(code: &str, filename: &str, package: &str, resolver: Option<&ModuleResolver>) -> bool {
+    is_vanilla_extract_file(filename) || (resolver.is_none() && !code.contains(package))
+}
+
 /// Rewrites the imports of `code` that reach Devup UI through a project module
 /// or a namespace
 pub(crate) fn rewrite(
@@ -978,7 +1024,7 @@ pub(crate) fn rewrite(
     package: &str,
     resolver: Option<&ModuleResolver>,
 ) -> Barreled {
-    if is_vanilla_extract_file(filename) || (resolver.is_none() && !code.contains(package)) {
+    if passes(code, filename, package, resolver) {
         return Barreled::Unchanged;
     }
     let allocator = Allocator::default();
@@ -991,6 +1037,34 @@ pub(crate) fn rewrite(
     if fatal_error {
         return Barreled::Unchanged;
     }
+    rewrite_program(code, filename, package, resolver, &program)
+}
+
+/// [`rewrite`] reading `program`, `code` already parsed without a fatal error;
+/// it is parsed again unless it was parsed as `filename` alone reads
+pub(crate) fn rewrite_parsed(
+    code: &str,
+    filename: &str,
+    package: &str,
+    resolver: Option<&ModuleResolver>,
+    program: &Program<'_>,
+) -> Barreled {
+    if program.source_type != crate::parsing::path_source_type(filename).unwrap_or_default() {
+        return rewrite(code, filename, package, resolver);
+    }
+    if passes(code, filename, package, resolver) {
+        return Barreled::Unchanged;
+    }
+    rewrite_program(code, filename, package, resolver, program)
+}
+
+fn rewrite_program(
+    code: &str,
+    filename: &str,
+    package: &str,
+    resolver: Option<&ModuleResolver>,
+    program: &Program<'_>,
+) -> Barreled {
     let no_modules = |_: &str, _: &str| -> Option<ResolvedModule> { None };
     let mut walker = Walker {
         resolver: resolver.unwrap_or(&no_modules),
@@ -1055,7 +1129,7 @@ pub(crate) fn rewrite(
             .bound
             .iter()
             .any(|bound| bound.devup.1.as_deref().is_some_and(compiled_export))
-            && (gate::has_export_candidate(&program)
+            && (gate::has_export_candidate(program)
                 || code.contains("= keyframes(")
                 || code.contains("= css(")
                 || found.bound.iter().any(|bound| {
@@ -1065,7 +1139,7 @@ pub(crate) fn rewrite(
     let (mut edits, errors) = if wants_semantic {
         let semantic = SemanticBuilder::new()
             .with_build_nodes(true)
-            .build(&program)
+            .build(program)
             .semantic;
         let locals: FxHashMap<SymbolId, Reach> = found
             .bound
@@ -1131,7 +1205,7 @@ pub(crate) fn rewrite(
             rewriter.read_namespace(namespace);
         }
         rewriter.follow_aliases(&found.bound, &mut spaces);
-        rewriter.hoist_style_constants(&program, &found.bound);
+        rewriter.hoist_style_constants(program, &found.bound);
         (rewriter.edits, rewriter.errors)
     } else {
         (edits, Vec::new())
@@ -1164,6 +1238,10 @@ mod tests;
 
 #[cfg(test)]
 mod scope_tests;
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod reuse_tests;
 
 #[cfg(test)]
 mod order_tests {

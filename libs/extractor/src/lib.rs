@@ -557,7 +557,18 @@ fn extract_source(
         return Err(located_errors(filename, code, &[], errors).into());
     }
     if evaluated.is_none() {
-        match barrel::rewrite(code, filename, &option.package, resolver) {
+        // Read the program parsed above where constant inlining analyzes it
+        // next anyway, so the bindings this may analyze are built again there
+        let barreled = match original_program
+            .as_ref()
+            .filter(|program| imported_constants::imports_style_package(program, &option))
+        {
+            Some(program) => {
+                barrel::rewrite_parsed(code, filename, &option.package, resolver, program)
+            }
+            None => barrel::rewrite(code, filename, &option.package, resolver),
+        };
+        match barreled {
             barrel::Barreled::Unchanged => {}
             barrel::Barreled::Failed(errors) => {
                 return Err(located_errors(filename, code, &[], errors).into());
