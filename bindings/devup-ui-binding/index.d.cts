@@ -5,6 +5,8 @@ export class Output {
   readonly code: string
   readonly cssFile: string | undefined
   readonly css: string | undefined
+  /** Whether `css` is defined, without serializing the stylesheet. */
+  readonly hasCss: boolean
   /** Each access returns an independent array; mutating it does not change native state. */
   readonly dependencies: string[]
   /** Marker classes the source's components render with, for component selectors. */
