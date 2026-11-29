@@ -1132,3 +1132,46 @@ fn sinks_no_inherited_member() {
 fn tidies(#[case] source: &str, #[case] expected: &str) {
     assert_eq!(simplified(source), expected, "{source}");
 }
+
+#[rstest]
+#[case::nothing("export const a = <b c=\"d\" />;", false)]
+#[case::authored_const("const a = { b: 1 }; export default () => a.b;", false)]
+#[case::generated_let("let __devupA = { b: 1 };", false)]
+#[case::generated_import("import { __devupStyled } from \"x\";", false)]
+#[case::generated_const("const __devupA = { b: 1 };", true)]
+#[case::nested_generated_const(
+    "export function f() { const __devupA = 1; return __devupA; }",
+    true
+)]
+#[case::object_pattern("const { a, ...b } = c;", true)]
+#[case::expression_statement("export function f() { return () => { g(); }; }", true)]
+#[case::after_found(
+    "const __devupA = 1; export function f() { return () => { g(); }; }",
+    true
+)]
+fn analysis_needed_only_where_known_acts(#[case] source: &str, #[case] expected: bool) {
+    // Given a program as simplifying reads it.
+    let allocator = Allocator::default();
+    let program = Parser::new(&allocator, source, SourceType::jsx())
+        .parse()
+        .program;
+    // When whether it holds what the analysis acts on is read.
+    // Then only a generated `const`, an object pattern or an expression statement needs it.
+    assert_eq!(known::needed(&program), expected);
+}
+
+#[rstest]
+#[case::no_statement(
+    "export const a = [\"x\", \"y\"].filter(Boolean).join(\" \");",
+    "export const a = \"x y\";\n"
+)]
+#[case::member_of_authored(
+    "const a = { b: 1 }; export const c = a.b;",
+    "const a = { b: 1 };\nexport const c = a.b;\n"
+)]
+fn simplified_without_the_analysis(#[case] source: &str, #[case] expected: &str) {
+    // Given a program the analysis would not act on.
+    // When it is simplified without it.
+    // Then the rest of simplifying still applies.
+    assert_eq!(simplified(source), expected);
+}

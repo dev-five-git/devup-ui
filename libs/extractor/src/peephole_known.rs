@@ -220,6 +220,56 @@ impl<'a> oxc_ast_visit::VisitMut<'a> for Place<'_, 'a> {
     }
 }
 
+/// Whether `program` holds a statement [`Known`] acts on: a generated
+/// `const`, the only binding it reads members of, sinks or drops; a
+/// declaration of an object pattern, which it drops overridden properties
+/// for, and which alone gives the assignments simplifying writes; or an
+/// expression statement, which it drops where evaluating it does nothing.
+/// Simplifying adds no other such statement, so a program without them is
+/// simplified without the analysis
+pub(super) fn needed(program: &Program<'_>) -> bool {
+    let mut declares = Declares(false);
+    declares.visit_program(program);
+    declares.0
+}
+
+/// Whether the code holds a generated `const`, an object pattern declaration
+/// or an expression statement
+struct Declares(bool);
+
+impl<'a> Visit<'a> for Declares {
+    fn visit_variable_declaration(&mut self, it: &oxc_ast::ast::VariableDeclaration<'a>) {
+        self.0 |= it
+            .declarations
+            .iter()
+            .any(|declarator| match &declarator.id {
+                oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
+                    it.kind == VariableDeclarationKind::Const && generated(&id.name)
+                }
+                oxc_ast::ast::BindingPattern::ObjectPattern(_) => true,
+                _ => false,
+            });
+        walk::walk_variable_declaration(self, it);
+    }
+
+    fn visit_expression_statement(&mut self, _: &oxc_ast::ast::ExpressionStatement<'a>) {
+        self.0 = true;
+    }
+
+    // Once one is found, nothing else is read.
+    fn visit_statement(&mut self, it: &Statement<'a>) {
+        if !self.0 {
+            walk::walk_statement(self, it);
+        }
+    }
+
+    fn visit_expression(&mut self, it: &Expression<'a>) {
+        if !self.0 {
+            walk::walk_expression(self, it);
+        }
+    }
+}
+
 pub(super) struct Known<'a> {
     scoping: Scoping,
     /// The generated bindings read only for members or to be spread
