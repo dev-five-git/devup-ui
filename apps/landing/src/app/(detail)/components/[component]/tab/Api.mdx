@@ -1,3 +1,86 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+The Tab component is a compound component that follows the WAI-ARIA tabs pattern. Each part takes the HTML attributes of its element and forwards its ref.
+
+###### Tab
+
+The root component that holds the selected value. Its props extend the div HTML attributes.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'The value of the selected tab, for controlled tabs',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description:
+        'The value of the tab selected at first; the first enabled tab when left out',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onValueChange',
+      description: 'Called with the value of the tab the user selects',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'activation',
+      description:
+        '`automatic` selects a tab as the arrow keys focus it; `manual` waits for `Enter` or `Space`',
+      type: "`'automatic' | 'manual'`",
+      default: "`'automatic'`",
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables for the tabs',
+      type: '```{<br>  primary?: string<br>  text?: string<br>  hoverText?: string<br>  selectedText?: string<br>  disabledText?: string<br>  border?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### TabList
+
+The `tablist` that holds the tabs. Name it with `aria-label` or `aria-labelledby`. Arrow keys move between the enabled tabs, wrapping at the ends, and `Home` and `End` go to the first and the last.
+
+###### TabTrigger
+
+A `tab` button; only the selected one is in the tab order. Its props extend the button HTML attributes (except `type` and `role`).
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'Names the tab and the panel it shows',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether the tab cannot be selected; arrow keys skip it',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### TabPanel
+
+The `tabpanel` shown while the tab with the same `value` is selected. It is named by its tab and can be focused.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'The value of the tab that shows this panel',
+      type: '`string`',
+      default: '-',
+    },
+  ]}
+/>

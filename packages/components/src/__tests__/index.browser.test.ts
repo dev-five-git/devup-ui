@@ -4,6 +4,10 @@ describe('export', () => {
   it('should export components', async () => {
     const index = await import('../index')
     expect({ ...index }).toEqual({
+      Tab: expect.any(Object),
+      TabList: expect.any(Object),
+      TabPanel: expect.any(Object),
+      TabTrigger: expect.any(Object),
       Button: expect.any(Object),
       Input: expect.any(Object),
       ProgressBar: expect.any(Object),

@@ -1,0 +1,245 @@
+import { describe, expect, it, mock } from 'bun:test'
+import { fireEvent, render } from 'bun-test-env-dom'
+import { createRef } from 'react'
+
+import { Tab, TabList, TabPanel, type TabProps, TabTrigger } from '../index'
+
+function Tabs(props: Omit<TabProps, 'children'>) {
+  return (
+    <Tab {...props}>
+      <TabList aria-label="Settings">
+        <TabTrigger value="profile">Profile</TabTrigger>
+        <TabTrigger disabled value="billing">
+          Billing
+        </TabTrigger>
+        <TabTrigger value="account">Account</TabTrigger>
+        <TabTrigger value="team members">Team</TabTrigger>
+      </TabList>
+      <TabPanel value="profile">Profile panel</TabPanel>
+      <TabPanel value="billing">Billing panel</TabPanel>
+      <TabPanel value="account">Account panel</TabPanel>
+      <TabPanel value="team members">Team panel</TabPanel>
+    </Tab>
+  )
+}
+
+describe('Tab', () => {
+  it('renders tabs', () => {
+    expect(render(<Tabs defaultValue="account" />).container).toMatchSnapshot()
+  })
+
+  it('links each tab to its panel', () => {
+    const { getByRole } = render(<Tabs defaultValue="profile" />)
+    const tab = getByRole('tab', { name: 'Profile' })
+    const panel = getByRole('tabpanel', { name: 'Profile' })
+
+    expect(getByRole('tablist', { name: 'Settings' })).toHaveAttribute(
+      'aria-orientation',
+      'horizontal',
+    )
+    expect(tab).toHaveAttribute('aria-selected', 'true')
+    expect(tab).toHaveAttribute('aria-controls', panel.id)
+    expect(panel).toHaveAttribute('aria-labelledby', tab.id)
+    expect(panel).toHaveAttribute('tabindex', '0')
+    expect(getByRole('tab', { name: 'Team' }).id).not.toMatch(/\s/)
+  })
+
+  it('shows only the selected panel', () => {
+    const { getAllByRole, getByRole } = render(<Tabs defaultValue="account" />)
+
+    expect(getAllByRole('tabpanel')).toHaveLength(1)
+    expect(getByRole('tabpanel')).toHaveTextContent('Account panel')
+  })
+
+  it('selects the first enabled tab without a default', () => {
+    const { getByRole } = render(
+      <Tab>
+        <TabList>
+          <TabTrigger disabled value="a">
+            A
+          </TabTrigger>
+          <TabTrigger value="b">B</TabTrigger>
+          <TabTrigger value="c">C</TabTrigger>
+        </TabList>
+        <TabPanel value="b">B panel</TabPanel>
+      </Tab>,
+    )
+
+    expect(getByRole('tab', { name: 'B' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(getByRole('tabpanel')).toHaveTextContent('B panel')
+  })
+
+  it('makes only the selected tab tabbable', () => {
+    const { getByRole } = render(<Tabs defaultValue="account" />)
+
+    expect(getByRole('tab', { name: 'Account' })).toHaveAttribute(
+      'tabindex',
+      '0',
+    )
+    expect(getByRole('tab', { name: 'Profile' })).toHaveAttribute(
+      'tabindex',
+      '-1',
+    )
+  })
+
+  it('selects a tab on click', () => {
+    const onValueChange = mock()
+    const { getByRole } = render(
+      <Tabs defaultValue="profile" onValueChange={onValueChange} />,
+    )
+
+    fireEvent.click(getByRole('tab', { name: 'Account' }))
+    expect(getByRole('tabpanel')).toHaveTextContent('Account panel')
+    expect(onValueChange).toHaveBeenCalledWith('account')
+
+    fireEvent.click(getByRole('tab', { name: 'Account' }))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('moves and selects with arrow keys, Home and End, skipping disabled tabs', () => {
+    const { getByRole } = render(<Tabs defaultValue="profile" />)
+    const profile = getByRole('tab', { name: 'Profile' })
+    const account = getByRole('tab', { name: 'Account' })
+    const team = getByRole('tab', { name: 'Team' })
+
+    profile.focus()
+    fireEvent.keyDown(profile, { key: 'ArrowRight' })
+    expect(account).toHaveFocus()
+    expect(account).toHaveAttribute('aria-selected', 'true')
+
+    fireEvent.keyDown(account, { key: 'ArrowLeft' })
+    expect(profile).toHaveFocus()
+
+    fireEvent.keyDown(profile, { key: 'ArrowLeft' })
+    expect(team).toHaveFocus()
+
+    fireEvent.keyDown(team, { key: 'ArrowRight' })
+    expect(profile).toHaveFocus()
+
+    fireEvent.keyDown(profile, { key: 'End' })
+    expect(team).toHaveFocus()
+
+    fireEvent.keyDown(team, { key: 'Home' })
+    expect(profile).toHaveFocus()
+    expect(profile).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('only moves focus with manual activation', () => {
+    const { getByRole } = render(
+      <Tabs activation="manual" defaultValue="profile" />,
+    )
+    const profile = getByRole('tab', { name: 'Profile' })
+    const account = getByRole('tab', { name: 'Account' })
+
+    fireEvent.keyDown(profile, { key: 'ArrowRight' })
+    expect(account).toHaveFocus()
+    expect(profile).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('ignores other keys and keys from outside the tabs', () => {
+    const onKeyDown = mock()
+    const { getByRole } = render(
+      <Tab defaultValue="a">
+        <TabList onKeyDown={onKeyDown}>
+          <TabTrigger value="a">A</TabTrigger>
+          <TabTrigger value="b">B</TabTrigger>
+          <input aria-label="filter" />
+        </TabList>
+      </Tab>,
+    )
+    const a = getByRole('tab', { name: 'A' })
+    a.focus()
+
+    fireEvent.keyDown(a, { key: 'Enter' })
+    expect(a).toHaveFocus()
+    fireEvent.keyDown(getByRole('textbox'), { key: 'ArrowRight' })
+    expect(a).toHaveAttribute('aria-selected', 'true')
+    expect(onKeyDown).toHaveBeenCalledTimes(2)
+  })
+
+  it('lets the owner handle keys and clicks first', () => {
+    const { getByRole } = render(
+      <Tab defaultValue="a">
+        <TabList onKeyDown={(event) => event.preventDefault()}>
+          <TabTrigger value="a">A</TabTrigger>
+          <TabTrigger onClick={(event) => event.preventDefault()} value="b">
+            B
+          </TabTrigger>
+        </TabList>
+      </Tab>,
+    )
+    const a = getByRole('tab', { name: 'A' })
+
+    a.focus()
+    fireEvent.keyDown(a, { key: 'ArrowRight' })
+    expect(a).toHaveFocus()
+    fireEvent.click(getByRole('tab', { name: 'B' }))
+    expect(a).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('follows a controlled value', () => {
+    const onValueChange = mock()
+    const { getByRole, rerender } = render(
+      <Tabs onValueChange={onValueChange} value="profile" />,
+    )
+
+    fireEvent.click(getByRole('tab', { name: 'Account' }))
+    expect(onValueChange).toHaveBeenCalledWith('account')
+    expect(getByRole('tabpanel')).toHaveTextContent('Profile panel')
+
+    rerender(<Tabs onValueChange={onValueChange} value="account" />)
+    expect(getByRole('tabpanel')).toHaveTextContent('Account panel')
+  })
+
+  it('needs a Tab around its parts', () => {
+    expect(() => render(<TabList />)).toThrow(
+      'TabList, TabTrigger and TabPanel must be used inside Tab',
+    )
+  })
+
+  it('takes colors, native props and refs', () => {
+    const rootRef = createRef<HTMLDivElement>()
+    const listRef = createRef<HTMLDivElement>()
+    const triggerRef = createRef<HTMLButtonElement>()
+    const panelRef = createRef<HTMLDivElement>()
+    render(
+      <Tab
+        ref={rootRef}
+        className="root"
+        colors={{
+          primary: 'red',
+          text: 'gray',
+          hoverText: 'black',
+          selectedText: 'blue',
+          disabledText: 'silver',
+          border: 'green',
+        }}
+        defaultValue="a"
+      >
+        <TabList ref={listRef} className="list">
+          <TabTrigger ref={triggerRef} className="trigger" value="a">
+            A
+          </TabTrigger>
+        </TabList>
+        <TabPanel ref={panelRef} className="panel" value="a">
+          A panel
+        </TabPanel>
+      </Tab>,
+    )
+    const style = rootRef.current?.getAttribute('style')
+
+    expect(rootRef.current).toHaveClass('root')
+    expect(style).toContain('--primary: red')
+    expect(style).toContain('--tabText: gray')
+    expect(style).toContain('--hoverText: black')
+    expect(style).toContain('--selectedText: blue')
+    expect(style).toContain('--disabledText: silver')
+    expect(style).toContain('--border: green')
+    expect(listRef.current).toHaveClass('list')
+    expect(triggerRef.current).toHaveClass('trigger')
+    expect(panelRef.current).toHaveClass('panel')
+  })
+})
