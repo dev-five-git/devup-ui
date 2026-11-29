@@ -159,14 +159,16 @@ fn a_wrapper_with_a_block_body_is_kept() {
     assert!(code.contains("__devupForwardRef"), "{code}");
 }
 
-#[test]
-fn a_wrapper_forwarding_a_named_render_is_kept() {
+#[rstest]
+#[case::named_component("Component")]
+#[case::named_render("__devupForwardRef(render)")]
+fn a_mark_of_no_wrapper_is_kept(#[case] marked: &str) {
     let source = format!(
-        "{}const A = __devupStyled(__devupForwardRef(render));\n",
+        "{}const A = __devupStyled({marked});\n",
         WRAPPER.split("const A = ").next().unwrap_or_default()
     );
     let code = shared(&source);
-    assert!(code.contains("__devupForwardRef(render)"), "{code}");
+    assert!(code.contains(&format!("__devupStyled({marked})")), "{code}");
 }
 
 #[test]
