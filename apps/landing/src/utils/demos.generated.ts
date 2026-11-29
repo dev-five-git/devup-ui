@@ -42,6 +42,10 @@ import demo36 from '../app/(detail)/components/[component]/toggle/demo/1_Default
 import demo37 from '../app/(detail)/components/[component]/toggle/demo/2_Variant'
 import demo38 from '../app/(detail)/components/[component]/toggle/demo/3_Disabled'
 import demo39 from '../app/(detail)/components/[component]/toggle/demo/4_Colors'
+import demo40 from '../app/(detail)/components/[component]/tooltip/demo/1_Default'
+import demo41 from '../app/(detail)/components/[component]/tooltip/demo/2_Placement'
+import demo42 from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton'
+import demo43 from '../app/(detail)/components/[component]/tooltip/demo/4_Colors'
 
 export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['button/demo/1_Variants.tsx', demo0],
@@ -84,4 +88,8 @@ export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['toggle/demo/2_Variant.tsx', demo37],
   ['toggle/demo/3_Disabled.tsx', demo38],
   ['toggle/demo/4_Colors.tsx', demo39],
+  ['tooltip/demo/1_Default.tsx', demo40],
+  ['tooltip/demo/2_Placement.tsx', demo41],
+  ['tooltip/demo/3_IconButton.tsx', demo42],
+  ['tooltip/demo/4_Colors.tsx', demo43],
 ]

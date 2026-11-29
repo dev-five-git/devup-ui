@@ -1,3 +1,78 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Tooltip` props는 div HTML 속성(`children`, `content`, `role` 제외)을 확장하며, 이 속성과 ref는 `tooltip` 요소에 전달됩니다. 유일한 자식은 트리거가 되는 포커스 가능한 요소 하나이며, 툴팁은 `aria-describedby`로 트리거와 연결됩니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'content',
+      description: '툴팁에 표시할 내용',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'children',
+      description: '트리거. 버튼처럼 포커스 가능한 요소 하나',
+      type: '`ReactElement`',
+      default: '-',
+    },
+    {
+      property: 'placement',
+      description: '툴팁이 트리거의 어느 쪽에 나타날지',
+      type: "`'top' | 'bottom' | 'left' | 'right'`",
+      default: "`'top'`",
+    },
+    {
+      property: 'open',
+      description: '툴팁 표시 여부(제어 컴포넌트로 사용할 때)',
+      type: '`boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultOpen',
+      description: '처음에 툴팁을 표시할지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'onOpenChange',
+      description: '툴팁이 열리거나 닫힐 때 새 상태와 함께 호출됩니다',
+      type: '`(open: boolean) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'openDelay',
+      description:
+        '포인터가 트리거 위에 머문 뒤 툴팁이 열리기까지의 밀리초. 포커스는 바로 엽니다',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'closeDelay',
+      description:
+        '포인터가 벗어난 뒤 툴팁이 닫히기까지의 밀리초. 그동안 포인터를 툴팁 위로 옮길 수 있습니다',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'disabled',
+      description: '툴팁을 표시하지 않습니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  wrapper?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '툴팁의 사용자 정의 색상 변수',
+      type: '```{<br>  background?: string<br>  text?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

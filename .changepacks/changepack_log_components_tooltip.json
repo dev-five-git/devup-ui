@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Tooltip` component: a `tooltip` on the top, bottom, left or right of its trigger that opens on hover after `openDelay` and at once on focus, stays open while the pointer moves onto it, closes on blur, after `closeDelay` or on Escape, and describes the trigger through `aria-describedby`",
+  "date": "2026-11-29T00:00:00.000Z"
+}
