@@ -78,7 +78,7 @@ describe('styled components another module defines', () => {
     expect(app.code).not.toContain('DevupAs = Dyn')
     expect(app.code).not.toContain('DevupAs = Card')
     expect(app.code).toContain('DevupAs = "div"')
-    expect(app.code).toContain('DevupAs = "section"')
+    expect(app.code).toContain('__devupStyledComponent("section"')
     expect(app.code).toContain('role="note"')
     expect([...app.dependencies].sort()).toEqual([
       'node_modules/@acme/ui/src/index.js',
@@ -110,8 +110,8 @@ describe('styled components another module defines', () => {
     const after = extract('src/App.tsx')
     expect(before.dependencies).toEqual(['src/Base.tsx'])
     expect(after.dependencies).toEqual(['src/Base.tsx'])
-    expect(before.code).toContain('DevupAs = "div"')
-    expect(after.code).toContain('DevupAs = "main"')
+    expect(before.code).toContain('__devupStyledComponent("div"')
+    expect(after.code).toContain('__devupStyledComponent("main"')
     expect(wasm.getCss(null, false)).toContain('color:green')
   })
 
@@ -160,6 +160,9 @@ describe('styled components another module defines', () => {
           const react = pathToFileURL(
             createRequire(testing).resolve('react'),
           ).href
+          const jsxRuntime = pathToFileURL(
+            createRequire(testing).resolve('react/jsx-runtime'),
+          ).href
           // The emitted modules are written under `dist`, which the coverage
           // of the packages ignores, as they are output and not their source
           const moduleUrl = (code: string) => {
@@ -168,6 +171,14 @@ describe('styled components another module defines', () => {
                 code.replace(/^import ["'][^"']+\.css["'];?\s*$/gm, ''),
               )
               .replace(/from ["']react["']/g, `from ${JSON.stringify(react)}`)
+              .replace(
+                /from ["']react\/jsx-runtime["']/g,
+                `from ${JSON.stringify(jsxRuntime)}`,
+              )
+              .replace(
+                /from ["']@devup-ui\/react\/styled-component["']/g,
+                () => `from ${JSON.stringify(styledComponent())}`,
+              )
             const path = `dist/emitted-${code.length}-${Bun.hash(code)}.mjs`
             write(
               path,
@@ -175,6 +186,15 @@ describe('styled components another module defines', () => {
             )
             return pathToFileURL(join(root, path)).href
           }
+          // The styled component the emitted modules import, as the package
+          // publishes it, reading the same React
+          const styledComponent = () =>
+            moduleUrl(
+              readFileSync(
+                join(import.meta.dir, '../../../react/src/styled-component.ts'),
+                'utf8',
+              ),
+            )
           const origin = compile(
             'src/Base.tsx',
             readFileSync(join(root, 'src/Base.tsx'), 'utf8'),
