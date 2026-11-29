@@ -59,6 +59,14 @@ pub(super) fn assert_references_resolve(code: &str, css: &str) {
         assert_eq!(literals.len(), 1);
         classes.extend(literals[0].split_whitespace());
     }
+    for call in code.split("__devupStyledComponent(").skip(1) {
+        let end = call
+            .find(')')
+            .unwrap_or_else(|| panic!("bounded fixture styled component"));
+        let literals = literal_parts(&call[..end]);
+        assert_eq!(literals.len(), 2, "unsupported fixture styled component");
+        classes.extend(literals[1].split_whitespace());
+    }
     for value in code.split("const s = { \"root\": ").skip(1) {
         let end = value
             .find('}')
