@@ -599,19 +599,45 @@ pub(crate) fn inline_constants<'a>(
     css_prop: CssProp,
     px: &crate::import_alias_visit::PxMarks,
 ) -> Inlined {
-    let imports_style_package = program.body.iter().any(|statement| {
-        matches!(statement, Statement::ImportDeclaration(import)
-            if import.source.value.as_str().is_some_and(|source| is_style_package(option, source)))
-    });
-    if !imports_style_package && css_prop == CssProp::Off {
+    if !imports_style_package(program, option) && css_prop == CssProp::Off {
         return Inlined::default();
     }
-    let scoping = Rc::new(
-        SemanticBuilder::new()
-            .build(program)
-            .semantic
-            .into_scoping(),
-    );
+    let scoping = SemanticBuilder::new()
+        .build(program)
+        .semantic
+        .into_scoping();
+    inline_scoped(
+        scoping,
+        ast_builder,
+        program,
+        filename,
+        option,
+        resolver,
+        (css_prop, px),
+    )
+}
+
+/// Whether `program` imports the style package, which [`inline_constants`]
+/// analyzes whatever its `css` prop
+pub(crate) fn imports_style_package(program: &Program<'_>, option: &ExtractOption) -> bool {
+    program.body.iter().any(|statement| {
+        matches!(statement, Statement::ImportDeclaration(import)
+            if import.source.value.as_str().is_some_and(|source| is_style_package(option, source)))
+    })
+}
+
+/// [`inline_constants`] given `scoping`, the bindings of `program` as it is,
+/// for a program it analyzes
+pub(crate) fn inline_scoped<'a>(
+    scoping: Scoping,
+    ast_builder: &AstBuilder<'a>,
+    program: &mut Program<'a>,
+    filename: &str,
+    option: &ExtractOption,
+    resolver: Option<&ModuleResolver>,
+    css_input: (CssProp, &crate::import_alias_visit::PxMarks),
+) -> Inlined {
+    let scoping = Rc::new(scoping);
     let mut inlined = inline_in(
         &scoping,
         ast_builder,
@@ -619,7 +645,7 @@ pub(crate) fn inline_constants<'a>(
         filename,
         option,
         resolver,
-        (css_prop, px),
+        css_input,
     );
     inlined.scoping = Some(scoping);
     inlined
