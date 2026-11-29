@@ -160,6 +160,16 @@ fn a_wrapper_with_a_block_body_is_kept() {
 }
 
 #[test]
+fn a_wrapper_forwarding_a_named_render_is_kept() {
+    let source = format!(
+        "{}const A = __devupStyled(__devupForwardRef(render));\n",
+        WRAPPER.split("const A = ").next().unwrap_or_default()
+    );
+    let code = shared(&source);
+    assert!(code.contains("__devupForwardRef(render)"), "{code}");
+}
+
+#[test]
 fn a_module_declaring_object_keeps_its_wrappers() {
     let code = shared(&format!("const Object = globalThis.Object;\n{WRAPPER}"));
     assert!(code.contains("__devupForwardRef("), "{code}");
