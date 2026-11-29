@@ -27,21 +27,25 @@ import demo21 from '../app/(detail)/components/[component]/select/demo/1_Default
 import demo22 from '../app/(detail)/components/[component]/select/demo/2_Radio'
 import demo23 from '../app/(detail)/components/[component]/select/demo/3_Checkbox'
 import demo24 from '../app/(detail)/components/[component]/select/demo/4_Options'
-import demo25 from '../app/(detail)/components/[component]/stepper/demo/1_Default'
-import demo26 from '../app/(detail)/components/[component]/stepper/demo/2_Type'
-import demo27 from '../app/(detail)/components/[component]/stepper/demo/3_MinMax'
-import demo28 from '../app/(detail)/components/[component]/textarea/demo/1_Default'
-import demo29 from '../app/(detail)/components/[component]/textarea/demo/2_Error'
-import demo30 from '../app/(detail)/components/[component]/textarea/demo/3_Disabled'
-import demo31 from '../app/(detail)/components/[component]/textarea/demo/4_Colors'
-import demo32 from '../app/(detail)/components/[component]/textbox/demo/1_Default'
-import demo33 from '../app/(detail)/components/[component]/textbox/demo/2_Error'
-import demo34 from '../app/(detail)/components/[component]/textbox/demo/3_Disabled'
-import demo35 from '../app/(detail)/components/[component]/textbox/demo/4_Icon'
-import demo36 from '../app/(detail)/components/[component]/toggle/demo/1_Default'
-import demo37 from '../app/(detail)/components/[component]/toggle/demo/2_Variant'
-import demo38 from '../app/(detail)/components/[component]/toggle/demo/3_Disabled'
-import demo39 from '../app/(detail)/components/[component]/toggle/demo/4_Colors'
+import demo25 from '../app/(detail)/components/[component]/snackbar/demo/1_Default'
+import demo26 from '../app/(detail)/components/[component]/snackbar/demo/2_Variant'
+import demo27 from '../app/(detail)/components/[component]/snackbar/demo/3_Action'
+import demo28 from '../app/(detail)/components/[component]/snackbar/demo/4_Colors'
+import demo29 from '../app/(detail)/components/[component]/stepper/demo/1_Default'
+import demo30 from '../app/(detail)/components/[component]/stepper/demo/2_Type'
+import demo31 from '../app/(detail)/components/[component]/stepper/demo/3_MinMax'
+import demo32 from '../app/(detail)/components/[component]/textarea/demo/1_Default'
+import demo33 from '../app/(detail)/components/[component]/textarea/demo/2_Error'
+import demo34 from '../app/(detail)/components/[component]/textarea/demo/3_Disabled'
+import demo35 from '../app/(detail)/components/[component]/textarea/demo/4_Colors'
+import demo36 from '../app/(detail)/components/[component]/textbox/demo/1_Default'
+import demo37 from '../app/(detail)/components/[component]/textbox/demo/2_Error'
+import demo38 from '../app/(detail)/components/[component]/textbox/demo/3_Disabled'
+import demo39 from '../app/(detail)/components/[component]/textbox/demo/4_Icon'
+import demo40 from '../app/(detail)/components/[component]/toggle/demo/1_Default'
+import demo41 from '../app/(detail)/components/[component]/toggle/demo/2_Variant'
+import demo42 from '../app/(detail)/components/[component]/toggle/demo/3_Disabled'
+import demo43 from '../app/(detail)/components/[component]/toggle/demo/4_Colors'
 
 export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['button/demo/1_Variants.tsx', demo0],
@@ -69,19 +73,23 @@ export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['select/demo/2_Radio.tsx', demo22],
   ['select/demo/3_Checkbox.tsx', demo23],
   ['select/demo/4_Options.tsx', demo24],
-  ['stepper/demo/1_Default.tsx', demo25],
-  ['stepper/demo/2_Type.tsx', demo26],
-  ['stepper/demo/3_MinMax.tsx', demo27],
-  ['textarea/demo/1_Default.tsx', demo28],
-  ['textarea/demo/2_Error.tsx', demo29],
-  ['textarea/demo/3_Disabled.tsx', demo30],
-  ['textarea/demo/4_Colors.tsx', demo31],
-  ['textbox/demo/1_Default.tsx', demo32],
-  ['textbox/demo/2_Error.tsx', demo33],
-  ['textbox/demo/3_Disabled.tsx', demo34],
-  ['textbox/demo/4_Icon.tsx', demo35],
-  ['toggle/demo/1_Default.tsx', demo36],
-  ['toggle/demo/2_Variant.tsx', demo37],
-  ['toggle/demo/3_Disabled.tsx', demo38],
-  ['toggle/demo/4_Colors.tsx', demo39],
+  ['snackbar/demo/1_Default.tsx', demo25],
+  ['snackbar/demo/2_Variant.tsx', demo26],
+  ['snackbar/demo/3_Action.tsx', demo27],
+  ['snackbar/demo/4_Colors.tsx', demo28],
+  ['stepper/demo/1_Default.tsx', demo29],
+  ['stepper/demo/2_Type.tsx', demo30],
+  ['stepper/demo/3_MinMax.tsx', demo31],
+  ['textarea/demo/1_Default.tsx', demo32],
+  ['textarea/demo/2_Error.tsx', demo33],
+  ['textarea/demo/3_Disabled.tsx', demo34],
+  ['textarea/demo/4_Colors.tsx', demo35],
+  ['textbox/demo/1_Default.tsx', demo36],
+  ['textbox/demo/2_Error.tsx', demo37],
+  ['textbox/demo/3_Disabled.tsx', demo38],
+  ['textbox/demo/4_Icon.tsx', demo39],
+  ['toggle/demo/1_Default.tsx', demo40],
+  ['toggle/demo/2_Variant.tsx', demo41],
+  ['toggle/demo/3_Disabled.tsx', demo42],
+  ['toggle/demo/4_Colors.tsx', demo43],
 ]
