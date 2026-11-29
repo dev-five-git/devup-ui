@@ -4,6 +4,14 @@ English stays at the original URLs; Korean pages live under /ko. Only the
 Overview is translated initially. Missing Korean pages redirect to the English
 URL, including without JavaScript. Unknown URLs still return 404.
 
+A visitor who opens an English URL from outside the site, and whose browser
+ranks Korean above English, goes to the Korean page when one exists. An inline
+script at the top of the English `<head>` does this
+(src/utils/redirect-to-preferred-locale.ts), since a static export has no
+middleware. It never runs for crawlers, for navigation within the site, or once
+the visitor picks a language with the header switcher, which remembers the
+choice in localStorage.
+
 The site uses next-intl for locale context and navigation. Because deployment is
 a static export, it uses explicit App Router paths instead of middleware rewrites.
 The shared [locale] catch-all renders translations and exports HTML redirects

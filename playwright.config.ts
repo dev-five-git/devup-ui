@@ -20,6 +20,9 @@ export default defineConfig({
   },
   use: {
     baseURL: 'http://localhost:3099',
+    // The English pages redirect a browser that prefers a translated language,
+    // so pin the language instead of inheriting the machine's.
+    locale: 'en-US',
     trace: 'on-first-retry',
   },
   projects: [
