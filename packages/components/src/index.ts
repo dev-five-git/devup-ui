@@ -1,5 +1,6 @@
 export { Button } from './components/Button'
 export { Checkbox } from './components/Checkbox'
+export { Confirm } from './components/Confirm'
 export { Input } from './components/Input'
 export { ProgressBar } from './components/ProgressBar'
 export { Radio } from './components/Radio'

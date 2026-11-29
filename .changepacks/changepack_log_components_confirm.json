@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Confirm` component: a modal `alertdialog` over a backdrop, named by its title and described by its description, with a warning icon, Cancel and Confirm buttons and a `danger` style, which focuses Cancel, keeps Tab inside, cancels on Escape and gives focus back once closed",
+  "date": "2026-11-29T00:00:00.000Z"
+}
