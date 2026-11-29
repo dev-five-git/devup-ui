@@ -4,6 +4,7 @@ describe('export', () => {
   it('should export components', async () => {
     const index = await import('../index')
     expect({ ...index }).toEqual({
+      Pagination: expect.any(Object),
       Button: expect.any(Object),
       Input: expect.any(Object),
       ProgressBar: expect.any(Object),

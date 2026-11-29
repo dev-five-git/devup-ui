@@ -1,3 +1,78 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Pagination` props는 nav HTML 속성(`children`, `onChange` 제외)을 확장합니다. `aria-label`을 주지 않으면 "Pagination"이라는 이름의 `navigation` 랜드마크를 렌더링하며, 이전·다음 버튼 사이에 페이지 버튼 목록을 담습니다. 현재 페이지에는 `aria-current="page"`가 지정되고 말줄임표는 보조 기술에 숨겨집니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'totalPages',
+      description: '전체 페이지 수. 최소 1입니다',
+      type: '`number`',
+      default: '-',
+    },
+    {
+      property: 'page',
+      description:
+        '1부터 시작하는 현재 페이지(제어 컴포넌트로 사용할 때). 1과 `totalPages` 사이로 제한됩니다',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultPage',
+      description: '처음에 보여 줄 페이지',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'onPageChange',
+      description: '사용자가 이동한 페이지와 함께 호출됩니다',
+      type: '`(page: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'siblingCount',
+      description: '말줄임표 전에 현재 페이지 양옆으로 보여 줄 페이지 수',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'disabled',
+      description: '모든 버튼을 비활성화할지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'previousLabel',
+      description: '이전 페이지 버튼의 접근 가능한 이름',
+      type: '`string`',
+      default: "`'Previous page'`",
+    },
+    {
+      property: 'nextLabel',
+      description: '다음 페이지 버튼의 접근 가능한 이름',
+      type: '`string`',
+      default: "`'Next page'`",
+    },
+    {
+      property: 'getPageLabel',
+      description:
+        '페이지 버튼의 접근 가능한 이름. 기본값은 `Page 1`, `Page 2`... 입니다',
+      type: '`(page: number) => string`',
+      default: '-',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  item?: string<br>  selected?: string<br>  ellipsis?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '페이지네이션의 사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  selectedBackground?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

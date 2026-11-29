@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Pagination` component: a `navigation` landmark with previous and next buttons around the page buttons, the current page marked with `aria-current=\"page\"`, the first and last pages kept with hidden ellipses for the gaps around `siblingCount` pages, a controlled or uncontrolled page clamped to `totalPages`, and labels for every button",
+  "date": "2026-11-29T00:00:00.000Z"
+}
