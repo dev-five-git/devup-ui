@@ -13,6 +13,7 @@ import {
   readSettings,
   writeSettings,
 } from './settings'
+import { writeTypes } from './types'
 
 export interface DevupUIMetroPluginOptions {
   /**
@@ -24,6 +25,12 @@ export interface DevupUIMetroPluginOptions {
   package?: string
   /** Path of devup.json, from the project root. Defaults to `devup.json`. */
   devupFile?: string
+  /**
+   * Where the TypeScript declarations are written, from the project root:
+   * the theme's tokens and the React Native props of each component.
+   * Defaults to `df`, as in the other plugins.
+   */
+  distDir?: string
   /**
    * Packages in `node_modules` whose files are compiled as well: a library
    * that ships Devup UI components uncompiled. Each name matches that whole
@@ -54,6 +61,12 @@ export interface MetroConfigLike {
     babelTransformerPath?: string
   }
 }
+
+/**
+ * The package animations and transitions run on: `keyframes()` and the
+ * `animation*` and `transition*` props are build errors in a project without it
+ */
+export const REANIMATED_PACKAGE = 'react-native-reanimated'
 
 /** The transformers tried, in order, when neither the config nor the options name one */
 export const DEFAULT_UPSTREAM_TRANSFORMERS = [
@@ -121,7 +134,8 @@ function upstreamTransformer(
  * Compile Devup UI for React Native in Metro: the config's Babel transformer
  * becomes Devup UI's, which compiles each file that imports Devup UI and then
  * hands the code to the transformer the config had (Expo's or React
- * Native's).
+ * Native's). The TypeScript declarations of the theme and of the React Native
+ * props are written into `distDir`.
  *
  * ```js
  * // metro.config.js
@@ -145,6 +159,7 @@ export function withDevupUI<T extends MetroConfigLike>(
     package: options.package ?? RUNTIME_PACKAGE,
     include: options.include ?? [],
     runtime: options.runtime ?? true,
+    reanimated: findFrom(projectRoot, REANIMATED_PACKAGE) !== undefined,
     devupFile: resolve(
       projectRoot,
       resolveDevupFile(projectRoot, options.devupFile),
@@ -152,6 +167,12 @@ export function withDevupUI<T extends MetroConfigLike>(
     engine: options.engine,
   }
   writeSettings(settings)
+  writeTypes({
+    distDir: resolve(projectRoot, options.distDir ?? 'df'),
+    devupFile: settings.devupFile,
+    package: settings.package,
+    engine: settings.engine,
+  })
   return {
     ...config,
     transformer: {

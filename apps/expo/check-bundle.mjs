@@ -7,7 +7,8 @@
 // runtime; src/Badge.tsx is styled the same in every theme and at every
 // width, so it must not use the runtime. Its buttons take press styles, which
 // React Native's `Pressable` applies through a function for `style`, and its
-// input a focus style, which the runtime's `Focused` applies.
+// input a focus style, which the runtime's `Focused` applies. Its card fades
+// in and its logo fades, which react-native-reanimated runs.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -19,9 +20,12 @@ const RUNTIME_NAMES =
 const APP_HOOKS = ['useThemeIndex', 'useBreakpoint', 'useLandscape', 'Focused']
 /** Modules of @devup-ui/react, by the path Metro resolves */
 const REACT_PACKAGE = /(^|[\\/])(@devup-ui[\\/]react|packages[\\/]react)[\\/]/
-/** The React Native runtime among them */
+/**
+ * The React Native runtime among them, with the theme context of
+ * styled-components and Emotion it shares with the web build
+ */
 const NATIVE_RUNTIME =
-  /(^|[\\/])(@devup-ui[\\/]react|packages[\\/]react)[\\/]dist[\\/]native[\\/]/
+  /(^|[\\/])(@devup-ui[\\/]react|packages[\\/]react)[\\/]dist[\\/](native[\\/]|utils[\\/](theme-context|with-theme)\.)/
 const root = join(import.meta.dirname, 'dist', '_expo', 'static', 'js')
 const failures = []
 
@@ -110,7 +114,7 @@ function runtimeUsers(code, locate) {
   return users
 }
 
-for (const platform of ['ios', 'android']) {
+for (const platform of ['ios', 'android', 'web']) {
   const directory = join(root, platform)
   const bundles = readdirSync(directory).filter((file) => file.endsWith('.js'))
   if (bundles.length === 0) failures.push(`${platform}: no JavaScript bundle`)
@@ -124,6 +128,8 @@ for (const platform of ['ios', 'android']) {
       'backgroundColor:"#4330d9"',
       'StyleSheet',
       'style:({pressed:',
+      'animationName:',
+      'transitionProperty:"opacity"',
     ]) {
       if (!code.replaceAll(' ', '').includes(style)) {
         failures.push(`${platform}/${file}: lacks ${style}`)
@@ -137,6 +143,9 @@ for (const platform of ['ios', 'android']) {
       if (REACT_PACKAGE.test(source) && !NATIVE_RUNTIME.test(source)) {
         failures.push(`${platform}/${file}: bundles ${source}`)
       }
+    }
+    if (!sources.some((source) => /react-native-reanimated/.test(source))) {
+      failures.push(`${platform}/${file}: lacks react-native-reanimated`)
     }
     if (!sources.some((source) => NATIVE_RUNTIME.test(source))) {
       failures.push(`${platform}/${file}: lacks @devup-ui/react/native`)

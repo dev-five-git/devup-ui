@@ -93,3 +93,23 @@ pub(super) fn theme_api(name: &str) -> Problem {
         "remove it, or turn the runtime on",
     )
 }
+
+/// Why animations and transitions cannot compile in an app without
+/// react-native-reanimated, which runs them
+pub(super) fn reanimated_problem() -> Problem {
+    Problem::new(
+        "animations and transitions run on react-native-reanimated, which the app does not have",
+        "install react-native-reanimated 4 or later (`npx expo install react-native-reanimated`), then restart Metro",
+    )
+}
+
+/// Why `name`, the theme API of styled-components or Emotion, cannot be
+/// imported with the runtime off
+pub(super) fn compat_theme_problem(name: &str) -> Problem {
+    Problem::new(
+        format!(
+            "`{name}` gives the theme of `ThemeProvider` through the React Native runtime, which `runtime: false` turns off"
+        ),
+        "remove it, or turn the runtime on",
+    )
+}

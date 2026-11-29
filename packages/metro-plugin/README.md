@@ -67,6 +67,8 @@ withDevupUI(config, {
   package: '@devup-ui/react',
   // devup.json, from the project root. Default: 'devup.json'
   devupFile: 'devup.json',
+  // Where the theme and React Native types are written. Default: 'df'
+  distDir: 'df',
   // Packages in node_modules that ship uncompiled Devup UI. Default: []
   include: [],
   // Whether styles that need the React Native runtime may import it.
@@ -79,6 +81,24 @@ withDevupUI(config, {
   upstreamTransformer: undefined,
 })
 ```
+
+## TypeScript
+
+When Metro reads the config, the plugin writes two declaration files into
+`df` (the `distDir` option), which ignores itself in git:
+
+- `theme.d.ts`: the tokens of devup.json, as the web plugins write them, so
+  `bg="$primary"` and `typography="title"` complete and check.
+- `native.d.ts`: it imports `@devup-ui/react/native/types`, so each
+  component takes the props of the React Native component it renders:
+  `Box`, `Flex`, `VStack`, `Center` and `Grid` take `View`'s (`onLayout`,
+  `testID`, ...), `Text` takes `Text`'s, `Image` takes `Image`'s, `Input` takes
+  `TextInput`'s (`onChangeText`, ...) and `Button` takes `Pressable`'s
+  (`onPress`, ...). Each also takes `className`, for `css()`. HTML props that
+  React Native lacks, such as `href` or `onInput`, become type errors.
+
+A tsconfig that names its files (`include`) must list `df/*.d.ts`. Expo's
+default tsconfig includes every file of the project.
 
 ## Themes
 
@@ -176,6 +196,37 @@ a `styled()` component it reads the component's `disabled` prop. In `css()`,
 `_hover`, `_focus`, `_active` and `_disabled` are build errors: give them to
 the element.
 
+## Animations and transitions
+
+[react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/)
+4 or later runs `keyframes()` and the `animation*` and `transition*` props,
+as its CSS animations and transitions. Devup UI does not depend on it:
+install it in the app (`npx expo install react-native-reanimated`). Without
+it, they are build errors that say so.
+
+```tsx
+const fadeIn = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
+
+<Box animationName={fadeIn} animationDuration="400ms" />
+<Image opacity={on ? 1 : 0.6} transition="opacity 300ms" src={logo} />
+```
+
+- `keyframes()` compiles to the keyframes object Reanimated reads, with each
+  style converted as a prop is. A keyframe's styles cannot differ by theme,
+  breakpoint, orientation or state.
+- An element taking an animation or a transition renders Reanimated's
+  animated component (`Animated.View`, `Animated.Text`, `Animated.Image`,
+  or one created with `createAnimatedComponent`).
+- A number of milliseconds stays a number: `transitionDuration={300}`.
+- `transition` and `transitionProperty` name CSS properties, which compile
+  to React Native's: `background-color` becomes `backgroundColor`.
+- `animation` itself is a build error: write `animationName` and the other
+  longhands.
+- An element taking a press, hover or focus style cannot take an animation:
+  animate an element inside it.
+- With `as`, `css()` and a `styled()` component of a component other than
+  Devup UI's, the component given must be animated, such as `Animated.View`.
+
 ## `css()` and `className`
 
 `css()` compiles to the style it describes, the value React Native's `style`
@@ -250,15 +301,58 @@ The component reads style props only through `styled()`: on React Native,
 `<Card p={1} />` passes `p` on to the target, so give it `style` or
 `className` instead.
 
+## styled-components and Emotion
+
+Files importing `styled-components/native` or `@emotion/native` compile
+without those packages at runtime: their `styled` and `css` compile as Devup
+UI's, so the CSS is parsed at build time instead of on every render.
+
+```tsx
+import styled, { ThemeProvider } from 'styled-components/native'
+
+const Title = styled.Text`
+  color: ${(props) => props.theme.primary};
+  font-size: 18px;
+`
+const Card = styled.View({ padding: 8, backgroundColor: '$surface' })
+```
+
+- `styled.View`, `styled.Text`, `styled.Pressable` and any other
+  `styled.Name` render React Native's component of that name; `styled(X)`
+  works as Devup UI's `styled()`.
+- A number is pixels, as those packages read it: `padding: 8` is 8, not
+  Devup UI's `8 * 4`. Devup UI's shorthands and `$` tokens work too.
+- A function of the props is called with `props.theme`, the theme of the
+  nearest `ThemeProvider`. A function giving an object gives React Native
+  styles as they are.
+- `ThemeProvider`, `useTheme` and `withTheme` are the runtime's: a React
+  context, whose theme a provider merges over the outer one's. With
+  `runtime: false` they are build errors.
+- Any other import stays on the package.
+
+## Expo web
+
+On the web, Expo bundles the app with Metro through
+[react-native-web](https://necolas.github.io/react-native-web/), and this
+plugin compiles it as for iOS and Android: the same `StyleSheet` objects,
+which react-native-web turns into CSS. `_web` blocks apply there, and
+`_hover` and `_focus` follow the mouse and the keyboard. Install the web
+dependencies Expo asks for (`npx expo install react-dom react-native-web
+@expo/metro-runtime`) and add `"web"` to the `platforms` of app.json.
+
+A site that is not an Expo app keeps using the Vite, Next.js, Webpack,
+Rsbuild or Bun plugin, which output atomic CSS instead.
+
 ## Limits of this version
 
 Only styles the build can decide are supported: literals, values read at
 runtime, theme tokens, responsive values, conditions between them and the
-platform, theme, orientation and interaction blocks, `css()` and `styled()`.
-These are build errors, reported by Metro at the file, line and column:
+platform, theme, orientation and interaction blocks, `css()`, `styled()`
+and animations. These are build errors, reported by Metro at the file, line and column:
 
 - selectors other than the states above (`_focusVisible`, `_checked`, `_before`, ...)
-- `globalCss()`, `keyframes()` and `Grid`
+- `globalCss()` and `Grid`
+- animations and transitions in an app without react-native-reanimated
 - any prop React Native has no style for
 - with `runtime: false`, a value that differs by theme or breakpoint,
   `_theme*` with more than one theme, `_portrait`, `_landscape`, and

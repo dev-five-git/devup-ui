@@ -31,6 +31,7 @@ fn themed_option(platform: NativePlatform, runtime: bool, theme: NativeTheme) ->
         target: ExtractTarget::Native(NativeTarget {
             platform,
             runtime,
+            reanimated: true,
             theme: std::sync::Arc::new(theme),
         }),
         ..ExtractOption::default()
@@ -1353,4 +1354,122 @@ export const plain = <Input _focus={{ m: 1 }} />";
 )]
 fn compiles_interaction_states(#[case] name: &str, #[case] code: &str) {
     assert_snapshot!(name, compile_themed(two_themes(), true, code));
+}
+
+const ANIMATIONS: &str = r#"import { keyframes, css, styled } from '@devup-ui/react'
+const fade = keyframes({ from: { opacity: 0, transform: 'scale(0.9)' }, '50%': { opacity: 0.5, bg: '$same' }, to: { opacity: 1 } })
+export const pulse = keyframes({ 0: { w: [size], h: null, _ios: { p: 1 } }, [mid]: { opacity: 0.5 }, 100: { opacity: 1, opacity: 0.8 }, 99: {} })
+export function Card({ on, d }) {
+  return (
+    <Box animationName={fade} animationDuration="300ms" animationIterationCount="infinite" animationDirection="alternate" animationFillMode="both" animationTimingFunction="ease-in-out" animationDelay={d} animationPlayState={on ? 'running' : 'paused'} p={2}>
+      <Text transition="opacity 0.3s, background-color 1s ease, all" opacity={on ? 1 : 0.5}>Hi</Text>
+      <Input transitionProperty="border-color" transitionDuration={200} borderColor={on ? 'red' : 'blue'} _focus={{ borderColor: 'green' }} />
+      <Input transitionProperty="opacity, background-color, all" transitionDuration={200} transitionTimingFunction="linear" transitionDelay="1s" />
+      <Button animationName={on ? fade : pulse} animationDuration={300} />
+      <Button transitionDuration={300} />
+      <Image transitionProperty="opacity" transitionBehavior="allow-discrete" src="a.png" />
+      <Box as={Animated.ScrollView} animationName={fade} />
+      <Box _ios={{ animationDuration: '1s' }} bg="$primary" />
+      <Box icon={<Text transitionDuration="1s" />} _active={{ opacity: 0.5 }} />
+    </Box>
+  )
+}
+export const outside = <Box animationName={fade} bg="$primary" />
+export const Pulse = styled(Box)({ animationName: pulse, animationDuration: '1s' })
+export const Label = styled(Input)({ transition: 'opacity 1s' })
+export const Spin = styled(Animated.View)`animation-name: ${fade}; animation-duration: 1s;`
+export const spin = css({ animationName: fade, animationDuration: '1s' })
+export const text = css`transition: opacity 1s;`
+"#;
+
+const ANIMATION_ERRORS: &str = r#"import { keyframes } from '@devup-ui/react'
+const a = keyframes({ from: { bg: '$primary' }, to: { opacity: [0, 1] }, at: { opacity: on ? 0 : 1 } })
+const b = keyframes({ from: { _active: { opacity: 0 } }, to: 1, ...rest })
+const c = keyframes(frames, more)
+const c2 = keyframes(frames)
+const d = keyframes
+export const e = <Box animationName="fade" animation="spin 1s" />
+export const f = <Box _active={{ opacity: 0.5 }} transition="opacity 1s" />
+export const g = <Button _hover={{ opacity: 0.5 }} animationDuration="1s" />
+export const h = <Box animationDirection="sideways" />
+"#;
+
+const WITHOUT_REANIMATED: &str = r#"import { keyframes, css, styled } from '@devup-ui/react'
+export const b = <Box animationDuration="1s" />
+export const c = css({ transition: 'opacity 1s' })
+export const D = styled(Box)({ animationDuration: '1s' })
+export const E = styled(X)({ animationDuration: '1s' })
+"#;
+
+#[rstest]
+#[case::animations("animations", ANIMATIONS, true)]
+#[case::errors("animation_errors", ANIMATION_ERRORS, true)]
+#[case::without_reanimated("animations_without_reanimated", WITHOUT_REANIMATED, false)]
+fn compiles_animations(#[case] name: &str, #[case] code: &str, #[case] reanimated: bool) {
+    let mut option = themed_option(NativePlatform::Ios, true, two_themes());
+    if let ExtractTarget::Native(target) = &mut option.target {
+        target.reanimated = reanimated;
+    }
+    let output = match extract("test.tsx", &format!("{IMPORT}{code}"), option) {
+        Ok(output) => output.code,
+        Err(error) => format!("error: {error}"),
+    };
+    assert_snapshot!(name, output);
+}
+
+const STYLED_COMPONENTS: &str = r"import styled, { css, ThemeProvider, useTheme, withTheme, ThemeContext, type DefaultTheme } from 'styled-components/native'
+const shared = css({ m: 1 })
+export const Title = styled.Text`
+  color: ${(props) => props.theme.primary};
+  font-size: 18px;
+`
+export const Card = styled.View({ p: 2, bg: '$primary' })
+export const Row = styled.View`flex-direction: row;`
+export const Plain = styled(Box)`padding: 4px;`
+export const Note = styled(Text)((props) => props.theme.dim && css({ opacity: 0.5 }))
+export function App() {
+  const theme = useTheme()
+  return <ThemeProvider theme={{ primary: 'red' }}><Title style={shared}>Hi</Title></ThemeProvider>
+}
+export const Themed = withTheme(App)
+export const context = ThemeContext
+";
+
+const EMOTION_NATIVE: &str = r"import styled from '@emotion/native'
+import { css } from '@emotion/native'
+import { styled as named } from 'styled-components/native'
+export const Named = named.View({ m: 1 })
+export const Press = styled.Pressable({ p: 2, _active: { opacity: 0.5 } })
+export const Label = styled.Text((props) => ({ color: props.color }))
+export const Sized = styled.View`padding: 8px; margin: ${(p) => p.gap}; opacity: 0.5;`
+export const Spaced = styled.View({ padding: 8, flex: 1, transitionDuration: 300 })
+export const Fading = styled.View({ transition: 'opacity 1s' })
+export const Moving = styled.Pressable({ transition: 'opacity 1s' })
+export const Box2 = styled(View, { m: 1 })
+export const pad = css({ p: 1 })
+";
+
+#[rstest]
+#[case::styled_components("compat_styled_components", STYLED_COMPONENTS, true)]
+#[case::emotion("compat_emotion", EMOTION_NATIVE, true)]
+#[case::runtime_off(
+    "compat_runtime_off",
+    "import { ThemeProvider, useTheme, withTheme } from '@emotion/native'\nimport * as S from 'styled-components/native'\n",
+    false
+)]
+#[case::alone(
+    "compat_alone",
+    "export const value = 'styled-components/native'\n",
+    true
+)]
+fn compiles_compat_packages(#[case] name: &str, #[case] code: &str, #[case] runtime: bool) {
+    let output = match extract(
+        "test.tsx",
+        &format!("{IMPORT}{code}"),
+        themed_option(NativePlatform::Ios, runtime, two_themes()),
+    ) {
+        Ok(output) => output.code,
+        Err(error) => format!("error: {error}"),
+    };
+    assert_snapshot!(name, output);
 }
