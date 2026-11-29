@@ -148,6 +148,16 @@ mod tests {
         "a",
         "import { c } from \"./t\";\nexport const x = 1;\n"
     )]
+    #[case::untouched_import(
+        "import { c } from './u';
+import { a } from './t';
+export const x = c;",
+        "a",
+        "import { c } from \"./u\";
+import \"./t\";
+export const x = c;
+"
+    )]
     #[case::nothing_inlined(
         "import { a } from './t';\nexport const x = 1;",
         "",
