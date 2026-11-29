@@ -1059,7 +1059,21 @@ fn extract_source(
         CodegenOptions::default()
     };
     unwrap_iife::unwrap(&oxc_ast::builder::AstBuilder::new(&allocator), &mut program);
-    peephole::simplify(&oxc_ast::builder::AstBuilder::new(&allocator), &mut program);
+    let styled_component = fresh_name::fresh_name(peephole::STYLED_COMPONENT, code_to_parse);
+    peephole::simplify_with(
+        &oxc_ast::builder::AstBuilder::new(&allocator),
+        &mut program,
+        Some(&styled_component),
+    );
+    runtime_units::import_export(
+        &allocator,
+        &mut program,
+        (
+            &format!("{}/{}", option.package, peephole::STYLED_COMPONENT_SUBPATH),
+            peephole::STYLED_COMPONENT,
+        ),
+        &styled_component,
+    );
     if let Some(helper) = &units_helper {
         runtime_units::import(&allocator, &mut program, &option.package, helper);
     }
@@ -16460,7 +16474,8 @@ const Button = styled.button({ bg: 'red' })
             .strip_prefix(&format!("{declaration}__devupWithComponent("))
             .unwrap_or_else(|| &body[declaration.len()..]);
         assert!(
-            rendered.starts_with("__devupStyled(__devupForwardRef("),
+            rendered.starts_with("__devupStyled(__devupForwardRef(")
+                || rendered.starts_with("__devupStyledComponent("),
             "{body}"
         );
         body
@@ -16503,6 +16518,14 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
             ("Ordered", "\"div\"", Some("color-0-red--3")),
         ] {
             let body = styled_renderer(&code, name);
+            // A tag with known classes renders through the package's component.
+            if let Some(classes) = classes {
+                assert!(
+                    body.contains(&format!("__devupStyledComponent({target}, \"{classes}\")")),
+                    "{body}"
+                );
+                continue;
+            }
             assert!(
                 body.contains(&format!("as: DevupAs = {target}, forwardedAs, ...rest")),
                 "{body}"
@@ -16512,14 +16535,6 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
                 "{body}"
             );
             assert!(body.contains("as={forwardedAs}"), "{body}");
-            if let Some(classes) = classes {
-                assert!(
-                    body.contains(&format!(
-                        "className={{className ? `{classes} ${{className}}` : \"{classes}\"}}"
-                    )),
-                    "{body}"
-                );
-            }
         }
     }
 
@@ -16612,8 +16627,8 @@ export const f = <F junk=\"j\" xlink:href=\"#a\" />
 export const k = <K title=\"t\" tone=\"x\" />";
         let code = readable_code(source);
         for expected in [
-            "k[0] !== \"$\" && k !== \"tone\"))",
-            "k[0] !== \"$\" && k !== \"x\" && k !== \"y\" && k !== \"theme\"))",
+            "__devupStyledComponent(\"h1\", \"color-0-red--255\", [\"tone\"]);",
+            "__devupStyledComponent(\"div\", \"color-0-red--255\", [\n\t\"x\",\n\t\"y\",\n\t\"theme\"\n]);",
             "export const a = <A invalidThing=\"x\" data-ok=\"yes\" />",
             "export const b = <B tone=\"x\" $c=\"red\" aria-label=\"ok\" {...rest} />",
             "export const j = <J junk=\"j\" />",
