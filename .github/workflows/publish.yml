@@ -16,7 +16,8 @@ permissions:
 
 # CI always runs the latest releases: the `ubuntu-latest` runner, the newest
 # major version of every action, and the latest stable Rust, Bun, Node.js,
-# wasm-pack, cargo-binstall, cargo-tarpaulin and changepacks.
+# wasm-pack, cargo-binstall, cargo-tarpaulin and changepacks. The one
+# exception is the Rust release coverage is measured with, below.
 
 # A new push to a pull request cancels the run it supersedes. Pushes to main
 # are never cancelled: they release, deploy the site and record the benchmark.
@@ -511,10 +512,18 @@ jobs:
           echo 'merge_derives = true' >> .rustfmt.toml
           echo 'use_small_heuristics = "Default"' >> .rustfmt.toml
           cargo fmt
+      # cargo-tarpaulin 0.37.6 misreads the coverage rustc 1.100 (1.100.1 too) records: it
+      # reports the first line of match arms, impls and macros whose bodies
+      # run as uncovered. The coverage run stays on 1.99.1 until it reads the
+      # new release; every other job builds, lints and tests on latest stable.
+      - name: Install the Rust release coverage is measured with
+        run: rustup toolchain install 1.99.1 --profile minimal
       # `bun run test` is this command followed by `bun run test:bun`, which
       # the bun-tests job runs.
       - name: Rust coverage
         run: node e2e/binding/native-coverage/run.mjs
+        env:
+          RUSTUP_TOOLCHAIN: 1.99.1
       - name: Format Rollback
         run: |
           rm -rf .rustfmt.toml
