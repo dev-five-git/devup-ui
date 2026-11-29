@@ -26,6 +26,17 @@ fn barrel() -> impl Fn(&str, &str) -> Option<ResolvedModule> {
     }
 }
 
+/// A resolver reading every import as a barrel re-exporting `name`
+fn barrel_of(name: &str) -> impl Fn(&str, &str) -> Option<ResolvedModule> {
+    let code = format!("export {{ {name} }} from '@devup-ui/react';");
+    move |_, _| {
+        Some(ResolvedModule {
+            path: "ui.ts".to_string(),
+            code: code.clone(),
+        })
+    }
+}
+
 #[rstest]
 #[case("app.tsx")]
 #[case("app.js")]
@@ -88,4 +99,48 @@ fn edited_barrel_is_followed_as_it_now_reads() {
     // Then the import reaches the package only while the barrel re-exports it.
     assert!(summary(reexporting).contains("from \"@devup-ui/react\""));
     assert_eq!(summary(declaring), "unchanged");
+}
+
+#[rstest]
+#[case("const S = styled;", "styled", true)]
+#[case("const S = styled\n;", "styled", true)]
+#[case("const S =styled, T = 1;", "styled", true)]
+#[case("const F = styled('section', {});", "styled", false)]
+#[case("const F = styled ('section', {});", "styled", false)]
+#[case("const F = styled.div`color: red;`;", "styled", false)]
+#[case("const F = styled`color: red;`;", "styled", false)]
+#[case("const F = styled<Props>('div');", "styled", false)]
+#[case("const F = styled['div'];", "styled", false)]
+#[case("const F = styledThing;", "styled", false)]
+#[case("const c = css({});", "css", true)]
+#[case("const k = keyframes({});", "keyframes", true)]
+#[case("const c = css;", "css", true)]
+fn rebinding_is_read_from_what_follows_the_name(
+    #[case] code: &str,
+    #[case] api: &str,
+    #[case] rebinds: bool,
+) {
+    // Given a declaration reading a package export, as its local name.
+    // When whether it may bind it to another name is read from the text.
+    // Then only a call of a style function a read may precede counts besides an alias.
+    assert_eq!(super::aliases::may_rebind(code, api, api), rebinds);
+}
+
+#[test]
+fn styled_call_beside_an_alias_still_follows_the_alias() {
+    // Given a module declaring a styled component and aliasing `styled` in a function.
+    let code = "import { styled } from './ui'; const Frame = styled('section', {}); export function make() { const s = styled; return s('div', {}); }";
+    // When its imports are rewritten.
+    let rewritten = summary(rewrite(
+        code,
+        "app.tsx",
+        PACKAGE,
+        Some(&barrel_of("styled")),
+    ));
+    // Then the alias still reads the package where it is used.
+    assert!(
+        rewritten.contains("from \"@devup-ui/react\""),
+        "{rewritten}"
+    );
+    assert!(!rewritten.contains("const s = styled"), "{rewritten}");
 }

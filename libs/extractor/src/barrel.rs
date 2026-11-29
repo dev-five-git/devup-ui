@@ -548,7 +548,7 @@ impl Generated {
 mod aliases;
 mod gate;
 mod namespace_aliases;
-use aliases::{Reach, declarator_removal, export_edits, is_assigned_from};
+use aliases::{Reach, declarator_removal, export_edits, may_rebind};
 
 fn unreadable(local: &str, code: &str) -> String {
     format!(
@@ -1133,8 +1133,9 @@ fn rewrite_program(
                 || code.contains("= keyframes(")
                 || code.contains("= css(")
                 || found.bound.iter().any(|bound| {
-                    bound.devup.1.as_deref().is_some_and(compiled_export)
-                        && is_assigned_from(code, bound.binding.name.as_str())
+                    bound.devup.1.as_deref().is_some_and(|api| {
+                        compiled_export(api) && may_rebind(code, bound.binding.name.as_str(), api)
+                    })
                 })));
     let (mut edits, errors) = if wants_semantic {
         let semantic = SemanticBuilder::new()
