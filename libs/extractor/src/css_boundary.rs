@@ -234,7 +234,7 @@ impl<'a> DevupVisitor<'a> {
                         let ObjectPropertyKind::ObjectProperty(property) = property else {
                             return false;
                         };
-                        !property.computed
+                        !property.key.is_computed()
                             && !property.method
                             && property.kind == oxc_ast::ast::PropertyKind::Init
                             && matches!(

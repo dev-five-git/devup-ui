@@ -440,18 +440,16 @@ fn binding_of<'a>(
                                 ast,
                             ),
                             true,
-                            false,
                             ast,
                         )
                     }
                     AssignmentTargetProperty::AssignmentTargetPropertyProperty(property)
-                        if !property.computed =>
+                        if !property.name.is_computed() =>
                     {
                         BindingProperty::new(
                             SPAN,
                             property.name.clone_in(ast.allocator()),
                             binding_of(ast, property.binding.as_assignment_target()?, names)?,
-                            false,
                             false,
                             ast,
                         )
@@ -585,7 +583,6 @@ fn omission<'a>(
             key.clone_in(ast.allocator()),
             BindingPattern::new_binding_identifier(SPAN, id, ast),
             false,
-            false,
             ast,
         ));
     }
@@ -626,7 +623,7 @@ fn property_name<'s, 'a>(
 ) -> Option<(&'s PropertyKey<'a>, Ident<'a>)> {
     match property {
         AssignmentTargetProperty::AssignmentTargetPropertyProperty(property)
-            if !property.computed =>
+            if !property.name.is_computed() =>
         {
             match &property.binding {
                 AssignmentTargetMaybeDefault::AssignmentTargetIdentifier(id) => {

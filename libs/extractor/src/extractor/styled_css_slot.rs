@@ -112,7 +112,6 @@ impl StyledCssSlot {
             classes.unwrap_or_else(|| Expression::new_string_literal(SPAN, "", None, ast)),
             false,
             false,
-            false,
             ast,
         )
     }

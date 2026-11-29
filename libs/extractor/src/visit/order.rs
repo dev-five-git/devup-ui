@@ -118,7 +118,7 @@ pub(super) fn reach(bindings: &Bindings, expression: &Expression<'_>) -> Reach {
                     let key = property
                         .key
                         .as_expression()
-                        .filter(|_| property.computed)
+                        .filter(|_| property.key.is_computed())
                         .map_or(Reach::Constant, |key| constant_or_runs(of(key)));
                     let value = if property.kind == PropertyKind::Init {
                         of(&property.value)

@@ -83,8 +83,9 @@ fn literal(value: &Expression<'_>) -> bool {
 /// The key a property is written under, when it is one the build reads
 fn key(property: &oxc_ast::ast::ObjectProperty<'_>) -> Option<String> {
     match &property.key {
-        oxc_ast::ast::PropertyKey::StringLiteral(text) => text.value.as_str().map(str::to_string),
-        _ if property.computed => None,
+        oxc_ast::ast::PropertyKey::StaticStringLiteral(text)
+        | oxc_ast::ast::PropertyKey::StringLiteral(text) => text.value.as_str().map(str::to_string),
+        _ if property.key.is_computed() => None,
         key => key.static_name()?.as_str().map(str::to_string),
     }
 }
@@ -315,7 +316,7 @@ impl<'a> Known<'a> {
                 ObjectPropertyKind::ObjectProperty(property) => {
                     let key = key(property);
                     // `__proto__` written so sets what the object inherits.
-                    if key.as_deref() == Some("__proto__") && !property.computed {
+                    if key.as_deref() == Some("__proto__") && !property.key.is_computed() {
                         return None;
                     }
                     let value = if property.kind != PropertyKind::Init || property.method {
@@ -425,7 +426,7 @@ impl<'a> Known<'a> {
             let named = pattern
                 .properties
                 .iter()
-                .filter(|property| !property.computed)
+                .filter(|property| !property.key.is_computed())
                 .filter_map(|property| property.key.static_name()?.as_str().map(str::to_string))
                 .collect::<FxHashSet<_>>();
             let keys = object
@@ -537,13 +538,7 @@ impl<'a> Known<'a> {
             Found::Absent => Some(Expression::new_unary_expression(
                 SPAN,
                 UnaryOperator::Void,
-                Expression::new_numeric_literal(
-                    SPAN,
-                    0.0,
-                    None,
-                    oxc_syntax::number::NumberBase::Decimal,
-                    ast,
-                ),
+                Expression::new_numeric_literal(SPAN, 0.0, None, ast),
                 ast,
             )),
             Found::Copied(Some(source)) if self.alone(source) => {

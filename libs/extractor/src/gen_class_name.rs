@@ -46,14 +46,13 @@ fn gen_class_name<'a>(
                     ObjectPropertyKind::new_object_property(
                         SPAN,
                         PropertyKind::Init,
-                        PropertyKey::StringLiteral(StringLiteral::boxed(
+                        PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                             SPAN,
                             Str::from_in(key, ast_builder.allocator()),
                             None,
                             ast_builder,
                         )),
                         class_name,
-                        false,
                         false,
                         false,
                         ast_builder,
@@ -142,14 +141,13 @@ fn gen_class_name<'a>(
                                     ObjectPropertyKind::new_object_property(
                                         SPAN,
                                         PropertyKind::Init,
-                                        PropertyKey::StringLiteral(StringLiteral::boxed(
+                                        PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                                             SPAN,
                                             Str::from_in(key, ast_builder.allocator()),
                                             None,
                                             ast_builder,
                                         )),
                                         expr,
-                                        false,
                                         false,
                                         false,
                                         ast_builder,

@@ -82,13 +82,7 @@ fn push_one_sided_conditional<'a>(
             let undefined = Expression::new_unary_expression(
                 SPAN,
                 oxc_ast::ast::UnaryOperator::Void,
-                Expression::new_numeric_literal(
-                    SPAN,
-                    0.0,
-                    None,
-                    oxc_ast::ast::NumberBase::Decimal,
-                    ast_builder,
-                ),
+                Expression::new_numeric_literal(SPAN, 0.0, None, ast_builder),
                 ast_builder,
             );
             let (consequent, alternate) = if value_when_true {
@@ -107,7 +101,6 @@ fn push_one_sided_conditional<'a>(
                     alternate,
                     ast_builder,
                 ),
-                false,
                 false,
                 false,
                 ast_builder,
@@ -133,14 +126,13 @@ fn gen_style<'a>(
             properties.push(ObjectPropertyKind::new_object_property(
                 SPAN,
                 PropertyKind::Init,
-                PropertyKey::StringLiteral(StringLiteral::boxed(
+                PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                     SPAN,
                     Str::from_in(&variable_name, ast_builder.allocator()),
                     None,
                     ast_builder,
                 )),
                 runtime_value(ast_builder, &identifier, unit),
-                false,
                 false,
                 false,
                 ast_builder,
@@ -212,7 +204,6 @@ fn gen_style<'a>(
                             ),
                             false,
                             false,
-                            false,
                             ast_builder,
                         ));
                         matched = true;
@@ -224,7 +215,6 @@ fn gen_style<'a>(
                         PropertyKind::Init,
                         p.key.clone_in(ast_builder.allocator()),
                         p.value.clone_in(ast_builder.allocator()),
-                        false,
                         false,
                         false,
                         ast_builder,
@@ -244,7 +234,6 @@ fn gen_style<'a>(
                         PropertyKind::Init,
                         q.key.clone_in(ast_builder.allocator()),
                         q.value.clone_in(ast_builder.allocator()),
-                        false,
                         false,
                         false,
                         ast_builder,
@@ -293,7 +282,6 @@ fn gen_style<'a>(
                                     runtime_value(ast_builder, &v, unit),
                                     false,
                                     false,
-                                    false,
                                     ast_builder,
                                 )
                             }),
@@ -309,14 +297,13 @@ fn gen_style<'a>(
             properties.push(ObjectPropertyKind::new_object_property(
                 SPAN,
                 PropertyKind::Init,
-                PropertyKey::StringLiteral(StringLiteral::boxed(
+                PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                     SPAN,
                     Str::from_in(&key, ast_builder.allocator()),
                     None,
                     ast_builder,
                 )),
                 v,
-                false,
                 false,
                 false,
                 ast_builder,

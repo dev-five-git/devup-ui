@@ -56,7 +56,7 @@ impl<'a> DevupVisitor<'a> {
                         role,
                         reach: reach(&self.bindings, &property.value),
                         lost,
-                        snapshot: property.computed && key.is_none(),
+                        snapshot: property.key.is_computed() && key.is_none(),
                         suspends: suspends(&property.value)
                             || property.key.as_expression().is_some_and(suspends),
                     }
@@ -113,7 +113,7 @@ impl<'a> DevupVisitor<'a> {
             }
             flatten_known(&self.ast, object);
         }
-        let css_entry = css_element.and_then(|_| object.properties.iter().rposition(|property| matches!(property, ObjectPropertyKind::ObjectProperty(property) if !property.computed && property.key.static_name().is_some_and(|key|key=="css"))));
+        let css_entry = css_element.and_then(|_| object.properties.iter().rposition(|property| matches!(property, ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() && property.key.static_name().is_some_and(|key|key=="css"))));
         let items = self.property_items(object, kept, css_only);
         for property in &mut object.properties {
             if let ObjectPropertyKind::ObjectProperty(property) = property
@@ -178,7 +178,7 @@ impl<'a> DevupVisitor<'a> {
                     }
                 }
                 ObjectPropertyKind::ObjectProperty(written)
-                    if written.computed && written.key.static_name().is_none() =>
+                    if written.key.is_computed() && written.key.static_name().is_none() =>
                 {
                     let span = written.span;
                     let original = property.take_in(&self.ast);
@@ -265,7 +265,9 @@ pub(super) fn unsafe_to_extract(value: &Expression<'_>) -> bool {
         Expression::ObjectExpression(object) => {
             object.properties.iter().any(|property| match property {
                 ObjectPropertyKind::ObjectProperty(property) => {
-                    property.kind != PropertyKind::Init || property.computed || property.method
+                    property.kind != PropertyKind::Init
+                        || property.key.is_computed()
+                        || property.method
                 }
                 ObjectPropertyKind::SpreadProperty(_) => false,
             })

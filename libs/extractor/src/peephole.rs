@@ -734,7 +734,7 @@ fn spreads_props_of(object: &oxc_ast::ast::ObjectExpression<'_>) -> bool {
         && object.properties.iter().all(|property| match property {
             ObjectPropertyKind::SpreadProperty(_) => true,
             ObjectPropertyKind::ObjectProperty(property) => {
-                !property.computed
+                !property.key.is_computed()
                     && property
                         .key
                         .static_name()
@@ -752,7 +752,7 @@ fn plain_properties(properties: &[ObjectPropertyKind<'_>]) -> bool {
         ObjectPropertyKind::ObjectProperty(property) => {
             property.kind == PropertyKind::Init
                 && !property.method
-                && (property.computed
+                && (property.key.is_computed()
                     || property
                         .key
                         .static_name()
@@ -1159,7 +1159,7 @@ fn rest_then_props<'a>(
         .properties
         .iter()
         .map(|property| {
-            if property.computed {
+            if property.key.is_computed() {
                 None
             } else {
                 property.key.static_name()?.as_str().map(str::to_string)
@@ -1178,7 +1178,7 @@ fn rest_then_props<'a>(
     // A property the pattern names itself reads it from the copy.
     let assigned = |property: &ObjectPropertyKind<'_>| match property {
         ObjectPropertyKind::ObjectProperty(property) => {
-            !property.computed
+            !property.key.is_computed()
                 && property.kind == PropertyKind::Init
                 && !property.method
                 && inert(&property.value, settled)
@@ -1684,7 +1684,6 @@ impl<'a> VisitMut<'a> for Simplify<'_, 'a> {
                     SPAN,
                     f64::from(u32::try_from(last).unwrap_or(u32::MAX)),
                     None,
-                    oxc_syntax::number::NumberBase::Decimal,
                     self.ast,
                 ),
                 false,

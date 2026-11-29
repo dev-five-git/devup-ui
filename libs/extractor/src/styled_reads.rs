@@ -84,7 +84,7 @@ impl Reads {
             BindingPattern::ObjectPattern(object) => {
                 for property in &object.properties {
                     match property.key.static_name() {
-                        Some(name) if !property.computed => match name.as_str() {
+                        Some(name) if !property.key.is_computed() => match name.as_str() {
                             Some(name) => self.push(name),
                             None => self.whole = true,
                         },

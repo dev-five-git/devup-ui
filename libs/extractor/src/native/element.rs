@@ -1073,7 +1073,7 @@ impl<'a> Elements<'_> {
             let Some(key) = property
                 .key
                 .static_name()
-                .filter(|_| !property.computed)
+                .filter(|_| !property.key.is_computed())
                 .and_then(|key| key.as_str().map(str::to_string))
             else {
                 let key = property.key.span().source_text(self.code);

@@ -105,12 +105,12 @@ pub(crate) fn own_key(property: &ObjectPropertyKind<'_>) -> Option<String> {
     let ObjectPropertyKind::ObjectProperty(property) = property else {
         return None;
     };
-    if property.kind != PropertyKind::Init || property.method || property.computed {
+    if property.kind != PropertyKind::Init || property.method || property.key.is_computed() {
         return None;
     }
     let key = match &property.key {
         PropertyKey::StaticIdentifier(name) => name.name.as_str().to_string(),
-        PropertyKey::StringLiteral(text) => text.value.as_str()?.to_string(),
+        PropertyKey::StaticStringLiteral(text) => text.value.as_str()?.to_string(),
         _ => return None,
     };
     // `__proto__:` written as is sets the prototype, not a property

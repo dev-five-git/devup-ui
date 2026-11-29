@@ -163,7 +163,7 @@ impl Proof<'_> {
                             if property.method || property.kind != PropertyKind::Init {
                                 return None;
                             }
-                            let key = if property.computed {
+                            let key = if property.key.is_computed() {
                                 self.value(property.key.as_expression()?)?.key()?
                             } else {
                                 property.key.static_name()?.as_str()?.to_string()

@@ -162,7 +162,6 @@ pub fn modify_prop_object<'a>(
             ex,
             false,
             false,
-            false,
             ast_builder,
         ));
     }
@@ -173,7 +172,6 @@ pub fn modify_prop_object<'a>(
             PropertyKind::Init,
             PropertyKey::new_static_identifier(SPAN, "style", ast_builder),
             ex,
-            false,
             false,
             false,
             ast_builder,
@@ -485,7 +483,6 @@ pub(crate) fn add_class_and_style_to_object<'a>(
                 value,
                 false,
                 false,
-                false,
                 ast_builder,
             ));
         }
@@ -785,18 +782,15 @@ impl TailwindClassName<'_> {
                     let ObjectPropertyKind::ObjectProperty(property) = property else {
                         continue;
                     };
-                    let PropertyKey::StringLiteral(key) = &property.key else {
+                    let PropertyKey::StaticStringLiteral(key) = &property.key else {
                         continue;
                     };
-                    if property.computed {
-                        continue;
-                    }
                     if let Some(text) = key
                         .value
                         .as_str()
                         .and_then(|text| self.compile_text(text, false, false))
                     {
-                        property.key = PropertyKey::from(Expression::new_string_literal(
+                        property.key = PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                             SPAN,
                             Str::from_in(&text, ast_builder.allocator()),
                             None,
@@ -1053,7 +1047,7 @@ fn names(spread: &Expression<'_>, key: &str) -> bool {
     };
     object.properties.iter().any(|property| {
         matches!(property, ObjectPropertyKind::ObjectProperty(property)
-            if !property.computed
+            if !property.key.is_computed()
                 && get_str_by_property_key(&property.key).as_deref() == Some(key))
     })
 }
@@ -1070,12 +1064,12 @@ fn written_value<'b, 'a>(spread: &'b Expression<'a>, key: &str) -> Option<&'b Ex
         .rev()
         .find_map(|property| match property {
             ObjectPropertyKind::ObjectProperty(property)
-                if !property.computed
+                if !property.key.is_computed()
                     && get_str_by_property_key(&property.key).as_deref() != Some(key) =>
             {
                 None
             }
-            ObjectPropertyKind::ObjectProperty(property) if !property.computed => {
+            ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() => {
                 Some(Some(&property.value))
             }
             _ => Some(None),
@@ -1091,7 +1085,8 @@ fn may_hold(spread: &Expression<'_>, key: &str) -> bool {
     };
     object.properties.iter().any(|property| match property {
         ObjectPropertyKind::ObjectProperty(property) => {
-            property.computed || get_str_by_property_key(&property.key).as_deref() == Some(key)
+            property.key.is_computed()
+                || get_str_by_property_key(&property.key).as_deref() == Some(key)
         }
         ObjectPropertyKind::SpreadProperty(_) => true,
     })
@@ -1344,7 +1339,6 @@ pub fn convert_style_vars<'a>(
                             p.value.clone_in_with_semantic_ids(ast_builder.allocator()),
                             false,
                             false,
-                            true,
                             ast_builder,
                         ),
                     );
@@ -1361,12 +1355,17 @@ pub fn convert_style_vars<'a>(
                         let mut prefixed = String::with_capacity(name.len() + 2);
                         prefixed.push_str("--");
                         prefixed.push_str(&name);
-                        p.key = PropertyKey::StringLiteral(StringLiteral::boxed(
+                        let prefixed = StringLiteral::boxed(
                             SPAN,
                             Str::from_in(&prefixed, ast_builder.allocator()),
                             None,
                             ast_builder,
-                        ));
+                        );
+                        p.key = if p.key.is_computed() {
+                            PropertyKey::StringLiteral(prefixed)
+                        } else {
+                            PropertyKey::StaticStringLiteral(prefixed)
+                        };
                     }
                     obj.properties.insert(idx, prop);
                 }

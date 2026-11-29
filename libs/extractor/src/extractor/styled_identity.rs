@@ -399,7 +399,7 @@ fn element_text(element: &ArrayExpressionElement<'_>, global: Global<'_>) -> Opt
 fn plain_property(property: &ObjectPropertyKind<'_>) -> bool {
     match property {
         ObjectPropertyKind::ObjectProperty(property) => {
-            !property.computed
+            !property.key.is_computed()
                 && !["toString", "valueOf", "__proto__"]
                     .iter()
                     .any(|name| property.key.is_specific_static_name(name))

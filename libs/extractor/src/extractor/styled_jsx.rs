@@ -64,7 +64,6 @@ impl StyledJsx {
                 value,
                 false,
                 false,
-                false,
                 ast,
             ));
         }

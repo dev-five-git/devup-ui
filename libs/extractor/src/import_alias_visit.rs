@@ -418,7 +418,7 @@ impl<'a> Visit<'a> for LibraryNumbers {
         {
             for property in &props.properties {
                 if let ObjectPropertyKind::ObjectProperty(property) = property
-                    && !property.computed
+                    && !property.key.is_computed()
                     && property.key.static_name().is_some_and(|key| key == "css")
                 {
                     self.pixelify_css(&property.value);

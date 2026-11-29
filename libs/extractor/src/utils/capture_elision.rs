@@ -226,7 +226,7 @@ fn prefix(value: &Expression<'_>, name: &str, locals: &Captures<'_>) -> Flow {
                         return prefix(&spread.argument, name, locals).observing();
                     }
                     ObjectPropertyKind::ObjectProperty(property) => {
-                        if property.computed {
+                        if property.key.is_computed() {
                             let flow = property.key.as_expression().map_or(Flow::Barrier, |key| {
                                 let flow = prefix(key, name, locals);
                                 if flow == Flow::Inert && !primitive(key, locals) {
@@ -412,7 +412,7 @@ fn writes(target: &AssignmentTarget<'_>, name: &str) -> bool {
                 ) => property.binding.name == name || property.init.is_some(),
                 oxc_ast::ast::AssignmentTargetProperty::AssignmentTargetPropertyProperty(
                     property,
-                ) => property.computed || element(&property.binding),
+                ) => property.name.is_computed() || element(&property.binding),
             }) || object
                 .rest
                 .as_ref()

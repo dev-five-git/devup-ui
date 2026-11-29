@@ -65,7 +65,7 @@ fn static_lookup_value(source: &Expression<'_>, rules: bool) -> bool {
             matches!(property, ObjectPropertyKind::ObjectProperty(property)
                 if !property.method && property.kind == PropertyKind::Init
                     && selection::property_key(&property.key).is_some()
-                    && (property.computed
+                    && (property.key.is_computed()
                         || selection::property_key(&property.key).as_deref() != Some("__proto__"))
                     && if rules { static_lookup_value(&property.value, true) } else { pure_lookup_literal(&property.value) })
         }),

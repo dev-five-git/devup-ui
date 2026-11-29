@@ -506,7 +506,7 @@ impl<'s, 'a> Finder<'s, 'a> {
                             self.parts(&spread.argument, false);
                         }
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.computed
+                            if property.key.is_computed()
                                 && let Some(key) = property.key.as_expression()
                             {
                                 self.values(key, None);
@@ -564,7 +564,7 @@ impl<'s, 'a> Finder<'s, 'a> {
                 for property in &object.properties {
                     match property {
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.computed
+                            if property.key.is_computed()
                                 && let Some(key) = property.key.as_expression()
                             {
                                 self.values(key, None);

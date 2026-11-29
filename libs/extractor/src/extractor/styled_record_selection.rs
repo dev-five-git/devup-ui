@@ -7,25 +7,28 @@ use oxc_ast::ast::{
     ComputedMemberExpression, Expression, ObjectPropertyKind, PropertyKey, PropertyKind, Str,
 };
 use oxc_span::SPAN;
-use oxc_syntax::number::NumberBase;
 
 /// Keys outside this exact literal subset retain native whole-member evaluation.
 fn literal_key(source: &Expression<'_>) -> Option<String> {
     match unwrap_syntax_only(source) {
         Expression::StringLiteral(value) => value.value.as_str().map(str::to_string),
         Expression::BooleanLiteral(value) => Some(value.value.to_string()),
-        Expression::NumericLiteral(value)
-            if value.value.fract() == 0.0 && (0.0..=f64::from(u32::MAX)).contains(&value.value) =>
-        {
-            Some(js_number_string(value.value))
-        }
+        Expression::NumericLiteral(value) => index_key(value.value),
         _ => None,
     }
+}
+
+/// A number key in the literal subset: a whole index an array could hold
+fn index_key(value: f64) -> Option<String> {
+    (value.fract() == 0.0 && (0.0..=f64::from(u32::MAX)).contains(&value))
+        .then(|| js_number_string(value))
 }
 
 pub(super) fn property_key(key: &PropertyKey<'_>) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(value) => Some(value.name.to_string()),
+        PropertyKey::StaticStringLiteral(value) => value.value.as_str().map(str::to_string),
+        PropertyKey::StaticNumericLiteral(value) => index_key(value.value),
         _ => key.as_expression().and_then(literal_key),
     }
 }
@@ -84,13 +87,7 @@ impl<'a> Preparation<'_, '_, 'a> {
                 let length = u32::try_from(array.elements.len()).ok()?;
                 entries.push((
                     "length".to_string(),
-                    Expression::new_numeric_literal(
-                        SPAN,
-                        f64::from(length),
-                        None,
-                        NumberBase::Decimal,
-                        builder,
-                    ),
+                    Expression::new_numeric_literal(SPAN, f64::from(length), None, builder),
                 ));
                 entries
             }
@@ -104,7 +101,6 @@ impl<'a> Preparation<'_, '_, 'a> {
             PropertyKind::Init,
             PropertyKey::new_static_identifier(SPAN, "__proto__", builder),
             Expression::new_null_literal(SPAN, builder),
-            false,
             false,
             false,
             builder,
@@ -121,30 +117,21 @@ impl<'a> Preparation<'_, '_, 'a> {
                 SPAN,
                 PropertyKind::Init,
                 PropertyKey::from(key),
-                Expression::new_numeric_literal(
-                    SPAN,
-                    f64::from(ordinal),
-                    None,
-                    NumberBase::Decimal,
-                    builder,
-                ),
+                Expression::new_numeric_literal(SPAN, f64::from(ordinal), None, builder),
                 false,
                 false,
-                true,
                 builder,
             ));
-            let key = Expression::new_string_literal(
-                SPAN,
-                Str::from_in(ordinal.to_string().as_str(), builder.allocator()),
-                None,
-                builder,
-            );
             values.push(ObjectPropertyKind::new_object_property(
                 SPAN,
                 PropertyKind::Init,
-                PropertyKey::from(key),
+                PropertyKey::new_static_string_literal(
+                    SPAN,
+                    Str::from_in(ordinal.to_string().as_str(), builder.allocator()),
+                    None,
+                    builder,
+                ),
                 value,
-                false,
                 false,
                 false,
                 builder,

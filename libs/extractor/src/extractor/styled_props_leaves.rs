@@ -56,7 +56,8 @@ impl<'a> Leaves<'_, '_, 'a> {
                     continue;
                 }
             };
-            if property.computed || property.method || property.kind != PropertyKind::Init {
+            if property.key.is_computed() || property.method || property.kind != PropertyKind::Init
+            {
                 return Err(PropsRulesError::Rules);
             }
             let key = get_str_by_property_key(&property.key).ok_or(PropsRulesError::Rules)?;

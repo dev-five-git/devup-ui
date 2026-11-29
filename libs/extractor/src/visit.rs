@@ -88,7 +88,6 @@ use oxc_ast_visit::walk_mut::{
     walk_expression_statement, walk_import_declaration, walk_jsx_attribute_value, walk_jsx_child,
     walk_jsx_element, walk_program, walk_variable_declarator, walk_variable_declarators,
 };
-use oxc_syntax::number::NumberBase;
 use oxc_syntax::operator::LogicalOperator;
 use oxc_syntax::symbol::SymbolId;
 
@@ -2332,7 +2331,7 @@ impl<'a> DevupVisitor<'a> {
         };
         let written_css = props.properties.iter().rposition(|property| {
             matches!(property, ObjectPropertyKind::ObjectProperty(property)
-                if !property.computed && property.key.static_name().is_some_and(|key| key == "css"))
+                if !property.key.is_computed() && property.key.static_name().is_some_and(|key| key == "css"))
         });
         let unknown_spread = written_css.and_then(|css| {
             props
@@ -2369,7 +2368,9 @@ impl<'a> DevupVisitor<'a> {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
                 return true;
             };
-            if property.computed || property.key.static_name().is_none_or(|key| key != "css") {
+            if property.key.is_computed()
+                || property.key.static_name().is_none_or(|key| key != "css")
+            {
                 return true;
             }
             written = Some((property.span.start, property.value.take_in(ast)));
@@ -2379,7 +2380,7 @@ impl<'a> DevupVisitor<'a> {
         let class_name = written_object_class_name(&self.ast, &props.properties);
         let renders = props.properties.iter().all(|property| match property {
             ObjectPropertyKind::ObjectProperty(property) => {
-                !property.computed
+                !property.key.is_computed()
                     && property
                         .key
                         .static_name()
@@ -2631,7 +2632,7 @@ impl<'a> ClassNamesCalls<'_, 'a> {
                     continue;
                 }
             };
-            let class = if property.computed
+            let class = if property.key.is_computed()
                 && let Some(key) = property.key.as_expression_mut()
             {
                 key.take_in(self.ast)
@@ -2877,7 +2878,7 @@ impl<'a> DevupVisitor<'a> {
         ObjectPropertyKind::new_object_property(
             SPAN,
             PropertyKind::Init,
-            PropertyKey::StringLiteral(StringLiteral::boxed(
+            PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                 SPAN,
                 Str::from_in(key, self.ast.allocator()),
                 None,
@@ -2889,7 +2890,6 @@ impl<'a> DevupVisitor<'a> {
                 None,
                 &self.ast,
             ),
-            false,
             false,
             false,
             &self.ast,
@@ -3296,14 +3296,13 @@ impl<'a> DevupVisitor<'a> {
                     props.push(ObjectPropertyKind::new_object_property(
                         SPAN,
                         PropertyKind::Init,
-                        PropertyKey::StringLiteral(StringLiteral::boxed(
+                        PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                             SPAN,
                             Str::from_in(var_name, self.ast.allocator()),
                             None,
                             &self.ast,
                         )),
                         arg_expr,
-                        false,
                         false,
                         false,
                         &self.ast,
@@ -3341,7 +3340,7 @@ impl<'a> DevupVisitor<'a> {
             Expression::new_unary_expression(
                 SPAN,
                 UnaryOperator::Void,
-                Expression::new_numeric_literal(SPAN, 0.0, None, NumberBase::Decimal, &self.ast),
+                Expression::new_numeric_literal(SPAN, 0.0, None, &self.ast),
                 &self.ast,
             )
         }
@@ -4283,14 +4282,13 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                 properties.push(ObjectPropertyKind::new_object_property(
                     SPAN,
                     PropertyKind::Init,
-                    PropertyKey::StringLiteral(StringLiteral::boxed(
+                    PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                         SPAN,
                         Str::from_in(&ns_name, self.ast.allocator()),
                         None,
                         &self.ast,
                     )),
                     value,
-                    false,
                     false,
                     false,
                     &self.ast,
@@ -4603,7 +4601,6 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                 class_name_expr,
                 false,
                 false,
-                false,
                 &self.ast,
             ));
 
@@ -4624,7 +4621,6 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                     PropertyKind::Init,
                     PropertyKey::StaticIdentifier(IdentifierName::boxed(SPAN, "style", &self.ast)),
                     style_obj,
-                    false,
                     false,
                     false,
                     &self.ast,
@@ -4924,14 +4920,13 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                             [ObjectPropertyKind::new_object_property(
                                 SPAN,
                                 PropertyKind::Init,
-                                PropertyKey::StringLiteral(StringLiteral::boxed(
+                                PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                                     SPAN,
                                     Str::from_in(selector.as_ref(), self.ast.allocator()),
                                     None,
                                     &self.ast,
                                 )),
                                 rules.clone_in_with_semantic_ids(self.ast.allocator()),
-                                false,
                                 false,
                                 false,
                                 &self.ast,
@@ -5146,11 +5141,6 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
         }
     }
 
-    fn visit_jsx_expression_container(&mut self, it: &mut JSXExpressionContainer<'a>) {
-        self.jsx.sequences |= crate::jsx_emission::is_sequence(it);
-        walk_mut::walk_jsx_expression_container(self, it);
-    }
-
     fn visit_jsx_child(&mut self, it: &mut JSXChild<'a>) {
         walk_jsx_child(self, it);
         if let JSXChild::Element(_) = it
@@ -5210,7 +5200,7 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                 })
                 .filter(|object| object.properties.iter().any(|property| matches!(property,
                     ObjectPropertyKind::ObjectProperty(property)
-                        if !property.computed && property.key.static_name().is_some_and(|key| key == "css"))));
+                        if !property.key.is_computed() && property.key.static_name().is_some_and(|key| key == "css"))));
             let css_only = css_only_props.is_some();
             let kept: FxHashSet<String> = css_only_props
                 .into_iter()
@@ -6255,7 +6245,6 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                         oxc_allocator::Vec::with_capacity_in(values.len() + 1, &self.ast);
                     expressions.extend(values.into_iter().map(|(_, value)| value));
                     expressions.push(element);
-                    self.jsx.sequences = true;
                     Expression::new_parenthesized_expression(
                         SPAN,
                         Expression::new_sequence_expression(SPAN, expressions, &self.ast),

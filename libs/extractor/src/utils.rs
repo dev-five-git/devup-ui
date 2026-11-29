@@ -241,13 +241,7 @@ pub(crate) fn unbound_value<'a>(builder: &AstBuilder<'a>, value: Expression<'a>)
         SPAN,
         oxc_allocator::Vec::from_array_in(
             [
-                Expression::new_numeric_literal(
-                    SPAN,
-                    0.0,
-                    None,
-                    oxc_syntax::number::NumberBase::Decimal,
-                    builder,
-                ),
+                Expression::new_numeric_literal(SPAN, 0.0, None, builder),
                 value,
             ],
             builder,
@@ -1507,7 +1501,7 @@ fn static_property<'b, 'a>(
     property: &'b ObjectPropertyKind<'a>,
 ) -> Option<(Cow<'b, str>, &'b oxc_allocator::Box<'a, ObjectProperty<'a>>)> {
     match property {
-        ObjectPropertyKind::ObjectProperty(property) if !property.computed => {
+        ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() => {
             Some((get_str_by_property_key(&property.key)?, property))
         }
         _ => None,
@@ -1522,11 +1516,11 @@ fn merge_style_properties<'a>(
 ) {
     for property in properties {
         let existing = match property {
-            ObjectPropertyKind::ObjectProperty(property) if !property.computed => {
+            ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() => {
                 get_str_by_property_key(&property.key).and_then(|key| {
                     merged.iter().position(|existing| {
                         matches!(existing, ObjectPropertyKind::ObjectProperty(existing)
-                            if !existing.computed
+                            if !existing.key.is_computed()
                                 && get_str_by_property_key(&existing.key).as_deref() == Some(key.as_ref()))
                     })
                 })
@@ -1573,10 +1567,24 @@ fn merge_style_properties<'a>(
 pub(super) fn get_str_by_property_key<'k>(key: &PropertyKey<'k>) -> Option<Cow<'k, str>> {
     if let PropertyKey::StaticIdentifier(ident) = key {
         Some(Cow::Borrowed(ident.name.as_str()))
+    } else if let Some(name) = static_literal_key(key) {
+        Some(name)
     } else if let Some(s) = key.as_expression() {
         get_key_by_literal_expression(s)
     } else {
         None
+    }
+}
+
+/// The text a non-computed literal key spells, `"a"` and `1` in `{ "a": 0, 1: 0 }`,
+/// read as [`get_key_by_literal_expression`] reads the same literal written computed.
+pub(super) fn static_literal_key<'k>(key: &PropertyKey<'k>) -> Option<Cow<'k, str>> {
+    match key {
+        PropertyKey::StaticStringLiteral(text) => text.value.as_str().map(Cow::Borrowed),
+        PropertyKey::StaticNumericLiteral(number) => {
+            Some(Cow::Owned(js_number_string(number.value)))
+        }
+        _ => None,
     }
 }
 
@@ -1596,8 +1604,8 @@ pub const fn gcd(mut a: u32, mut b: u32) -> u32 {
 mod tests {
     use oxc_allocator::{FromIn, Vec};
     use oxc_ast::ast::{
-        JSXAttribute, JSXAttributeName, JSXClosingElement, JSXElementName, JSXOpeningElement,
-        NumberBase, Str, TSTypeParameterInstantiation, TemplateElement,
+        JSXAttribute, JSXAttributeName, JSXClosingElement, JSXElementName, JSXOpeningElement, Str,
+        TSTypeParameterInstantiation, TemplateElement,
     };
 
     use super::*;
@@ -1992,8 +2000,7 @@ mod tests {
             jsx_expression_to_style_order(
                 &JSXAttributeValue::new_expression_container(
                     SPAN,
-                    Expression::new_numeric_literal(SPAN, 2.0, None, NumberBase::Decimal, &builder)
-                        .into(),
+                    Expression::new_numeric_literal(SPAN, 2.0, None, &builder).into(),
                     &builder,
                 ),
                 &allocator,
@@ -2014,7 +2021,7 @@ mod tests {
             Some("hello")
         );
 
-        let expr = Expression::new_numeric_literal(SPAN, 42.0, None, NumberBase::Decimal, &builder);
+        let expr = Expression::new_numeric_literal(SPAN, 42.0, None, &builder);
         assert_eq!(
             super::get_string_by_literal_expression(&expr).as_deref(),
             Some("42")

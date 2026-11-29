@@ -1479,7 +1479,7 @@ fn option_properties<'b, 'a>(
         .flatten()
         .filter_map(move |property| match property {
             ObjectPropertyKind::ObjectProperty(property)
-                if !property.computed
+                if !property.key.is_computed()
                     && names
                         .iter()
                         .any(|name| property.key.is_specific_static_name(name)) =>
@@ -1564,7 +1564,7 @@ fn sets_plain_props(attr: &Expression<'_>) -> bool {
     };
     object.properties.iter().all(|property| {
         matches!(property, ObjectPropertyKind::ObjectProperty(property)
-            if !property.computed
+            if !property.key.is_computed()
                 && property
                     .key
                     .static_name()
@@ -1767,7 +1767,6 @@ fn with_property<'a>(
         value,
         false,
         false,
-        false,
         ast_builder,
     ));
     Expression::new_object_expression(SPAN, properties, ast_builder)
@@ -1957,7 +1956,6 @@ fn create_styled_component<'a>(
                                 PropertyKey::new_static_identifier(SPAN, "style", ast_builder),
                                 BindingPattern::new_binding_identifier(SPAN, "style", ast_builder),
                                 true,
-                                false,
                                 ast_builder,
                             ),
                             BindingProperty::new(
@@ -1969,7 +1967,6 @@ fn create_styled_component<'a>(
                                     ast_builder,
                                 ),
                                 true,
-                                false,
                                 ast_builder,
                             ),
                             BindingProperty::new(
@@ -1996,7 +1993,6 @@ fn create_styled_component<'a>(
                                     ast_builder,
                                 ),
                                 false,
-                                false,
                                 ast_builder,
                             ),
                             BindingProperty::new(
@@ -2012,7 +2008,6 @@ fn create_styled_component<'a>(
                                     ast_builder,
                                 ),
                                 true,
-                                false,
                                 ast_builder,
                             ),
                         ],

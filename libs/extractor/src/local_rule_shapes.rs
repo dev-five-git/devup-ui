@@ -59,13 +59,7 @@ pub(crate) fn number_length_value<'a>(
             SPAN,
             value(),
             BinaryOperator::StrictInequality,
-            Expression::new_numeric_literal(
-                SPAN,
-                0.0,
-                None,
-                oxc_syntax::number::NumberBase::Decimal,
-                builder,
-            ),
+            Expression::new_numeric_literal(SPAN, 0.0, None, builder),
             builder,
         ),
         builder,
@@ -198,7 +192,7 @@ pub(super) fn prepare<'a>(
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     return None;
                 };
-                if property.computed
+                if property.key.is_computed()
                     || property.method
                     || property.kind != PropertyKind::Init
                     || property

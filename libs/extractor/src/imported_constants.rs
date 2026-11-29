@@ -17,7 +17,6 @@ use oxc_ast_visit::{Visit, VisitMut, walk, walk_mut};
 use oxc_parser::Parser;
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::{GetSpan, SPAN, SourceType};
-use oxc_syntax::number::NumberBase;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator};
 use oxc_syntax::symbol::SymbolId;
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -312,7 +311,7 @@ fn written_out(expression: &Expression<'_>) -> Option<Constant> {
                     return None;
                 }
                 let key = crate::utils::get_str_by_property_key(&property.key)?;
-                if key == "__proto__" && !property.computed {
+                if key == "__proto__" && !property.key.is_computed() {
                     return None;
                 }
                 Some((key.to_string(), written_out(&property.value)?))
@@ -934,7 +933,7 @@ fn inline_in<'a>(
                                     }
                                     let key = crate::utils::get_str_by_property_key(&property.key)?
                                         .into_owned();
-                                    if key == "__proto__" && !property.computed {
+                                    if key == "__proto__" && !property.key.is_computed() {
                                         return None;
                                     }
                                     let value = values.operand(&property.value)?;
@@ -2671,7 +2670,7 @@ impl<'p, 'a> ModuleScope<'p, 'a> {
         let mut entries: Vec<(String, Constant)> = Vec::with_capacity(object.properties.len());
         let mut complete = true;
         for property in &object.properties {
-            let own_proto = matches!(property, ObjectPropertyKind::ObjectProperty(property) if property.computed);
+            let own_proto = matches!(property, ObjectPropertyKind::ObjectProperty(property) if property.key.is_computed());
             let (key, value) = match property {
                 ObjectPropertyKind::ObjectProperty(property)
                     if property.kind == oxc_ast::ast::PropertyKind::Init =>
@@ -3415,6 +3414,22 @@ fn px_rules<'a>(
     }
 }
 
+/// A record entry's key, computed only for `__proto__`, which written as is
+/// would set the prototype rather than an own property
+fn record_key<'a>(builder: &AstBuilder<'a>, key: &str) -> oxc_ast::ast::PropertyKey<'a> {
+    let text = oxc_ast::ast::StringLiteral::boxed(
+        SPAN,
+        Str::from_in(key, builder.allocator()),
+        None,
+        builder,
+    );
+    if key == "__proto__" {
+        oxc_ast::ast::PropertyKey::StringLiteral(text)
+    } else {
+        oxc_ast::ast::PropertyKey::StaticStringLiteral(text)
+    }
+}
+
 /// `constant` written as a literal, objects and arrays too when `objects`
 fn constant_literal<'a>(
     builder: &AstBuilder<'a>,
@@ -3428,13 +3443,9 @@ fn constant_literal<'a>(
             None,
             builder,
         )),
-        Constant::Number(value) if value.is_finite() => Some(Expression::new_numeric_literal(
-            SPAN,
-            *value,
-            None,
-            NumberBase::Decimal,
-            builder,
-        )),
+        Constant::Number(value) if value.is_finite() => {
+            Some(Expression::new_numeric_literal(SPAN, *value, None, builder))
+        }
         Constant::Null => Some(Expression::new_null_literal(SPAN, builder)),
         Constant::Bool(value) => Some(Expression::new_boolean_literal(SPAN, *value, builder)),
         Constant::Record(entries) if objects => {
@@ -3443,16 +3454,10 @@ fn constant_literal<'a>(
                 properties.push(ObjectPropertyKind::new_object_property(
                     SPAN,
                     oxc_ast::ast::PropertyKind::Init,
-                    oxc_ast::ast::PropertyKey::StringLiteral(oxc_ast::ast::StringLiteral::boxed(
-                        SPAN,
-                        Str::from_in(key.as_str(), builder.allocator()),
-                        None,
-                        builder,
-                    )),
+                    record_key(builder, key),
                     constant_literal(builder, value, objects)?,
                     false,
                     false,
-                    key == "__proto__",
                     builder,
                 ));
             }

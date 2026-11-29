@@ -441,7 +441,7 @@ impl<'a> oxc_ast_visit::Visit<'a> for Selected<'_, 'a> {
     }
 
     fn visit_object_property(&mut self, it: &oxc_ast::ast::ObjectProperty<'a>) {
-        if it.computed
+        if it.key.is_computed()
             && let Some(key) = it.key.as_expression()
         {
             (self.found)(key);

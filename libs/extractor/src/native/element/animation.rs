@@ -210,7 +210,7 @@ impl<'a> Elements<'_> {
     /// The code of one keyframe: its offset and its styles
     fn keyframe(&mut self, property: &ObjectProperty<'a>) -> Option<String> {
         let key = property.key.span().source_text(self.code);
-        let key = if property.computed {
+        let key = if property.key.is_computed() {
             format!("[{key}]")
         } else {
             key.to_string()

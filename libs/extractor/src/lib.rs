@@ -1064,10 +1064,7 @@ fn extract_source(
         runtime_units::import(&allocator, &mut program, &option.package, helper);
     }
     header_pragmas.reanchor(&mut program);
-    let mut result = Codegen::new().with_options(codegen_options).build(&program);
-    if visitor.jsx.sequences {
-        jsx_emission::parenthesize(&mut result, source_type.with_jsx(true))?;
-    }
+    let result = Codegen::new().with_options(codegen_options).build(&program);
     // A stylesheet's output is generated, so its map stays on that code
     let map = result.map.map(|map| {
         if processed_code.is_some() || edits.iter().all(|edits| edits.is_empty()) {

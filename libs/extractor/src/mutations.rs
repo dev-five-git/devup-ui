@@ -354,7 +354,7 @@ impl Context<'_, '_> {
                     ObjectPropertyKind::ObjectProperty(property) => {
                         if property.key.is_specific_static_name(key) {
                             found = Some(&property.value);
-                        } else if property.computed {
+                        } else if property.key.is_computed() {
                             found = None;
                         }
                     }

@@ -34,7 +34,7 @@ pub(crate) fn is_unknown_spread(argument: &Expression<'_>) -> bool {
                     if property.kind != PropertyKind::Init
                         || property.method
                         || get_str_by_property_key(&property.key).is_none()
-                        || (!property.computed
+                        || (!property.key.is_computed()
                             && property
                                 .key
                                 .static_name()

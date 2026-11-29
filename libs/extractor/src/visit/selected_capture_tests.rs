@@ -111,13 +111,7 @@ fn literal_boundary_when_table_is_deep_uses_an_iterative_proof() {
             &builder,
         );
     }
-    let key = Expression::new_numeric_literal(
-        SPAN,
-        0.0,
-        None,
-        oxc_syntax::number::NumberBase::Decimal,
-        &builder,
-    );
+    let key = Expression::new_numeric_literal(SPAN, 0.0, None, &builder);
     let member = oxc_ast::ast::ComputedMemberExpression::new(SPAN, table, key, false, &builder);
     assert!(literal_own_selection(&member));
 }

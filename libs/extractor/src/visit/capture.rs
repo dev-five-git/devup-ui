@@ -249,7 +249,7 @@ impl<'a> DevupVisitor<'a> {
                             captured.push(self.snapshot_as(name, &mut spread.argument));
                         }
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.computed
+                            if property.key.is_computed()
                                 && self.css_capture.is_none()
                                 && let Some(key) = property.key.as_expression_mut()
                             {
@@ -425,7 +425,6 @@ impl<'a> DevupVisitor<'a> {
             PropertyKind::Init,
             PropertyKey::new_static_identifier(SPAN, "__proto__", &self.ast),
             Expression::new_null_literal(SPAN, &self.ast),
-            false,
             false,
             false,
             &self.ast,

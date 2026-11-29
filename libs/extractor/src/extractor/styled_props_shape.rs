@@ -12,7 +12,7 @@ pub(super) fn spread_data(value: &Expression<'_>, allow_object: bool) -> bool {
             allow_object
                 && object.properties.iter().all(|property| match property {
                     ObjectPropertyKind::ObjectProperty(property) => {
-                        !property.computed
+                        !property.key.is_computed()
                             && !property.method
                             && property.kind == PropertyKind::Init
                             && property
