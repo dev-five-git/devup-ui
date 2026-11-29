@@ -43,6 +43,7 @@ const routes = [
   ['/ko/docs/features', '/ko/docs/features'],
   ['/team', '/team'],
   ['/components/button', '/components/button'],
+  ['/ko/components/button', '/ko/components/button'],
   // Any page still untranslated covers the English fallback; none once every
   // page has a Korean translation.
   ...getUntranslatedRoutes()
