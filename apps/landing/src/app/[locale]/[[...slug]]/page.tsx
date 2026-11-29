@@ -26,15 +26,15 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: LocalizedPageProps) {
-  const { slug = [] } = await params
-  const page = await translatedPages[`/${slug.join('/')}`]?.load()
+  const { locale, slug = [] } = await params
+  const page = await translatedPages[['', locale, ...slug].join('/')]?.load()
   return page?.metadata ?? { robots: { index: false } }
 }
 
 export default async function LocalizedPage({ params }: LocalizedPageProps) {
-  const { slug = [] } = await params
+  const { locale, slug = [] } = await params
   const href = `/${slug.join('/')}`
-  const translation = translatedPages[href]
+  const translation = translatedPages[['', locale, ...slug].join('/')]
   if (!translation) {
     // HTML refresh supports the static host and browsers without JavaScript.
     return (

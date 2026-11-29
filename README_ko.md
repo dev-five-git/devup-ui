@@ -320,3 +320,8 @@ cargo install wasm-pack
 ```
 
 설치 후 `bun run test`를 실행하여 문제가 없는지 확인합니다.
+
+### 문서 번역
+
+`apps/landing`의 웹사이트는 페이지 단위로 번역합니다. 페이지를 번역하거나 새
+언어를 추가하려면 [해당 README](apps/landing/README.md)를 참고하세요.
