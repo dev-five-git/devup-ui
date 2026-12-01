@@ -142,7 +142,6 @@ export const styleOrderRange = createRule({
             (node.key.type === AST_NODE_TYPES.Literal &&
               node.key.value === 'styleOrder')) &&
           node.value.type !== AST_NODE_TYPES.AssignmentPattern &&
-          node.value.type !== AST_NODE_TYPES.TSEmptyBodyFunctionExpression &&
           object.type === AST_NODE_TYPES.ObjectExpression &&
           call?.type === AST_NODE_TYPES.CallExpression &&
           call.arguments.includes(object) &&

@@ -145,7 +145,7 @@ impl<'a> Visit<'a> for Reads<'_> {
         let id = self.site(property.key.span());
         let span = property.key.span();
         let written = &self.source[span.start as usize..span.end as usize];
-        if property.computed {
+        if property.key.is_computed() {
             self.changes.push((
                 Span::new(span.start, span.start),
                 format!("{}({id}, ", self.helper),

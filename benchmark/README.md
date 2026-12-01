@@ -5,6 +5,11 @@ measured for the same styling. The devup-ui-only stress apps
 (`next-devup-ui-collapse`, `next-devup-ui-large*`, and the extra
 `vinext-devup-ui` routes) are not part of this comparison.
 
+The `next-devup-ui-large*` apps are written by `large-app.mjs`.
+`next-devup-ui-large-styled-turbo` runs it with `--styled`, which adds one
+`styled(Link)` (`next/link`) to each of the 300 components, so the gate tracks
+how `styled(Component)` compiles without changing the other large apps.
+
 ## Page spec
 
 | Element                                   | Styling                                                                                                                                                        |

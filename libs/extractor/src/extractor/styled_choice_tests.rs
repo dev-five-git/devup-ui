@@ -204,13 +204,7 @@ fn numeric_nan_when_short_circuited_does_not_read_unknown_rules()
     let ast = AstBuilder::new(&allocator);
     let expression = Expression::new_logical_expression(
         SPAN,
-        Expression::new_numeric_literal(
-            SPAN,
-            f64::NAN,
-            None,
-            oxc_syntax::number::NumberBase::Decimal,
-            &ast,
-        ),
+        Expression::new_numeric_literal(SPAN, f64::NAN, None, &ast),
         LogicalOperator::And,
         Expression::new_identifier(SPAN, "unknown", &ast),
         &ast,

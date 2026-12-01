@@ -1,7 +1,7 @@
 use super::{Leaves, PropsRulesError};
 use crate::utils::{unwrap_syntax_only, unwrap_syntax_only_mut};
 use oxc_allocator::{CloneIn, GetAllocator};
-use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKind};
+use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind};
 use oxc_span::SPAN;
 use oxc_syntax::operator::UnaryOperator;
 
@@ -12,15 +12,14 @@ pub(super) fn spread_data(value: &Expression<'_>, allow_object: bool) -> bool {
             allow_object
                 && object.properties.iter().all(|property| match property {
                     ObjectPropertyKind::ObjectProperty(property) => {
-                        !property.computed
-                            && !property.method
-                            && property.kind == PropertyKind::Init
+                        !property.key.is_computed()
                             && property
                                 .key
                                 .static_name()
                                 .is_some_and(|key| key != "__proto__")
                             && spread_data(&property.value, true)
                     }
+                    ObjectPropertyKind::MethodProperty(_) => false,
                     ObjectPropertyKind::SpreadProperty(spread) => {
                         matches!(
                             unwrap_syntax_only(&spread.argument),
@@ -61,6 +60,7 @@ pub(crate) fn needs_projection(value: &Expression<'_>) -> bool {
                 oxc_ast::ast::ObjectPropertyKind::SpreadProperty(spread) => {
                     needs_projection(&spread.argument)
                 }
+                oxc_ast::ast::ObjectPropertyKind::MethodProperty(_) => false,
             })
         }
         _ => false,

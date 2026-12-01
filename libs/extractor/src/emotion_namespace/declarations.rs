@@ -100,7 +100,7 @@ impl Normalizer<'_, '_> {
                 self.error(property.span, "destructuring keys must be constant strings");
                 continue;
             };
-            if property.computed
+            if property.key.is_computed()
                 && let Some(expression) = property.key.as_expression()
             {
                 self.check_read(expression);

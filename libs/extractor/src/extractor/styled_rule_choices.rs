@@ -208,13 +208,7 @@ fn is_nullish<'a>(ast: &AstBuilder<'a>, value: &Expression<'a>) -> Expression<'a
     let undefined = Expression::new_unary_expression(
         SPAN,
         UnaryOperator::Void,
-        Expression::new_numeric_literal(
-            SPAN,
-            0.0,
-            None,
-            oxc_syntax::number::NumberBase::Decimal,
-            ast,
-        ),
+        Expression::new_numeric_literal(SPAN, 0.0, None, ast),
         ast,
     );
     Expression::new_logical_expression(

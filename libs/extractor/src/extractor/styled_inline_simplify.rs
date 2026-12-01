@@ -2,7 +2,7 @@
 //! scope where no name collides, constants where nothing reassigns, and no
 //! temporaries a single following declaration reads.
 
-use crate::utils::{rewrite_expression, unwrap_syntax_only};
+use crate::utils::{rewrite_expression_outside_methods, unwrap_syntax_only};
 use oxc_allocator::{CloneIn, GetAllocator, TakeIn, Vec};
 use oxc_ast::{
     ast::{
@@ -440,18 +440,16 @@ fn binding_of<'a>(
                                 ast,
                             ),
                             true,
-                            false,
                             ast,
                         )
                     }
                     AssignmentTargetProperty::AssignmentTargetPropertyProperty(property)
-                        if !property.computed =>
+                        if !property.name.is_computed() =>
                     {
                         BindingProperty::new(
                             SPAN,
                             property.name.clone_in(ast.allocator()),
                             binding_of(ast, property.binding.as_assignment_target()?, names)?,
-                            false,
                             false,
                             ast,
                         )
@@ -503,7 +501,8 @@ fn omit_ahead<'a>(ast: &AstBuilder<'a>, statements: &mut Vec<'a, Statement<'a>>)
     if let Some(Statement::ReturnStatement(returned)) = statements.last_mut()
         && let Some(argument) = returned.argument.as_mut()
     {
-        rewrite_expression(argument, &mut |value| {
+        // Functions, methods among them, run when called, not here
+        rewrite_expression_outside_methods(argument, &mut |value| {
             if matches!(
                 value,
                 Expression::ArrowFunctionExpression(_)
@@ -585,7 +584,6 @@ fn omission<'a>(
             key.clone_in(ast.allocator()),
             BindingPattern::new_binding_identifier(SPAN, id, ast),
             false,
-            false,
             ast,
         ));
     }
@@ -626,7 +624,7 @@ fn property_name<'s, 'a>(
 ) -> Option<(&'s PropertyKey<'a>, Ident<'a>)> {
     match property {
         AssignmentTargetProperty::AssignmentTargetPropertyProperty(property)
-            if !property.computed =>
+            if !property.name.is_computed() =>
         {
             match &property.binding {
                 AssignmentTargetMaybeDefault::AssignmentTargetIdentifier(id) => {

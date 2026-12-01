@@ -167,6 +167,20 @@ impl LibraryNumbers {
                                 self.pixelify_value(&key, &property.value);
                             }
                         }
+                        // A function is a value no unit is added to
+                        ObjectPropertyKind::MethodProperty(method) => {
+                            if let Some(key) = get_str_by_property_key(&method.key)
+                                && key != "styleOrder"
+                                && !keeps_bare_number(&key)
+                            {
+                                let span = method.value.span;
+                                self.marks.push((
+                                    span.start as usize,
+                                    span.end as usize,
+                                    self.library,
+                                ));
+                            }
+                        }
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             self.marks.push(self.mark(&spread.argument));
                         }
@@ -418,7 +432,7 @@ impl<'a> Visit<'a> for LibraryNumbers {
         {
             for property in &props.properties {
                 if let ObjectPropertyKind::ObjectProperty(property) = property
-                    && !property.computed
+                    && !property.key.is_computed()
                     && property.key.static_name().is_some_and(|key| key == "css")
                 {
                     self.pixelify_css(&property.value);

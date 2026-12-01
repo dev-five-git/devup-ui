@@ -10,7 +10,7 @@ use std::cell::RefCell;
 
 use oxc_allocator::{Allocator, FromIn, GetAllocator};
 use oxc_ast::{
-    ast::{Argument, Expression, IdentifierReference, NumberBase, Program, Statement, Str},
+    ast::{Argument, Expression, IdentifierReference, Program, Statement, Str},
     builder::AstBuilder,
 };
 use oxc_ast_visit::Visit;
@@ -142,11 +142,7 @@ pub(crate) fn wrap<'a>(
     let mut arguments = oxc_allocator::Vec::from_array_in([Argument::from(value)], builder);
     if unit == Unit::Time {
         arguments.push(Argument::from(Expression::new_numeric_literal(
-            SPAN,
-            1.0,
-            None,
-            NumberBase::Decimal,
-            builder,
+            SPAN, 1.0, None, builder,
         )));
         arguments.push(Argument::from(Expression::new_string_literal(
             SPAN, "ms", None, builder,

@@ -464,7 +464,7 @@ impl<'a> Render<'_, 'a> {
             BindingPattern::ObjectPattern(object) => {
                 let mut properties = Vec::new_in(self.ast);
                 for property in &object.properties {
-                    if property.computed {
+                    if property.key.is_computed() {
                         return None;
                     }
                     let value = self.pattern(&property.value, names)?;
@@ -473,7 +473,6 @@ impl<'a> Render<'_, 'a> {
                             SPAN,
                             property.key.clone_in(self.ast.allocator()),
                             AssignmentTargetMaybeDefault::from(value),
-                            false,
                             self.ast,
                         ),
                     );
@@ -584,13 +583,7 @@ impl<'a> Render<'_, 'a> {
                         Expression::new_unary_expression(
                             SPAN,
                             oxc_syntax::operator::UnaryOperator::Void,
-                            Expression::new_numeric_literal(
-                                SPAN,
-                                0.0,
-                                None,
-                                oxc_syntax::number::NumberBase::Decimal,
-                                self.ast,
-                            ),
+                            Expression::new_numeric_literal(SPAN, 0.0, None, self.ast),
                             self.ast,
                         )
                     });

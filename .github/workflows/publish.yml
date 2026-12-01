@@ -512,7 +512,7 @@ jobs:
           echo 'merge_derives = true' >> .rustfmt.toml
           echo 'use_small_heuristics = "Default"' >> .rustfmt.toml
           cargo fmt
-      # cargo-tarpaulin 0.37.6 misreads the coverage rustc 1.100 records: it
+      # cargo-tarpaulin 0.37.6 misreads the coverage rustc 1.100 (1.100.1 too) records: it
       # reports the first line of match arms, impls and macros whose bodies
       # run as uncovered. The coverage run stays on 1.99.1 until it reads the
       # new release; every other job builds, lints and tests on latest stable.

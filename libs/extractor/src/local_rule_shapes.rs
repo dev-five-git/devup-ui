@@ -1,6 +1,6 @@
 use oxc_allocator::{CloneIn, GetAllocator};
 use oxc_ast::{
-    ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKind},
+    ast::{ArrayExpressionElement, Expression, ObjectPropertyKind},
     builder::AstBuilder,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -59,13 +59,7 @@ pub(crate) fn number_length_value<'a>(
             SPAN,
             value(),
             BinaryOperator::StrictInequality,
-            Expression::new_numeric_literal(
-                SPAN,
-                0.0,
-                None,
-                oxc_syntax::number::NumberBase::Decimal,
-                builder,
-            ),
+            Expression::new_numeric_literal(SPAN, 0.0, None, builder),
             builder,
         ),
         builder,
@@ -198,9 +192,7 @@ pub(super) fn prepare<'a>(
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     return None;
                 };
-                if property.computed
-                    || property.method
-                    || property.kind != PropertyKind::Init
+                if property.key.is_computed()
                     || property
                         .key
                         .static_name()
