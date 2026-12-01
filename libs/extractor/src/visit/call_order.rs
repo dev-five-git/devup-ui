@@ -10,7 +10,8 @@ use super::order::{
 use crate::utils::{get_str_by_property_key, unwrap_syntax_only_mut};
 use css::disassemble_property;
 use oxc_allocator::TakeIn;
-use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, PropertyKind};
+use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, PropertyKey};
+use oxc_span::GetSpan;
 use rustc_hash::FxHashSet;
 
 impl<'a> DevupVisitor<'a> {
@@ -36,8 +37,11 @@ impl<'a> DevupVisitor<'a> {
                         suspends: suspends(&spread.argument),
                     }
                 }
-                ObjectPropertyKind::ObjectProperty(property) => {
-                    let key = get_str_by_property_key(&property.key);
+                // A property, or a method, whose function is constant
+                property => {
+                    let value = property.as_property().map(|property| &property.value);
+                    let written_key = property.key();
+                    let key = written_key.and_then(get_str_by_property_key);
                     let (role, style) = key
                         .as_ref()
                         .map_or((Role::Stays, false), |key| classify(key.as_ref(), kept));
@@ -54,11 +58,14 @@ impl<'a> DevupVisitor<'a> {
                     written.extend(keys);
                     Item {
                         role,
-                        reach: reach(&self.bindings, &property.value),
+                        reach: value.map_or(Reach::Constant, |value| reach(&self.bindings, value)),
                         lost,
-                        snapshot: property.key.is_computed() && key.is_none(),
-                        suspends: suspends(&property.value)
-                            || property.key.as_expression().is_some_and(suspends),
+                        snapshot: written_key.is_some_and(PropertyKey::is_computed)
+                            && key.is_none(),
+                        suspends: value.is_some_and(suspends)
+                            || written_key
+                                .and_then(PropertyKey::as_expression)
+                                .is_some_and(suspends),
                     }
                 }
             };
@@ -177,11 +184,13 @@ impl<'a> DevupVisitor<'a> {
                         order.values.push((name, None));
                     }
                 }
-                ObjectPropertyKind::ObjectProperty(written)
-                    if written.key.is_computed() && written.key.static_name().is_none() =>
+                written
+                    if written
+                        .key()
+                        .is_some_and(|key| key.is_computed() && key.static_name().is_none()) =>
                 {
-                    let span = written.span;
-                    let original = property.take_in(&self.ast);
+                    let span = written.span();
+                    let original = written.take_in(&self.ast);
                     let mut value = Expression::new_object_expression(
                         span,
                         oxc_allocator::Vec::from_array_in([original], &self.ast),
@@ -189,9 +198,13 @@ impl<'a> DevupVisitor<'a> {
                     );
                     let name = self.names.fresh("__devupSpread");
                     captured.push(self.snapshot_as(name, &mut value));
-                    *property = ObjectPropertyKind::new_spread_property(span, value, &self.ast);
+                    *written = ObjectPropertyKind::new_spread_property(span, value, &self.ast);
                 }
-                ObjectPropertyKind::ObjectProperty(property) => {
+                // A method is constant, so it is not captured
+                property => {
+                    let ObjectPropertyKind::ObjectProperty(property) = property else {
+                        continue;
+                    };
                     let merged =
                         get_str_by_property_key(&property.key).is_some_and(|key| is_merged(&key));
                     if property
@@ -264,11 +277,8 @@ pub(super) fn unsafe_to_extract(value: &Expression<'_>) -> bool {
     match crate::utils::unwrap_syntax_only(value) {
         Expression::ObjectExpression(object) => {
             object.properties.iter().any(|property| match property {
-                ObjectPropertyKind::ObjectProperty(property) => {
-                    property.kind != PropertyKind::Init
-                        || property.key.is_computed()
-                        || property.method
-                }
+                ObjectPropertyKind::ObjectProperty(property) => property.key.is_computed(),
+                ObjectPropertyKind::MethodProperty(_) => true,
                 ObjectPropertyKind::SpreadProperty(_) => false,
             })
         }

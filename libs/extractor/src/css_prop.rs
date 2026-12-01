@@ -744,6 +744,9 @@ impl<'a> ThemeReads<'_, 'a> {
                             }
                             self.visit(&mut property.value, true);
                         }
+                        ObjectPropertyKind::MethodProperty(method) => {
+                            walk_mut::walk_object_method_property(self, method);
+                        }
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             self.visit(&mut spread.argument, false);
                         }

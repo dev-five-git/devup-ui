@@ -10,6 +10,7 @@ use oxc_ast::{
 
 pub(super) fn contains(object: &ObjectExpression<'_>) -> bool {
     object.properties.iter().any(|property| {
+        // The styled call's methods became properties where it was visited
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             return false;
         };
@@ -27,10 +28,11 @@ pub(super) fn rewrite<'a>(
     object: &mut ObjectExpression<'a>,
 ) -> Result<(), (u32, String)> {
     for property in &mut object.properties {
-        let ObjectPropertyKind::ObjectProperty(property) = property else {
+        // A method becomes the property of the function it holds
+        let Ok((_, value, _)) = crate::utils::property_entry_mut(builder, property) else {
             continue;
         };
-        match unwrap_syntax_only_mut(&mut property.value) {
+        match unwrap_syntax_only_mut(value) {
             Expression::ObjectExpression(inner) => rewrite(builder, inner)?,
             function @ (Expression::ArrowFunctionExpression(_)
             | Expression::FunctionExpression(_))

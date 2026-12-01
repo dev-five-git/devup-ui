@@ -289,6 +289,7 @@ fn own_entries<'s, 'a>(
                 keys.push(own_key(property)?);
                 values.push(Some(&written.value));
             }
+            ObjectPropertyKind::MethodProperty(_) => return None,
             ObjectPropertyKind::SpreadProperty(spread) => {
                 match unwrap_syntax_only(&spread.argument) {
                     Expression::ObjectExpression(inner) => own_entries(inner, keys, values)?,
