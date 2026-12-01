@@ -24,13 +24,13 @@ mod tests;
 
 /// How often each name is referenced and assigned
 #[derive(Default)]
-struct Uses {
-    reads: FxHashMap<String, usize>,
-    writes: FxHashMap<String, usize>,
+struct Uses<'a> {
+    reads: FxHashMap<&'a str, usize>,
+    writes: FxHashMap<&'a str, usize>,
 }
 
-impl Uses {
-    fn of(statements: &[Statement<'_>]) -> Self {
+impl<'a> Uses<'a> {
+    fn of(statements: &[Statement<'a>]) -> Self {
         let mut uses = Self::default();
         for statement in statements {
             uses.visit_statement(statement);
@@ -47,14 +47,14 @@ impl Uses {
     }
 }
 
-impl<'a> Visit<'a> for Uses {
+impl<'a> Visit<'a> for Uses<'a> {
     fn visit_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
-        *self.reads.entry(it.name.to_string()).or_default() += 1;
+        *self.reads.entry(it.name.as_str()).or_default() += 1;
     }
 
     fn visit_simple_assignment_target(&mut self, it: &SimpleAssignmentTarget<'a>) {
         if let SimpleAssignmentTarget::AssignmentTargetIdentifier(id) = it {
-            *self.writes.entry(id.name.to_string()).or_default() += 1;
+            *self.writes.entry(id.name.as_str()).or_default() += 1;
         }
         walk::walk_simple_assignment_target(self, it);
     }
@@ -63,7 +63,7 @@ impl<'a> Visit<'a> for Uses {
         &mut self,
         it: &AssignmentTargetPropertyIdentifier<'a>,
     ) {
-        *self.writes.entry(it.binding.name.to_string()).or_default() += 1;
+        *self.writes.entry(it.binding.name.as_str()).or_default() += 1;
         walk::walk_assignment_target_property_identifier(self, it);
     }
 }
@@ -345,10 +345,6 @@ fn flatten<'a>(statements: &mut Vec<'a, Statement<'a>>, parameters: &[&str]) {
 fn assign_once<'a>(ast: &AstBuilder<'a>, statements: &mut Vec<'a, Statement<'a>>) {
     let mut index = 0;
     while index < statements.len() {
-        let uses = Uses::of(statements);
-        let before = Uses::of(&statements[..index]);
-        let here = Uses::of(&statements[index..=index]);
-        let slots: FxHashSet<&str> = statements[..index].iter().filter_map(bare_let).collect();
         let mut names = std::vec::Vec::new();
         let pattern = match &statements[index] {
             Statement::ExpressionStatement(statement) => {
@@ -363,7 +359,12 @@ fn assign_once<'a>(ast: &AstBuilder<'a>, statements: &mut Vec<'a, Statement<'a>>
             }
             _ => None,
         };
+        // Only a statement assigning a pattern needs the uses counted
         let Some(pattern) = pattern.filter(|_| {
+            let uses = Uses::of(statements);
+            let before = Uses::of(&statements[..index]);
+            let here = Uses::of(&statements[index..=index]);
+            let slots: FxHashSet<&str> = statements[..index].iter().filter_map(bare_let).collect();
             names.iter().all(|name| {
                 slots.contains(name.as_str())
                     && uses.writes(name) == 1
@@ -542,7 +543,7 @@ fn omission<'a>(
     value: &Expression<'a>,
     rests: &FxHashSet<String>,
     slots: &FxHashSet<String>,
-    uses: &Uses,
+    uses: &Uses<'_>,
 ) -> Option<BindingPattern<'a>> {
     let Expression::SequenceExpression(sequence) = value else {
         return None;
@@ -641,18 +642,18 @@ fn property_name<'s, 'a>(
 fn single_use(statements: &mut Vec<'_, Statement<'_>>) {
     let mut index = 0;
     while index + 1 < statements.len() {
-        let uses = Uses::of(statements);
         let removable = matches!(&statements[index], Statement::VariableDeclaration(declaration)
             if matches!(declaration.declarations.as_slice(), [declarator]
                 if declarator.init.is_some()
                     && matches!(&declarator.id, BindingPattern::BindingIdentifier(id)
-                        if uses.reads(id.name.as_str()) == 1
-                            && matches!(&statements[index + 1], Statement::VariableDeclaration(next)
+                        if matches!(&statements[index + 1], Statement::VariableDeclaration(next)
                                 if matches!(next.declarations.as_slice(), [next]
                                     if matches!(&next.init, Some(Expression::Identifier(read)) if read.name == id.name)
                                         && (!matches!(next.id, BindingPattern::BindingIdentifier(_))
                                             || !matches!(declarator.init.as_ref().map(unwrap_syntax_only),
-                                                Some(Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) | Expression::ClassExpression(_)))))))));
+                                                Some(Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) | Expression::ClassExpression(_))))))
+                            // Counted last: only a declaration the next one reads needs it
+                            && Uses::of(statements).reads(id.name.as_str()) == 1)));
         if !removable {
             index += 1;
             continue;
