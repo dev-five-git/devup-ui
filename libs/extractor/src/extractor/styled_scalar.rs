@@ -9,13 +9,7 @@ pub(in crate::extractor) enum Origin<'k> {
 }
 
 pub(in crate::extractor) fn zero<'a>(builder: &AstBuilder<'a>) -> Expression<'a> {
-    Expression::new_numeric_literal(
-        SPAN,
-        0.0,
-        None,
-        oxc_syntax::number::NumberBase::Decimal,
-        builder,
-    )
+    Expression::new_numeric_literal(SPAN, 0.0, None, builder)
 }
 
 /// The producer supplies a stable capture and its styled numeric origin, never an authored read.
@@ -84,13 +78,7 @@ pub(in crate::extractor) fn captured<'a>(
                 SPAN,
                 read(),
                 BinaryOperator::Multiplication,
-                Expression::new_numeric_literal(
-                    SPAN,
-                    4.0,
-                    None,
-                    oxc_syntax::number::NumberBase::Decimal,
-                    builder,
-                ),
+                Expression::new_numeric_literal(SPAN, 4.0, None, builder),
                 builder,
             ),
             BinaryOperator::Addition,

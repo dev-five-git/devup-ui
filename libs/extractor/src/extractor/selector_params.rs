@@ -107,13 +107,21 @@ pub(super) fn resolve<'a>(
             ObjectPropertyKind::ObjectProperty(property)
                 if property.key.name().is_some_and(|name| name == "params") =>
             {
-                Some(&property.value)
+                Some(Ok(&property.value))
+            }
+            // A method is no argument list
+            ObjectPropertyKind::MethodProperty(method)
+                if method.key.name().is_some_and(|name| name == "params") =>
+            {
+                Some(Err(method))
             }
             _ => None,
         })
     else {
         return Ok(Some(selector.clone()));
     };
+    let value =
+        value.map_err(|method| reject(&crate::utils::method_expression(inputs.ast, method)))?;
     let params = parse_expression(value, inputs.absent(value), || requires_argument(selector))
         .map_err(reject)?;
     Ok(Some(params.map_or_else(

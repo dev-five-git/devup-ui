@@ -9,7 +9,7 @@ use crate::utils::{
 use crate::{ExtractStyleProp, ExtractStyleValue};
 use css::{disassemble_property, is_special_property::is_special_property};
 use oxc_allocator::{CloneIn, GetAllocator, TakeIn};
-use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, PropertyKind};
+use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind};
 use oxc_ast::builder::AstBuilder;
 use oxc_span::{GetSpan, SPAN};
 use oxc_syntax::operator::{LogicalOperator, UnaryOperator};
@@ -30,11 +30,10 @@ pub(crate) fn is_unknown_spread(argument: &Expression<'_>) -> bool {
         for property in &object.properties {
             match property {
                 ObjectPropertyKind::SpreadProperty(spread) => pending.push(&spread.argument),
+                ObjectPropertyKind::MethodProperty(_) => return true,
                 ObjectPropertyKind::ObjectProperty(property) => {
-                    if property.kind != PropertyKind::Init
-                        || property.method
-                        || get_str_by_property_key(&property.key).is_none()
-                        || (!property.computed
+                    if get_str_by_property_key(&property.key).is_none()
+                        || (!property.key.is_computed()
                             && property
                                 .key
                                 .static_name()
@@ -125,9 +124,7 @@ fn names_styles<'a>(inputs: StyleInputs<'_, 'a>, object: &ObjectExpression<'a>) 
     let mut known = object.clone_in_with_semantic_ids(inputs.ast.allocator());
     known.properties.retain(|property| {
         matches!(property, ObjectPropertyKind::ObjectProperty(property)
-            if property.kind == PropertyKind::Init
-                && !property.method
-                && get_str_by_property_key(&property.key).is_some())
+            if get_str_by_property_key(&property.key).is_some())
     });
     !extract_props(
         inputs,
@@ -218,11 +215,9 @@ pub(super) fn is_unknown_native_css_spread(argument: &Expression<'_>) -> bool {
         return true;
     };
     object.properties.iter().any(|property| match property {
-        ObjectPropertyKind::SpreadProperty(_) => true,
+        ObjectPropertyKind::SpreadProperty(_) | ObjectPropertyKind::MethodProperty(_) => true,
         ObjectPropertyKind::ObjectProperty(property) => {
             get_str_by_property_key(&property.key).is_none()
-                || property.kind != PropertyKind::Init
-                || property.method
         }
     })
 }
@@ -344,9 +339,9 @@ pub(super) fn extract_props<'a>(
                 continue;
             }
             ObjectPropertyKind::SpreadProperty(_) => continue,
-            ObjectPropertyKind::ObjectProperty(property) => property,
+            property => property,
         };
-        let Some(key) = get_str_by_property_key(&property.key) else {
+        let Some(key) = property.key().and_then(get_str_by_property_key) else {
             continue;
         };
         if is_special_property(&key) {
@@ -361,8 +356,14 @@ pub(super) fn extract_props<'a>(
         let partial = allowed.len() < names.len();
         // A prop keeps the meaning its attribute has, where a style object
         // key holding an object would nest a selector
-        let attribute = is_object_selector_key(&key, &property.value)
-            .then(|| (disassemble_property(&key), property.value.take_in(ast)));
+        let attribute = match property {
+            ObjectPropertyKind::ObjectProperty(property)
+                if is_object_selector_key(&key, &property.value) =>
+            {
+                Some((disassemble_property(&key), property.value.take_in(ast)))
+            }
+            _ => None,
+        };
         written.extend(names.into_iter().map(Cow::Owned));
         let property = object.properties.remove(index);
         if allowed.is_empty() {

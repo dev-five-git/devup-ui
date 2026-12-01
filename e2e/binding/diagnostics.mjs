@@ -221,6 +221,7 @@ export function runDiagnostics(w) {
       'code',
       'map',
       'css',
+      'hasCss',
       'cssFile',
       'updatedBaseStyle',
       'dependencies',

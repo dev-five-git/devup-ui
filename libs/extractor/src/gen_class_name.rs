@@ -5,8 +5,8 @@ use crate::prop_modify_utils::convert_class_name;
 use crate::utils::is_same_expression;
 use oxc_allocator::{CloneIn, FromIn, GetAllocator};
 use oxc_ast::ast::{
-    ComputedMemberExpression, Expression, ObjectPropertyKind, PropertyKey, PropertyKind, Str,
-    StringLiteral, TemplateElement,
+    ComputedMemberExpression, Expression, ObjectPropertyKind, PropertyKey, Str, StringLiteral,
+    TemplateElement,
 };
 use oxc_ast::builder::AstBuilder;
 use oxc_span::SPAN;
@@ -45,16 +45,13 @@ fn gen_class_name<'a>(
                 .map(|class_name| {
                     ObjectPropertyKind::new_object_property(
                         SPAN,
-                        PropertyKind::Init,
-                        PropertyKey::StringLiteral(StringLiteral::boxed(
+                        PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                             SPAN,
                             Str::from_in(key, ast_builder.allocator()),
                             None,
                             ast_builder,
                         )),
                         class_name,
-                        false,
-                        false,
                         false,
                         ast_builder,
                     )
@@ -141,16 +138,13 @@ fn gen_class_name<'a>(
                                 |expr| {
                                     ObjectPropertyKind::new_object_property(
                                         SPAN,
-                                        PropertyKind::Init,
-                                        PropertyKey::StringLiteral(StringLiteral::boxed(
+                                        PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                                             SPAN,
                                             Str::from_in(key, ast_builder.allocator()),
                                             None,
                                             ast_builder,
                                         )),
                                         expr,
-                                        false,
-                                        false,
                                         false,
                                         ast_builder,
                                     )

@@ -2,7 +2,7 @@ use super::{Origin, Preparation};
 use crate::extractor::extract_style_from_styled::scalar;
 use crate::utils::{get_string_by_literal_expression, unwrap_syntax_only};
 use oxc_allocator::{CloneIn, GetAllocator};
-use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKind};
+use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind};
 use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
@@ -63,9 +63,8 @@ fn static_lookup_value(source: &Expression<'_>, rules: bool) -> bool {
     match source {
         Expression::ObjectExpression(object) => object.properties.iter().all(|property| {
             matches!(property, ObjectPropertyKind::ObjectProperty(property)
-                if !property.method && property.kind == PropertyKind::Init
-                    && selection::property_key(&property.key).is_some()
-                    && (property.computed
+                if selection::property_key(&property.key).is_some()
+                    && (property.key.is_computed()
                         || selection::property_key(&property.key).as_deref() != Some("__proto__"))
                     && if rules { static_lookup_value(&property.value, true) } else { pure_lookup_literal(&property.value) })
         }),

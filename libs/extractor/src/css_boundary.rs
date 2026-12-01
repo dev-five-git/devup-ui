@@ -234,9 +234,7 @@ impl<'a> DevupVisitor<'a> {
                         let ObjectPropertyKind::ObjectProperty(property) = property else {
                             return false;
                         };
-                        !property.computed
-                            && !property.method
-                            && property.kind == oxc_ast::ast::PropertyKind::Init
+                        !property.key.is_computed()
                             && matches!(
                                 crate::runtime_units::converted(&property.value),
                                 Expression::Identifier(_)
@@ -474,11 +472,9 @@ impl<'a> DevupVisitor<'a> {
                 let names = props
                     .properties
                     .iter()
-                    .filter_map(ObjectPropertyKind::as_property)
-                    .filter_map(|property| {
-                        property
-                            .key
-                            .static_name()
+                    .filter_map(ObjectPropertyKind::key)
+                    .filter_map(|key| {
+                        key.static_name()
                             .and_then(oxc_ast::StaticPropertyName::into_cow_str)
                     });
                 let denied = forwarding::denied(definition, names, forwarding::Site::Renderer);

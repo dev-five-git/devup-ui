@@ -13,6 +13,9 @@ export default defineConfig({
   timeout: 90_000,
   use: {
     baseURL: 'http://localhost:3098',
+    // The English pages redirect a browser that prefers a translated language,
+    // so pin the language instead of inheriting the machine's.
+    locale: 'en-US',
     viewport: { width: 1440, height: 900 },
     trace: 'retain-on-failure',
   },
