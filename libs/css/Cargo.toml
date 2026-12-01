@@ -18,7 +18,7 @@ regex-lite = "0.1.9"
 bimap = { version = "0.6.3" }
 
 [dev-dependencies]
-rstest = "0.29.0"
+rstest = "0.29.1"
 serial_test = "4.0.1"
 criterion = { version = "0.8.2", features = ["html_reports"] }
 

@@ -94,6 +94,22 @@ impl Declarations {
                             }
                             self.path.pop();
                         }
+                        // A method or accessor holds no declarations; only its
+                        // name can be a dead property
+                        ObjectPropertyKind::MethodProperty(method) => {
+                            if matches!(kind, ObjectKind::Styles)
+                                && let Some(name) = get_string_by_property_key(&method.key)
+                                && let Some(requirement) = authored_requirement(&name)
+                            {
+                                self.path.push(name);
+                                self.errors.push((
+                                    method.key.span().start,
+                                    self.path.join(" -> "),
+                                    requirement,
+                                ));
+                                self.path.pop();
+                            }
+                        }
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             self.collect(&spread.argument, kind);
                         }

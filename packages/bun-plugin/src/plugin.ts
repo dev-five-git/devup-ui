@@ -307,7 +307,8 @@ function loadSourceFile(
     // when this module changed it, so a module that adds no style writes
     // nothing. The writes of the modules loaded together are coalesced into
     // one asynchronous write of the latest sheet (see ./sheet-writer).
-    if (!bundling && code.css !== undefined) writeSheet()
+    // `hasCss` tells without serializing the CSS, which reading `css` would.
+    if (!bundling && code.hasCss) writeSheet()
     contents = code.code
     stylesheet = `${cssImportDir}/devup-ui.css`
     dependencies = code.dependencies

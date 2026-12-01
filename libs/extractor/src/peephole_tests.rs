@@ -1016,6 +1016,10 @@ fn falsy_and_text(#[case] source: &str, #[case] expected: &str) {
     "let c = 1; const f = () => { const __devupA = c; g(() => __devupA); };",
     "let c = 1;\nconst f = () => {\n\tconst __devupA = c;\n\tg(() => __devupA);\n};\n"
 )]
+#[case::in_method_kept(
+    "let c = 1; const f = () => { const __devupA = c; g({ m() { return __devupA; } }); };",
+    "let c = 1;\nconst f = () => {\n\tconst __devupA = c;\n\tg({ m() {\n\t\treturn __devupA;\n\t} });\n};\n"
+)]
 #[case::in_block_kept(
     "let c = 1; const f = () => { const __devupA = c; { g(); h(__devupA); } };",
     "let c = 1;\nconst f = () => {\n\tconst __devupA = c;\n\t{\n\t\tg();\n\t\th(__devupA);\n\t}\n};\n"
