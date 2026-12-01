@@ -11,7 +11,7 @@ mod identity;
 mod residual;
 use identity::runtime_base;
 pub use identity::{
-    WITH_COMPONENT_MARKING, base_as, read_identity, with_runtime_component, with_statics,
+    BASE, WITH_COMPONENT_MARKING, base_as, read_identity, with_runtime_component, with_statics,
 };
 #[path = "styled_stages.rs"]
 mod stages;

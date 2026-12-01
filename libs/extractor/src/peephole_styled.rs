@@ -4,25 +4,32 @@
 //! to, written as one call of the component the package exports for it:
 //! `__devupStyledComponent("tag", "classes")`. Both render the same element
 //! with the same props; the classes are still written by the build.
+//!
+//! A wrapper extending a component, `as: DevupAs = Base.__devupBase || Base`,
+//! passes a function giving it instead: `__devupStyledComponent(() => Base,
+//! "classes")`. The component calls it only when a render has no `as`, as the
+//! wrapper read `Base` only then, so `Base` may still be declared later or
+//! come from a module importing this one.
 
-use oxc_allocator::{FromIn, GetAllocator, Vec};
+use oxc_allocator::{CloneIn, FromIn, GetAllocator, Vec};
 use oxc_ast::{
     ast::{
         Argument, ArrayExpressionElement, BinaryOperator, BindingPattern, BindingProperty,
-        CallExpression, Expression, FormalParameter, JSXAttributeItem, JSXAttributeName,
+        CallExpression, Expression, FormalParameter, FormalParameterKind, FormalParameterRest,
+        FormalParameters, IdentifierReference, JSXAttributeItem, JSXAttributeName,
         JSXAttributeValue, JSXElement, JSXElementName, LogicalOperator, ObjectPattern, Program,
-        PropertyKey, Statement, Str,
+        PropertyKey, Statement, Str, TSTypeAnnotation, TSTypeParameterDeclaration,
     },
     builder::AstBuilder,
 };
-use oxc_ast_visit::{VisitMut, walk_mut};
+use oxc_ast_visit::{Visit, VisitMut, walk_mut};
 use oxc_span::SPAN;
 
 use super::{
     omit::{Filter, filter},
     unwrapped,
 };
-use crate::extractor::extract_style_from_styled::{FORWARD_REF, STYLED_MARK};
+use crate::extractor::extract_style_from_styled::{BASE, FORWARD_REF, STYLED_MARK};
 
 /// The subpath of the package exporting the component
 pub(crate) const STYLED_COMPONENT_SUBPATH: &str = "styled-component";
@@ -33,9 +40,28 @@ pub(crate) const STYLED_COMPONENT: &str = "__devupStyledComponent";
 /// The props the exported component leaves out when it is told none
 const OMITTED: &[&str] = &["theme"];
 
+/// The names the wrapper's render function binds, which the component it
+/// renders by default must not read to be read outside it
+const BOUND: &[&str] = &[
+    "style",
+    "className",
+    "DevupAs",
+    "forwardedAs",
+    "rest",
+    "__devupRef",
+];
+
+/// What a wrapper renders when a render has no `as`
+enum Default<'s, 'a> {
+    /// The tag of this name
+    Tag(String),
+    /// The component this expression gives, read at render time
+    Base(&'s Expression<'a>),
+}
+
 /// What a wrapper the exported component renders alike passes it
-struct Parts {
-    tag: String,
+struct Parts<'s, 'a> {
+    tag: Default<'s, 'a>,
     classes: String,
     omitted: std::vec::Vec<String>,
 }
@@ -72,17 +98,18 @@ impl<'a> VisitMut<'a> for Calls<'_, 'a> {
     }
 }
 
-/// `helper(tag, classes)`, and the props it leaves out when they are not
-/// the ones it leaves out by default
-fn call_of<'a>(ast: &AstBuilder<'a>, helper: &str, parts: Parts) -> Expression<'a> {
+/// `helper(tag, classes)`, or `helper(() => base, classes)`, and the props
+/// it leaves out when they are not the ones it leaves out by default
+fn call_of<'a>(ast: &AstBuilder<'a>, helper: &str, parts: Parts<'_, 'a>) -> Expression<'a> {
     let text = |value: &str| {
         Expression::new_string_literal(SPAN, Str::from_in(value, ast.allocator()), None, ast)
     };
+    let tag = match parts.tag {
+        Default::Tag(tag) => text(&tag),
+        Default::Base(base) => thunk(ast, base.clone_in_with_semantic_ids(ast.allocator())),
+    };
     let mut arguments = Vec::from_array_in(
-        [
-            Argument::from(text(&parts.tag)),
-            Argument::from(text(&parts.classes)),
-        ],
+        [Argument::from(tag), Argument::from(text(&parts.classes))],
         ast,
     );
     if parts.omitted != OMITTED {
@@ -108,6 +135,25 @@ fn call_of<'a>(ast: &AstBuilder<'a>, helper: &str, parts: Parts) -> Expression<'
     )
 }
 
+/// `() => value`
+fn thunk<'a>(ast: &AstBuilder<'a>, value: Expression<'a>) -> Expression<'a> {
+    Expression::new_arrow_function_expression(
+        SPAN,
+        false,
+        None::<oxc_allocator::Box<TSTypeParameterDeclaration<'a>>>,
+        FormalParameters::boxed(
+            SPAN,
+            FormalParameterKind::ArrowFormalParameters,
+            Vec::new_in(ast),
+            None::<oxc_allocator::Box<FormalParameterRest<'a>>>,
+            ast,
+        ),
+        None::<oxc_allocator::Box<TSTypeAnnotation<'a>>>,
+        value.into(),
+        ast,
+    )
+}
+
 /// Whether `expression` reads the name `name`
 fn named(expression: &Expression<'_>, name: &str) -> bool {
     matches!(unwrapped(expression), Expression::Identifier(id) if id.name == name)
@@ -123,7 +169,7 @@ fn sole_argument<'s, 'a>(call: &'s CallExpression<'a>, name: &str) -> Option<&'s
 
 /// What the exported component takes to render as `call` does, when `call`
 /// is the wrapper it renders alike
-fn wrapper(call: &CallExpression<'_>) -> Option<Parts> {
+fn wrapper<'s, 'a>(call: &'s CallExpression<'a>) -> Option<Parts<'s, 'a>> {
     let Expression::CallExpression(forward) = unwrapped(sole_argument(call, STYLED_MARK)?) else {
         return None;
     };
@@ -156,9 +202,9 @@ fn plain(parameter: &FormalParameter<'_>, name: &str) -> bool {
         && matches!(&parameter.pattern, BindingPattern::BindingIdentifier(id) if id.name == name)
 }
 
-/// The tag `{ style, className, as: DevupAs = "tag", forwardedAs, ...rest }`
-/// renders by default
-fn tag(parameter: &FormalParameter<'_>) -> Option<String> {
+/// What `{ style, className, as: DevupAs = default, forwardedAs, ...rest }`
+/// renders by default: a tag, or a component read at render time
+fn tag<'s, 'a>(parameter: &'s FormalParameter<'a>) -> Option<Default<'s, 'a>> {
     let BindingPattern::ObjectPattern(pattern) = &parameter.pattern else {
         return None;
     };
@@ -176,13 +222,77 @@ fn tag(parameter: &FormalParameter<'_>) -> Option<String> {
     let BindingPattern::AssignmentPattern(default) = &rendered.value else {
         return None;
     };
-    let Expression::StringLiteral(tag) = &default.right else {
-        return None;
-    };
     (key(rendered, "as")
         && matches!(&default.left, BindingPattern::BindingIdentifier(id) if id.name == "DevupAs"))
-    .then(|| tag.value.as_str().map(str::to_string))
+    .then(|| default_of(&default.right))
     .flatten()
+}
+
+/// What the default `value` of `as` renders: a tag's name, or the component
+/// `base.__devupBase || base` or `((c) => c.__devupBase || c)(base)` reads,
+/// when `base` reads no name the render function binds
+fn default_of<'s, 'a>(value: &'s Expression<'a>) -> Option<Default<'s, 'a>> {
+    let base = match value {
+        Expression::StringLiteral(tag) => {
+            return tag.value.as_str().map(|tag| Default::Tag(tag.to_string()));
+        }
+        Expression::CallExpression(call) => read_once(call)?,
+        value => base_or_self(value, |base| matches!(base, Expression::Identifier(_)))?,
+    };
+    (!reads_bound(base)).then_some(Default::Base(base))
+}
+
+/// `base` when `value` is `base.__devupBase || base` and `accepts(base)`
+fn base_or_self<'s, 'a>(
+    value: &'s Expression<'a>,
+    accepts: impl Fn(&Expression<'a>) -> bool,
+) -> Option<&'s Expression<'a>> {
+    let Expression::LogicalExpression(either) = unwrapped(value) else {
+        return None;
+    };
+    let Expression::StaticMemberExpression(member) = &either.left else {
+        return None;
+    };
+    (either.operator == LogicalOperator::Or
+        && !member.optional
+        && member.property.name == BASE
+        && matches!(&either.right, Expression::Identifier(base) if named(&member.object, &base.name))
+        && accepts(&either.right))
+    .then_some(&either.right)
+}
+
+/// `base` when `call` is `((c) => c.__devupBase || c)(base)`
+fn read_once<'s, 'a>(call: &'s CallExpression<'a>) -> Option<&'s Expression<'a>> {
+    let Expression::ArrowFunctionExpression(read) = unwrapped(&call.callee) else {
+        return None;
+    };
+    let ([parameter], [argument]) = (read.params.items.as_slice(), call.arguments.as_slice())
+    else {
+        return None;
+    };
+    (!call.optional
+        && !read.r#async
+        && read.params.rest.is_none()
+        && plain(parameter, "c")
+        && read
+            .get_expression()
+            .and_then(|body| base_or_self(body, |base| named(base, "c")))
+            .is_some())
+    .then(|| argument.as_expression())
+    .flatten()
+}
+
+/// Whether `base` reads a name the wrapper's render function binds
+fn reads_bound(base: &Expression<'_>) -> bool {
+    struct Reads(bool);
+    impl<'a> Visit<'a> for Reads {
+        fn visit_identifier_reference(&mut self, identifier: &IdentifierReference<'a>) {
+            self.0 |= BOUND.contains(&identifier.name.as_str());
+        }
+    }
+    let mut reads = Reads(false);
+    reads.visit_expression(base);
+    reads.0
 }
 
 /// Whether `pattern` binds the props it leaves to `rest`

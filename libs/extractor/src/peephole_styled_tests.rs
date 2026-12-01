@@ -200,3 +200,51 @@ fn only_the_declarations_of_unread_bindings_are_left_out() {
         "import { a, b } from \"react\";\nimport \"side\";\nconst p = 1, q = 2;\nlet [d] = e;\nf();\nconst A = S(\"div\", \"a b\");\n"
     );
 }
+
+#[rstest]
+#[case::binding("Base.__devupBase || Base", r#"S(() => Base, "a b")"#)]
+#[case::parenthesized("(Base.__devupBase || Base)", r#"S(() => Base, "a b")"#)]
+#[case::read_once(
+    "((c) => c.__devupBase || c)(motion.div)",
+    r#"S(() => motion.div, "a b")"#
+)]
+#[case::read_once_parenthesized(
+    "((c) => (c.__devupBase || c))(UI.Card)",
+    r#"S(() => UI.Card, "a b")"#
+)]
+fn a_wrapper_extending_a_component_passes_a_function_giving_it(
+    #[case] base: &str,
+    #[case] call: &str,
+) {
+    let code = shared(&changed(r#"DevupAs = "div""#, &format!("DevupAs = {base}")));
+    assert!(code.contains(call), "{code}");
+    assert!(!code.contains("__devupForwardRef"), "{code}");
+}
+
+#[rstest]
+#[case::other_binding("Base.__devupBase || Other")]
+#[case::both("Base.__devupBase && Base")]
+#[case::optional_base("Base?.__devupBase || Base")]
+#[case::other_member("Base.other || Base")]
+#[case::computed_base(r#"Base["__devupBase"] || Base"#)]
+#[case::member_alone("a.b.__devupBase || a.b")]
+#[case::bound_binding("rest.__devupBase || rest")]
+#[case::bound_read("((c) => c.__devupBase || c)(style.x)")]
+#[case::bound_ref("((c) => c.__devupBase || c)(__devupRef)")]
+#[case::optional_read("((c) => c.__devupBase || c)?.(m)")]
+#[case::asynchronous_read("(async (c) => c.__devupBase || c)(m)")]
+#[case::rest_read("((c, ...r) => c.__devupBase || c)(m)")]
+#[case::other_parameter("((x) => x.__devupBase || x)(m)")]
+#[case::parameter_default("((c = 1) => c.__devupBase || c)(m)")]
+#[case::other_fallback("((c) => c.__devupBase || d)(m)")]
+#[case::block_read("((c) => { return c.__devupBase || c; })(m)")]
+#[case::two_read("((c) => c.__devupBase || c)(m, n)")]
+#[case::spread_read("((c) => c.__devupBase || c)(...m)")]
+#[case::no_read("((c) => c.__devupBase || c)()")]
+#[case::named_read("f(m)")]
+#[case::number("1")]
+fn a_wrapper_extending_a_component_otherwise_is_kept(#[case] base: &str) {
+    let code = shared(&changed(r#"DevupAs = "div""#, &format!("DevupAs = {base}")));
+    assert!(code.contains("__devupForwardRef"), "{code}");
+    assert!(!code.contains("S("), "{code}");
+}

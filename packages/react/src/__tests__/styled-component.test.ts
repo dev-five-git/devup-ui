@@ -96,4 +96,49 @@ describe('__devupStyledComponent', () => {
     expect(rendered.props).not.toHaveProperty('$x')
     expect(rendered.props.theme).toEqual({})
   })
+
+  it('reads the component it extends only when it renders it', () => {
+    let reads = 0
+    const component = __devupStyledComponent(() => {
+      reads++
+      return Later
+    }, 'a')
+    // declared after the call: the call reads nothing yet
+    const Later = 'article'
+    expect(reads).toBe(0)
+    expect(render(component, {}).type).toBe('article')
+    expect(reads).toBe(1)
+    expect(render(component, { as: 'p' }).type).toBe('p')
+    expect(reads).toBe(1)
+  })
+
+  it('renders the base of the component it extends when it has one', () => {
+    const base = __devupStyledComponent('span', 'b')
+    const targeted = Object.assign(__devupStyledComponent('span', 't b'), {
+      __devupBase: base,
+    })
+    const rendered = render(
+      __devupStyledComponent(() => targeted, 'a'),
+      { className: 'own', forwardedAs: 'em', $x: 1 },
+    )
+    expect(rendered.type).toBe(base)
+    expect(rendered.props).toEqual({
+      ref: null,
+      as: 'em',
+      className: 'a own',
+      style: undefined,
+    })
+  })
+
+  it('renders the component it extends when it has no base', () => {
+    function Plain() {
+      return null
+    }
+    expect(
+      render(
+        __devupStyledComponent(() => Plain, 'a'),
+        {},
+      ).type,
+    ).toBe(Plain)
+  })
 })
