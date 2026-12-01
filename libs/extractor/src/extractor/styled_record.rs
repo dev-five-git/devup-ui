@@ -1,6 +1,6 @@
 use oxc_allocator::{CloneIn, GetAllocator};
 use oxc_ast::{
-    ast::{Expression, ObjectProperty, ObjectPropertyKind, PropertyKind},
+    ast::{Expression, ObjectProperty, ObjectPropertyKind},
     builder::AstBuilder,
 };
 use oxc_span::GetSpan;
@@ -104,11 +104,9 @@ impl<'a> Preparation<'_, '_, 'a> {
                 let mut entries = Vec::new();
                 for property in &object.properties {
                     match property {
+                        ObjectPropertyKind::MethodProperty(_) => return None,
                         ObjectPropertyKind::ObjectProperty(property) => {
                             let key = get_str_by_property_key(&property.key)?.into_owned();
-                            if property.method || property.kind != PropertyKind::Init {
-                                return None;
-                            }
                             let mut property = property.clone_in(self.reads.builder.allocator());
                             if !matches!(
                                 key.as_str(),

@@ -48,11 +48,14 @@ impl Reads {
             Expression::ObjectExpression(object) => {
                 for property in &object.properties {
                     match property {
-                        ObjectPropertyKind::ObjectProperty(property) => {
-                            self.read_in(&property.value);
-                        }
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             self.read_in(&spread.argument);
+                        }
+                        // A method reads nothing where it is written
+                        property => {
+                            if let Some(property) = property.as_property() {
+                                self.read_in(&property.value);
+                            }
                         }
                     }
                 }
