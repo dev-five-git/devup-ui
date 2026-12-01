@@ -85,6 +85,47 @@ DevupUI({
 })
 ```
 
+#### Frameworks built on Vite
+
+Frameworks built on Vite take the same plugin, next to their own. Devup UI compiles the server-rendered pages as well as the client code.
+
+```ts
+// React Router (framework mode): vite.config.ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+import { reactRouter } from '@react-router/dev/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [DevupUI(), reactRouter()],
+})
+```
+
+```ts
+// TanStack Start: vite.config.ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [DevupUI(), tanstackStart(), react()],
+})
+```
+
+```js
+// Astro with React: astro.config.mjs
+import react from '@astrojs/react'
+import { DevupUI } from '@devup-ui/vite-plugin'
+import { defineConfig } from 'astro/config'
+
+export default defineConfig({
+  integrations: [react()],
+  vite: { plugins: [DevupUI()] },
+})
+```
+
+In Astro, use Devup UI in React components (`.tsx`), both server-rendered and hydrated islands. `.astro` files are not compiled.
+
 ### Using Devup UI with Rsbuild
 
 If you are using rsbuild, you can install the rsbuild plugin.
@@ -125,6 +166,83 @@ import { DevupUIWebpackPlugin } from '@devup-ui/webpack-plugin'
 export default {
   plugins: [new DevupUIWebpackPlugin()],
 }
+```
+
+### Using Devup UI with Rspack
+
+If you are using Rspack without Rsbuild, install the Rspack plugin.
+
+```bash
+npm install @devup-ui/rspack-plugin
+```
+
+Add the plugin to your Rspack configuration. It takes the options of the Webpack plugin. Set `watch` for the development server.
+
+```js
+// rspack.config.mjs
+
+import { DevupUIRspackPlugin } from '@devup-ui/rspack-plugin'
+
+export default {
+  module: {
+    rules: [
+      // Devup UI emits CSS imports; Rspack bundles them natively
+      { test: /\.css$/, type: 'css/auto' },
+    ],
+  },
+  plugins: [
+    new DevupUIRspackPlugin({
+      watch: process.env.NODE_ENV === 'development',
+    }),
+  ],
+}
+```
+
+### Using Devup UI with Rollup, Rolldown or tsdown
+
+One plugin serves Rollup, Rolldown and tsdown.
+
+```bash
+npm install @devup-ui/rollup-plugin
+```
+
+Its transform runs first, so it reads the source before the plugin that compiles TypeScript and JSX in Rollup. Rolldown and tsdown compile them without one.
+
+```js
+// rollup.config.mjs
+import { DevupUI } from '@devup-ui/rollup-plugin'
+
+export default {
+  input: 'src/main.tsx',
+  output: { dir: 'dist', format: 'es' },
+  plugins: [DevupUI() /* node-resolve, commonjs, swc ... */],
+}
+```
+
+```js
+// rolldown.config.mjs
+import { DevupUI } from '@devup-ui/rollup-plugin'
+import { defineConfig } from 'rolldown'
+
+export default defineConfig({
+  input: 'src/main.tsx',
+  plugins: [DevupUI()],
+})
+```
+
+Rollup and Rolldown have no CSS pipeline of their own, so the plugin emits the stylesheets as assets: `devup-ui.css` with the theme and the shared styles, and one stylesheet per chunk (`main.css`, ...). Link them from your HTML. With `singleCss: true`, every style is in `devup-ui.css`, which is simplest for an application that loads chunks lazily.
+
+To build a component library with tsdown, use library mode as with Vite: the components ship uncompiled, and the application compiles them through `include`.
+
+```ts
+// tsdown.config.ts
+import { DevupUI } from '@devup-ui/rollup-plugin'
+import { defineConfig } from 'tsdown'
+
+export default defineConfig({
+  entry: ['src/index.tsx'],
+  plugins: [DevupUI({ extractCss: false })],
+})
 ```
 
 ### Using Devup UI with Bun
@@ -178,6 +296,12 @@ DevupUIRsbuildPlugin({ licenseBanner: false })
 // webpack.config.js
 new DevupUIWebpackPlugin({ licenseBanner: false })
 
+// rspack.config.mjs
+new DevupUIRspackPlugin({ licenseBanner: false })
+
+// rollup.config.mjs, rolldown.config.mjs, tsdown.config.ts
+DevupUI({ licenseBanner: false })
+
 // build.ts (Bun)
 DevupUI({ licenseBanner: false })
 ```
@@ -187,3 +311,11 @@ DevupUI({ licenseBanner: false })
 - [Next.js Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/next)
 - [Vite Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/vite)
 - [Library with Vite Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/vite-lib)
+- [React Router Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/react-router)
+- [TanStack Start Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/tanstack-start)
+- [Astro Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/astro)
+- [Rsbuild Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/rsbuild)
+- [Rspack Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/rspack)
+- [Rollup Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/rollup)
+- [Rolldown Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/rolldown)
+- [Library with tsdown Example](https://github.com/dev-five-git/devup-ui/tree/main/apps/tsdown-lib)

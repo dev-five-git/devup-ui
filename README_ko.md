@@ -63,6 +63,12 @@ npm install @devup-ui/rsbuild-plugin
 
 # Webpack
 npm install @devup-ui/webpack-plugin
+
+# Rspack
+npm install @devup-ui/rspack-plugin
+
+# Rollup, Rolldown, tsdown
+npm install @devup-ui/rollup-plugin
 ```
 
 ## 기능
