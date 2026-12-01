@@ -383,16 +383,20 @@ export const DevupUI = ({
             )
             if (!extractCssDir.startsWith('./'))
               extractCssDir = `./${extractCssDir}`
-            compiler.codeExtract(
-              atomMode ? file.replaceAll('\\', '/') : file,
-              readFileSync(file, 'utf-8'),
-              libPackage,
-              extractCssDir,
-              singleCss,
-              atomMode,
-              !atomMode,
-              importAliases,
-            )
+            // Release the output at once: while it is alive, the next
+            // extraction serializes its stylesheet again
+            compiler
+              .codeExtract(
+                atomMode ? file.replaceAll('\\', '/') : file,
+                readFileSync(file, 'utf-8'),
+                libPackage,
+                extractCssDir,
+                singleCss,
+                atomMode,
+                !atomMode,
+                importAliases,
+              )
+              .free()
           }
         } catch (error) {
           // The transform also reports the error of a file it cannot extract
@@ -605,22 +609,33 @@ export const DevupUI = ({
           : resourcePath
         const environmentResolver = environmentResolvers.get(environment.name)
         if (environmentResolver) compiler.setModuleResolver(environmentResolver)
+        // Read the getters and release the output: while it is alive, the
+        // next extraction serializes its stylesheet again
         const {
           code: retCode,
           map,
           cssFile,
           updatedBaseStyle,
           dependencies = [],
-        } = compiler.codeExtract(
-          extractName,
-          code,
-          libPackage,
-          extractCssDir,
-          singleCss,
-          atomMode,
-          !atomMode,
-          importAliases,
-        )
+        } = (() => {
+          using output = compiler.codeExtract(
+            extractName,
+            code,
+            libPackage,
+            extractCssDir,
+            singleCss,
+            atomMode,
+            !atomMode,
+            importAliases,
+          )
+          return {
+            code: output.code,
+            map: output.map,
+            cssFile: output.cssFile,
+            updatedBaseStyle: output.updatedBaseStyle,
+            dependencies: output.dependencies,
+          }
+        })()
         for (const dependency of dependencies) addDependency(dependency)
         const promises: Promise<void>[] = []
         if (updatedBaseStyle) {
