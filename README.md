@@ -322,3 +322,9 @@ cargo install wasm-pack
 ```
 
 After installation, run `bun run test` to ensure everything works correctly.
+
+### Translating the documentation
+
+The website in `apps/landing` is translated page by page. See
+[its README](apps/landing/README.md) to translate a page, or to add a new
+language.
