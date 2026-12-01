@@ -96,6 +96,24 @@ test.describe('Landing Page - Dark Mode Visual Regression', () => {
       await expect(featureSection).toHaveScreenshot('dark-section-features.png')
     })
 
+    test('React Native section (dark)', async ({ page }) => {
+      const reactNativeHeading = page.getByRole('heading', {
+        name: 'React Native',
+        exact: true,
+      })
+      await reactNativeHeading.scrollIntoViewIfNeeded()
+      await waitForStyleSettle(page)
+
+      const reactNativeSection = reactNativeHeading
+        .locator('..')
+        .locator('..')
+        .locator('..')
+
+      await expect(reactNativeSection).toHaveScreenshot(
+        'dark-section-react-native.png',
+      )
+    })
+
     test('Bench section (dark)', async ({ page }) => {
       const benchHeading = page.getByText('Comparison Benchmarks').first()
       await benchHeading.scrollIntoViewIfNeeded()
