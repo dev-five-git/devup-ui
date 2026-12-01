@@ -23,7 +23,11 @@
     { "name": "devup-ui-large-wasm", "group": "webpack" },
     { "name": "devup-ui-large-turbo", "group": "turbopack" },
     { "name": "devup-ui-large-turbo-wasm", "group": "turbopack" },
-    { "name": "devup-ui-large-styled-turbo", "group": "turbopack", "gate": true }
+    {
+      "name": "devup-ui-large-styled-turbo",
+      "group": "turbopack",
+      "gate": true
+    }
   ],
   "controls": {
     "webpack": "tailwind",
