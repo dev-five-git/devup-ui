@@ -13,8 +13,7 @@ use css::sheet_to_variable_name;
 use css::style_resolution::{StyleResolution, style_resolution};
 use css::style_selector::StyleSelector;
 use oxc_ast::ast::{
-    Argument, ArrowFunctionExpression, BindingPattern, Expression, ObjectExpression,
-    ObjectPropertyKind, SpreadElement,
+    Argument, ArrowFunctionExpression, BindingPattern, Expression, ObjectExpression, SpreadElement,
 };
 use oxc_span::GetSpan;
 use rustc_hash::FxHashMap;
@@ -84,33 +83,36 @@ pub fn extract_stylex_declarations(
 ) -> Vec<(String, String)> {
     let mut declarations = vec![];
     for property in &object.properties {
-        let property = match property {
-            ObjectPropertyKind::ObjectProperty(property) => property,
-            ObjectPropertyKind::SpreadProperty(spread) => {
-                errors.push(spread_error(api, spread));
-                continue;
-            }
-        };
-        let Some(name) = get_str_by_property_key(&property.key) else {
-            errors.push(key_error(api, &property.key));
+        let allocator = oxc_allocator::Allocator::new();
+        let mut function = None;
+        let (property_key, property_value) =
+            match crate::utils::property_entry(&allocator, property, &mut function) {
+                Ok(entry) => entry,
+                Err(spread) => {
+                    errors.push(spread_error(api, spread));
+                    continue;
+                }
+            };
+        let Some(name) = get_str_by_property_key(property_key) else {
+            errors.push(key_error(api, property_key));
             continue;
         };
         let name = normalize_stylex_property(name.as_ref());
         if let Some(requirement) = crate::dead_properties::requirement(&name) {
             errors.push((
-                property.key.span().start,
+                property_key.span().start,
                 build_time_error(api, &name, requirement),
             ));
             continue;
         }
-        match stylex_value(&name, &property.value) {
+        match stylex_value(&name, property_value) {
             Some(value) => {
                 let value = stylex_css_value(&name, &value);
                 declarations.push((name, value));
             }
             None => errors.push((
-                property.value.span().start,
-                declaration_error(api, &property.value, resolver),
+                property_value.span().start,
+                declaration_error(api, property_value, resolver),
             )),
         }
     }
@@ -137,15 +139,18 @@ pub fn extract_view_transition_groups(
 ) -> Vec<(&'static str, Vec<(String, String)>)> {
     let mut groups = vec![];
     for property in &object.properties {
-        let property = match property {
-            ObjectPropertyKind::ObjectProperty(property) => property,
-            ObjectPropertyKind::SpreadProperty(spread) => {
-                errors.push(spread_error(VIEW_TRANSITION_API, spread));
-                continue;
-            }
-        };
-        let Some(key) = get_str_by_property_key(&property.key) else {
-            errors.push(key_error(VIEW_TRANSITION_API, &property.key));
+        let allocator = oxc_allocator::Allocator::new();
+        let mut function = None;
+        let (property_key, property_value) =
+            match crate::utils::property_entry(&allocator, property, &mut function) {
+                Ok(entry) => entry,
+                Err(spread) => {
+                    errors.push(spread_error(VIEW_TRANSITION_API, spread));
+                    continue;
+                }
+            };
+        let Some(key) = get_str_by_property_key(property_key) else {
+            errors.push(key_error(VIEW_TRANSITION_API, property_key));
             continue;
         };
         let Some((_, pseudo)) = VIEW_TRANSITION_GROUPS
@@ -153,7 +158,7 @@ pub fn extract_view_transition_groups(
             .find(|(group, _)| *group == key.as_ref())
         else {
             errors.push((
-                property.key.span().start,
+                property_key.span().start,
                 build_time_error(
                     VIEW_TRANSITION_API,
                     &key,
@@ -162,12 +167,12 @@ pub fn extract_view_transition_groups(
             ));
             continue;
         };
-        let Expression::ObjectExpression(declarations) = &property.value else {
+        let Expression::ObjectExpression(declarations) = property_value else {
             errors.push((
-                property.value.span().start,
+                property_value.span().start,
                 build_time_error(
                     VIEW_TRANSITION_API,
-                    &readable_code(&property.value),
+                    &readable_code(property_value),
                     "each group takes an object of declarations",
                 ),
             ));
@@ -289,27 +294,30 @@ pub fn extract_stylex_namespace_styles<'a>(
 
     let mut result = vec![];
     for prop in &obj.properties {
-        let prop = match prop {
-            ObjectPropertyKind::ObjectProperty(prop) => prop,
-            ObjectPropertyKind::SpreadProperty(spread) => {
-                errors.push(spread_error("stylex.create", spread));
-                continue;
-            }
-        };
-        let Some(ns_name) = get_string_by_property_key(&prop.key) else {
-            errors.push(key_error("stylex.create", &prop.key));
+        let allocator = oxc_allocator::Allocator::new();
+        let mut function = None;
+        let (prop_key, prop_value) =
+            match crate::utils::property_entry(&allocator, prop, &mut function) {
+                Ok(entry) => entry,
+                Err(spread) => {
+                    errors.push(spread_error("stylex.create", spread));
+                    continue;
+                }
+            };
+        let Some(ns_name) = get_string_by_property_key(prop_key) else {
+            errors.push(key_error("stylex.create", prop_key));
             continue;
         };
-        match &prop.value {
+        match prop_value {
             Expression::ArrowFunctionExpression(arrow) => {
                 let Some((styles, css_vars)) =
                     extract_stylex_dynamic_namespace(arrow, &leaf, errors, resolver)
                 else {
                     errors.push((
-                        prop.value.span().start,
+                        prop_value.span().start,
                         build_time_error(
                             "stylex.create",
-                            &readable_code(&prop.value),
+                            &readable_code(prop_value),
                             "a dynamic style is an arrow function with plain parameters returning an object literal",
                         ),
                     ));
@@ -352,30 +360,33 @@ fn extract_stylex_namespace<'a>(
     let mut keys = Keys::default();
     let mut include_refs = vec![];
     for style_prop in &namespace.properties {
-        let style_prop = match style_prop {
-            ObjectPropertyKind::ObjectProperty(style_prop) => style_prop,
-            ObjectPropertyKind::SpreadProperty(spread) => {
-                match include(spread, keys.0.len(), resolver) {
-                    Some(Ok(include_ref)) => include_refs.push(include_ref),
-                    Some(Err(error)) => errors.push(error),
-                    None => errors.push(spread_error("stylex.create", spread)),
+        let allocator = oxc_allocator::Allocator::new();
+        let mut function = None;
+        let (style_prop_key, style_prop_value) =
+            match crate::utils::property_entry(&allocator, style_prop, &mut function) {
+                Ok(entry) => entry,
+                Err(spread) => {
+                    match include(spread, keys.0.len(), resolver) {
+                        Some(Ok(include_ref)) => include_refs.push(include_ref),
+                        Some(Err(error)) => errors.push(error),
+                        None => errors.push(spread_error("stylex.create", spread)),
+                    }
+                    continue;
                 }
-                continue;
-            }
-        };
-        let Some(prop_name) = get_str_by_property_key(&style_prop.key) else {
-            errors.extend(condition_key_error(&style_prop.key, resolver));
+            };
+        let Some(prop_name) = get_str_by_property_key(style_prop_key) else {
+            errors.extend(condition_key_error(style_prop_key, resolver));
             continue;
         };
 
         // Phase 2: pseudo-element / pseudo-class top-level keys
         if prop_name.starts_with(':') {
-            let Expression::ObjectExpression(inner_obj) = &style_prop.value else {
+            let Expression::ObjectExpression(inner_obj) = style_prop_value else {
                 errors.push((
-                    style_prop.value.span().start,
+                    style_prop_value.span().start,
                     build_time_error(
                         "stylex.create",
-                        &readable_code(&style_prop.value),
+                        &readable_code(style_prop_value),
                         "a pseudo-class or pseudo-element key takes an object of styles",
                     ),
                 ));
@@ -384,21 +395,24 @@ fn extract_stylex_namespace<'a>(
             let parent_selectors = [SelectorPart::Pseudo(prop_name.to_string())];
             let mut inner = Keys::default();
             for inner_prop in &inner_obj.properties {
-                let inner_prop = match inner_prop {
-                    ObjectPropertyKind::ObjectProperty(inner_prop) => inner_prop,
-                    ObjectPropertyKind::SpreadProperty(spread) => {
-                        errors.push(spread_error("stylex.create", spread));
-                        continue;
-                    }
-                };
-                let Some(inner_name) = get_str_by_property_key(&inner_prop.key) else {
-                    errors.push(key_error("stylex.create", &inner_prop.key));
+                let allocator = oxc_allocator::Allocator::new();
+                let mut function = None;
+                let (inner_prop_key, inner_prop_value) =
+                    match crate::utils::property_entry(&allocator, inner_prop, &mut function) {
+                        Ok(entry) => entry,
+                        Err(spread) => {
+                            errors.push(spread_error("stylex.create", spread));
+                            continue;
+                        }
+                    };
+                let Some(inner_name) = get_str_by_property_key(inner_prop_key) else {
+                    errors.push(key_error("stylex.create", inner_prop_key));
                     continue;
                 };
                 let property = normalize_stylex_property(inner_name.as_ref());
                 if let Some(requirement) = crate::dead_properties::requirement(&property) {
                     errors.push((
-                        inner_prop.key.span().start,
+                        inner_prop_key.span().start,
                         build_time_error("stylex.create", &property, requirement),
                     ));
                     continue;
@@ -406,7 +420,7 @@ fn extract_stylex_namespace<'a>(
                 let written = Written {
                     key: inner_name.as_ref(),
                     property: &property,
-                    value: &inner_prop.value,
+                    value: inner_prop_value,
                 };
                 inner.extend(resolved_keys(
                     &written,
@@ -423,7 +437,7 @@ fn extract_stylex_namespace<'a>(
         let css_property = normalize_stylex_property(prop_name.as_ref());
         if let Some(requirement) = crate::dead_properties::requirement(&css_property) {
             errors.push((
-                style_prop.key.span().start,
+                style_prop_key.span().start,
                 build_time_error("stylex.create", &css_property, requirement),
             ));
             continue;
@@ -438,7 +452,7 @@ fn extract_stylex_namespace<'a>(
         let written = Written {
             key: prop_name.as_ref(),
             property: &css_property,
-            value: &style_prop.value,
+            value: style_prop_value,
         };
         keys.extend(resolved_keys(&written, &[], leaf, errors, resolver));
     }
@@ -663,33 +677,32 @@ fn extract_stylex_dynamic_namespace<'a>(
     let mut css_vars = vec![];
 
     for prop in &body_obj.properties {
-        let prop = match prop {
-            ObjectPropertyKind::ObjectProperty(prop) => prop,
-            ObjectPropertyKind::SpreadProperty(spread) => {
-                errors.push(spread_error("stylex.create", spread));
-                continue;
-            }
-        };
-        let Some(prop_name) = get_string_by_property_key(&prop.key) else {
-            errors.push(key_error("stylex.create", &prop.key));
+        let allocator = oxc_allocator::Allocator::new();
+        let mut function = None;
+        let (prop_key, prop_value) =
+            match crate::utils::property_entry(&allocator, prop, &mut function) {
+                Ok(entry) => entry,
+                Err(spread) => {
+                    errors.push(spread_error("stylex.create", spread));
+                    continue;
+                }
+            };
+        let Some(prop_name) = get_string_by_property_key(prop_key) else {
+            errors.push(key_error("stylex.create", prop_key));
             continue;
         };
         let css_property = normalize_stylex_property(&prop_name);
         if let Some(requirement) = crate::dead_properties::requirement(&css_property) {
             errors.push((
-                prop.key.span().start,
+                prop_key.span().start,
                 build_time_error("stylex.create", &css_property, requirement),
             ));
             continue;
         }
 
-        // Check if value references a parameter (dynamic)
-        let is_dynamic = if prop.shorthand {
-            // Shorthand: { height } is equivalent to { height: height }
-            param_names.iter().position(|p| p == &prop_name)
-        } else {
-            param_index(&param_names, &prop.value)
-        };
+        // Check if value references a parameter (dynamic); shorthand
+        // `{ height }` is `{ height: height }`
+        let is_dynamic = param_index(&param_names, prop_value);
 
         if let Some(param_idx) = is_dynamic {
             // Dynamic property: generate CSS variable
@@ -702,7 +715,7 @@ fn extract_stylex_dynamic_namespace<'a>(
             );
             continue;
         }
-        if let Expression::ObjectExpression(_) = &prop.value {
+        if let Expression::ObjectExpression(_) = prop_value {
             // Contextual values: each parameter under a condition gets its own variable
             let param_leaf = |property: &str, value: &Expression<'_>| {
                 param_index(&param_names, value)
@@ -711,7 +724,7 @@ fn extract_stylex_dynamic_namespace<'a>(
             };
             let decomposed = decompose_value_conditions(
                 &css_property,
-                &prop.value,
+                prop_value,
                 &[],
                 &param_leaf,
                 errors,
@@ -735,13 +748,13 @@ fn extract_stylex_dynamic_namespace<'a>(
             }
             continue;
         }
-        match leaf(&css_property, &prop.value) {
+        match leaf(&css_property, prop_value) {
             Some(value) => styles.push(raw_static_style(css_property, &value, None)),
             None => errors.push((
-                prop.value.span().start,
+                prop_value.span().start,
                 build_time_error(
                     "stylex.create",
-                    &readable_code(&prop.value),
+                    &readable_code(prop_value),
                     "a dynamic style's value is one of its parameters or a static value; compute it before passing it",
                 ),
             )),

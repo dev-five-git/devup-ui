@@ -110,7 +110,7 @@ impl Validation<'_, '_> {
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             self.rules(&spread.argument, api);
                         }
-                        ObjectPropertyKind::ObjectProperty(_) => {}
+                        _ => {}
                     }
                 }
             }

@@ -1762,10 +1762,8 @@ fn with_property<'a>(
     };
     properties.push(ObjectPropertyKind::new_object_property(
         SPAN,
-        oxc_ast::ast::PropertyKind::Init,
         PropertyKey::new_static_identifier(SPAN, name, ast_builder),
         value,
-        false,
         false,
         ast_builder,
     ));

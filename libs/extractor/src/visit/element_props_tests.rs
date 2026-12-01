@@ -204,7 +204,7 @@ fn flattening_when_known_spreads_are_nested_preserves_effect_order_and_opaque_sp
     );
     assert!(object.properties.iter().all(|property| match property {
         ObjectPropertyKind::SpreadProperty(spread) => is_unknown_spread(&spread.argument),
-        ObjectPropertyKind::ObjectProperty(_) => true,
+        _ => true,
     }));
     let code = crate::utils::expression_to_code(&expression);
     let script = format!(

@@ -6,8 +6,8 @@ use super::order::{Reach, reach};
 use crate::utils::{readable_code, unwrap_syntax_only_mut};
 use oxc_allocator::{CloneIn, FromIn, GetAllocator, TakeIn};
 use oxc_ast::ast::{
-    ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey, PropertyKind, Str,
-    TemplateElement, TemplateElementValue,
+    ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey, Str, TemplateElement,
+    TemplateElementValue,
 };
 use oxc_span::{ContentEq, GetSpan, SPAN};
 
@@ -70,6 +70,20 @@ impl<'a> DevupVisitor<'a> {
 
     /// Put `value` under a name of its own when evaluating it can be told
     /// from evaluating it anywhere else
+    /// A computed key's expression, which runs where the object is written
+    fn capture_key(
+        &mut self,
+        key: &mut oxc_ast::ast::PropertyKey<'a>,
+        captured: &mut Vec<Captured<'a>>,
+    ) {
+        if key.is_computed()
+            && self.css_capture.is_none()
+            && let Some(key) = key.as_expression_mut()
+        {
+            self.capture_leaf(key, captured);
+        }
+    }
+
     fn capture_leaf(&mut self, value: &mut Expression<'a>, captured: &mut Vec<Captured<'a>>) {
         if reach(&self.bindings, value) != Reach::Constant {
             if let Expression::CallExpression(call) = crate::utils::unwrap_syntax_only(value)
@@ -248,27 +262,24 @@ impl<'a> DevupVisitor<'a> {
                             let name = self.names.fresh("__devupSpread");
                             captured.push(self.snapshot_as(name, &mut spread.argument));
                         }
+                        // An accessor or method runs no code where the object is written
+                        ObjectPropertyKind::MethodProperty(method) => {
+                            self.capture_key(&mut method.key, captured);
+                        }
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.key.is_computed()
-                                && self.css_capture.is_none()
-                                && let Some(key) = property.key.as_expression_mut()
-                            {
-                                self.capture_leaf(key, captured);
-                            }
-                            if property.kind == PropertyKind::Init {
-                                property.shorthand = false;
-                                let css = if matches!(
-                                    crate::utils::unwrap_syntax_only(&property.value),
-                                    Expression::ObjectExpression(_)
-                                ) {
-                                    None
-                                } else {
-                                    self.css_capture.take()
-                                };
-                                self.capture_shape(&mut property.value, captured);
-                                if css.is_some() {
-                                    self.css_capture = css;
-                                }
+                            self.capture_key(&mut property.key, captured);
+                            property.shorthand = false;
+                            let css = if matches!(
+                                crate::utils::unwrap_syntax_only(&property.value),
+                                Expression::ObjectExpression(_)
+                            ) {
+                                None
+                            } else {
+                                self.css_capture.take()
+                            };
+                            self.capture_shape(&mut property.value, captured);
+                            if css.is_some() {
+                                self.css_capture = css;
                             }
                         }
                     }
@@ -422,10 +433,8 @@ impl<'a> DevupVisitor<'a> {
     pub(super) fn snapshot(&self, value: Expression<'a>) -> Expression<'a> {
         let prototype = ObjectPropertyKind::new_object_property(
             SPAN,
-            PropertyKind::Init,
             PropertyKey::new_static_identifier(SPAN, "__proto__", &self.ast),
             Expression::new_null_literal(SPAN, &self.ast),
-            false,
             false,
             &self.ast,
         );
