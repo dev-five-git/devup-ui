@@ -45,6 +45,11 @@ impl NativeOutput {
     pub fn css(&self, env: Env) -> Result<Either<String, Undefined>> {
         Ok(self.live(env)?.css.as_ref().map(LazyCss::get).into())
     }
+    /// Return whether the CSS changed, without serializing it.
+    #[napi(getter, js_name = "hasCss")]
+    pub fn has_css(&self, env: Env) -> Result<bool> {
+        Ok(self.live(env)?.css.is_some())
+    }
     /// Copy the optional stylesheet filename.
     #[napi(getter, js_name = "cssFile")]
     pub fn css_file(&self, env: Env) -> Result<Either<String, Undefined>> {
