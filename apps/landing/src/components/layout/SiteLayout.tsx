@@ -8,7 +8,12 @@ import { AnchorScroll } from '@/components/AnchorScroll'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { SearchModal } from '@/components/SearchModal'
+import { getTranslatedPaths } from '@/i18n/translated-paths'
 import { disableLinkAutoPrefetch } from '@/utils/disable-link-auto-prefetch'
+import {
+  LOCALE_CHOICE_STORAGE_KEY,
+  redirectToPreferredLocale,
+} from '@/utils/redirect-to-preferred-locale'
 
 function escapeScriptClosingTag(script: string) {
   return script.replace(/<\/script/giu, '\\u003c/script')
@@ -16,6 +21,12 @@ function escapeScriptClosingTag(script: string) {
 
 const linkAutoPrefetchPolicy = escapeScriptClosingTag(
   `(${disableLinkAutoPrefetch.toString()})()`,
+)
+
+// English documents only: a translated document never redirects, so the two
+// can never bounce a visitor between each other.
+const preferredLocaleRedirect = escapeScriptClosingTag(
+  `(${redirectToPreferredLocale.toString()})(${JSON.stringify(LOCALE_CHOICE_STORAGE_KEY)},${JSON.stringify({ ko: getTranslatedPaths('ko') })})`,
 )
 
 // vinext's static export already maps every RSC navigation to the `.txt`
@@ -127,6 +138,11 @@ export async function SiteLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
+        {locale === 'en' && (
+          <script data-preferred-locale-redirect="">
+            {preferredLocaleRedirect}
+          </script>
+        )}
         {needsLinkAutoPrefetchPolicy && (
           <script data-vinext-link-prefetch-policy="">
             {linkAutoPrefetchPolicy}
