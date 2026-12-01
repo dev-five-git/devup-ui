@@ -305,7 +305,7 @@ enum Scan {
 }
 
 fn reads(expression: &mut Expression<'_>, name: &str, scan: Scan) -> Option<usize> {
-    scan_reads(name, scan, |rewrite| {
+    scan_reads(name, scan, &mut |rewrite| {
         if matches!(scan, Scan::Body) {
             rewrite_expression(expression, rewrite);
         } else {
@@ -321,7 +321,7 @@ fn method_blocks(function: &mut oxc_ast::ast::Function<'_>, name: &str, scan: Sc
     match scan {
         Scan::Body => false,
         Scan::Transport => {
-            scan_reads(name, Scan::Body, |rewrite| {
+            scan_reads(name, Scan::Body, &mut |rewrite| {
                 super::rewrite_function(function, rewrite);
             }) != Some(0)
         }
@@ -329,10 +329,15 @@ fn method_blocks(function: &mut oxc_ast::ast::Function<'_>, name: &str, scan: Sc
     }
 }
 
+/// The check [`scan_reads`] hands its walk for each expression
+type Check<'c, 'a> = dyn FnMut(&mut Expression<'a>) -> bool + 'c;
+
+/// One shared body, not one per walk: a generic copy per caller would leave
+/// arms some callers never reach.
 fn scan_reads<'a>(
     name: &str,
     scan: Scan,
-    walk: impl FnOnce(&mut dyn FnMut(&mut Expression<'a>) -> bool),
+    walk: &mut dyn FnMut(&mut Check<'_, 'a>),
 ) -> Option<usize> {
     let mut count = 0;
     let mut blocked = false;

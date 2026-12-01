@@ -200,42 +200,46 @@ impl<'a> DevupVisitor<'a> {
                     captured.push(self.snapshot_as(name, &mut value));
                     *written = ObjectPropertyKind::new_spread_property(span, value, &self.ast);
                 }
-                // A method is constant, so it is not captured
+                // A method is constant, so the loop skipped it unless the arm above took
+                // its computed key
                 property => {
-                    let ObjectPropertyKind::ObjectProperty(property) = property else {
-                        continue;
-                    };
-                    let merged =
-                        get_str_by_property_key(&property.key).is_some_and(|key| is_merged(&key));
-                    if property
-                        .key
-                        .static_name()
-                        .is_some_and(|key| key == "styleOrder")
-                        && !kept.contains("styleOrder")
-                        && matches!(
-                            self.parsed_order(&property.value),
-                            crate::utils::ParsedStyleOrder::Unsupported
-                        )
-                    {
-                        continue;
-                    }
-                    property.shorthand = false;
-                    if item.role == Role::Moved && !merged {
-                        let css = self.css_capture.take();
-                        if css_entry == Some(index) {
-                            self.css_capture = css_element.map(str::to_owned);
+                    if let ObjectPropertyKind::ObjectProperty(property) = property {
+                        let merged = get_str_by_property_key(&property.key)
+                            .is_some_and(|key| is_merged(&key));
+                        if property
+                            .key
+                            .static_name()
+                            .is_some_and(|key| key == "styleOrder")
+                            && !kept.contains("styleOrder")
+                            && matches!(
+                                self.parsed_order(&property.value),
+                                crate::utils::ParsedStyleOrder::Unsupported
+                            )
+                        {
+                            continue;
                         }
-                        self.capture_shape(&mut property.value, &mut captured);
-                        self.css_capture = css;
-                    } else if property
-                        .key
-                        .static_name()
-                        .is_some_and(|key| key == "className")
-                    {
-                        self.capture_class_name(&mut property.value, &mut captured, style_order);
-                    } else {
-                        let name = self.names.fresh("__devupValue");
-                        captured.push(self.capture_as(name, &mut property.value));
+                        property.shorthand = false;
+                        if item.role == Role::Moved && !merged {
+                            let css = self.css_capture.take();
+                            if css_entry == Some(index) {
+                                self.css_capture = css_element.map(str::to_owned);
+                            }
+                            self.capture_shape(&mut property.value, &mut captured);
+                            self.css_capture = css;
+                        } else if property
+                            .key
+                            .static_name()
+                            .is_some_and(|key| key == "className")
+                        {
+                            self.capture_class_name(
+                                &mut property.value,
+                                &mut captured,
+                                style_order,
+                            );
+                        } else {
+                            let name = self.names.fresh("__devupValue");
+                            captured.push(self.capture_as(name, &mut property.value));
+                        }
                     }
                 }
             }
