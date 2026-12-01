@@ -3,6 +3,7 @@ import { Box, Center, css, Flex, Text, VStack } from '@devup-ui/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Fragment, useEffect, useState } from 'react'
 
+import { DEFAULT_LOCALE } from '@/i18n/locales'
 import { Link } from '@/i18n/navigation'
 import { useQueryParam } from '@/utils/use-query-param'
 
@@ -55,9 +56,12 @@ export function SearchContent() {
     const controller = new AbortController()
     const normalizedQuery = query.toLowerCase()
 
-    void fetch(locale === 'en' ? '/search.json' : '/search.ko.json', {
-      signal: controller.signal,
-    })
+    void fetch(
+      locale === DEFAULT_LOCALE ? '/search.json' : `/search.${locale}.json`,
+      {
+        signal: controller.signal,
+      },
+    )
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Search index request failed with ${response.status}`)
