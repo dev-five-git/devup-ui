@@ -97,10 +97,15 @@ fn expression_is_pure(expression: &Expression<'_>, declared: &FxHashSet<&str>) -
         Expression::ObjectExpression(object) => {
             object.properties.iter().all(|property| match property {
                 ObjectPropertyKind::SpreadProperty(_) => false,
-                // A computed key runs code to name the property
-                ObjectPropertyKind::ObjectProperty(property) => {
-                    property.key.as_expression().is_none()
-                        && expression_is_pure(&property.value, declared)
+                // A computed key runs code to name the property; a method's
+                // function is a value like a function expression's
+                property => {
+                    property
+                        .key()
+                        .is_some_and(|key| key.as_expression().is_none())
+                        && property
+                            .as_property()
+                            .is_none_or(|property| expression_is_pure(&property.value, declared))
                 }
             })
         }
@@ -158,7 +163,9 @@ mod tests {
     #[case::not_arithmetic("export const a = typeof 1;", false)]
     #[case::array_spread("export const a = [...b];", false)]
     #[case::object_spread("export const a = { ...b };", false)]
+    #[case::methods("export const a = { m() { g(); }, get n() { return g(); } };", true)]
     #[case::computed_key("export const a = { [k()]: 1 };", false)]
+    #[case::computed_method_key("export const a = { [k()]() {} };", false)]
     #[case::getter_call("export const a = { b: c() };", false)]
     #[case::member("export const a = b.c;", false)]
     fn only_a_module_that_declares_is_pure(#[case] source: &str, #[case] pure: bool) {
