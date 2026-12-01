@@ -74,6 +74,9 @@ export async function prepareConsumer(name, artifacts, run) {
   }
   if (name === 'rolldown')
     dependencies.rolldown = installedVersion('rolldown', 'apps/rolldown')
+  if (name === 'rspack')
+    for (const dependency of ['@rspack/core', '@rspack/cli'])
+      dependencies[dependency] = installedVersion(dependency, 'apps/rspack')
   if (name === 'rollup' || name === 'rolldown')
     await cp(join(templates, 'html-page.mjs'), join(directory, 'html-page.mjs'))
   if (isNext || name === 'webpack')
