@@ -1,6 +1,6 @@
 //! Nonthrowing value shapes used by the stylesheet dispatch proof.
 
-use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKind};
+use oxc_ast::ast::{ArrayExpressionElement, Expression, ObjectPropertyKind};
 use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
 use rustc_hash::FxHashMap;
 
@@ -159,10 +159,8 @@ impl Proof<'_> {
                             Value::Nullish | Value::Scalar | Value::Number(_) => {}
                             Value::Unknown | Value::Function => return None,
                         },
+                        ObjectPropertyKind::MethodProperty(_) => return None,
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.method || property.kind != PropertyKind::Init {
-                                return None;
-                            }
                             let key = if property.key.is_computed() {
                                 self.value(property.key.as_expression()?)?.key()?
                             } else {

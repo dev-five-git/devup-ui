@@ -61,6 +61,8 @@ export function ThemeProvider({ theme, children }: ThemeProviderProps) {
   return (
     <StyledThemeContext.Provider value={resolved}>
       {rootRule !== undefined && (
+        // themeToRootRule escapes `<`, so the rule cannot close the element.
+        // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
         <style dangerouslySetInnerHTML={{ __html: rootRule }} />
       )}
       {theme === undefined ? children : <div style={style}>{children}</div>}

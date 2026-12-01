@@ -83,6 +83,24 @@ test.describe('Landing Page - Visual Regression', () => {
       await expect(featureSection).toHaveScreenshot('section-features.png')
     })
 
+    test('React Native section', async ({ page }) => {
+      const reactNativeHeading = page.getByRole('heading', {
+        name: 'React Native',
+        exact: true,
+      })
+      await reactNativeHeading.scrollIntoViewIfNeeded()
+      await waitForStyleSettle(page)
+
+      const reactNativeSection = reactNativeHeading
+        .locator('..')
+        .locator('..')
+        .locator('..')
+
+      await expect(reactNativeSection).toHaveScreenshot(
+        'section-react-native.png',
+      )
+    })
+
     test('Bench section', async ({ page }) => {
       const benchHeading = page.getByText('Comparison Benchmarks').first()
       await benchHeading.scrollIntoViewIfNeeded()

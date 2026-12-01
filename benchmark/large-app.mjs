@@ -6,6 +6,12 @@
 // COMPONENTS components through one barrel, all reading shared tokens.
 //
 //   node ../large-app.mjs   (from a fixture directory; files already up to date are left alone)
+//   node ../large-app.mjs --styled
+//
+// `--styled` writes the same app with one `styled(Link)` per component, where
+// `Link` (next/link) is itself a component, so a fixture tracks how
+// `styled(Component)` compiles. Without the flag the output is unchanged, so the
+// history and baselines of the existing large fixtures stay comparable.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
@@ -13,6 +19,7 @@ const ROUTES = 30
 const COMPONENTS = 300
 const COMPONENTS_PER_ROUTE = 10
 const TONES = 20
+const STYLED = process.argv.includes('--styled')
 
 const pad = (value, width) => String(value).padStart(width, '0')
 const component = (index) => `C${pad(index, 3)}`
@@ -36,17 +43,29 @@ write(
 
 for (let index = 0; index < COMPONENTS; index++) {
   const name = component(index)
+  const link = STYLED ? `import Link from 'next/link'\n` : ''
+  const anchor = STYLED
+    ? `
+const Anchor = styled(Link)({
+  color: tones.t${(index + 1) % TONES},
+  textDecoration: 'none',
+})
+`
+    : ''
+  const anchorElement = STYLED
+    ? `          <Anchor href="/">link ${index}</Anchor>\n`
+    : ''
   write(
     `components/${name}.tsx`,
     `import { Box, css, Flex, styled, Text } from '@devup-ui/react'
-
+${link}
 import { space, tones } from '../tokens'
 
 const Frame = styled('section', {
   borderRadius: ${4 + (index % 8)},
   p: space.m,
 })
-
+${anchor}
 export function ${name}({ active }: { active?: boolean }) {
   return (
     <Frame>
@@ -58,7 +77,7 @@ export function ${name}({ active }: { active?: boolean }) {
           p={space.${['s', 'm', 'l'][index % 3]}}
         >
           <Text fontSize={[12, ${12 + (index % 10)}]}>item ${index}</Text>
-        </Box>
+${anchorElement}        </Box>
       </Flex>
     </Frame>
   )

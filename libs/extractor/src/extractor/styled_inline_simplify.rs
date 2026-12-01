@@ -2,7 +2,7 @@
 //! scope where no name collides, constants where nothing reassigns, and no
 //! temporaries a single following declaration reads.
 
-use crate::utils::{rewrite_expression, unwrap_syntax_only};
+use crate::utils::{rewrite_expression_outside_methods, unwrap_syntax_only};
 use oxc_allocator::{CloneIn, GetAllocator, TakeIn, Vec};
 use oxc_ast::{
     ast::{
@@ -501,7 +501,8 @@ fn omit_ahead<'a>(ast: &AstBuilder<'a>, statements: &mut Vec<'a, Statement<'a>>)
     if let Some(Statement::ReturnStatement(returned)) = statements.last_mut()
         && let Some(argument) = returned.argument.as_mut()
     {
-        rewrite_expression(argument, &mut |value| {
+        // Functions, methods among them, run when called, not here
+        rewrite_expression_outside_methods(argument, &mut |value| {
             if matches!(
                 value,
                 Expression::ArrowFunctionExpression(_)

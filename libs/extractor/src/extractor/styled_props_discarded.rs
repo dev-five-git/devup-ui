@@ -1,6 +1,6 @@
 use oxc_allocator::{CloneIn, FromIn, GetAllocator};
 use oxc_ast::{
-    ast::{Expression, FormalParameters, ObjectExpression, ObjectPropertyKind, PropertyKind, Str},
+    ast::{Expression, FormalParameters, ObjectExpression, ObjectPropertyKind, Str},
     builder::AstBuilder,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -86,11 +86,12 @@ impl<'a> Theme<'_, '_, 'a> {
                     if let Some(key) = property.key.as_expression() {
                         self.check(key)?;
                     }
-                    if property.method || property.kind != PropertyKind::Init {
-                        self.check(&property.value)?;
-                    } else {
-                        self.value(&mut property.value)?;
-                    }
+                    self.value(&mut property.value)?;
+                }
+                ObjectPropertyKind::MethodProperty(method) => {
+                    let key = method.key.as_expression();
+                    key.map_or(Ok(()), |key| self.check(key))?;
+                    self.check(&crate::utils::method_expression(self.builder, method))?;
                 }
                 ObjectPropertyKind::SpreadProperty(spread) => {
                     if self.structured {
