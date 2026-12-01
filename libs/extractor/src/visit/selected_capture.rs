@@ -6,7 +6,7 @@ use super::capture::Captured;
 use oxc_allocator::{CloneIn, FromIn, GetAllocator, TakeIn};
 use oxc_ast::ast::{
     ArrayExpressionElement, ChainElement, ComputedMemberExpression, Expression, ObjectPropertyKind,
-    PropertyKey, PropertyKind, Str,
+    PropertyKey, Str,
 };
 use oxc_ast_visit::VisitMut;
 use oxc_span::SPAN;
@@ -105,12 +105,12 @@ pub(crate) fn own_key(property: &ObjectPropertyKind<'_>) -> Option<String> {
     let ObjectPropertyKind::ObjectProperty(property) = property else {
         return None;
     };
-    if property.kind != PropertyKind::Init || property.method || property.computed {
+    if property.key.is_computed() {
         return None;
     }
     let key = match &property.key {
         PropertyKey::StaticIdentifier(name) => name.name.as_str().to_string(),
-        PropertyKey::StringLiteral(text) => text.value.as_str()?.to_string(),
+        PropertyKey::StaticStringLiteral(text) => text.value.as_str()?.to_string(),
         _ => return None,
     };
     // `__proto__:` written as is sets the prototype, not a property
@@ -289,7 +289,7 @@ impl<'a> DevupVisitor<'a> {
                     }
                 }
             }
-            Expression::ObjectExpression(object) if object.properties.iter().all(|property|matches!(property,ObjectPropertyKind::ObjectProperty(property) if property.kind==PropertyKind::Init&&!property.method&&crate::utils::get_str_by_property_key(&property.key).is_some()))=>{
+            Expression::ObjectExpression(object) if object.properties.iter().all(|property|matches!(property,ObjectPropertyKind::ObjectProperty(property) if crate::utils::get_str_by_property_key(&property.key).is_some()))=>{
                 let Expression::ObjectExpression(original)=crate::utils::unwrap_syntax_only_mut(&mut member.object)else{return false};
                 for(payload,branch)in object.properties.iter_mut().zip(&mut original.properties){
                     if let(ObjectPropertyKind::ObjectProperty(payload),ObjectPropertyKind::ObjectProperty(branch))=(payload,branch)

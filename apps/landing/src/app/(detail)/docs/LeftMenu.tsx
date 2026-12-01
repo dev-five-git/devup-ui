@@ -44,7 +44,7 @@ export function LeftMenu() {
       <MenuItem to="/docs/features">{t('features')}</MenuItem>
       <MenuItem to="/docs/limitations">{t('limitations')}</MenuItem>
       <MenuItem to="/docs/build-errors">{t('buildErrors')}</MenuItem>
-      <MenuItem to="/docs/react-native">React Native</MenuItem>
+      <MenuItem to="/docs/react-native">{t('reactNative')}</MenuItem>
       <MenuItem
         subMenu={[
           {

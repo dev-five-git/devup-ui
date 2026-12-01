@@ -5,7 +5,7 @@
 
 use crate::scope::Bindings;
 use oxc_ast::ast::{
-    Argument, ArrayExpressionElement, ChainElement, Expression, ObjectPropertyKind, PropertyKind,
+    Argument, ArrayExpressionElement, ChainElement, Expression, ObjectPropertyKind, PropertyKey,
 };
 use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
 use rustc_hash::FxHashSet;
@@ -42,6 +42,11 @@ fn constant_or_runs(reach: Reach) -> Reach {
 /// What evaluating `expression` reaches
 pub(super) fn reach(bindings: &Bindings, expression: &Expression<'_>) -> Reach {
     let of = |inner: &Expression<'_>| reach(bindings, inner);
+    let key_reach = |key: &PropertyKey<'_>| {
+        key.as_expression()
+            .filter(|_| key.is_computed())
+            .map_or(Reach::Constant, |key| constant_or_runs(of(key)))
+    };
     match expression {
         Expression::BooleanLiteral(_)
         | Expression::NullLiteral(_)
@@ -115,18 +120,10 @@ pub(super) fn reach(bindings: &Bindings, expression: &Expression<'_>) -> Reach {
             .map(|property| match property {
                 ObjectPropertyKind::SpreadProperty(_) => Reach::Runs,
                 ObjectPropertyKind::ObjectProperty(property) => {
-                    let key = property
-                        .key
-                        .as_expression()
-                        .filter(|_| property.computed)
-                        .map_or(Reach::Constant, |key| constant_or_runs(of(key)));
-                    let value = if property.kind == PropertyKind::Init {
-                        of(&property.value)
-                    } else {
-                        Reach::Constant
-                    };
-                    key.max(value)
+                    key_reach(&property.key).max(of(&property.value))
                 }
+                // A method or accessor's function is constant
+                ObjectPropertyKind::MethodProperty(method) => key_reach(&method.key),
             })
             .max()
             .unwrap_or(Reach::Constant),
@@ -178,17 +175,18 @@ pub(super) fn written_properties(expression: &Expression<'_>) -> Vec<String> {
                 .properties
                 .iter()
                 .flat_map(|property| match property {
-                    ObjectPropertyKind::ObjectProperty(property) => property
-                        .key
-                        .static_name()
+                    ObjectPropertyKind::SpreadProperty(spread) => {
+                        written_properties(&spread.argument)
+                    }
+                    // `is_unknown_spread` has ruled out methods and accessors
+                    property => property
+                        .key()
+                        .and_then(PropertyKey::static_name)
                         .and_then(oxc_ast::StaticPropertyName::into_cow_str)
                         .filter(|name| {
                             !css::is_special_property::is_special_property(name.as_ref())
                         })
                         .map_or_default(|name| vec![name.to_string()]),
-                    ObjectPropertyKind::SpreadProperty(spread) => {
-                        written_properties(&spread.argument)
-                    }
                 })
                 .collect()
         }

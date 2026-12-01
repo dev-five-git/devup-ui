@@ -12,7 +12,7 @@ const { put } = require('./reservation-native-fixture.cjs')
 const { observe } = require('./reservation-native-observer.cjs')
 
 async function main() {
-  const root = realpathSync(
+  const root = realpathSync.native(
     mkdtempSync(join(tmpdir(), 'devup-watch-boundary-')),
   )
   const write = (/** @type {string} */ path, /** @type {string} */ code) =>

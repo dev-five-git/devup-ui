@@ -505,12 +505,11 @@ impl<'s, 'a> Finder<'s, 'a> {
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             self.parts(&spread.argument, false);
                         }
+                        ObjectPropertyKind::MethodProperty(method) => {
+                            self.computed_key(&method.key);
+                        }
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.computed
-                                && let Some(key) = property.key.as_expression()
-                            {
-                                self.values(key, None);
-                            }
+                            self.computed_key(&property.key);
                             if property
                                 .key
                                 .static_name()
@@ -556,6 +555,15 @@ impl<'s, 'a> Finder<'s, 'a> {
         }
     }
 
+    /// The values a computed `key` reads
+    fn computed_key(&mut self, key: &oxc_ast::ast::PropertyKey<'a>) {
+        if key.is_computed()
+            && let Some(key) = key.as_expression()
+        {
+            self.values(key, None);
+        }
+    }
+
     /// The values `expression` holds: itself, or those of the object, array or
     /// condition it writes
     fn values(&mut self, expression: &Expression<'a>, shorthand: Option<&str>) {
@@ -564,11 +572,7 @@ impl<'s, 'a> Finder<'s, 'a> {
                 for property in &object.properties {
                     match property {
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.computed
-                                && let Some(key) = property.key.as_expression()
-                            {
-                                self.values(key, None);
-                            }
+                            self.computed_key(&property.key);
                             let key = property.key.static_name();
                             self.values(
                                 &property.value,
@@ -576,6 +580,9 @@ impl<'s, 'a> Finder<'s, 'a> {
                                     .and_then(|key| key.as_str())
                                     .filter(|_| property.shorthand),
                             );
+                        }
+                        ObjectPropertyKind::MethodProperty(method) => {
+                            self.computed_key(&method.key);
                         }
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             self.values(&spread.argument, None);
@@ -915,9 +922,9 @@ impl<'a> Visit<'a> for Reads<'_> {
         walk::walk_binary_expression(self, binary);
     }
 
-    fn visit_object_property(&mut self, property: &oxc_ast::ast::ObjectProperty<'a>) {
-        self.impure |= property.kind != oxc_ast::ast::PropertyKind::Init;
-        walk::walk_object_property(self, property);
+    fn visit_object_method_property(&mut self, property: &oxc_ast::ast::ObjectMethodProperty<'a>) {
+        self.impure |= property.kind.is_accessor();
+        walk::walk_object_method_property(self, property);
     }
 
     fn visit_binding_property(&mut self, property: &oxc_ast::ast::BindingProperty<'a>) {

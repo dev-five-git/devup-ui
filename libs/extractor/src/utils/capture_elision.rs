@@ -225,9 +225,9 @@ fn prefix(value: &Expression<'_>, name: &str, locals: &Captures<'_>) -> Flow {
                     ObjectPropertyKind::SpreadProperty(spread) => {
                         return prefix(&spread.argument, name, locals).observing();
                     }
-                    ObjectPropertyKind::ObjectProperty(property) => {
-                        if property.computed {
-                            let flow = property.key.as_expression().map_or(Flow::Barrier, |key| {
+                    property => {
+                        if let Some(key) = property.key().filter(|key| key.is_computed()) {
+                            let flow = key.as_expression().map_or(Flow::Barrier, |key| {
                                 let flow = prefix(key, name, locals);
                                 if flow == Flow::Inert && !primitive(key, locals) {
                                     Flow::Barrier
@@ -239,6 +239,10 @@ fn prefix(value: &Expression<'_>, name: &str, locals: &Captures<'_>) -> Flow {
                                 return flow;
                             }
                         }
+                        // A method runs nothing where it is written
+                        let Some(property) = property.as_property() else {
+                            continue;
+                        };
                         &property.value
                     }
                 };
@@ -301,9 +305,52 @@ enum Scan {
 }
 
 fn reads(expression: &mut Expression<'_>, name: &str, scan: Scan) -> Option<usize> {
+    scan_reads(name, scan, &mut |rewrite| {
+        if matches!(scan, Scan::Body) {
+            rewrite_expression(expression, rewrite);
+        } else {
+            // Methods are checked as the functions they are where their object is
+            super::rewrite_expression_outside_methods(expression, rewrite);
+        }
+    })
+}
+
+/// Whether a function written where `scan` looks blocks it, like an
+/// expression function there
+fn method_blocks(function: &mut oxc_ast::ast::Function<'_>, name: &str, scan: Scan) -> bool {
+    match scan {
+        Scan::Body => false,
+        Scan::Transport => {
+            scan_reads(name, Scan::Body, &mut |rewrite| {
+                super::rewrite_function(function, rewrite);
+            }) != Some(0)
+        }
+        Scan::Argument { .. } => true,
+    }
+}
+
+/// The check [`scan_reads`] hands its walk for each expression
+type Check<'c, 'a> = dyn FnMut(&mut Expression<'a>) -> bool + 'c;
+
+/// Count the reads of `name` the walk reaches, or none when one is blocked
+fn scan_reads<'a>(
+    name: &str,
+    scan: Scan,
+    walk: &mut dyn FnMut(&mut Check<'_, 'a>),
+) -> Option<usize> {
     let mut count = 0;
     let mut blocked = false;
-    rewrite_expression(expression, &mut |value| {
+    // Functions block an argument, which they would carry out of its place
+    let argument = matches!(scan, Scan::Argument { .. });
+    let unsuspendable = matches!(scan, Scan::Argument { can_suspend: false });
+    walk(&mut |value| {
+        if let Expression::ObjectExpression(object) = value {
+            for property in &mut object.properties {
+                if let ObjectPropertyKind::MethodProperty(method) = property {
+                    blocked |= method_blocks(&mut method.value, name, scan);
+                }
+            }
+        }
         if matches!(scan, Scan::Transport)
             && matches!(
                 value,
@@ -340,13 +387,10 @@ fn reads(expression: &mut Expression<'_>, name: &str, scan: Scan) -> Option<usiz
                 count += usize::from(identifier.name == name);
                 !is_identifier_name(identifier.name.as_str())
             }
-            Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => {
-                matches!(scan, Scan::Argument { .. })
-            }
-            Expression::ClassExpression(_) => matches!(scan, Scan::Argument { .. }),
-            Expression::AwaitExpression(_) | Expression::YieldExpression(_) => {
-                matches!(scan, Scan::Argument { can_suspend: false })
-            }
+            Expression::ArrowFunctionExpression(_)
+            | Expression::FunctionExpression(_)
+            | Expression::ClassExpression(_) => argument,
+            Expression::AwaitExpression(_) | Expression::YieldExpression(_) => unsuspendable,
             // Plain assignment targets are not expression reads. Keep parameters
             // that are written, including targets nested in destructuring patterns.
             Expression::AssignmentExpression(assignment)
@@ -412,7 +456,7 @@ fn writes(target: &AssignmentTarget<'_>, name: &str) -> bool {
                 ) => property.binding.name == name || property.init.is_some(),
                 oxc_ast::ast::AssignmentTargetProperty::AssignmentTargetPropertyProperty(
                     property,
-                ) => property.computed || element(&property.binding),
+                ) => property.name.is_computed() || element(&property.binding),
             }) || object
                 .rest
                 .as_ref()

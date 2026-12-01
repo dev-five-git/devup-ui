@@ -9,7 +9,7 @@ export function ownedNativeFixture(
   args: readonly string[],
   inspect: (root: string) => void,
 ) {
-  const root = realpathSync(
+  const root = realpathSync.native(
     mkdtempSync(join(tmpdir(), 'serve-coherence-owned-native-')),
   )
   const result = spawnSync(

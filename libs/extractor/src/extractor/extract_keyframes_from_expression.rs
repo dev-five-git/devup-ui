@@ -9,7 +9,7 @@ use crate::{
     },
     utils::{get_string_by_property_key, readable_code, runtime_value, unwrap_syntax_only_mut},
 };
-use oxc_ast::ast::{Expression, ObjectPropertyKind};
+use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
 
 pub(crate) fn extract_keyframes_with_location<'a>(
@@ -41,22 +41,20 @@ pub(crate) fn extract_keyframes_with_location<'a>(
     let mut runtime = None;
     let mut runtime_offset = None;
     for p in &mut obj.properties {
-        let o = match p {
-            ObjectPropertyKind::ObjectProperty(o) => o,
-            ObjectPropertyKind::SpreadProperty(spread) => {
+        let (key, value) = match crate::utils::property_entry_mut(inputs.ast, p) {
+            Ok((key, value, _)) => (key, value),
+            Err(spread) => {
                 runtime = runtime
                     .or_else(|| Some((format!("...{}", readable_code(&spread.argument)), None)));
                 continue;
             }
         };
-        let Some(name) = get_string_by_property_key(&o.key) else {
+        let Some(name) = get_string_by_property_key(key) else {
             runtime = runtime.or_else(|| {
                 Some((
                     format!(
                         "[{}]",
-                        o.key
-                            .as_expression()
-                            .map_or_else(String::new, readable_code)
+                        key.as_expression().map_or_else(String::new, readable_code)
                     ),
                     None,
                 ))
@@ -66,14 +64,14 @@ pub(crate) fn extract_keyframes_with_location<'a>(
         let ExtractResult { styles, .. } = extract_style_from_expression(
             inputs,
             None,
-            &mut o.value,
+            value,
             0,
             &None,
             LiteralHandling::ExpandResponsiveThemeToken,
         );
         if runtime.is_none()
             && let Some((offset, value)) =
-                crate::dead_properties::located_value(&styles, o.value.span().start, true)
+                crate::dead_properties::located_value(&styles, value.span().start, true)
         {
             runtime = Some(value);
             runtime_offset = Some(offset);

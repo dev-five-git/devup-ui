@@ -2,7 +2,7 @@ use oxc_allocator::{CloneIn, FromIn, GetAllocator};
 use oxc_ast::{
     ast::{
         Expression, IdentifierName, JSXAttributeItem, JSXAttributeName, JSXAttributeValue,
-        ObjectPropertyKind, Program, PropertyKey, PropertyKind, Str,
+        ObjectPropertyKind, Program, PropertyKey, Str,
     },
     builder::AstBuilder,
 };
@@ -103,15 +103,12 @@ impl StyledCssSlot {
     ) -> ObjectPropertyKind<'a> {
         ObjectPropertyKind::new_object_property(
             SPAN,
-            PropertyKind::Init,
             PropertyKey::new_static_identifier(
                 SPAN,
                 Str::from_in(self.name(), ast.allocator()),
                 ast,
             ),
             classes.unwrap_or_else(|| Expression::new_string_literal(SPAN, "", None, ast)),
-            false,
-            false,
             false,
             ast,
         )

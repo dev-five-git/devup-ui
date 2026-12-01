@@ -5,7 +5,7 @@ mod selection_projection;
 
 use crate::extract_style::constant::is_maintain_value_property;
 use css::utils::to_kebab_case;
-use oxc_allocator::{Allocator, CloneIn, GetAllocator};
+use oxc_allocator::{Allocator, CloneIn, GetAllocator, TakeIn};
 use oxc_ast::{
     ast::{
         Argument, ArrayExpressionElement, CallExpression, Expression, ExpressionStatement,
@@ -25,7 +25,8 @@ use oxc_span::{SPAN, SourceType};
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 
 /// One preorder walker for expression and program rewrite entries.
-struct Rewrite<'s, 'a>(&'s mut dyn FnMut(&mut Expression<'a>) -> bool, bool);
+/// The rewrite, whether spans are cleared, and whether method bodies are walked
+struct Rewrite<'s, 'a>(&'s mut dyn FnMut(&mut Expression<'a>) -> bool, bool, bool);
 impl<'a> oxc_ast_visit::VisitMut<'a> for Rewrite<'_, 'a> {
     fn visit_span(&mut self, span: &mut oxc_span::Span) {
         if self.1 {
@@ -38,6 +39,14 @@ impl<'a> oxc_ast_visit::VisitMut<'a> for Rewrite<'_, 'a> {
             oxc_ast_visit::walk_mut::walk_expression(self, expression);
         }
     }
+
+    fn visit_object_method_property(&mut self, it: &mut oxc_ast::ast::ObjectMethodProperty<'a>) {
+        if self.2 {
+            oxc_ast_visit::walk_mut::walk_object_method_property(self, it);
+        } else {
+            self.visit_property_key(&mut it.key);
+        }
+    }
 }
 
 /// Rewrite an expression before its children, leaving handled replacements untouched.
@@ -45,17 +54,38 @@ pub(super) fn rewrite_expression<'a>(
     expression: &mut Expression<'a>,
     rewrite: &mut dyn FnMut(&mut Expression<'a>) -> bool,
 ) {
-    oxc_ast_visit::VisitMut::visit_expression(&mut Rewrite(rewrite, false), expression);
+    oxc_ast_visit::VisitMut::visit_expression(&mut Rewrite(rewrite, false, true), expression);
+}
+
+/// [`rewrite_expression`] outside object methods, which run only when called,
+/// as a function the rewrite does not descend into
+pub(super) fn rewrite_expression_outside_methods<'a>(
+    expression: &mut Expression<'a>,
+    rewrite: &mut dyn FnMut(&mut Expression<'a>) -> bool,
+) {
+    oxc_ast_visit::VisitMut::visit_expression(&mut Rewrite(rewrite, false, false), expression);
+}
+
+/// [`rewrite_expression`] over a function's parameters and body
+pub(super) fn rewrite_function<'a>(
+    function: &mut oxc_ast::ast::Function<'a>,
+    rewrite: &mut dyn FnMut(&mut Expression<'a>) -> bool,
+) {
+    oxc_ast_visit::VisitMut::visit_function(
+        &mut Rewrite(rewrite, false, true),
+        function,
+        oxc_syntax::scope::ScopeFlags::Function,
+    );
 }
 
 /// Parsed snippets are generated nodes, so their offsets must not map to authored source.
 pub(super) fn clear_generated_spans(expression: &mut Expression<'_>) {
-    oxc_ast_visit::VisitMut::visit_expression(&mut Rewrite(&mut |_| false, true), expression);
+    oxc_ast_visit::VisitMut::visit_expression(&mut Rewrite(&mut |_| false, true, true), expression);
 }
 
 /// A parsed generated program, its offsets cleared like [`clear_generated_spans`]
 pub(super) fn clear_generated_program_spans(program: &mut Program<'_>) {
-    oxc_ast_visit::VisitMut::visit_program(&mut Rewrite(&mut |_| false, true), program);
+    oxc_ast_visit::VisitMut::visit_program(&mut Rewrite(&mut |_| false, true, true), program);
 }
 
 /// Rewrite program expressions with the same preorder and replacement boundary.
@@ -63,7 +93,7 @@ pub(super) fn rewrite_program<'a>(
     program: &mut Program<'a>,
     rewrite: &mut dyn FnMut(&mut Expression<'a>) -> bool,
 ) {
-    oxc_ast_visit::VisitMut::visit_program(&mut Rewrite(rewrite, false), program);
+    oxc_ast_visit::VisitMut::visit_program(&mut Rewrite(rewrite, false, true), program);
 }
 
 /// The existing reservation policies share traversal while retaining set ownership.
@@ -236,18 +266,100 @@ pub(super) fn unwrap_syntax_only_mut<'a, 'b>(
 /// Drop a reference and suppress assignment's anonymous-definition name inference.
 /// Share this allocation across emitted captures and indirect styled calls.
 #[inline(never)]
+/// The function a method or accessor holds, as the value expression a
+/// property that held it would have
+pub(crate) fn method_expression<'a>(
+    builder: &AstBuilder<'a>,
+    method: &oxc_ast::ast::ObjectMethodProperty<'a>,
+) -> Expression<'a> {
+    Expression::FunctionExpression(method.value.clone_in_with_semantic_ids(builder.allocator()))
+}
+
+/// The key and value of a property or method of an object literal, or the
+/// spread it is. A method's value is a copy of its function, made in
+/// `allocator` and kept in `function`.
+pub(crate) fn property_entry<'s>(
+    allocator: &'s Allocator,
+    property: &'s ObjectPropertyKind<'_>,
+    function: &'s mut Option<Expression<'s>>,
+) -> Result<(&'s PropertyKey<'s>, &'s Expression<'s>), &'s oxc_ast::ast::SpreadElement<'s>> {
+    match property {
+        ObjectPropertyKind::ObjectProperty(property) => Ok((&property.key, &property.value)),
+        ObjectPropertyKind::MethodProperty(method) => Ok((
+            &method.key,
+            function.insert(Expression::FunctionExpression(
+                method.value.clone_in_with_semantic_ids(allocator),
+            )),
+        )),
+        ObjectPropertyKind::SpreadProperty(spread) => Err(spread),
+    }
+}
+
+/// Every method of the object literals `expression` gives styles in becomes the
+/// property its function is the value of, as styles read a method
+pub(crate) fn methods_as_properties<'a>(builder: &AstBuilder<'a>, expression: &mut Expression<'a>) {
+    match unwrap_syntax_only_mut(expression) {
+        Expression::ObjectExpression(object) => {
+            for property in &mut object.properties {
+                match property_entry_mut(builder, property) {
+                    Ok((_, value, _)) => methods_as_properties(builder, value),
+                    Err(spread) => methods_as_properties(builder, &mut spread.argument),
+                }
+            }
+        }
+        Expression::ArrayExpression(array) => {
+            for element in &mut array.elements {
+                if let Some(element) = element.as_expression_mut() {
+                    methods_as_properties(builder, element);
+                }
+            }
+        }
+        Expression::ConditionalExpression(conditional) => {
+            methods_as_properties(builder, &mut conditional.consequent);
+            methods_as_properties(builder, &mut conditional.alternate);
+        }
+        Expression::LogicalExpression(logical) => {
+            methods_as_properties(builder, &mut logical.left);
+            methods_as_properties(builder, &mut logical.right);
+        }
+        _ => {}
+    }
+}
+
+/// The key, value and span of a property or method of an object literal, or
+/// the spread it is. A method becomes the property its function is the value
+/// of, so what extraction writes into its value stays in the object.
+pub(crate) fn property_entry_mut<'s, 'a>(
+    builder: &AstBuilder<'a>,
+    property: &'s mut ObjectPropertyKind<'a>,
+) -> Result<
+    (&'s PropertyKey<'a>, &'s mut Expression<'a>, oxc_span::Span),
+    &'s mut oxc_ast::ast::SpreadElement<'a>,
+> {
+    if let ObjectPropertyKind::MethodProperty(method) = property {
+        let value = Expression::FunctionExpression(method.value.take_in_box(builder));
+        let key = method.key.take_in(builder);
+        *property =
+            ObjectPropertyKind::new_object_property(method.span, key, value, false, builder);
+    }
+    match property {
+        ObjectPropertyKind::SpreadProperty(spread) => Err(spread),
+        property => {
+            let ObjectPropertyKind::ObjectProperty(property) = property else {
+                unreachable!("a method became a property above")
+            };
+            let property = &mut **property;
+            Ok((&property.key, &mut property.value, property.span))
+        }
+    }
+}
+
 pub(crate) fn unbound_value<'a>(builder: &AstBuilder<'a>, value: Expression<'a>) -> Expression<'a> {
     Expression::new_sequence_expression(
         SPAN,
         oxc_allocator::Vec::from_array_in(
             [
-                Expression::new_numeric_literal(
-                    SPAN,
-                    0.0,
-                    None,
-                    oxc_syntax::number::NumberBase::Decimal,
-                    builder,
-                ),
+                Expression::new_numeric_literal(SPAN, 0.0, None, builder),
                 value,
             ],
             builder,
@@ -673,7 +785,7 @@ pub(super) fn wrap_array_filter<'a>(
 /// Whether reading `expression` again gives the same value and changes
 /// nothing: literals, reads and functions, not calls, `new` or assignments
 pub(super) fn is_pure(expression: &Expression<'_>) -> bool {
-    use oxc_ast::ast::{ArrayExpressionElement, PropertyKind};
+    use oxc_ast::ast::ArrayExpressionElement;
     match expression {
         Expression::BooleanLiteral(_)
         | Expression::NullLiteral(_)
@@ -709,8 +821,10 @@ pub(super) fn is_pure(expression: &Expression<'_>) -> bool {
         Expression::ObjectExpression(object) => {
             object.properties.iter().all(|property| match property {
                 ObjectPropertyKind::ObjectProperty(property) => {
-                    property.key.as_expression().is_none_or(is_pure)
-                        && (property.kind != PropertyKind::Init || is_pure(&property.value))
+                    property.key.as_expression().is_none_or(is_pure) && is_pure(&property.value)
+                }
+                ObjectPropertyKind::MethodProperty(method) => {
+                    method.key.as_expression().is_none_or(is_pure)
                 }
                 ObjectPropertyKind::SpreadProperty(spread) => is_pure(&spread.argument),
             })
@@ -1507,7 +1621,7 @@ fn static_property<'b, 'a>(
     property: &'b ObjectPropertyKind<'a>,
 ) -> Option<(Cow<'b, str>, &'b oxc_allocator::Box<'a, ObjectProperty<'a>>)> {
     match property {
-        ObjectPropertyKind::ObjectProperty(property) if !property.computed => {
+        ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() => {
             Some((get_str_by_property_key(&property.key)?, property))
         }
         _ => None,
@@ -1522,11 +1636,11 @@ fn merge_style_properties<'a>(
 ) {
     for property in properties {
         let existing = match property {
-            ObjectPropertyKind::ObjectProperty(property) if !property.computed => {
+            ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() => {
                 get_str_by_property_key(&property.key).and_then(|key| {
                     merged.iter().position(|existing| {
                         matches!(existing, ObjectPropertyKind::ObjectProperty(existing)
-                            if !existing.computed
+                            if !existing.key.is_computed()
                                 && get_str_by_property_key(&existing.key).as_deref() == Some(key.as_ref()))
                     })
                 })
@@ -1573,10 +1687,24 @@ fn merge_style_properties<'a>(
 pub(super) fn get_str_by_property_key<'k>(key: &PropertyKey<'k>) -> Option<Cow<'k, str>> {
     if let PropertyKey::StaticIdentifier(ident) = key {
         Some(Cow::Borrowed(ident.name.as_str()))
+    } else if let Some(name) = static_literal_key(key) {
+        Some(name)
     } else if let Some(s) = key.as_expression() {
         get_key_by_literal_expression(s)
     } else {
         None
+    }
+}
+
+/// The text a non-computed literal key spells, `"a"` and `1` in `{ "a": 0, 1: 0 }`,
+/// read as [`get_key_by_literal_expression`] reads the same literal written computed.
+pub(super) fn static_literal_key<'k>(key: &PropertyKey<'k>) -> Option<Cow<'k, str>> {
+    match key {
+        PropertyKey::StaticStringLiteral(text) => text.value.as_str().map(Cow::Borrowed),
+        PropertyKey::StaticNumericLiteral(number) => {
+            Some(Cow::Owned(js_number_string(number.value)))
+        }
+        _ => None,
     }
 }
 
@@ -1596,8 +1724,8 @@ pub const fn gcd(mut a: u32, mut b: u32) -> u32 {
 mod tests {
     use oxc_allocator::{FromIn, Vec};
     use oxc_ast::ast::{
-        JSXAttribute, JSXAttributeName, JSXClosingElement, JSXElementName, JSXOpeningElement,
-        NumberBase, Str, TSTypeParameterInstantiation, TemplateElement,
+        JSXAttribute, JSXAttributeName, JSXClosingElement, JSXElementName, JSXOpeningElement, Str,
+        TSTypeParameterInstantiation, TemplateElement,
     };
 
     use super::*;
@@ -1992,8 +2120,7 @@ mod tests {
             jsx_expression_to_style_order(
                 &JSXAttributeValue::new_expression_container(
                     SPAN,
-                    Expression::new_numeric_literal(SPAN, 2.0, None, NumberBase::Decimal, &builder)
-                        .into(),
+                    Expression::new_numeric_literal(SPAN, 2.0, None, &builder).into(),
                     &builder,
                 ),
                 &allocator,
@@ -2014,7 +2141,7 @@ mod tests {
             Some("hello")
         );
 
-        let expr = Expression::new_numeric_literal(SPAN, 42.0, None, NumberBase::Decimal, &builder);
+        let expr = Expression::new_numeric_literal(SPAN, 42.0, None, &builder);
         assert_eq!(
             super::get_string_by_literal_expression(&expr).as_deref(),
             Some("42")
