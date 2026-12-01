@@ -452,12 +452,26 @@ fn uneven_space(bytes: &[u8]) -> bool {
             .any(|pair| is_regex_space(pair[0]) && is_regex_space(pair[1]))
 }
 
-/// Whether a `0` of `bytes` is followed by the first letter of a unit
-/// `ZERO_RE` drops (`px`, `em`, `rem`, `vh`, `%`, `dvh`, `mm`, `cm`, `in`, `lh`, ...)
+/// Whether a `0` of `bytes` starts a word and is followed by the first letter
+/// of a unit `ZERO_RE` drops (`px`, `em`, `rem`, `vh`, `%`, `dvh`, `mm`, `cm`,
+/// `in`, `lh`, ...): whatever comes before its `0`, a match puts it at the
+/// start, after a `-`, or after one of `,`, `(`, whitespace or another
+/// boundary, none of which is an ASCII word character
 fn zero_before_unit(bytes: &[u8]) -> bool {
-    bytes
-        .windows(2)
-        .any(|pair| pair[0] == b'0' && b"perv%dmcil".contains(&pair[1]))
+    bytes.iter().enumerate().any(|(index, &byte)| {
+        byte == b'0'
+            && bytes
+                .get(index + 1)
+                .is_some_and(|unit| b"perv%dmcil".contains(unit))
+            && index
+                .checked_sub(1)
+                .is_none_or(|before| !is_word(bytes[before]))
+    })
+}
+
+/// Whether `byte` is a word character to a regex: `\w` is ASCII `[0-9A-Za-z_]`
+const fn is_word(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_'
 }
 
 fn optimize_color(value: &str) -> String {
@@ -832,10 +846,14 @@ mod tests {
 
     #[rstest]
     #[case("0px", true)]
-    #[case("10%", true)]
+    #[case("1px -0em", true)]
+    #[case("a,0%", true)]
+    #[case("é0px", true)]
+    #[case("10%", false)]
+    #[case("100ms", false)]
+    #[case("x_0px", false)]
     #[case("0 0", false)]
-    #[case("100ms", true)]
-    #[case("10", false)]
+    #[case("0", false)]
     fn test_zero_before_unit(#[case] value: &str, #[case] expected: bool) {
         assert_eq!(zero_before_unit(value.as_bytes()), expected);
     }
