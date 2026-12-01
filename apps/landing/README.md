@@ -4,6 +4,14 @@ English stays at the original URLs; Korean pages live under /ko. Only the
 Overview is translated initially. Missing Korean pages redirect to the English
 URL, including without JavaScript. Unknown URLs still return 404.
 
+A visitor who opens an English URL from outside the site, and whose browser
+ranks Korean above English, goes to the Korean page when one exists. An inline
+script at the top of the English `<head>` does this
+(src/utils/redirect-to-preferred-locale.ts), since a static export has no
+middleware. It never runs for crawlers, for navigation within the site, or once
+the visitor picks a language with the header switcher, which remembers the
+choice in localStorage.
+
 The site uses next-intl for locale context and navigation. Because deployment is
 a static export, it uses explicit App Router paths instead of middleware rewrites.
 The shared [locale] catch-all renders translations and exports HTML redirects
@@ -63,6 +71,53 @@ The shared header, sidebars, table of contents and search use these catalogs. Se
 indexes are built by script.js: Korean MDX replaces its English entry, and other
 entries stay English. Use Link and usePathname from @/i18n/navigation for internal
 navigation; use next/link for static assets such as /storybook/index.html.
+
+## Adding a new language
+
+Korean is the first translation, but the setup is not Korean-specific. Open an
+issue first so the language can get a tracking issue like Korean's (#584), then
+add the language in one PR and translate pages in later ones: a page without a
+translation falls back to English, so a new language can start with a single
+page. The examples below use `ja`; use the language's lowercase two-letter
+(ISO 639-1) code, which becomes the URL prefix (`/ja/docs/overview`).
+
+1. **Locale list.** Add the code to `LOCALES` in `src/i18n/locales.ts`. This is
+   the only list of locales. It drives the next-intl routing
+   (`src/i18n/navigation.ts`), the request locale (`src/i18n/request.ts`), the
+   `Locale` type (`src/i18n/next-intl.d.ts`), the exported `/<locale>` routes
+   (`src/app/[locale]/layout.tsx`), script.js and the e2e route list.
+2. **Messages.** Add `src/i18n/messages/ja.json` with the namespaces of `en.json`
+   and only the keys you translate; English fills in the rest. Import it in
+   `src/i18n/messages.ts` and add it to `overrides`; TypeScript reports a locale
+   without an entry there.
+3. **Pages.** Translate a page as `page.ja.mdx` or `page.ja.tsx` beside its English
+   `page.mdx` or `page.tsx` (component docs: `page.ja.tsx`, `index.ja.mdx` and
+   `Api.ja.mdx`), exactly as the Korean sections above describe with `ko`. Pass
+   `locale="ja"` where the Korean page passes `locale="ko"`. Nothing registers
+   the file: script.js (run by `dev`, `build` and `build:next`) finds every
+   `page.<locale>.mdx` and `page.<locale>.tsx` for each non-English locale and
+   writes the git-ignored `src/i18n/pages.generated.ts`, keyed by the localized
+   URL. It also writes `public/search.ja.json`, where translated MDX replaces
+   its English entry.
+4. **Metadata.** Each translated page sets its canonical URL and lists its
+   language alternates. Add the new URL to the alternates of the translated page
+   and its English page. Component pages share `getComponentMetadata` in
+   `src/app/(detail)/components/ComponentDoc.tsx`; add the locale there once
+   every component page is translated, so no alternate points to a fallback.
+5. **Language switcher.** `src/components/Header/LanguageSwitcher.tsx` toggles
+   between English and Korean. A third language turns it into a menu, which
+   belongs in the PR that adds the language.
+6. **End-to-end tests.** `EXPECTED_EXPORTED_ROUTES` in `e2e/exported-routes.ts`
+   adds every English route under `/ja` by itself, and the build-integrity specs
+   check those files. `getTranslatedRoutes('ja')` and
+   `getUntranslatedRoutes('ja')` list the `/ja` routes with and without a
+   translation. Add a spec modeled on `e2e/landing-i18n.spec.ts` that checks the
+   `lang` attribute, a translated heading, the switcher, search and the English
+   fallback of an untranslated route. Screenshot baselines are Linux only:
+   never commit baselines taken on Windows or macOS. When a change needs new
+   baselines, take them from the CI Playwright report artifact.
+
+Then run the local validation below with the new locale's URLs.
 
 ## Local validation
 
