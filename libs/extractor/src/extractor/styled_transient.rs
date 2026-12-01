@@ -7,10 +7,7 @@ use oxc_ast::{
     builder::AstBuilder,
 };
 use oxc_span::SPAN;
-use oxc_syntax::{
-    number::NumberBase,
-    operator::{BinaryOperator, LogicalOperator},
-};
+use oxc_syntax::operator::{BinaryOperator, LogicalOperator};
 
 /// Filter only the forwarded copy, leaving styled reads on the original rest
 /// object, and leave out the props the styles withhold from it
@@ -22,7 +19,7 @@ pub(super) fn filter<'a>(
     let key = Expression::new_computed_member_expression(
         SPAN,
         Expression::new_identifier(SPAN, "k", builder),
-        Expression::new_numeric_literal(SPAN, 0.0, None, NumberBase::Decimal, builder),
+        Expression::new_numeric_literal(SPAN, 0.0, None, builder),
         false,
         builder,
     );

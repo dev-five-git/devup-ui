@@ -7,7 +7,7 @@ use crate::utils::unwrap_syntax_only;
 use crate::visit::{INHERITED, own_key};
 use oxc_allocator::{CloneIn, FromIn, GetAllocator, TakeIn};
 use oxc_ast::ast::{
-    ArrayExpressionElement, Expression, IdentifierReference, NumberBase, ObjectPropertyKind, Str,
+    ArrayExpressionElement, Expression, IdentifierReference, ObjectPropertyKind, Str,
     TemplateLiteral,
 };
 use oxc_ast::builder::AstBuilder;
@@ -124,15 +124,8 @@ impl<'a> Fold<'_, 'a> {
                     _ => return None,
                 };
                 // A sign or an exponent is written as other code
-                (number.is_finite() && number.is_sign_positive()).then(|| {
-                    Expression::new_numeric_literal(
-                        SPAN,
-                        number,
-                        None,
-                        NumberBase::Decimal,
-                        self.ast,
-                    )
-                })
+                (number.is_finite() && number.is_sign_positive())
+                    .then(|| Expression::new_numeric_literal(SPAN, number, None, self.ast))
             }
             Expression::ConditionalExpression(branch) => Some(if truthiness(&branch.test)? {
                 branch.consequent.take_in(self.ast)
@@ -235,7 +228,7 @@ impl<'a> Fold<'_, 'a> {
         Expression::new_unary_expression(
             SPAN,
             UnaryOperator::Void,
-            Expression::new_numeric_literal(SPAN, 0.0, None, NumberBase::Decimal, self.ast),
+            Expression::new_numeric_literal(SPAN, 0.0, None, self.ast),
             self.ast,
         )
     }
@@ -296,6 +289,7 @@ fn own_entries<'s, 'a>(
                 keys.push(own_key(property)?);
                 values.push(Some(&written.value));
             }
+            ObjectPropertyKind::MethodProperty(_) => return None,
             ObjectPropertyKind::SpreadProperty(spread) => {
                 match unwrap_syntax_only(&spread.argument) {
                     Expression::ObjectExpression(inner) => own_entries(inner, keys, values)?,

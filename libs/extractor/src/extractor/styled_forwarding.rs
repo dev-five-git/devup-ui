@@ -59,7 +59,7 @@ pub(crate) fn without_props<'a>(
     let properties = withheld.iter().enumerate().map(|(index, name)| {
         BindingProperty::new(
             SPAN,
-            PropertyKey::StringLiteral(StringLiteral::boxed(
+            PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                 SPAN,
                 Str::from_in(name.as_str(), builder.allocator()),
                 None,
@@ -70,7 +70,6 @@ pub(crate) fn without_props<'a>(
                 Str::from_in(format!("__devupOmit{index}").as_str(), builder.allocator()),
                 builder,
             ),
-            false,
             false,
             builder,
         )

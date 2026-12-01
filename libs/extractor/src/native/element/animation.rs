@@ -6,8 +6,7 @@
 use std::fmt::Write;
 
 use oxc_ast::ast::{
-    CallExpression, Expression, IdentifierReference, ObjectExpression, ObjectProperty,
-    ObjectPropertyKind,
+    CallExpression, Expression, IdentifierReference, ObjectExpression, ObjectPropertyKind,
 };
 use oxc_span::GetSpan;
 
@@ -188,7 +187,10 @@ impl<'a> Elements<'_> {
         for property in &object.properties {
             match property {
                 ObjectPropertyKind::ObjectProperty(property) => {
-                    frames.extend(self.keyframe(property));
+                    frames.extend(self.keyframe(&property.key, Ok(&property.value), property.span));
+                }
+                ObjectPropertyKind::MethodProperty(method) => {
+                    frames.extend(self.keyframe(&method.key, Err(method.value.span), method.span));
                 }
                 ObjectPropertyKind::SpreadProperty(spread) => self.error(
                     spread.span.start,
@@ -208,16 +210,25 @@ impl<'a> Elements<'_> {
     }
 
     /// The code of one keyframe: its offset and its styles
-    fn keyframe(&mut self, property: &ObjectProperty<'a>) -> Option<String> {
-        let key = property.key.span().source_text(self.code);
-        let key = if property.computed {
+    /// The keyframe `key` gives: its `value`, or the span of the function a
+    /// method gives, which holds no styles
+    fn keyframe(
+        &mut self,
+        key: &oxc_ast::ast::PropertyKey<'a>,
+        value: Result<&Expression<'a>, oxc_span::Span>,
+        span: oxc_span::Span,
+    ) -> Option<String> {
+        let computed = key.is_computed();
+        let key = key.span().source_text(self.code);
+        let key = if computed {
             format!("[{key}]")
         } else {
             key.to_string()
         };
-        let Expression::ObjectExpression(styles) = property.value.without_parentheses() else {
+        let Ok(Expression::ObjectExpression(styles)) = value.map(Expression::without_parentheses)
+        else {
             self.error(
-                property.value.span().start,
+                value.map_or_else(|span| span, GetSpan::span).start,
                 Problem::new(
                     "a keyframe holds style props",
                     "give it an object, such as `{ opacity: 0 }`",
@@ -242,7 +253,7 @@ impl<'a> Elements<'_> {
             return Some(format!("{key}: {{ {} }}", values.join(", ")));
         }
         self.error(
-            property.span.start,
+            span.start,
             Problem::new(
                 "react-native-reanimated reads each keyframe once, so its styles cannot differ by theme, breakpoint, orientation, state, condition or the window's size",
                 "write one value for each style of the keyframe",

@@ -11,8 +11,8 @@ use oxc_ast::ast::JSXAttributeName::Identifier;
 use oxc_ast::ast::{
     Argument, ArrayExpressionElement, CallExpression, Expression, IdentifierName, JSXAttributeItem,
     JSXAttributeName, JSXAttributeValue, LogicalOperator, ObjectPropertyKind, PropertyKey,
-    PropertyKind, StaticMemberExpression, Str, StringLiteral, TemplateElement,
-    TemplateElementValue, TemplateLiteral,
+    StaticMemberExpression, Str, StringLiteral, TemplateElement, TemplateElementValue,
+    TemplateLiteral,
 };
 use oxc_ast::builder::AstBuilder;
 use oxc_span::SPAN;
@@ -139,7 +139,7 @@ pub fn modify_prop_object<'a>(
                 ));
                 props.push(ObjectPropertyKind::SpreadProperty(spread));
             }
-            prop @ ObjectPropertyKind::ObjectProperty(_) => props.push(prop),
+            prop => props.push(prop),
         }
     }
     let class_name_prop = last_written(ast_builder, &class_names, "className");
@@ -157,11 +157,8 @@ pub fn modify_prop_object<'a>(
     if let Some(ex) = class_name_expr {
         props.push(ObjectPropertyKind::new_object_property(
             SPAN,
-            PropertyKind::Init,
             PropertyKey::new_static_identifier(SPAN, "className", ast_builder),
             ex,
-            false,
-            false,
             false,
             ast_builder,
         ));
@@ -170,11 +167,8 @@ pub fn modify_prop_object<'a>(
     {
         props.push(ObjectPropertyKind::new_object_property(
             SPAN,
-            PropertyKind::Init,
             PropertyKey::new_static_identifier(SPAN, "style", ast_builder),
             ex,
-            false,
-            false,
             false,
             ast_builder,
         ));
@@ -353,7 +347,7 @@ pub(crate) fn written_object_class_name<'a>(
             ObjectPropertyKind::SpreadProperty(spread) => Some(Written::Spread(
                 spread.argument.clone_in(ast_builder.allocator()),
             )),
-            ObjectPropertyKind::ObjectProperty(_) => None,
+            _ => None,
         })
         .collect();
     last_written(ast_builder, &written, "className")
@@ -471,7 +465,7 @@ pub(crate) fn add_class_and_style_to_object<'a>(
                 ));
                 props.push(ObjectPropertyKind::SpreadProperty(spread));
             }
-            prop @ ObjectPropertyKind::ObjectProperty(_) => props.push(prop),
+            prop => props.push(prop),
         }
     }
     let (class_name, style) =
@@ -480,11 +474,8 @@ pub(crate) fn add_class_and_style_to_object<'a>(
         if let Some(value) = value {
             props.push(ObjectPropertyKind::new_object_property(
                 SPAN,
-                PropertyKind::Init,
                 PropertyKey::new_static_identifier(SPAN, key, ast_builder),
                 value,
-                false,
-                false,
                 false,
                 ast_builder,
             ));
@@ -785,18 +776,15 @@ impl TailwindClassName<'_> {
                     let ObjectPropertyKind::ObjectProperty(property) = property else {
                         continue;
                     };
-                    let PropertyKey::StringLiteral(key) = &property.key else {
+                    let PropertyKey::StaticStringLiteral(key) = &property.key else {
                         continue;
                     };
-                    if property.computed {
-                        continue;
-                    }
                     if let Some(text) = key
                         .value
                         .as_str()
                         .and_then(|text| self.compile_text(text, false, false))
                     {
-                        property.key = PropertyKey::from(Expression::new_string_literal(
+                        property.key = PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                             SPAN,
                             Str::from_in(&text, ast_builder.allocator()),
                             None,
@@ -1053,7 +1041,7 @@ fn names(spread: &Expression<'_>, key: &str) -> bool {
     };
     object.properties.iter().any(|property| {
         matches!(property, ObjectPropertyKind::ObjectProperty(property)
-            if !property.computed
+            if !property.key.is_computed()
                 && get_str_by_property_key(&property.key).as_deref() == Some(key))
     })
 }
@@ -1070,12 +1058,12 @@ fn written_value<'b, 'a>(spread: &'b Expression<'a>, key: &str) -> Option<&'b Ex
         .rev()
         .find_map(|property| match property {
             ObjectPropertyKind::ObjectProperty(property)
-                if !property.computed
+                if !property.key.is_computed()
                     && get_str_by_property_key(&property.key).as_deref() != Some(key) =>
             {
                 None
             }
-            ObjectPropertyKind::ObjectProperty(property) if !property.computed => {
+            ObjectPropertyKind::ObjectProperty(property) if !property.key.is_computed() => {
                 Some(Some(&property.value))
             }
             _ => Some(None),
@@ -1089,11 +1077,11 @@ fn may_hold(spread: &Expression<'_>, key: &str) -> bool {
     let Expression::ObjectExpression(object) = crate::utils::unwrap_syntax_only(spread) else {
         return true;
     };
-    object.properties.iter().any(|property| match property {
-        ObjectPropertyKind::ObjectProperty(property) => {
-            property.computed || get_str_by_property_key(&property.key).as_deref() == Some(key)
-        }
-        ObjectPropertyKind::SpreadProperty(_) => true,
+    // A spread may write any key
+    object.properties.iter().any(|property| {
+        property.key().is_none_or(|written| {
+            written.is_computed() || get_str_by_property_key(written).as_deref() == Some(key)
+        })
     })
 }
 
@@ -1298,16 +1286,19 @@ pub fn convert_style_vars<'a>(
     if let Expression::ObjectExpression(obj) = &mut style_vars {
         for idx in (0..obj.properties.len()).rev() {
             let mut prop = obj.properties.remove(idx);
-
-            if let ObjectPropertyKind::ObjectProperty(p) = &mut prop {
-                let name = if let Some(name) = get_str_by_property_key(&p.key) {
-                    Some(name)
-                } else {
+            if prop
+                .key()
+                .is_some_and(|key| get_str_by_property_key(key).is_none())
+            {
+                // A computed key, of a method too, is a property of the
+                // prefixed key holding the value
+                if let Ok((key, value, _)) =
+                    crate::utils::property_entry_mut(ast_builder, &mut prop)
+                {
                     obj.properties.insert(
                         idx,
                         ObjectPropertyKind::new_object_property(
                             SPAN,
-                            PropertyKind::Init,
                             PropertyKey::TemplateLiteral(TemplateLiteral::boxed(
                                 SPAN,
                                 oxc_allocator::Vec::from_array_in(
@@ -1334,45 +1325,50 @@ pub fn convert_style_vars<'a>(
                                     ast_builder,
                                 ),
                                 oxc_allocator::Vec::from_array_in(
-                                    [p.key
-                                        .to_expression()
+                                    [key.to_expression()
                                         .clone_in_with_semantic_ids(ast_builder.allocator())],
                                     ast_builder,
                                 ),
                                 ast_builder,
                             )),
-                            p.value.clone_in_with_semantic_ids(ast_builder.allocator()),
+                            value.clone_in_with_semantic_ids(ast_builder.allocator()),
                             false,
-                            false,
-                            true,
                             ast_builder,
                         ),
                     );
-                    None
-                };
-
-                if let Some(name) = name {
-                    if !name.starts_with("--") {
-                        // Build the `--`-prefixed key directly into a presized owned
-                        // buffer instead of going through `format!`'s `Arguments`
-                        // machinery; `Str::from_in` copies the bytes into the arena
-                        // regardless, so this is the same single owned allocation
-                        // minus the formatting overhead. Output is byte-identical.
-                        let mut prefixed = String::with_capacity(name.len() + 2);
-                        prefixed.push_str("--");
-                        prefixed.push_str(&name);
-                        p.key = PropertyKey::StringLiteral(StringLiteral::boxed(
-                            SPAN,
-                            Str::from_in(&prefixed, ast_builder.allocator()),
-                            None,
-                            ast_builder,
-                        ));
-                    }
-                    obj.properties.insert(idx, prop);
                 }
-            } else {
-                obj.properties.insert(idx, prop);
+                continue;
             }
+            let key = match &mut prop {
+                ObjectPropertyKind::ObjectProperty(p) => Some(&mut p.key),
+                ObjectPropertyKind::MethodProperty(method) => Some(&mut method.key),
+                ObjectPropertyKind::SpreadProperty(_) => None,
+            };
+            if let Some(key) = key
+                && let Some(name) = get_str_by_property_key(key)
+                && !name.starts_with("--")
+            {
+                // Build the `--`-prefixed key directly into a presized owned
+                // buffer instead of going through `format!`'s `Arguments`
+                // machinery; `Str::from_in` copies the bytes into the arena
+                // regardless, so this is the same single owned allocation
+                // minus the formatting overhead. Output is byte-identical.
+                let mut prefixed = String::with_capacity(name.len() + 2);
+                prefixed.push_str("--");
+                prefixed.push_str(&name);
+                let prefixed = StringLiteral::boxed(
+                    SPAN,
+                    Str::from_in(&prefixed, ast_builder.allocator()),
+                    None,
+                    ast_builder,
+                );
+                *key = if key.is_computed() {
+                    PropertyKey::StringLiteral(prefixed)
+                } else {
+                    PropertyKey::StaticStringLiteral(prefixed)
+                };
+            }
+            obj.properties.insert(idx, prop);
         }
     }
     style_vars

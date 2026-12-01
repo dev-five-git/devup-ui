@@ -3,8 +3,7 @@ use crate::extract_style::style_property::StyleProperty;
 use crate::runtime_units::Unit;
 use oxc_allocator::{CloneIn, FromIn, GetAllocator};
 use oxc_ast::ast::{
-    ComputedMemberExpression, Expression, ObjectPropertyKind, PropertyKey, PropertyKind, Str,
-    StringLiteral,
+    ComputedMemberExpression, Expression, ObjectPropertyKind, PropertyKey, Str, StringLiteral,
 };
 use oxc_ast::builder::AstBuilder;
 use oxc_span::SPAN;
@@ -82,13 +81,7 @@ fn push_one_sided_conditional<'a>(
             let undefined = Expression::new_unary_expression(
                 SPAN,
                 oxc_ast::ast::UnaryOperator::Void,
-                Expression::new_numeric_literal(
-                    SPAN,
-                    0.0,
-                    None,
-                    oxc_ast::ast::NumberBase::Decimal,
-                    ast_builder,
-                ),
+                Expression::new_numeric_literal(SPAN, 0.0, None, ast_builder),
                 ast_builder,
             );
             let (consequent, alternate) = if value_when_true {
@@ -98,7 +91,6 @@ fn push_one_sided_conditional<'a>(
             };
             properties.push(ObjectPropertyKind::new_object_property(
                 SPAN,
-                PropertyKind::Init,
                 p.key.clone_in(ast_builder.allocator()),
                 Expression::new_conditional_expression(
                     SPAN,
@@ -107,8 +99,6 @@ fn push_one_sided_conditional<'a>(
                     alternate,
                     ast_builder,
                 ),
-                false,
-                false,
                 false,
                 ast_builder,
             ));
@@ -132,16 +122,13 @@ fn gen_style<'a>(
         {
             properties.push(ObjectPropertyKind::new_object_property(
                 SPAN,
-                PropertyKind::Init,
-                PropertyKey::StringLiteral(StringLiteral::boxed(
+                PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                     SPAN,
                     Str::from_in(&variable_name, ast_builder.allocator()),
                     None,
                     ast_builder,
                 )),
                 runtime_value(ast_builder, &identifier, unit),
-                false,
-                false,
                 false,
                 ast_builder,
             ));
@@ -201,7 +188,6 @@ fn gen_style<'a>(
                     {
                         properties.push(ObjectPropertyKind::new_object_property(
                             SPAN,
-                            PropertyKind::Init,
                             p.key.clone_in(ast_builder.allocator()),
                             Expression::new_conditional_expression(
                                 SPAN,
@@ -211,8 +197,6 @@ fn gen_style<'a>(
                                 ast_builder,
                             ),
                             false,
-                            false,
-                            false,
                             ast_builder,
                         ));
                         matched = true;
@@ -221,11 +205,8 @@ fn gen_style<'a>(
                 if !matched && let ObjectPropertyKind::ObjectProperty(p) = p {
                     properties.push(ObjectPropertyKind::new_object_property(
                         SPAN,
-                        PropertyKind::Init,
                         p.key.clone_in(ast_builder.allocator()),
                         p.value.clone_in(ast_builder.allocator()),
-                        false,
-                        false,
                         false,
                         ast_builder,
                     ));
@@ -241,11 +222,8 @@ fn gen_style<'a>(
                 {
                     properties.push(ObjectPropertyKind::new_object_property(
                         SPAN,
-                        PropertyKind::Init,
                         q.key.clone_in(ast_builder.allocator()),
                         q.value.clone_in(ast_builder.allocator()),
-                        false,
-                        false,
                         false,
                         ast_builder,
                     ));
@@ -284,15 +262,12 @@ fn gen_style<'a>(
                             value.into_iter().map(|(k, v, unit)| {
                                 ObjectPropertyKind::new_object_property(
                                     SPAN,
-                                    PropertyKind::Init,
                                     PropertyKey::new_static_identifier(
                                         SPAN,
                                         Str::from_in(&k, ast_builder.allocator()),
                                         ast_builder,
                                     ),
                                     runtime_value(ast_builder, &v, unit),
-                                    false,
-                                    false,
                                     false,
                                     ast_builder,
                                 )
@@ -308,16 +283,13 @@ fn gen_style<'a>(
             };
             properties.push(ObjectPropertyKind::new_object_property(
                 SPAN,
-                PropertyKind::Init,
-                PropertyKey::StringLiteral(StringLiteral::boxed(
+                PropertyKey::StaticStringLiteral(StringLiteral::boxed(
                     SPAN,
                     Str::from_in(&key, ast_builder.allocator()),
                     None,
                     ast_builder,
                 )),
                 v,
-                false,
-                false,
                 false,
                 ast_builder,
             ));
@@ -446,8 +418,11 @@ mod tests {
         let values: Vec<_> = properties
             .into_iter()
             .map(|property| match property {
-                ObjectPropertyKind::ObjectProperty(property) => expression_to_code(&property.value),
                 ObjectPropertyKind::SpreadProperty(spread) => expression_to_code(&spread.argument),
+                property => property.as_property().map_or_else(
+                    || panic!("no method in the fixture"),
+                    |property| expression_to_code(&property.value),
+                ),
             })
             .collect();
         // Then distinct UTF-16 keys sort independently; opaque keys retain their order.

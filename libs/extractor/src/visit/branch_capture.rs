@@ -397,13 +397,7 @@ fn void<'a>(ast: &oxc_ast::builder::AstBuilder<'a>) -> Expression<'a> {
     Expression::new_unary_expression(
         SPAN,
         UnaryOperator::Void,
-        Expression::new_numeric_literal(
-            SPAN,
-            0.0,
-            None,
-            oxc_syntax::number::NumberBase::Decimal,
-            ast,
-        ),
+        Expression::new_numeric_literal(SPAN, 0.0, None, ast),
         ast,
     )
 }

@@ -262,8 +262,7 @@ fn selected_jsx_style_spread_keeps_the_authored_winning_value() {
             .is_some_and(|name| name == "color")
     );
     assert!(matches!(&property.value, Expression::StringLiteral(value) if value.value == "red"));
-    assert!(!property.computed);
-    assert!(!property.method);
+    assert!(!property.key.is_computed());
 }
 #[rstest]
 #[case("title={mark('before','title')}")]
@@ -628,7 +627,7 @@ fn native_nested_spreads_inline_only_copy_exclusive_bindings(#[case] escapes: bo
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     panic!("own property")
                 };
-                assert!(!property.computed && !property.method);
+                assert!(!property.key.is_computed());
                 let Expression::StringLiteral(value) = &property.value else {
                     panic!("inert string value")
                 };

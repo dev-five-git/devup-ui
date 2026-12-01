@@ -316,7 +316,7 @@ impl<'s> CssTakers<'s> {
         .then(|| {
             props.properties.iter().rposition(|property| {
                 matches!(property, ObjectPropertyKind::ObjectProperty(property)
-                    if !property.computed && property.key.static_name().is_some_and(|key| key == "css"))
+                    if !property.key.is_computed() && property.key.static_name().is_some_and(|key| key == "css"))
             })
         })
         .flatten()
@@ -530,7 +530,7 @@ pub(crate) fn class_names_params(params: &FormalParameters<'_>) -> Option<ClassN
                 let (BindingPattern::BindingIdentifier(local), Some(key), false) = (
                     &property.value,
                     property.key.static_name(),
-                    property.computed,
+                    property.key.is_computed(),
                 ) else {
                     return None;
                 };
@@ -635,7 +635,7 @@ fn theme_roots<'a>(params: &FormalParameters<'a>) -> Option<Vec<ThemeRoot<'a>>> 
                 .map(
                     |property| match (&property.value, property.key.static_name()) {
                         (BindingPattern::BindingIdentifier(local), Some(key))
-                            if !property.computed =>
+                            if !property.key.is_computed() =>
                         {
                             Some(ThemeRoot {
                                 name: local.name.as_str(),
@@ -743,6 +743,9 @@ impl<'a> ThemeReads<'_, 'a> {
                                 self.visit(key, false);
                             }
                             self.visit(&mut property.value, true);
+                        }
+                        ObjectPropertyKind::MethodProperty(method) => {
+                            walk_mut::walk_object_method_property(self, method);
                         }
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             self.visit(&mut spread.argument, false);

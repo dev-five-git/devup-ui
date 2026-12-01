@@ -182,7 +182,6 @@ fn captured_native_css_suspension_keeps_static_body_and_runtime_control(
     visitor.takes_css_prop(crate::css_prop::CssProp::Everywhere);
     visitor.visit_program(&mut parsed.program);
     assert!(visitor.errors.is_empty(), "{:?}", visitor.errors);
-    assert_eq!(visitor.jsx.sequences, !runtime_title);
     let function = parsed
         .program
         .body

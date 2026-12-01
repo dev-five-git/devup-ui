@@ -41,8 +41,14 @@ pub(super) fn errors(
                 let mut complete = true;
                 let mut candidates: Vec<_> = object.properties.iter().collect();
                 while let Some(property) = candidates.pop() {
-                    let property = match property {
-                        ObjectPropertyKind::ObjectProperty(property) => property,
+                    let (key, property) = match property {
+                        ObjectPropertyKind::ObjectProperty(property) => {
+                            (&property.key, Ok(property))
+                        }
+                        // A method or accessor holds no styles; as `params` a
+                        // method is no argument list, and an accessor's is
+                        // only known at runtime
+                        ObjectPropertyKind::MethodProperty(method) => (&method.key, Err(method)),
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             if let Expression::ObjectExpression(inner) =
                                 unwrap_syntax_only(&spread.argument)
@@ -54,7 +60,7 @@ pub(super) fn errors(
                             break;
                         }
                     };
-                    let Some(name) = get_string_by_property_key(&property.key) else {
+                    let Some(name) = get_string_by_property_key(key) else {
                         complete = false;
                         break;
                     };
@@ -74,12 +80,18 @@ pub(super) fn errors(
                     && let Some((_, property)) =
                         properties.iter().find(|(name, _)| name == "params")
                 {
-                    let value = &property.value;
+                    let value = match property {
+                        Ok(property) => Some(&property.value),
+                        Err(method) if method.kind.is_accessor() => None,
+                        Err(method) => {
+                            errors.push((method.value.span.start, method_code(method)));
+                            continue;
+                        }
+                    };
                     let mut partial = false;
-                    let parsed = if property.kind != oxc_ast::ast::PropertyKind::Init {
-                        partial = true;
-                        Ok(None)
-                    } else if let Expression::ArrayExpression(array) = unwrap_syntax_only(value) {
+                    let parsed = if let Some(value) = value
+                        && let Expression::ArrayExpression(array) = unwrap_syntax_only(value)
+                    {
                         let entries: Vec<_> = array
                             .elements
                             .iter()
@@ -104,7 +116,9 @@ pub(super) fn errors(
                         parse(ArgumentList::List(entries, value), || {
                             !partial && contexts.requires_argument(path)
                         })
-                    } else if known(value, scoping) {
+                    } else if let Some(value) = value
+                        && known(value, scoping)
+                    {
                         parse_expression(
                             value,
                             absent(value, None) || unbound_undefined(value, scoping),
@@ -124,7 +138,10 @@ pub(super) fn errors(
                         }
                     }
                 }
-                for (name, property) in properties {
+                for (name, property) in properties
+                    .into_iter()
+                    .filter_map(|(name, property)| property.ok().map(|property| (name, property)))
+                {
                     let mut push = |kind, frame: Option<Frame>| {
                         let child_path =
                             frame.map_or(path, |frame| Some(contexts.push(path, frame)));
@@ -174,6 +191,15 @@ pub(super) fn errors(
         }
     }
     errors
+}
+
+/// The code of `method`'s function, as an error names it
+fn method_code(method: &oxc_ast::ast::ObjectMethodProperty<'_>) -> String {
+    use oxc_allocator::CloneIn;
+    let allocator = oxc_allocator::Allocator::default();
+    readable_code(&Expression::FunctionExpression(
+        method.value.clone_in(&allocator),
+    ))
 }
 
 fn unbound_undefined(value: &Expression<'_>, scoping: &oxc_semantic::Scoping) -> bool {
