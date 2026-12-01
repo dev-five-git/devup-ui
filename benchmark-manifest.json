@@ -22,7 +22,12 @@
     { "name": "devup-ui-large", "group": "webpack" },
     { "name": "devup-ui-large-wasm", "group": "webpack" },
     { "name": "devup-ui-large-turbo", "group": "turbopack" },
-    { "name": "devup-ui-large-turbo-wasm", "group": "turbopack" }
+    { "name": "devup-ui-large-turbo-wasm", "group": "turbopack" },
+    {
+      "name": "devup-ui-large-styled-turbo",
+      "group": "turbopack",
+      "gate": true
+    }
   ],
   "controls": {
     "webpack": "tailwind",
@@ -51,6 +56,7 @@
     "devup-ui-large": "@devup-ui/react",
     "devup-ui-large-wasm": "@devup-ui/react",
     "devup-ui-large-turbo": "@devup-ui/react",
-    "devup-ui-large-turbo-wasm": "@devup-ui/react"
+    "devup-ui-large-turbo-wasm": "@devup-ui/react",
+    "devup-ui-large-styled-turbo": "@devup-ui/react"
   }
 }
