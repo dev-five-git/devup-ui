@@ -139,7 +139,8 @@ fn flatten_spreads_in_runs<'a>(
                 }
                 run += 1;
             }
-            property @ ObjectPropertyKind::ObjectProperty(_) => {
+            property @ (ObjectPropertyKind::ObjectProperty(_)
+            | ObjectPropertyKind::MethodProperty(_)) => {
                 push_replacing(&mut object.properties, &mut runs, property, run);
             }
         }
@@ -153,11 +154,9 @@ fn push_replacing<'a>(
     property: ObjectPropertyKind<'a>,
     run: usize,
 ) {
-    if let ObjectPropertyKind::ObjectProperty(added) = &property
-        && let Some(key) = get_str_by_property_key(&added.key)
+    if let Some(key) = property.key().and_then(get_str_by_property_key)
         && let Some(index) = properties.iter().position(|existing| {
-            matches!(existing, ObjectPropertyKind::ObjectProperty(existing)
-                if get_str_by_property_key(&existing.key).as_deref() == Some(key.as_ref()))
+            existing.key().and_then(get_str_by_property_key).as_deref() == Some(key.as_ref())
         })
     {
         // An object literal holds each key once, so one earlier property at most
@@ -364,40 +363,38 @@ pub(super) fn extract_projected<'a>(
                 projection.root();
                 for idx in (0..obj.properties.len()).rev() {
                     let mut prop = obj.properties.remove(idx);
-                    if !match &mut prop {
-                        ObjectPropertyKind::ObjectProperty(prop)
-                            if get_str_by_property_key(&prop.key).is_none() =>
-                        {
-                            let error = unreadable_key(&prop.key, true);
+                    if !match crate::utils::property_entry_mut(ast_builder, &mut prop) {
+                        Ok((key, _, _)) if get_str_by_property_key(key).is_none() => {
+                            let error = unreadable_key(key, true);
                             projection.record(ast_builder, &error);
                             props_styles.push(error);
                             false
                         }
-                        ObjectPropertyKind::ObjectProperty(prop) => {
-                            if let Some(name) = get_str_by_property_key(&prop.key)
+                        Ok((key, value, span)) => {
+                            if let Some(name) = get_str_by_property_key(key)
                                 && (!is_special_property(&name)
-                                    || is_object_selector_key(&name, &prop.value))
+                                    || is_object_selector_key(&name, value))
                             {
                                 // The upfront authored walk already checks every root key,
                                 // including the literal spreads flattened above.
-                                let mut properties = style_key_properties(&name, &prop.value);
+                                let mut properties = style_key_properties(&name, value);
                                 while let Some(disassembled) = properties.next() {
                                     let disassembled: &str = &disassembled;
                                     if name == "styleOrder" {
-                                        style_order = crate::style_order::static_order(&prop.value);
+                                        style_order = crate::style_order::static_order(value);
                                     } else if name == "styleVars" {
                                         style_vars =
-                                            Some(prop.value.clone_in_with_semantic_ids(
+                                            Some(value.clone_in_with_semantic_ids(
                                                 ast_builder.allocator(),
                                             ));
                                     } else if name == "props" {
                                         props =
-                                            Some(prop.value.clone_in_with_semantic_ids(
+                                            Some(value.clone_in_with_semantic_ids(
                                                 ast_builder.allocator(),
                                             ));
                                     } else {
                                         let mut sibling = (properties.len() != 0).then(|| {
-                                            prop.value
+                                            value
                                                 .clone_in_with_semantic_ids(ast_builder.allocator())
                                         });
                                         let ExtractResult {
@@ -405,15 +402,17 @@ pub(super) fn extract_projected<'a>(
                                         } = projection.extract(
                                             inputs,
                                             Some(disassembled),
-                                            sibling.as_mut().unwrap_or(&mut prop.value),
+                                            sibling.as_mut().unwrap_or(&mut *value),
                                             (0, &None, locate),
                                             LiteralHandling::ExpandResponsiveThemeToken,
                                             prepare,
                                         );
-                                        props_styles.extend(later.member(
-                                            (inputs.argument_of(prop.span), runs[idx]),
-                                            styles,
-                                        ));
+                                        props_styles.extend(
+                                            later.member(
+                                                (inputs.argument_of(span), runs[idx]),
+                                                styles,
+                                            ),
+                                        );
                                         tag = _tag.or(tag);
                                     }
                                 }
@@ -422,7 +421,7 @@ pub(super) fn extract_projected<'a>(
                                 false
                             }
                         }
-                        ObjectPropertyKind::SpreadProperty(prop) => {
+                        Err(prop) => {
                             let ExtractResult {
                                 styles, tag: _tag, ..
                             } = projection.extract(
@@ -1114,9 +1113,10 @@ pub(super) fn extract_projected<'a>(
                 };
 
                 for (p, &run) in obj.properties.iter_mut().zip(&runs) {
-                    let o = match p {
-                        ObjectPropertyKind::ObjectProperty(o) => o,
-                        ObjectPropertyKind::SpreadProperty(spread) => {
+                    let (key, value, span) = match crate::utils::property_entry_mut(ast_builder, p)
+                    {
+                        Ok(entry) => entry,
+                        Err(spread) => {
                             props.push(Part::Spread(
                                 projection
                                     .extract(
@@ -1132,17 +1132,13 @@ pub(super) fn extract_projected<'a>(
                             continue;
                         }
                     };
-                    let Some(key_name) = o
-                        .key
+                    let Some(key_name) = key
                         .name()
                         .and_then(oxc_ast::StaticPropertyName::into_cow_str)
                     else {
-                        let error = unreadable_key(&o.key, false);
+                        let error = unreadable_key(key, false);
                         projection.record(ast_builder, &error);
-                        props.push(Part::Property(
-                            (inputs.argument_of(o.span), run),
-                            vec![error],
-                        ));
+                        props.push(Part::Property((inputs.argument_of(span), run), vec![error]));
                         continue;
                     };
                     if key_name == "params" {
@@ -1150,27 +1146,24 @@ pub(super) fn extract_projected<'a>(
                     }
                     if let Some(error) = crate::dead_properties::authored_declaration_error(
                         &key_name,
-                        o.key.span().start,
+                        key.span().start,
                     ) {
                         projection.record(ast_builder, &error);
-                        props.push(Part::Property(
-                            (inputs.argument_of(o.span), run),
-                            vec![error],
-                        ));
+                        props.push(Part::Property((inputs.argument_of(span), run), vec![error]));
                         continue;
                     }
-                    let mut properties = style_key_properties(&key_name, &o.value);
+                    let mut properties = style_key_properties(&key_name, value);
                     while let Some(name) = properties.next() {
                         let name: &str = &name;
                         let mut sibling = (properties.len() != 0)
-                            .then(|| o.value.clone_in_with_semantic_ids(ast_builder.allocator()));
+                            .then(|| value.clone_in_with_semantic_ids(ast_builder.allocator()));
                         props.push(Part::Property(
-                            (inputs.argument_of(o.span), run),
+                            (inputs.argument_of(span), run),
                             projection
                                 .extract(
                                     inputs,
                                     Some(name),
-                                    sibling.as_mut().unwrap_or(&mut o.value),
+                                    sibling.as_mut().unwrap_or(&mut *value),
                                     (level, &selector, locate),
                                     literal_handling,
                                     prepare,

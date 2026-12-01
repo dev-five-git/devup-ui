@@ -1778,6 +1778,54 @@ const App = () => <Box></Box>`,
       )
     })
 
+    it('releases every output the warm-up extracts', async () => {
+      // Given
+      const { onBeforeBuild } = await setup({ atomHoist: 0 })
+      computeReachableFilesSpy.mockReturnValue([
+        resolve('src', 'A.tsx'),
+        resolve('src', 'B.tsx'),
+      ])
+      const outputs = [createCodeExtractResult(), createCodeExtractResult()]
+      codeExtractSpy
+        .mockReturnValueOnce(outputs[0])
+        .mockReturnValueOnce(outputs[1])
+      // When
+      onBeforeBuild.mock.calls[0][0]({ environments: {} })
+      // Then
+      for (const output of outputs) expect(output.free).toHaveBeenCalledTimes(1)
+    })
+
+    it('releases the output of a transform after reading it', async () => {
+      // Given
+      const { transform } = await setup({ singleCss: true })
+      const output = createCodeExtractResult({
+        code: 'extracted',
+        map: '{"mappings":""}',
+        cssFile: undefined,
+        updatedBaseStyle: true,
+        dependencies: ['/src/tokens.ts'],
+      })
+      codeExtractSpy.mockReturnValueOnce(output)
+      const addDependency = mock()
+      // When
+      const result = await transform.mock.calls[1][1]({
+        addMissingDependency: mock(),
+        environment: { name: 'web' },
+        code: 'source',
+        resourcePath: resolve('src', 'App.tsx'),
+        addDependency,
+      })
+      // Then
+      expect(output[Symbol.dispose]).toHaveBeenCalledTimes(1)
+      expect(result).toEqual({ code: 'extracted', map: '{"mappings":""}' })
+      expect(addDependency).toHaveBeenCalledWith('/src/tokens.ts')
+      expect(writeFileSpy).toHaveBeenCalledWith(
+        resolve('df', 'devup-ui', 'devup-ui.css'),
+        'before',
+        'utf-8',
+      )
+    })
+
     it('extracts under posix names in atom mode', async () => {
       const { onBeforeBuild } = await setup({ atomHoist: 2 })
       codeExtractSpy.mockClear()

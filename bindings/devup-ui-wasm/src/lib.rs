@@ -140,6 +140,14 @@ impl Output {
         self.css.as_ref().map(binding_core::LazyCss::get)
     }
 
+    /// Whether the transform changed the CSS, without serializing it
+    #[wasm_bindgen(getter, js_name = "hasCss")]
+    #[must_use]
+    #[allow(clippy::missing_const_for_fn)]
+    pub fn has_css(&self) -> bool {
+        self.css.is_some()
+    }
+
     /// Files read through the module resolver, for the bundler to watch
     #[wasm_bindgen(getter, js_name = "dependencies")]
     #[must_use]
@@ -1081,6 +1089,7 @@ mod tests {
         assert!(output.code().contains("color: \"red\""));
         assert!(output.map().is_some());
         assert_eq!(output.css(), None);
+        assert!(!output.has_css());
         assert_eq!(output.css_file(), None);
         assert!(!output.updated_base_style());
         // The sheet is not touched
@@ -1089,6 +1098,37 @@ mod tests {
             code_extract_native_internal("view.tsx", "", "@devup-ui/react", "tv", (true, true))
                 .is_err()
         );
+    }
+
+    #[rstest]
+    #[case::single(true)]
+    #[case::per_file(false)]
+    #[serial]
+    fn has_css_tells_whether_the_transform_changed_the_css(#[case] single_css: bool) {
+        // Given
+        let _state = TestStateGuard::new();
+        let source = r#"import { Box } from "@devup-ui/react"; const x = <Box bg="teal" />;"#;
+        let extract = |filename: &str| {
+            code_extract_internal(
+                filename,
+                source,
+                "@devup-ui/react",
+                "df".to_string(),
+                single_css,
+                false,
+                false,
+                HashMap::new(),
+            )
+            .unwrap()
+        };
+        // When: a source adds a style, then the same source again adds none
+        let changed = extract("a.tsx");
+        let unchanged = extract("a.tsx");
+        // Then: the getter agrees with the CSS it leaves unserialized
+        assert!(changed.has_css());
+        assert!(changed.css().is_some());
+        assert!(!unchanged.has_css());
+        assert_eq!(unchanged.css(), None);
     }
 
     #[test]

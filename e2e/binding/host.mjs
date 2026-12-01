@@ -90,6 +90,7 @@ const fields = [
   'code',
   'map',
   'css',
+  'hasCss',
   'cssFile',
   'updatedBaseStyle',
   'dependencies',
