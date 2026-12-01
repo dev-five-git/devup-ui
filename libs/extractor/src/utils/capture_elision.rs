@@ -332,8 +332,7 @@ fn method_blocks(function: &mut oxc_ast::ast::Function<'_>, name: &str, scan: Sc
 /// The check [`scan_reads`] hands its walk for each expression
 type Check<'c, 'a> = dyn FnMut(&mut Expression<'a>) -> bool + 'c;
 
-/// One shared body, not one per walk: a generic copy per caller would leave
-/// arms some callers never reach.
+/// Count the reads of `name` the walk reaches, or none when one is blocked
 fn scan_reads<'a>(
     name: &str,
     scan: Scan,
@@ -341,6 +340,9 @@ fn scan_reads<'a>(
 ) -> Option<usize> {
     let mut count = 0;
     let mut blocked = false;
+    // Functions block an argument, which they would carry out of its place
+    let argument = matches!(scan, Scan::Argument { .. });
+    let unsuspendable = matches!(scan, Scan::Argument { can_suspend: false });
     walk(&mut |value| {
         if let Expression::ObjectExpression(object) = value {
             for property in &mut object.properties {
@@ -385,13 +387,10 @@ fn scan_reads<'a>(
                 count += usize::from(identifier.name == name);
                 !is_identifier_name(identifier.name.as_str())
             }
-            Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => {
-                matches!(scan, Scan::Argument { .. })
-            }
-            Expression::ClassExpression(_) => matches!(scan, Scan::Argument { .. }),
-            Expression::AwaitExpression(_) | Expression::YieldExpression(_) => {
-                matches!(scan, Scan::Argument { can_suspend: false })
-            }
+            Expression::ArrowFunctionExpression(_)
+            | Expression::FunctionExpression(_)
+            | Expression::ClassExpression(_) => argument,
+            Expression::AwaitExpression(_) | Expression::YieldExpression(_) => unsuspendable,
             // Plain assignment targets are not expression reads. Keep parameters
             // that are written, including targets nested in destructuring patterns.
             Expression::AssignmentExpression(assignment)
