@@ -893,6 +893,39 @@ jobs:
         working-directory: apps/react-18
         run: bun run test:e2e
 
+  # Vite-based frameworks with the Vite plugin: React Router in framework mode
+  # and TanStack Start, each served by its production server, and Astro with
+  # React islands built to static pages. Each is built and type-checked, then
+  # checked in Chromium, including a client-side navigation to another route.
+  framework-examples:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - *record-runner-image
+      - *setup-bun
+      - *restore-bun-cache
+      - *setup-node
+      - run: bun install
+      - *download-build
+      - *unpack-build
+      - name: Build and type-check the framework examples
+        run: |
+          set -euo pipefail
+          (cd apps/react-router && bun run build && bunx react-router typegen)
+          (cd apps/tanstack-start && bun run build)
+          (cd apps/astro && bun run build && bunx astro sync)
+          for app in react-router tanstack-start astro; do
+            (cd "apps/$app" && bun ../../node_modules/@typescript/native/bin/tsc)
+          done
+      - *record-playwright-revisions
+      - *restore-playwright-cache
+      - *install-chromium
+      - name: Check the framework examples in Chromium
+        run: node e2e/frameworks/check.mjs react-router tanstack-start astro
+
   # Whether this change touches React Native: the extractor's native output,
   # the engines, the Metro plugin and its utilities, the Expo app or this
   # workflow. The Expo job below runs only then.

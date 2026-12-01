@@ -1,0 +1,17 @@
+{
+  "theme": {
+    "colors": {
+      "default": { "primary": "#17395b", "text": "#222" },
+      "dark": { "primary": "#9cc3ea", "text": "#eee" }
+    },
+    "typography": {
+      "heading": [
+        { "fontSize": "20px", "fontWeight": 700, "lineHeight": 1.3 },
+        null,
+        null,
+        null,
+        { "fontSize": "32px", "fontWeight": 700, "lineHeight": 1.3 }
+      ]
+    }
+  }
+}

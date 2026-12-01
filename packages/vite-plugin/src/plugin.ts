@@ -385,11 +385,19 @@ export function DevupUI({
     endBuild?.()
     endBuild = undefined
   }
+  /**
+   * Run `work` inside the build's ownership. Once a dev server closes, late
+   * work is dropped, except work that `starts` the next session: a config
+   * resolving again (Astro syncs content with a dev server, then builds with
+   * the same plugin) must run, or `isServe` would stay set and every later
+   * transform of the build would be dropped too.
+   */
   function own<This, Args extends unknown[], T>(
     work: (this: This, ...args: Args) => Promise<T>,
+    starts = false,
   ) {
     return async function (this: This, ...args: Args): Promise<T | undefined> {
-      if (closing && isServe) return
+      if (closing && isServe && !starts) return
       if (!endBuild) {
         endBuild = beginBuild({})
         closing = false
@@ -1067,7 +1075,7 @@ export function DevupUI({
   return [
     {
       ...plugin,
-      configResolved: own(plugin.configResolved),
+      configResolved: own(plugin.configResolved, true),
       buildStart: own(plugin.buildStart),
       transform: own(plugin.transform),
     },
