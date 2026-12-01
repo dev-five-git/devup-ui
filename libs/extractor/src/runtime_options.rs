@@ -256,27 +256,28 @@ fn cache_call_errors(call: &CallExpression<'_>) -> Vec<(u32, String)> {
             .properties
             .iter()
             .filter_map(|property| match property {
-                ObjectPropertyKind::ObjectProperty(property) => match property.key.static_name() {
-                    Some(key) if key == "stylisPlugins" => Some((
-                        property.span.start,
-                        format!(
-                            "`stylisPlugins` of `createCache()` from `{CACHE}` runs stylis plugins over the CSS at runtime, which Devup UI does not compile, so the plugins would never reach the stylesheet. Fix: write the CSS the plugins would produce into the styles, or set `importAliases: {{ '@emotion/react': false, '@emotion/styled': false }}` and build with Emotion"
-                        ),
-                    )),
-                    Some(_) => None,
-                    None => Some((
-                        property.span.start,
-                        unknown_cache_options(
-                            "`createCache()` from `@emotion/cache` takes an option of a computed key",
-                        ),
-                    )),
-                },
                 ObjectPropertyKind::SpreadProperty(spread) => Some((
                     spread.span.start,
                     unknown_cache_options(
                         "`createCache()` from `@emotion/cache` takes spread options",
                     ),
                 )),
+                // A property or method
+                property => match property.key()?.static_name() {
+                    Some(key) if key == "stylisPlugins" => Some((
+                        property.span().start,
+                        format!(
+                            "`stylisPlugins` of `createCache()` from `{CACHE}` runs stylis plugins over the CSS at runtime, which Devup UI does not compile, so the plugins would never reach the stylesheet. Fix: write the CSS the plugins would produce into the styles, or set `importAliases: {{ '@emotion/react': false, '@emotion/styled': false }}` and build with Emotion"
+                        ),
+                    )),
+                    Some(_) => None,
+                    None => Some((
+                        property.span().start,
+                        unknown_cache_options(
+                            "`createCache()` from `@emotion/cache` takes an option of a computed key",
+                        ),
+                    )),
+                },
             })
             .collect(),
         [argument, ..] => vec![(

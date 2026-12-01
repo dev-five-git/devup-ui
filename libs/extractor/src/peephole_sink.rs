@@ -214,6 +214,14 @@ impl<'a> VisitMut<'a> for Place<'_, 'a> {
         self.depth -= usize::from(deeper);
     }
 
+    fn visit_object_method_property(&mut self, it: &mut oxc_ast::ast::ObjectMethodProperty<'a>) {
+        // A method's body runs when called, like a function expression's
+        self.visit_property_key(&mut it.key);
+        self.depth += 1;
+        self.visit_function(&mut it.value, oxc_syntax::scope::ScopeFlags::Function);
+        self.depth -= 1;
+    }
+
     fn visit_statement(&mut self, it: &mut Statement<'a>) {
         let deeper = matches!(
             it,

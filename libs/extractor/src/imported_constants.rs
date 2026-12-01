@@ -309,9 +309,6 @@ fn written_out(expression: &Expression<'_>) -> Option<Constant> {
                 let ObjectPropertyKind::ObjectProperty(property) = property else {
                     return None;
                 };
-                if property.method || property.kind != oxc_ast::ast::PropertyKind::Init {
-                    return None;
-                }
                 let key = crate::utils::get_str_by_property_key(&property.key)?;
                 if key == "__proto__" && !property.key.is_computed() {
                     return None;
@@ -928,11 +925,6 @@ fn inline_in<'a>(
                                     else {
                                         return None;
                                     };
-                                    if property.kind != oxc_ast::ast::PropertyKind::Init
-                                        || property.method
-                                    {
-                                        return None;
-                                    }
                                     let key = crate::utils::get_str_by_property_key(&property.key)?
                                         .into_owned();
                                     if key == "__proto__" && !property.key.is_computed() {
@@ -1327,14 +1319,12 @@ fn style_prop(name: &str) -> bool {
 /// Whether a component of the package reads `property` among the props of a
 /// `jsx()` call as styles, as it would the attribute
 fn component_style_object_property(property: &ObjectPropertyKind<'_>) -> bool {
-    match property {
-        ObjectPropertyKind::ObjectProperty(property) => property
-            .key
-            .static_name()
+    // A spread may give any prop
+    property.key().is_none_or(|key| {
+        key.static_name()
             .and_then(oxc_ast::StaticPropertyName::into_cow_str)
-            .is_some_and(|key| style_prop(&key)),
-        ObjectPropertyKind::SpreadProperty(_) => true,
-    }
+            .is_some_and(|key| style_prop(&key))
+    })
 }
 
 impl StyleReads<'_> {
@@ -1398,11 +1388,15 @@ impl<'a> Visit<'a> for StyleReads<'_> {
                     {
                         for (at, property) in props.properties.iter().enumerate() {
                             let styles = component && component_style_object_property(property);
-                            if styles {
-                                reads.object_reference(match property {
-                                    ObjectPropertyKind::ObjectProperty(property) => &property.value,
-                                    ObjectPropertyKind::SpreadProperty(spread) => &spread.argument,
-                                });
+                            // A method's value is no object it references
+                            let value = match property {
+                                ObjectPropertyKind::SpreadProperty(spread) => {
+                                    Some(&spread.argument)
+                                }
+                                property => property.as_property().map(|property| &property.value),
+                            };
+                            if styles && let Some(value) = value {
+                                reads.object_reference(value);
                             }
                             reads.reading(Some(at) == css || styles, |reads| {
                                 reads.visit_object_property_kind(property);
@@ -2680,24 +2674,27 @@ impl<'p, 'a> ModuleScope<'p, 'a> {
         let mut entries: Vec<(String, Constant)> = Vec::with_capacity(object.properties.len());
         let mut complete = true;
         for property in &object.properties {
-            let own_proto = matches!(property, ObjectPropertyKind::ObjectProperty(property) if property.key.is_computed());
+            let own_proto = property
+                .key()
+                .is_some_and(oxc_ast::ast::PropertyKey::is_computed);
             let (key, value) = match property {
-                ObjectPropertyKind::ObjectProperty(property)
-                    if property.kind == oxc_ast::ast::PropertyKind::Init =>
-                {
+                ObjectPropertyKind::ObjectProperty(property) => {
                     let key = self.property_key(modules, &property.key);
-                    let value = if property.method
-                        || matches!(
-                            crate::utils::unwrap_syntax_only(&property.value),
-                            Expression::ArrowFunctionExpression(_)
-                                | Expression::FunctionExpression(_)
-                        ) {
+                    let value = if matches!(
+                        crate::utils::unwrap_syntax_only(&property.value),
+                        Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
+                    ) {
                         Some(Constant::Function)
                     } else {
                         self.evaluate(modules, &property.value)
                     };
                     (key, value)
                 }
+                // An accessor's value is only known when it runs
+                ObjectPropertyKind::MethodProperty(method) => (
+                    self.property_key(modules, &method.key),
+                    (!method.kind.is_accessor()).then_some(Constant::Function),
+                ),
                 ObjectPropertyKind::SpreadProperty(spread) => {
                     if let Some(Constant::Record(spread)) = self.evaluate(modules, &spread.argument)
                     {
@@ -2707,9 +2704,6 @@ impl<'p, 'a> ModuleScope<'p, 'a> {
                         continue;
                     }
                     (None, None)
-                }
-                ObjectPropertyKind::ObjectProperty(property) => {
-                    (self.property_key(modules, &property.key), None)
                 }
             };
             match (key, value) {
@@ -3463,10 +3457,8 @@ fn constant_literal<'a>(
             for (key, value) in entries.iter() {
                 properties.push(ObjectPropertyKind::new_object_property(
                     SPAN,
-                    oxc_ast::ast::PropertyKind::Init,
                     record_key(builder, key),
                     constant_literal(builder, value, objects)?,
-                    false,
                     false,
                     builder,
                 ));

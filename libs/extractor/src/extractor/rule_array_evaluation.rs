@@ -1,7 +1,7 @@
 //! Capture authored evaluations before rule-array composition duplicates controllers.
 
 use oxc_allocator::{CloneIn, GetAllocator};
-use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKind};
+use oxc_ast::ast::{Expression, ObjectPropertyKind};
 use oxc_span::SPAN;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator};
 
@@ -143,10 +143,8 @@ impl<'a, K: Fn(&Expression<'a>) -> bool> Preparation<'_, '_, 'a, K> {
             Expression::ObjectExpression(object) => {
                 for property in &mut object.properties {
                     match property {
+                        ObjectPropertyKind::MethodProperty(_) => return None,
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.method || property.kind != PropertyKind::Init {
-                                return None;
-                            }
                             if property.key.name().is_some_and(|name| name == "params") {
                                 continue;
                             }
