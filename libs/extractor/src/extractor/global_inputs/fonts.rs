@@ -14,7 +14,7 @@ use css::{
     optimize_multi_css_value::{check_multi_css_optimize, optimize_multi_css_value, wrap_url},
 };
 use oxc_ast::{
-    ast::{ArrayExpressionElement, Expression, ObjectPropertyKind},
+    ast::{ArrayExpressionElement, Expression},
     builder::AstBuilder,
 };
 use oxc_span::GetSpan;
@@ -46,14 +46,12 @@ pub(crate) fn font_faces<'a>(
                 let invalid: Vec<_> = object
                     .properties
                     .iter()
-                    .filter_map(|property| match property {
-                        ObjectPropertyKind::ObjectProperty(property) => {
-                            crate::dead_properties::authored_declaration_error(
-                                &get_str_by_property_key(&property.key)?,
-                                property.key.span().start,
-                            )
-                        }
-                        ObjectPropertyKind::SpreadProperty(_) => None,
+                    .filter_map(|property| {
+                        let key = property.key()?;
+                        crate::dead_properties::authored_declaration_error(
+                            &get_str_by_property_key(key)?,
+                            key.span().start,
+                        )
                     })
                     .collect();
                 if !invalid.is_empty() {
@@ -62,19 +60,21 @@ pub(crate) fn font_faces<'a>(
                 }
                 let mut properties = BTreeMap::new();
                 for property in &object.properties {
-                    match property {
-                        ObjectPropertyKind::SpreadProperty(spread) => {
+                    let allocator = oxc_allocator::Allocator::new();
+                    let mut function = None;
+                    match crate::utils::property_entry(&allocator, property, &mut function) {
+                        Err(spread) => {
                             styles.push(reject(&spread.argument, FONT_TEXT));
                         }
-                        ObjectPropertyKind::ObjectProperty(property) => {
-                            let Some(name) = get_str_by_property_key(&property.key) else {
-                                styles.push(unreadable_key(&property.key, false));
+                        Ok((property_key, property_value)) => {
+                            let Some(name) = get_str_by_property_key(property_key) else {
+                                styles.push(unreadable_key(property_key, false));
                                 continue;
                             };
-                            let Some(text) = get_string_by_literal_expression(&property.value)
+                            let Some(text) = get_string_by_literal_expression(property_value)
                             else {
-                                if !inputs.absent(&property.value) {
-                                    styles.push(reject(&property.value, FONT_TEXT));
+                                if !inputs.absent(property_value) {
+                                    styles.push(reject(property_value, FONT_TEXT));
                                 }
                                 continue;
                             };
