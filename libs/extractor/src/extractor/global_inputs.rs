@@ -21,7 +21,7 @@ impl GlobalInputs<'_, '_> {
     }
 }
 
-fn reject<'a>(expression: &Expression<'a>, requirement: &'static str) -> ExtractStyleProp<'a> {
+fn reject<'a>(expression: &Expression<'_>, requirement: &'static str) -> ExtractStyleProp<'a> {
     super::extract_style_from_expression::misplaced(
         expression.span().start,
         readable_code(expression),

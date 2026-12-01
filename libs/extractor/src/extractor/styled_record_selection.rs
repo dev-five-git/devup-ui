@@ -3,9 +3,7 @@ use crate::utils::{
     get_key_by_literal_expression, get_str_by_property_key, js_number_string, unwrap_syntax_only,
 };
 use oxc_allocator::{CloneIn, FromIn, GetAllocator, Vec as ArenaVec};
-use oxc_ast::ast::{
-    ComputedMemberExpression, Expression, ObjectPropertyKind, PropertyKey, PropertyKind, Str,
-};
+use oxc_ast::ast::{ComputedMemberExpression, Expression, ObjectPropertyKind, PropertyKey, Str};
 use oxc_span::SPAN;
 
 /// Keys outside this exact literal subset retain native whole-member evaluation.
@@ -70,7 +68,9 @@ impl<'a> Preparation<'_, '_, 'a> {
                         property_key(&property.key)?,
                         property.value.clone_in(builder.allocator()),
                     )),
-                    ObjectPropertyKind::SpreadProperty(_) => None,
+                    // A record holding a method keeps its native evaluation
+                    ObjectPropertyKind::MethodProperty(_)
+                    | ObjectPropertyKind::SpreadProperty(_) => None,
                 })
                 .collect::<Option<_>>()?,
             Expression::ArrayExpression(array) => {
@@ -98,10 +98,8 @@ impl<'a> Preparation<'_, '_, 'a> {
         // No inherited selector result can reach the later class lookup or be coerced again.
         selector.push(ObjectPropertyKind::new_object_property(
             SPAN,
-            PropertyKind::Init,
             PropertyKey::new_static_identifier(SPAN, "__proto__", builder),
             Expression::new_null_literal(SPAN, builder),
-            false,
             false,
             builder,
         ));
@@ -115,16 +113,13 @@ impl<'a> Preparation<'_, '_, 'a> {
             );
             selector.push(ObjectPropertyKind::new_object_property(
                 SPAN,
-                PropertyKind::Init,
                 PropertyKey::from(key),
                 Expression::new_numeric_literal(SPAN, f64::from(ordinal), None, builder),
-                false,
                 false,
                 builder,
             ));
             values.push(ObjectPropertyKind::new_object_property(
                 SPAN,
-                PropertyKind::Init,
                 PropertyKey::new_static_string_literal(
                     SPAN,
                     Str::from_in(ordinal.to_string().as_str(), builder.allocator()),
@@ -132,7 +127,6 @@ impl<'a> Preparation<'_, '_, 'a> {
                     builder,
                 ),
                 value,
-                false,
                 false,
                 builder,
             ));
