@@ -61,6 +61,7 @@ function createCompiler(
     externals: {
       react: 'React',
       'react/jsx-runtime': 'ReactJsx',
+      'react/jsx-dev-runtime': 'ReactJsxDev',
       '@devup-ui/react': 'DevupUI',
     },
     externalsType: 'var',
@@ -111,6 +112,14 @@ function stylesheets() {
   )
 }
 
+/** What a compilation failed with, thrown or reported in its stats */
+function compilationErrors(error: Error | null, stats: Stats | undefined) {
+  if (error) return [error.message]
+  return (stats?.toJson({ all: false, errors: true }).errors ?? []).map(
+    ({ message }) => message,
+  )
+}
+
 describe('DevupUIRspackPlugin', () => {
   it('applies the Webpack plugin to the Rspack compiler', () => {
     const apply = spyOn(DevupUIWebpackPlugin.prototype, 'apply')
@@ -154,9 +163,14 @@ describe('DevupUIRspackPlugin', () => {
       'development',
     )
     let builds = 0
-    const watching = compiler.watch({ aggregateTimeout: 50 }, (error) => {
-      if (!error) builds += 1
-    })
+    const errors: string[] = []
+    const watching = compiler.watch(
+      { aggregateTimeout: 50 },
+      (error, stats) => {
+        errors.push(...compilationErrors(error, stats))
+        builds += 1
+      },
+    )
     // The files the first compilation writes start at most two more
     await new Promise((resolve) => setTimeout(resolve, 3000))
     const settled = builds
@@ -166,6 +180,7 @@ describe('DevupUIRspackPlugin', () => {
     expect(settled).toBeGreaterThan(0)
     expect(settled).toBeLessThanOrEqual(3)
     expect(builds).toBe(settled)
+    expect(errors).toEqual([])
   }, 30000)
 
   it('compiles again in watch mode', async () => {
@@ -174,28 +189,32 @@ describe('DevupUIRspackPlugin', () => {
     let edited: () => void = () => {}
     const rebuilt = new Promise<void>((resolve, reject) => {
       edited = resolve
-      const watching = compiler.watch({ aggregateTimeout: 50 }, (error) => {
-        if (error) return reject(error)
-        builds += 1
-        if (builds === 1)
-          // Same-length edit so the timestamp is the only other change
-          setTimeout(
-            () =>
-              write({
-                'src/styles.ts': `import { css } from '@devup-ui/react'
+      const watching = compiler.watch(
+        { aggregateTimeout: 50 },
+        (error, stats) => {
+          const errors = compilationErrors(error, stats)
+          if (errors.length) return reject(new Error(errors.join('\n')))
+          builds += 1
+          if (builds === 1)
+            // Same-length edit so the timestamp is the only other change
+            setTimeout(
+              () =>
+                write({
+                  'src/styles.ts': `import { css } from '@devup-ui/react'
 export const badge = css({ color: '#24680a' })
 `,
-              }),
-            200,
+                }),
+              200,
+            )
+          else if (
+            Object.values(stylesheets())
+              .join('\n')
+              .toLowerCase()
+              .includes('#24680a')
           )
-        else if (
-          Object.values(stylesheets())
-            .join('\n')
-            .toLowerCase()
-            .includes('#24680a')
-        )
-          watching.close(() => resolve())
-      })
+            watching.close(() => resolve())
+        },
+      )
     })
     await Promise.race([
       rebuilt,
