@@ -6,7 +6,7 @@ use crate::{
     utils::{get_str_by_property_key, get_string_by_literal_expression, unwrap_syntax_only_mut},
 };
 use oxc_ast::{
-    ast::{ArrayExpressionElement, Expression, ObjectPropertyKind},
+    ast::{ArrayExpressionElement, Expression},
     builder::AstBuilder,
 };
 
@@ -44,18 +44,22 @@ pub(crate) fn imports<'a>(
                         let mut query = None;
                         let start = styles.len();
                         for property in &object.properties {
-                            match property {
-                                ObjectPropertyKind::SpreadProperty(spread) => {
+                            let allocator = oxc_allocator::Allocator::new();
+                            let mut function = None;
+                            match crate::utils::property_entry(&allocator, property, &mut function)
+                            {
+                                Err(spread) => {
                                     styles.push(reject(&spread.argument, IMPORT_TEXT));
                                 }
-                                ObjectPropertyKind::ObjectProperty(property) => {
-                                    let Some(name) = get_str_by_property_key(&property.key) else {
-                                        styles.push(crate::extractor::extract_style_from_expression::unreadable_key(&property.key, false));
+                                Ok((property_key, property_value)) => {
+                                    let Some(name) = get_str_by_property_key(property_key) else {
+                                        styles.push(crate::extractor::extract_style_from_expression::unreadable_key(property_key, false));
                                         continue;
                                     };
                                     if matches!(name.as_ref(), "url" | "query") {
-                                        let value = &property.value;
-                                        let text = get_string_by_literal_expression(value);
+                                        let value = property_value;
+                                        let text = get_string_by_literal_expression(value)
+                                            .map(std::borrow::Cow::into_owned);
                                         if text.is_none() && !inputs.absent(value) {
                                             styles.push(reject(value, IMPORT_TEXT));
                                         }

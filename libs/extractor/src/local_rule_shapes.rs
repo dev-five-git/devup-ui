@@ -1,6 +1,6 @@
 use oxc_allocator::{CloneIn, GetAllocator};
 use oxc_ast::{
-    ast::{ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKind},
+    ast::{ArrayExpressionElement, Expression, ObjectPropertyKind},
     builder::AstBuilder,
 };
 use oxc_ast_visit::{Visit, walk};
@@ -193,8 +193,6 @@ pub(super) fn prepare<'a>(
                     return None;
                 };
                 if property.key.is_computed()
-                    || property.method
-                    || property.kind != PropertyKind::Init
                     || property
                         .key
                         .static_name()
