@@ -3,7 +3,7 @@
 use super::unwrap_syntax_only;
 use oxc_allocator::{CloneIn, FromIn, GetAllocator, TakeIn};
 use oxc_ast::{
-    ast::{ChainElement, ComputedMemberExpression, Expression, ObjectPropertyKind, PropertyKind},
+    ast::{ChainElement, ComputedMemberExpression, Expression, ObjectPropertyKind},
     builder::AstBuilder,
 };
 use oxc_span::{GetSpan, SPAN};
@@ -46,11 +46,7 @@ pub(super) fn project<'a>(
             return None;
         };
         let key = super::get_str_by_property_key(&property.key)?.into_owned();
-        if key == "__proto__"
-            || property.kind != PropertyKind::Init
-            || property.method
-            || !matches!(property.value, Expression::StringLiteral(_))
-        {
+        if key == "__proto__" || !matches!(property.value, Expression::StringLiteral(_)) {
             return None;
         }
         mapped.insert(key, &property.value);
@@ -76,11 +72,7 @@ pub(super) fn project<'a>(
                     return None;
                 };
                 let key = super::get_str_by_property_key(&property.key)?.into_owned();
-                if key == "__proto__"
-                    || property.kind != PropertyKind::Init
-                    || property.method
-                    || !tag(&property.value, &key)
-                {
+                if key == "__proto__" || !tag(&property.value, &key) {
                     return None;
                 }
                 property.value = class(&key);

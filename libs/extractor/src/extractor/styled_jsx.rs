@@ -3,8 +3,8 @@ use oxc_ast::{
     ast::{
         Argument, BindingIdentifier, BindingPattern, Expression, Ident, IdentifierName,
         ImportDeclaration, ImportDeclarationSpecifier, ImportOrExportKind, ModuleExportName,
-        ObjectPropertyKind, Program, PropertyKey, PropertyKind, Statement, StringLiteral,
-        VariableDeclaration, VariableDeclarationKind, VariableDeclarator,
+        ObjectPropertyKind, Program, PropertyKey, Statement, StringLiteral, VariableDeclaration,
+        VariableDeclarationKind, VariableDeclarator,
     },
     builder::AstBuilder,
 };
@@ -59,10 +59,8 @@ impl StyledJsx {
         for (key, value) in [("className", props.0), ("style", props.1), ("as", props.2)] {
             properties.push(ObjectPropertyKind::new_object_property(
                 SPAN,
-                PropertyKind::Init,
                 PropertyKey::new_static_identifier(SPAN, key, ast),
                 value,
-                false,
                 false,
                 ast,
             ));

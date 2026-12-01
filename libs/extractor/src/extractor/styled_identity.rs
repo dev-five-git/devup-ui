@@ -397,15 +397,13 @@ fn element_text(element: &ArrayExpressionElement<'_>, global: Global<'_>) -> Opt
 /// Whether a property of an object literal leaves it writing
 /// `[object Object]`: it does not set its prototype or how it converts
 fn plain_property(property: &ObjectPropertyKind<'_>) -> bool {
-    match property {
-        ObjectPropertyKind::ObjectProperty(property) => {
-            !property.key.is_computed()
-                && !["toString", "valueOf", "__proto__"]
-                    .iter()
-                    .any(|name| property.key.is_specific_static_name(name))
-        }
-        ObjectPropertyKind::SpreadProperty(_) => false,
-    }
+    // A spread has no key
+    property.key().is_some_and(|key| {
+        !key.is_computed()
+            && !["toString", "valueOf", "__proto__"]
+                .iter()
+                .any(|name| key.is_specific_static_name(name))
+    })
 }
 
 #[cfg(test)]

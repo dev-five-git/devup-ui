@@ -42,7 +42,7 @@ boa_engine = { version = "0.22.0", features = ["js"] }
 wasm-bindgen-test = "0.3.80"
 serial_test = "4.0.1"
 insta = "1.49.0"
-rstest = "0.29.0"
+rstest = "0.29.1"
 
 [lints]
 workspace = true

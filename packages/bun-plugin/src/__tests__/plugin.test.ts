@@ -784,6 +784,40 @@ describe('registered Bun hooks', () => {
     expect(await sheetWrites()).toHaveLength(initial + 1)
   })
 
+  it('tells whether a module changed the sheet without serializing its CSS', async () => {
+    // Given: every output records the getters the plugin reads
+    const changed = join(root, 'has-css-changed.ts')
+    const unchanged = join(root, 'has-css-unchanged.ts')
+    const style =
+      "import { css } from '@devup-ui/react'; export const className = css({ color: 'teal' })"
+    await Bun.write(changed, style)
+    await Bun.write(unchanged, style)
+    await register({ engine: 'wasm' })
+    const reads: PropertyKey[] = []
+    const extract = wasm.codeExtract
+    using extraction = spyOn(wasm, 'codeExtract').mockImplementation(
+      (...args) => {
+        const output = extract(...args)
+        return new Proxy(output, {
+          get(target, key) {
+            reads.push(key)
+            const value: unknown = Reflect.get(target, key, target)
+            return typeof value === 'function' ? value.bind(target) : value
+          },
+        })
+      },
+    )
+    const initial = (await sheetWrites()).length
+    // When: a module adds a style, then one adds none
+    await load(changed)
+    await load(unchanged)
+    // Then: only the first writes the sheet, and no CSS was serialized
+    expect(await sheetWrites()).toHaveLength(initial + 1)
+    expect(extraction).toHaveBeenCalledTimes(2)
+    expect(reads.filter((key) => key === 'hasCss')).toHaveLength(2)
+    expect(reads).not.toContain('css')
+  })
+
   it('propagates source read errors instead of returning partial output', async () => {
     await register({ engine: 'wasm' })
     await expect(load(join(root, 'missing.ts'))).rejects.toThrow()
