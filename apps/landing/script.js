@@ -2,12 +2,19 @@ import { existsSync } from 'node:fs'
 import { glob, readFile, writeFile } from 'node:fs/promises'
 
 import { COMPONENT_GROUPS } from './src/constants/index.ts'
+import { TRANSLATED_LOCALES } from './src/i18n/locales.ts'
+
+// `page.ko.mdx`, `Api.ko.mdx`, ...: a translation rather than an English file.
+const TRANSLATION_FILE = new RegExp(
+  `\\.(?:${TRANSLATED_LOCALES.join('|')})\\.mdx$`,
+  'u',
+)
 
 const files = await glob('src/app/(detail)/**/*.mdx')
 
 const q = []
 for await (const file of files) {
-  if (file.endsWith('.ko.mdx')) continue
+  if (TRANSLATION_FILE.test(file)) continue
   q.push(
     readFile(file, {
       encoding: 'utf-8',
@@ -48,30 +55,35 @@ for (const entry of res) {
 }
 
 await writeFile('public/search.json', JSON.stringify([...search.values()]))
-// Korean files replace their English entry. A component page has two
-// (index.ko.mdx and Api.ko.mdx), merged into one entry like the English ones.
-const koreanEntries = new Map()
-for await (const file of glob('src/app/(detail)/**/*.ko.mdx')) {
-  const content = await readFile(file, 'utf8')
-  const heading = /^#{1,6} (.+)$/mu.exec(content)
-  if (!heading) continue
-  const url = file
-    .replaceAll('\\', '/')
-    .replace('src/app/(detail)', '')
-    .replace('/[component]', '')
-    .replace(/\/(?:page|index|Api|Description)\.ko\.mdx$/u, '')
-  const entry = { title: heading[1], text: content.slice(heading.index), url }
-  const previous = koreanEntries.get(url)
-  koreanEntries.set(
-    url,
-    previous ? { ...previous, text: `${previous.text}\n${entry.text}` } : entry,
+// Each translated locale gets public/search.<locale>.json. Its files replace
+// their English entry. A component page has two (index.ko.mdx and
+// Api.ko.mdx), merged into one entry like the English ones.
+for (const locale of TRANSLATED_LOCALES) {
+  const translatedEntries = new Map()
+  for await (const file of glob(`src/app/(detail)/**/*.${locale}.mdx`)) {
+    const content = await readFile(file, 'utf8')
+    const heading = /^#{1,6} (.+)$/mu.exec(content)
+    if (!heading) continue
+    const url = file
+      .replaceAll('\\', '/')
+      .replace('src/app/(detail)', '')
+      .replace('/[component]', '')
+      .replace(`.${locale}.mdx`, '.mdx')
+      .replace(/\/(?:page|index|Api|Description)\.mdx$/u, '')
+    const entry = { title: heading[1], text: content.slice(heading.index), url }
+    const previous = translatedEntries.get(url)
+    translatedEntries.set(
+      url,
+      previous
+        ? { ...previous, text: `${previous.text}\n${entry.text}` }
+        : entry,
+    )
+  }
+  await writeFile(
+    `public/search.${locale}.json`,
+    JSON.stringify([...new Map([...search, ...translatedEntries]).values()]),
   )
 }
-const koreanSearch = new Map([...search, ...koreanEntries])
-await writeFile(
-  'public/search.ko.json',
-  JSON.stringify([...koreanSearch.values()]),
-)
 
 // Demo barrel.
 //
@@ -119,39 +131,46 @@ await writeFile(
   ].join('\n'),
 )
 
-// Korean page registry.
+// Translated page registry.
 //
-// Every `page.ko.mdx` / `page.ko.tsx` under `src/app/(detail)` is a translated
-// page: its URL is its directory with route groups and dynamic segments
+// For every locale in TRANSLATED_LOCALES, each `page.<locale>.mdx` /
+// `page.<locale>.tsx` under `src/app/(detail)` is a translated page: its URL is
+// `/<locale>` and its directory with route groups and dynamic segments
 // dropped, and it renders inside the `layout.tsx` files between `(detail)` and
 // its directory, outermost first, as the English page does (the `(detail)`
 // layout itself is the site shell, which `[locale]/layout.tsx` provides).
 // Like the demo barrel, explicit imports keep the graph visible to both
 // bundlers, so adding the file is all a translation needs.
 const DETAIL_ROOT = 'src/app/(detail)'
-const koreanPages = []
-for await (const file of glob(`${DETAIL_ROOT}/**/page.ko.{mdx,tsx}`)) {
-  const parts = file.split(/[/\\]/u)
-  const filename = parts.at(-1)
-  const segments = parts.slice(DETAIL_ROOT.split('/').length, -1)
-  const layouts = segments
-    .map((_, index) => segments.slice(0, index + 1).join('/'))
-    .filter((dir) => existsSync(`${DETAIL_ROOT}/${dir}/layout.tsx`))
-    .map((dir) => `@/app/(detail)/${dir}/layout`)
-  koreanPages.push({
-    url: `/${segments.filter((segment) => !/^[([]/u.test(segment)).join('/')}`,
-    // MDX keeps its extension; TSX resolves through the standard extensions.
-    specifier: [
-      '@/app/(detail)',
-      ...segments,
-      filename.replace(/\.tsx$/u, ''),
-    ].join('/'),
-    layouts,
-  })
+const translatedPages = []
+for (const locale of TRANSLATED_LOCALES) {
+  for await (const file of glob(`${DETAIL_ROOT}/**/page.${locale}.{mdx,tsx}`)) {
+    const parts = file.split(/[/\\]/u)
+    const filename = parts.at(-1)
+    const segments = parts.slice(DETAIL_ROOT.split('/').length, -1)
+    const layouts = segments
+      .map((_, index) => segments.slice(0, index + 1).join('/'))
+      .filter((dir) => existsSync(`${DETAIL_ROOT}/${dir}/layout.tsx`))
+      .map((dir) => `@/app/(detail)/${dir}/layout`)
+    translatedPages.push({
+      url: [
+        '',
+        locale,
+        ...segments.filter((segment) => !/^[([]/u.test(segment)),
+      ].join('/'),
+      // MDX keeps its extension; TSX resolves through the standard extensions.
+      specifier: [
+        '@/app/(detail)',
+        ...segments,
+        filename.replace(/\.tsx$/u, ''),
+      ].join('/'),
+      layouts,
+    })
+  }
 }
-koreanPages.sort((left, right) => left.url.localeCompare(right.url))
+translatedPages.sort((left, right) => left.url.localeCompare(right.url))
 const layoutSpecifiers = [
-  ...new Set(koreanPages.flatMap(({ layouts }) => layouts)),
+  ...new Set(translatedPages.flatMap(({ layouts }) => layouts)),
 ].sort()
 
 // Written in the repository's Prettier style so the file passes lint as is.
@@ -173,7 +192,7 @@ await writeFile(
     "import type { TranslatedPage } from './pages'",
     '',
     'export const TRANSLATED_PAGES: Readonly<Record<string, TranslatedPage>> = {',
-    ...koreanPages.flatMap(({ url, specifier, layouts }) => [
+    ...translatedPages.flatMap(({ url, specifier, layouts }) => [
       `  '${url}': {`,
       loadLine(specifier),
       `    layouts: [${layouts
