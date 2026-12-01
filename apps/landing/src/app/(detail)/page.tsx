@@ -6,6 +6,7 @@ import { Discord } from '@/components/Discord'
 
 import { Bench } from '../Bench'
 import { Feature } from '../Feature'
+import { ReactNative } from '../ReactNative'
 import { TopBanner } from '../TopBanner'
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function HomePage() {
       <TopBanner />
       <Bench />
       <Feature />
+      <ReactNative />
       <Container>
         <Box px={4} py="40px">
           <Discord />
