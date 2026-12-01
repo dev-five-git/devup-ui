@@ -6,7 +6,7 @@ use oxc_allocator::CloneIn;
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
     Expression, IdentifierReference, JSXAttributeName, JSXElementName, ObjectPropertyKind, Program,
-    VariableDeclarationKind,
+    PropertyKey, VariableDeclarationKind,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::{AstNodes, Scoping, SemanticBuilder};
@@ -341,31 +341,41 @@ impl Context<'_, '_> {
     /// declaration may read `this`: an arrow function cannot, and a function
     /// written there can only when its body does
     fn uses_this(&self, path: &[Option<String>], method: &str) -> bool {
-        let mut value = self.init;
+        // What the path leads to: a value written there, or a method
+        let mut value = self.init.map(Ok);
         for key in path.iter().map(Option::as_deref).chain([Some(method)]) {
-            let (Some(key), Some(Expression::ObjectExpression(object))) =
-                (key, value.map(crate::utils::unwrap_syntax_only))
-            else {
+            let (Some(key), Some(Ok(Expression::ObjectExpression(object)))) = (
+                key,
+                value.map(|value| value.map(crate::utils::unwrap_syntax_only)),
+            ) else {
                 return true;
             };
             let mut found = None;
             for property in &object.properties {
                 match property {
-                    ObjectPropertyKind::ObjectProperty(property) => {
-                        if property.key.is_specific_static_name(key) {
-                            found = Some(&property.value);
-                        } else if property.key.is_computed() {
+                    ObjectPropertyKind::ObjectProperty(property)
+                        if property.key.is_specific_static_name(key) =>
+                    {
+                        found = Some(Ok(&property.value));
+                    }
+                    ObjectPropertyKind::MethodProperty(method)
+                        if method.key.is_specific_static_name(key) =>
+                    {
+                        found = Some(Err(&method.value));
+                    }
+                    // A spread or computed key may write any key
+                    property => {
+                        if property.key().is_none_or(PropertyKey::is_computed) {
                             found = None;
                         }
                     }
-                    ObjectPropertyKind::SpreadProperty(_) => found = None,
                 }
             }
             value = found;
         }
-        match value.map(crate::utils::unwrap_syntax_only) {
-            Some(Expression::ArrowFunctionExpression(_)) => false,
-            Some(Expression::FunctionExpression(function)) => {
+        match value.map(|value| value.map(crate::utils::unwrap_syntax_only)) {
+            Some(Ok(Expression::ArrowFunctionExpression(_))) => false,
+            Some(Ok(Expression::FunctionExpression(function)) | Err(function)) => {
                 let mut this = ReadsThis::default();
                 if let Some(body) = &function.body {
                     this.visit_function_body(body);
