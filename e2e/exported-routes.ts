@@ -1,6 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 
+import {
+  TRANSLATED_LOCALES,
+  type TranslatedLocale,
+} from '../apps/landing/src/i18n/locales'
+
 /**
  * Which bundler produced the artifact under test. `vinext` (the deployed
  * build) is the default; `next` is the CI-only build that keeps
@@ -96,7 +101,12 @@ const ENGLISH_EXPORTED_ROUTES = [
 
 export const EXPECTED_EXPORTED_ROUTES = [
   ...ENGLISH_EXPORTED_ROUTES,
-  ...ENGLISH_EXPORTED_ROUTES.map((route) => `/ko${route === '/' ? '' : route}`),
+  // Every translated locale exports every English route, translated or not.
+  ...TRANSLATED_LOCALES.flatMap((locale) =>
+    ENGLISH_EXPORTED_ROUTES.map(
+      (route) => `/${locale}${route === '/' ? '' : route}`,
+    ),
+  ),
 ] as const
 
 /**
@@ -123,33 +133,38 @@ function walkFiles(directory: string): string[] {
 }
 
 /**
- * The `/ko` routes with a Korean page: a `page.ko.mdx` or `page.ko.tsx`
- * beside the English one. Route groups and the dynamic `[component]` segment
- * are not part of the URL. Every other `/ko` route falls back to its English
- * page.
+ * The `/<locale>` routes with a translated page: a `page.<locale>.mdx` or
+ * `page.<locale>.tsx` beside the English one. Route groups and the dynamic
+ * `[component]` segment are not part of the URL. Every other `/<locale>`
+ * route falls back to its English page.
  */
-export function getTranslatedRoutes(): string[] {
+export function getTranslatedRoutes(locale: TranslatedLocale = 'ko'): string[] {
   const appRoot = resolve(process.cwd(), 'apps', 'landing', 'src', 'app')
+  const pageFile = new RegExp(`[\\\\/]page\\.${locale}\\.(?:mdx|tsx)$`, 'u')
   return walkFiles(appRoot)
-    .filter((path) => /[\\/]page\.ko\.(?:mdx|tsx)$/u.test(path))
+    .filter((path) => pageFile.test(path))
     .map((path) => {
       const segments = relative(appRoot, path)
         .split(sep)
         .slice(0, -1)
         .filter((segment) => !/^(?:\(.*\)|\[.*\])$/u.test(segment))
-      return ['/ko', ...segments].join('/')
+      return ['', locale, ...segments].join('/')
     })
     .sort()
 }
 
 /**
- * The `/ko` routes without a Korean page, each answered by an HTML refresh to
- * its English page. Empty once every page is translated.
+ * The `/<locale>` routes without a translated page, each answered by an HTML
+ * refresh to its English page. Empty once every page is translated.
  */
-export function getUntranslatedRoutes(): string[] {
-  const translated = new Set(getTranslatedRoutes())
+export function getUntranslatedRoutes(
+  locale: TranslatedLocale = 'ko',
+): string[] {
+  const translated = new Set(getTranslatedRoutes(locale))
   return EXPECTED_EXPORTED_ROUTES.filter(
-    (route) => route.startsWith('/ko') && !translated.has(route),
+    (route) =>
+      (route === `/${locale}` || route.startsWith(`/${locale}/`)) &&
+      !translated.has(route),
   )
 }
 
