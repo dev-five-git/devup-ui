@@ -78,7 +78,7 @@ impl Normalizer<'_, '_> {
     }
 
     pub(super) fn property_key(&self, property: &BindingProperty<'_>) -> Option<String> {
-        if property.computed {
+        if property.key.is_computed() {
             return self.string(property.key.as_expression()?);
         }
         crate::utils::get_str_by_property_key(&property.key).map(Cow::into_owned)

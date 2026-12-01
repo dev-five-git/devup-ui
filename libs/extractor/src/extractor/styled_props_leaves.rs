@@ -2,7 +2,7 @@ use oxc_allocator::{CloneIn, FromIn, GetAllocator, TakeIn};
 use oxc_ast::{
     ast::{
         ArrayExpressionElement, ComputedMemberExpression, Expression, FormalParameters,
-        ObjectExpression, ObjectPropertyKind, PropertyKind, Str,
+        ObjectExpression, ObjectPropertyKind, Str,
     },
     builder::AstBuilder,
 };
@@ -43,6 +43,7 @@ impl<'a> Leaves<'_, '_, 'a> {
         for property in &mut object.properties {
             let property = match property {
                 ObjectPropertyKind::ObjectProperty(property) => property,
+                ObjectPropertyKind::MethodProperty(_) => return Err(PropsRulesError::Rules),
                 ObjectPropertyKind::SpreadProperty(spread) => {
                     if !shape::spread_data(&spread.argument, true) {
                         return Err(PropsRulesError::Rules);
@@ -56,7 +57,7 @@ impl<'a> Leaves<'_, '_, 'a> {
                     continue;
                 }
             };
-            if property.computed || property.method || property.kind != PropertyKind::Init {
+            if property.key.is_computed() {
                 return Err(PropsRulesError::Rules);
             }
             let key = get_str_by_property_key(&property.key).ok_or(PropsRulesError::Rules)?;

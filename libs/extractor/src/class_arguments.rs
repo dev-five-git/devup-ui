@@ -11,8 +11,8 @@ use crate::utils::{
 };
 use oxc_allocator::{CloneIn, FromIn, GetAllocator};
 use oxc_ast::ast::{
-    Argument, ArrayExpressionElement, Expression, ObjectExpression, ObjectPropertyKind,
-    PropertyKind, Str, TemplateElement, TemplateElementValue, TemplateLiteral,
+    Argument, ArrayExpressionElement, Expression, ObjectExpression, ObjectMethodKind,
+    ObjectPropertyKind, Str, TemplateElement, TemplateElementValue, TemplateLiteral,
 };
 use oxc_ast::builder::AstBuilder;
 use oxc_span::SPAN;
@@ -298,20 +298,24 @@ impl<'a> ClassParts<'_, 'a> {
                     self.errors.push(spread_error(self.call.api(), spread));
                     continue;
                 }
+                ObjectPropertyKind::MethodProperty(method) => {
+                    let accessor = match method.kind {
+                        ObjectMethodKind::Get => "get ",
+                        ObjectMethodKind::Set => "set ",
+                        ObjectMethodKind::Method => "",
+                    };
+                    let name = get_str_by_property_key(&method.key).unwrap_or_default();
+                    self.errors.push((
+                        method.span.start,
+                        build_time_error(
+                            self.call.api(),
+                            &format!("{accessor}{name}()"),
+                            MAP_ENTRY,
+                        ),
+                    ));
+                    continue;
+                }
             };
-            if property.kind != PropertyKind::Init || property.method {
-                let accessor = match property.kind {
-                    PropertyKind::Get => "get ",
-                    PropertyKind::Set => "set ",
-                    PropertyKind::Init => "",
-                };
-                let name = get_str_by_property_key(&property.key).unwrap_or_default();
-                self.errors.push((
-                    property.span.start,
-                    build_time_error(self.call.api(), &format!("{accessor}{name}()"), MAP_ENTRY),
-                ));
-                continue;
-            }
             let name = get_str_by_property_key(&property.key)
                 .map(|name| self.string(&name))
                 .or_else(|| {

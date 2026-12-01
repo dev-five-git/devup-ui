@@ -880,7 +880,9 @@ impl Rewriter<'_, '_, '_, '_> {
         let mut members = Vec::new();
         for property in &pattern.properties {
             match (&property.value, property.key.static_name()) {
-                (BindingPattern::BindingIdentifier(binding), Some(name)) if !property.computed => {
+                (BindingPattern::BindingIdentifier(binding), Some(name))
+                    if !property.key.is_computed() =>
+                {
                     let Some(name) = name.into_cow_str() else {
                         return whole(self);
                     };
