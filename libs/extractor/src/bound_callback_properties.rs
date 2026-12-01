@@ -1,4 +1,4 @@
-use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKind};
+use oxc_ast::ast::{Expression, ObjectPropertyKind};
 
 use super::Sites;
 
@@ -15,11 +15,9 @@ impl<'a> Sites<'_, 'a> {
             let Some(key) = property.key.static_name() else {
                 continue;
             };
-            if property.method
-                || property.kind != PropertyKind::Init
-                || key
-                    .as_str()
-                    .is_some_and(css::is_special_property::is_special_property)
+            if key
+                .as_str()
+                .is_some_and(css::is_special_property::is_special_property)
                 || matches!(
                     key.as_str(),
                     Some("styleOrder" | "styleVars" | "props" | "params" | "as")

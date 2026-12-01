@@ -186,16 +186,21 @@ impl<'a> Visit<'a> for Renders {
             .properties
             .iter()
             .map(|property| match property {
-                ObjectPropertyKind::ObjectProperty(property) => (
-                    property.key.static_name().map_or_else(String::new, |name| {
-                        name.into_cow_str()
-                            .unwrap_or_else(|| panic!("expected UTF-8 prop"))
-                            .into_owned()
-                    }),
-                    readable_code(&property.value),
-                ),
                 ObjectPropertyKind::SpreadProperty(spread) => {
                     ("...".into(), readable_code(&spread.argument))
+                }
+                property => {
+                    let Some(property) = property.as_property() else {
+                        panic!("expected no method prop")
+                    };
+                    (
+                        property.key.static_name().map_or_else(String::new, |name| {
+                            name.into_cow_str()
+                                .unwrap_or_else(|| panic!("expected UTF-8 prop"))
+                                .into_owned()
+                        }),
+                        readable_code(&property.value),
+                    )
                 }
             })
             .collect();

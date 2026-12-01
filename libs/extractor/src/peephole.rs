@@ -8,8 +8,8 @@ use oxc_ast::{
     ast::{
         Argument, ArrayExpressionElement, BindingPattern, CallExpression, Expression,
         JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXExpressionContainer,
-        JSXOpeningElement, LogicalOperator, ObjectPropertyKind, Program, PropertyKind,
-        TemplateElementValue, TemplateLiteral, UnaryOperator, VariableDeclarationKind,
+        JSXOpeningElement, LogicalOperator, ObjectPropertyKind, Program, TemplateElementValue,
+        TemplateLiteral, UnaryOperator, VariableDeclarationKind,
     },
     builder::AstBuilder,
 };
@@ -755,14 +755,14 @@ fn spreads_props_of(object: &oxc_ast::ast::ObjectExpression<'_>) -> bool {
     plain_properties(&object.properties)
         && object.properties.iter().all(|property| match property {
             ObjectPropertyKind::SpreadProperty(_) => true,
-            ObjectPropertyKind::ObjectProperty(property) => {
-                !property.key.is_computed()
-                    && property
-                        .key
+            // `plain_properties` has ruled out methods and accessors
+            property => property.key().is_some_and(|key| {
+                !key.is_computed()
+                    && key
                         .static_name()
                         .and_then(|key| key.as_str().map(attribute_name))
                         == Some(true)
-            }
+            }),
         })
 }
 
@@ -771,15 +771,14 @@ fn spreads_props_of(object: &oxc_ast::ast::ObjectExpression<'_>) -> bool {
 fn plain_properties(properties: &[ObjectPropertyKind<'_>]) -> bool {
     properties.iter().all(|property| match property {
         ObjectPropertyKind::SpreadProperty(_) => true,
-        ObjectPropertyKind::ObjectProperty(property) => {
-            property.kind == PropertyKind::Init
-                && !property.method
-                && (property.key.is_computed()
-                    || property
-                        .key
-                        .static_name()
-                        .is_none_or(|key| key.as_str() != Some("__proto__")))
-        }
+        // A method or accessor is no plain value
+        property => property.as_property().is_some_and(|property| {
+            property.key.is_computed()
+                || property
+                    .key
+                    .static_name()
+                    .is_none_or(|key| key.as_str() != Some("__proto__"))
+        }),
     })
 }
 
@@ -1198,18 +1197,16 @@ fn rest_then_props<'a>(
         return None;
     };
     // A property the pattern names itself reads it from the copy.
-    let assigned = |property: &ObjectPropertyKind<'_>| match property {
-        ObjectPropertyKind::ObjectProperty(property) => {
+    // A spread, method or accessor is no value written there
+    let assigned = |property: &ObjectPropertyKind<'_>| {
+        property.as_property().is_some_and(|property| {
             !property.key.is_computed()
-                && property.kind == PropertyKind::Init
-                && !property.method
                 && inert(&property.value, settled)
                 && property.key.static_name().and_then(|key| {
                     key.as_str()
                         .map(|key| key != "__proto__" && !named.contains(key))
                 }) == Some(true)
-        }
-        ObjectPropertyKind::SpreadProperty(_) => false,
+        })
     };
     if pure_name(&props.argument).is_none()
         || properties.is_empty()
@@ -1759,40 +1756,36 @@ impl<'a> VisitMut<'a> for Simplify<'_, 'a> {
                 attributes.push(item);
                 continue;
             }
+            // `spreads_props_of` has ruled out methods and accessors
             for property in object.properties.take_in(self.ast) {
-                match property {
-                    ObjectPropertyKind::SpreadProperty(mut inner) => {
-                        attributes.push(JSXAttributeItem::new_spread_attribute(
+                if let ObjectPropertyKind::SpreadProperty(mut inner) = property {
+                    attributes.push(JSXAttributeItem::new_spread_attribute(
+                        SPAN,
+                        inner.argument.take_in(self.ast),
+                        self.ast,
+                    ));
+                } else if let ObjectPropertyKind::ObjectProperty(mut property) = property {
+                    let key: &'a str = property
+                        .key
+                        .static_name()
+                        .and_then(|key| key.as_str().map(|key| self.ast.allocator().alloc_str(key)))
+                        .unwrap_or_default();
+                    let value = match property.value.take_in(self.ast) {
+                        Expression::StringLiteral(text) if quotable(&text) => {
+                            JSXAttributeValue::StringLiteral(text)
+                        }
+                        value => JSXAttributeValue::new_expression_container(
                             SPAN,
-                            inner.argument.take_in(self.ast),
+                            value.into(),
                             self.ast,
-                        ));
-                    }
-                    ObjectPropertyKind::ObjectProperty(mut property) => {
-                        let key: &'a str = property
-                            .key
-                            .static_name()
-                            .and_then(|key| {
-                                key.as_str().map(|key| self.ast.allocator().alloc_str(key))
-                            })
-                            .unwrap_or_default();
-                        let value = match property.value.take_in(self.ast) {
-                            Expression::StringLiteral(text) if quotable(&text) => {
-                                JSXAttributeValue::StringLiteral(text)
-                            }
-                            value => JSXAttributeValue::new_expression_container(
-                                SPAN,
-                                value.into(),
-                                self.ast,
-                            ),
-                        };
-                        attributes.push(JSXAttributeItem::new_attribute(
-                            SPAN,
-                            JSXAttributeName::new_identifier(SPAN, key, self.ast),
-                            Some(value),
-                            self.ast,
-                        ));
-                    }
+                        ),
+                    };
+                    attributes.push(JSXAttributeItem::new_attribute(
+                        SPAN,
+                        JSXAttributeName::new_identifier(SPAN, key, self.ast),
+                        Some(value),
+                        self.ast,
+                    ));
                 }
             }
         }

@@ -50,7 +50,7 @@
     "@rsbuild/core": ">=1.0.0"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.5",
+    "@rsbuild/core": "^2.3.7",
     "typescript": "^7.0.2"
   }
 }

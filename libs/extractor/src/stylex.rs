@@ -790,20 +790,23 @@ pub fn decompose_value_conditions(
     let mut results = vec![];
 
     for prop in &obj.properties {
-        let prop = match prop {
-            ObjectPropertyKind::ObjectProperty(prop) => prop,
-            ObjectPropertyKind::SpreadProperty(spread) => {
-                errors.push(spread_error("stylex.create", spread));
-                continue;
-            }
-        };
+        let allocator = oxc_allocator::Allocator::new();
+        let mut function = None;
+        let (prop_key, prop_value) =
+            match crate::utils::property_entry(&allocator, prop, &mut function) {
+                Ok(entry) => entry,
+                Err(spread) => {
+                    errors.push(spread_error("stylex.create", spread));
+                    continue;
+                }
+            };
         // A computed key reads a constant, as `[constants.wide]` naming a query
-        let Some(key) = get_string_by_property_key(&prop.key).or_else(|| {
-            prop.key
+        let Some(key) = get_string_by_property_key(prop_key).or_else(|| {
+            prop_key
                 .as_expression()
                 .and_then(|key| leaf(css_property, key))
         }) else {
-            errors.extend(condition_key_error(&prop.key, resolver));
+            errors.extend(condition_key_error(prop_key, resolver));
             continue;
         };
 
@@ -815,7 +818,7 @@ pub fn decompose_value_conditions(
             Some(SelectorPart::AtRule { kind, query })
         } else {
             errors.push((
-                prop.key.span().start,
+                prop_key.span().start,
                 build_time_error(
                     "stylex.create",
                     &key,
@@ -828,7 +831,7 @@ pub fn decompose_value_conditions(
         selectors.extend(condition);
         results.extend(decompose_value_conditions(
             css_property,
-            &prop.value,
+            prop_value,
             &selectors,
             leaf,
             errors,
