@@ -46,12 +46,35 @@ pub(super) fn declarator_removal(declaration: &VariableDeclaration<'_>, span: Sp
 }
 
 /// Whether `name` is the value of an assignment in `code`, as in `= name`
-pub(super) fn is_assigned_from(code: &str, name: &str) -> bool {
+fn is_assigned_from(code: &str, name: &str) -> bool {
     code.match_indices(name).any(|(index, _)| {
         code[..index].trim_end().ends_with('=')
             && !code[index + name.len()..]
                 .starts_with(|c: char| c.is_alphanumeric() || c == '_' || c == '$')
     })
+}
+
+/// Whether `name` may be the whole value a declaration gives, as in
+/// `= name;`: [`is_assigned_from`] except where `name` is called, has a
+/// member read or is given type arguments, which no alias of it is
+fn is_aliased_from(code: &str, name: &str) -> bool {
+    code.match_indices(name).any(|(index, _)| {
+        let rest = &code[index + name.len()..];
+        code[..index].trim_end().ends_with('=')
+            && !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_' || c == '$')
+            && !rest.trim_start().starts_with(['(', '.', '`', '[', '<'])
+    })
+}
+
+/// Whether `code` may bind what the local `name` of the package export `api`
+/// is to another name, or, for a style function a read may precede, call it
+/// to bind its result
+pub(super) fn may_rebind(code: &str, name: &str, api: &str) -> bool {
+    if HOISTED.contains(&api) {
+        is_assigned_from(code, name)
+    } else {
+        is_aliased_from(code, name)
+    }
 }
 
 /// The edits that export Devup UI from a module as a re-export of the module
