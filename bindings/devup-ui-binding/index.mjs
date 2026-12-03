@@ -1,4 +1,4 @@
-import binding from './pkg/index.cjs'
+import binding from './pkg/index.js'
 
 export const {
   Output,

@@ -59,7 +59,7 @@ copyFileSync(source, destination)
 mkdirSync(join(here, 'pkg'), { recursive: true })
 execFileSync(
   process.execPath,
-  [join(here, 'script.cjs'), '--public', join(here, 'pkg/index.cjs')],
+  [join(here, 'script.cjs'), '--public', join(here, 'pkg/index.js')],
   { cwd: root, stdio: 'inherit' },
 )
 console.info(

@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "bindings/devup-ui-binding/package.json": "Patch"
+  },
+  "note": "The CommonJS entry of `@devup-ui/binding` and its private loader now ship as `pkg/index.js` and `loader.js` instead of `pkg/index.cjs` and `loader.cjs`. The package has no `\"type\"`, so both stay CommonJS. While Next.js evaluates a `next.config.ts`, it compiles every `.cjs` file it requires again with SWC, and `.js` files load as they are, so loading the native engine from a TypeScript config skips that second compile. The exports and what they resolve to are unchanged.",
+  "date": "2026-12-04T00:00:00.000Z"
+}

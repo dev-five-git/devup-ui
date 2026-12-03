@@ -62,8 +62,8 @@ function fixture(layout: Layout) {
       for (const file of [
         'package.json',
         'index.mjs',
-        'loader.cjs',
-        'pkg/index.cjs',
+        'loader.js',
+        'pkg/index.js',
       ]) {
         cpSync(
           join(root, 'bindings/devup-ui-binding', file),

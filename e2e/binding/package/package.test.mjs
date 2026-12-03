@@ -39,7 +39,7 @@ test('requires actual loader coverage when the dedicated Node gate runs', async 
   const output = await child(process.execPath, [
     '--test',
     '--experimental-test-coverage',
-    '--test-coverage-include=**/loader.cjs',
+    '--test-coverage-include=**/loader.js',
     '--test-coverage-lines=100',
     '--test-coverage-branches=100',
     '--test-coverage-functions=100',
@@ -48,7 +48,7 @@ test('requires actual loader coverage when the dedicated Node gate runs', async 
   // Then: thresholds alone accept zero files, so require the actual named row.
   assert.match(
     output.stdout,
-    /loader\.cjs\s*\|\s*100\.00\s*\|\s*100\.00\s*\|\s*100\.00/,
+    /loader\.js\s*\|\s*100\.00\s*\|\s*100\.00\s*\|\s*100\.00/,
   )
   console.info(output.stdout)
 })
