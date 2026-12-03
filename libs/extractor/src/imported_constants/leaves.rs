@@ -13,8 +13,9 @@ use super::Constant;
 type Exports = Rc<FxHashMap<String, Constant>>;
 
 thread_local! {
-    /// What each such module last exported, with the code it was read from
-    static LEAVES: RefCell<FxHashMap<String, (String, Exports)>> = RefCell::default();
+    /// What each such module last exported and whether evaluating it runs
+    /// nothing, with the code it was read from
+    static LEAVES: RefCell<FxHashMap<String, (String, Exports, bool)>> = RefCell::default();
 }
 
 /// Whether what the module at `path` exports follows from its code alone: it
@@ -27,20 +28,25 @@ pub(super) fn is_leaf(path: &str, code: &str) -> bool {
             .any(|word| code.contains(word))
 }
 
-/// What the module at `path` exported when it last held `code`
-pub(super) fn cached(path: &str, code: &str) -> Option<Exports> {
+/// What the module at `path` exported when it last held `code`, and whether
+/// evaluating it runs nothing
+pub(super) fn cached(path: &str, code: &str) -> Option<(Exports, bool)> {
     LEAVES.with_borrow(|leaves| {
         leaves
             .get(path)
-            .filter(|(read, _)| read == code)
-            .map(|(_, exports)| Rc::clone(exports))
+            .filter(|(read, _, _)| read == code)
+            .map(|(_, exports, pure)| (Rc::clone(exports), *pure))
     })
 }
 
-/// Keep what the module at `path` exports while it holds `code`
-pub(super) fn keep(path: &str, code: &str, exports: &Exports) {
+/// Keep what the module at `path` exports while it holds `code`, and whether
+/// evaluating it runs nothing (`pure`)
+pub(super) fn keep(path: &str, code: &str, exports: &Exports, pure: bool) {
     LEAVES.with_borrow_mut(|leaves| {
-        leaves.insert(path.to_string(), (code.to_string(), Rc::clone(exports)));
+        leaves.insert(
+            path.to_string(),
+            (code.to_string(), Rc::clone(exports), pure),
+        );
     });
 }
 
@@ -130,5 +136,57 @@ mod tests {
         assert!(cached("/src/tokens.ts", "export const space = { m: 12 };").is_some());
         reset();
         assert!(cached("/src/tokens.ts", "export const space = { m: 12 };").is_none());
+    }
+
+    /// The code extracted from a file that inlines `space.m` from a tokens
+    /// module holding `tokens`
+    fn app(tokens: &str) -> String {
+        css::class_map::reset_class_map();
+        css::file_map::reset_file_map();
+        let tokens = tokens.to_string();
+        let resolver = move |_: &str, _: &str| {
+            Some(ResolvedModule {
+                path: "/src/tokens.ts".to_string(),
+                code: tokens.clone(),
+            })
+        };
+        crate::extract_with_modules(
+            "/src/App.tsx",
+            "import { Box } from '@devup-ui/react'; import { space } from './tokens'; export const a = <Box p={space.m} />;",
+            ExtractOption::default(),
+            false,
+            &resolver,
+        )
+        .unwrap()
+        .code
+    }
+
+    #[rstest]
+    #[case("export const space = { m: 8 };", None, true)]
+    #[case(
+        "export const space = { m: 8 }; globalThis.x = 1;",
+        Some("import \"./tokens\";"),
+        false
+    )]
+    #[serial]
+    fn kept_leaf_remembers_whether_it_runs_nothing(
+        #[case] tokens: &str,
+        #[case] kept_import: Option<&str>,
+        #[case] pure: bool,
+    ) {
+        // Given a token module read once, whose only read is inlined.
+        reset();
+        let first = app(tokens);
+        // When another extraction serves it from the kept exports.
+        let again = app(tokens);
+        // Then its import is dropped or kept bare the same way both times.
+        assert_eq!(cached("/src/tokens.ts", tokens).unwrap().1, pure);
+        assert_eq!(first, again);
+        assert!(!first.contains("from \"./tokens\""));
+        match kept_import {
+            Some(import) => assert!(first.contains(import)),
+            None => assert!(!first.contains("./tokens")),
+        }
+        reset();
     }
 }

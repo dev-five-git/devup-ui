@@ -118,11 +118,8 @@ fn ordinary_module_reads_the_names_the_stylesheet_css_uses(
             stylesheet.code
         );
     }
-    assert!(
-        output.code.contains("from \"./theme.css\""),
-        "{}",
-        output.code
-    );
+    // The stylesheet stays imported, if only for its CSS once its names are inlined
+    assert!(output.code.contains("\"./theme.css\";"), "{}", output.code);
     assert!(
         output
             .dependencies

@@ -251,6 +251,11 @@ pub(crate) struct Inlined {
     pub changed: Changed,
     /// Conditional JSX spreads containing a proven constant rule object, by authored offset.
     pub rule_spreads: FxHashSet<u32>,
+    /// The names imported from modules other than the style package that
+    /// styles read and the build knows the value of
+    pub imported: FxHashSet<String>,
+    /// The sources of those imports whose modules evaluate nothing
+    pub pure_sources: FxHashSet<String>,
     /// Style objects declared below the top level that styles read, which
     /// code elsewhere reads too, so the build cannot tell they are unchanged
     pub errors: Vec<(u32, String)>,
@@ -760,6 +765,8 @@ fn inline_in<'a>(
         exports: FxHashMap::default(),
         loading: Vec::new(),
         read: BTreeSet::new(),
+        paths: FxHashMap::default(),
+        pure: FxHashSet::default(),
     };
     let mut symbols: FxHashMap<SymbolId, Constant> = FxHashMap::default();
     let copy_symbols: FxHashSet<_> = declarations
@@ -804,6 +811,7 @@ fn inline_in<'a>(
         scope.css_prop = Some((css_prop, &compat));
         scope.shared_scoping = Some(scoping);
         let mut bindings: FxHashMap<&str, Vec<&Cell<Option<SymbolId>>>> = FxHashMap::default();
+        let mut imports: FxHashMap<&str, &str> = FxHashMap::default();
         for statement in &program.body {
             let declaration = match statement {
                 Statement::ImportDeclaration(import) => {
@@ -816,6 +824,9 @@ fn inline_in<'a>(
                         scope.import(import);
                         for specifier in import.specifiers.iter().flatten() {
                             let local = specifier.local();
+                            if let Some(source) = import.source.value.as_str() {
+                                imports.insert(local.name.as_str(), source);
+                            }
                             bindings
                                 .entry(local.name.as_str())
                                 .or_default()
@@ -900,6 +911,14 @@ fn inline_in<'a>(
             let Some(constant) = constant else {
                 continue;
             };
+            if let Some(source) = imports.get(name.as_str())
+                && !matches!(constant, Constant::Unavailable(_))
+            {
+                inlined.imported.insert(name.clone());
+                if modules.is_pure(source, filename) {
+                    inlined.pure_sources.insert((*source).to_string());
+                }
+            }
             match &constant {
                 Constant::Vars(vars) => {
                     inlined
@@ -1153,6 +1172,8 @@ impl<'p, 'a, 'r> ChangeCheck<'p, 'a, 'r> {
                 exports: FxHashMap::default(),
                 loading: Vec::new(),
                 read: BTreeSet::new(),
+                paths: FxHashMap::default(),
+                pure: FxHashSet::default(),
             }),
         }
     }
@@ -1519,12 +1540,24 @@ struct Modules<'r> {
     loading: Vec<String>,
     /// Files the stylesheets read for their exports read in turn
     read: BTreeSet<String>,
+    /// The file each specifier imported resolved to, by specifier and importer
+    paths: FxHashMap<(String, String), String>,
+    /// The files read whose evaluation runs nothing
+    pure: FxHashSet<String>,
 }
 
 impl Modules<'_> {
     /// Every file what the modules export was read from
     fn files(&self) -> BTreeSet<String> {
         self.exports.keys().chain(&self.read).cloned().collect()
+    }
+
+    /// Whether the module `importer` imports as `specifier` was read and
+    /// evaluates nothing
+    fn is_pure(&self, specifier: &str, importer: &str) -> bool {
+        self.paths
+            .get(&(specifier.to_string(), importer.to_string()))
+            .is_some_and(|path| self.pure.contains(path))
     }
 
     fn exports(
@@ -1544,11 +1577,18 @@ impl Modules<'_> {
             .resolver
             .and_then(|resolver| resolver(specifier, importer))
             .ok_or_else(|| ChainReason::Module(specifier.to_string()))?;
+        self.paths.insert(
+            (specifier.to_string(), importer.to_string()),
+            module.path.clone(),
+        );
         if let Some(exports) = self.exports.get(&module.path) {
             return Ok(exports.clone());
         }
         let leaf = leaves::is_leaf(&module.path, &module.code);
-        if leaf && let Some(exports) = leaves::cached(&module.path, &module.code) {
+        if leaf && let Some((exports, pure)) = leaves::cached(&module.path, &module.code) {
+            if pure {
+                self.pure.insert(module.path.clone());
+            }
             self.exports.insert(module.path, exports.clone());
             return Ok(exports);
         }
@@ -1556,7 +1596,7 @@ impl Modules<'_> {
             return Err(ChainReason::Cycle);
         }
         self.loading.push(module.path.clone());
-        let code = match stylesheet_exports::compiled(
+        let (code, compiled) = match stylesheet_exports::compiled(
             &module.path,
             &module.code,
             self.option,
@@ -1564,23 +1604,31 @@ impl Modules<'_> {
         ) {
             Some(output) => {
                 self.read.extend(output.dependencies);
-                output.code
+                (output.code, true)
             }
-            None => module.code,
+            None => (module.code, false),
         };
-        let exports = Rc::new(self.read(&module.path, &code));
+        let exports = Rc::new(self.read(&module.path, &code, !compiled));
         if leaf {
-            leaves::keep(&module.path, &code, &exports);
+            let pure = self.pure.contains(&module.path);
+            leaves::keep(&module.path, &code, &exports, pure);
         }
         self.loading.pop();
         self.exports.insert(module.path, exports.clone());
         Ok(exports)
     }
 
-    fn read(&mut self, path: &str, code: &str) -> FxHashMap<String, Constant> {
+    /// Reads what the module at `path` exports, noting whether evaluating it
+    /// runs nothing where its code is its own (`authored`)
+    fn read(&mut self, path: &str, code: &str, authored: bool) -> FxHashMap<String, Constant> {
         let allocator = Allocator::default();
         let source_type = crate::parsing::source_type(path).unwrap_or_else(|_| SourceType::ts());
-        let program = Parser::new(&allocator, code, source_type).parse().program;
+        let parsed = Parser::new(&allocator, code, source_type).parse();
+        if authored && parsed.diagnostics.is_empty() && crate::pure_module::is_pure(&parsed.program)
+        {
+            self.pure.insert(path.to_string());
+        }
+        let program = parsed.program;
         let mut scope = ModuleScope::new(path, &program, Some(code));
         let mut exports = FxHashMap::default();
         let mut exported: Vec<(String, String)> = Vec::new();

@@ -84,6 +84,7 @@ mod pragma_path_tests;
 mod pragma_tests;
 mod prop_modify_utils;
 mod prop_valid;
+mod pure_module;
 #[cfg(test)]
 mod quoted_recovery_tests;
 #[cfg(test)]
@@ -171,6 +172,7 @@ mod tailwind_motion;
 mod tailwind_theme;
 #[doc(hidden)]
 pub mod test_state;
+mod unread_imports;
 #[cfg(test)]
 mod unresolved_global_inputs_tests;
 mod unwrap_iife;
@@ -922,6 +924,10 @@ fn extract_source(
         return Err(located_errors(filename, source, &edits, inlined.errors).into());
     }
     dependencies.extend(inlined.dependencies);
+    let inlined_imports = (
+        std::mem::take(&mut inlined.imported),
+        std::mem::take(&mut inlined.pure_sources),
+    );
     if !inlined.css_failures.is_empty() {
         let mut failures = inlined.css_failures;
         failures.sort_unstable();
@@ -1101,6 +1107,7 @@ fn extract_source(
         &mut program,
         Some(&styled_component),
     );
+    unread_imports::drop_unread(&mut program, &inlined_imports.0, &inlined_imports.1);
     runtime_units::import_export(
         &allocator,
         &mut program,

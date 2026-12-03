@@ -428,6 +428,8 @@ fn exact_array_spreads_keep_element_order_and_empty_spreads(
         exports: FxHashMap::default(),
         loading: vec![],
         read: Default::default(),
+        paths: Default::default(),
+        pure: Default::default(),
     };
 
     let Some(Constant::Array(values)) = scope.evaluate(&mut modules, &statement.expression) else {
@@ -481,6 +483,8 @@ fn referenced_local_shapes_reject_eager_tdz_and_keep_safe_controls(
             exports: FxHashMap::default(),
             loading: vec![],
             read: Default::default(),
+            paths: Default::default(),
+            pure: Default::default(),
         };
         let mut found = Vec::new();
         let mut shapes = FxHashMap::default();
