@@ -15,9 +15,9 @@ function declarations(css) {
 function classes(code) {
   return [
     ...code.matchAll(
-      /className\s*=\s*(?:\{\s*\[\s*|\{className \? `[^`]*` : )?["']([^"']+)["']/g,
+      /className\s*=\s*(?:\{\s*\[\s*|\{className \? `[^`]*` : )?["']([^"']+)["']|__devupStyledComponent\(\s*["'][^"']*["']\s*,\s*["']([^"']+)["']/g,
     ),
-  ].flatMap((match) => (match[1] ?? '').split(/\s+/))
+  ].flatMap((match) => (match[1] ?? match[2] ?? '').split(/\s+/))
 }
 
 /** @param {{root:string,mode:string,single:string,http:Record<string,string>,telemetry:ReturnType<typeof import('./reservation-native-observer.cjs').observe>,lazy?:boolean}} context */

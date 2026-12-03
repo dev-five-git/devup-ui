@@ -8,7 +8,7 @@ import {
   markerLikeTokens,
   markerWarning,
   unscannedCause,
-} from '@devup-ui/plugin-utils'
+} from './component-markers'
 
 interface MarkerOutput {
   readonly givenMarkers?: readonly string[]
@@ -29,11 +29,12 @@ function readSource(file: string): string | undefined {
 }
 
 /**
- * Component-selector markers in a Vite build: what the scan and the
- * transforms report, and the chunks rewritten without the markers no module
- * selects once every module is transformed
+ * Component-selector markers in a build of a Rollup-compatible bundler (Vite,
+ * Rollup, Rolldown, tsdown): what the scan and the transforms report, and the
+ * chunks rewritten without the markers no module selects once every module is
+ * transformed
  */
-export function createViteMarkers() {
+export function createChunkMarkers() {
   const ledger = new ComponentMarkerLedger()
   let warned = false
   let plan: ReturnType<ComponentMarkerLedger['plan']> | undefined

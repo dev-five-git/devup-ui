@@ -9,6 +9,7 @@ export {
   type ViteConditionConfig,
   viteImportConditions,
 } from './bundler-conditions'
+export { createChunkMarkers } from './chunk-markers'
 export { loadCompiler } from './compiler'
 export { type CompilerSession, openCompilerSession } from './compiler-session'
 export type {
