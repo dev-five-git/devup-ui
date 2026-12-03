@@ -22,6 +22,6 @@
     "@vitejs/plugin-rsc": "^0.5.41",
     "react-server-dom-webpack": "^19.3.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "8.4.0"
   }
 }
