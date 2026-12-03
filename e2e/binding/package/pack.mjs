@@ -26,8 +26,8 @@ export const packageName = (row) =>
 export const packageDirectory = (row) =>
   `bindings/devup-ui-binding${row ? `-${row.suffix}` : ''}`
 export const rootFiles = [
-  'pkg/index.cjs',
-  'loader.cjs',
+  'pkg/index.js',
+  'loader.js',
   'index.mjs',
   'index.d.cts',
   'index.d.mts',
@@ -63,7 +63,7 @@ export function validateManifest(manifest, row, version) {
     assert.deepEqual(Object.keys(manifest.exports), ['.'])
     assert.deepEqual(manifest.exports['.'], {
       import: { types: './index.d.mts', default: './index.mjs' },
-      require: { types: './index.d.cts', default: './pkg/index.cjs' },
+      require: { types: './index.d.cts', default: './pkg/index.js' },
     })
     assert.deepEqual(
       manifest.optionalDependencies,

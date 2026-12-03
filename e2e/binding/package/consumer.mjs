@@ -37,7 +37,7 @@ const expected = JSON.parse(readFileSync(new URL('./expected.json', import.meta.
 assert.deepEqual(Object.keys(cjs).sort(), expected.names)
 assert.deepEqual(Object.keys(esm).sort(), expected.names)
 for (const name of expected.names) assert.equal(esm[name], cjs[name], name)
-for (const name of ['loader.cjs', 'adapter.cjs', 'pkg/index.cjs', ...(process.versions.bun ? [] : ['package.json'])]) {
+for (const name of ['loader.js', 'adapter.cjs', 'pkg/index.js', ...(process.versions.bun ? [] : ['package.json'])]) {
   assert.throws(() => require('@devup-ui/binding/' + name), (error) =>
     error.code === (process.versions.bun ? 'MODULE_NOT_FOUND' : 'ERR_PACKAGE_PATH_NOT_EXPORTED'))
 }
