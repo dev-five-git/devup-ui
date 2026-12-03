@@ -172,6 +172,24 @@
         "@rsbuild/plugin-react": "^2.1.1",
       },
     },
+    "apps/rspack": {
+      "name": "rspack-example",
+      "version": "0.1.0",
+      "dependencies": {
+        "@devup-ui/react": "workspace:^",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+      },
+      "devDependencies": {
+        "@devup-ui/rspack-plugin": "workspace:^",
+        "@rspack/cli": "^2.3.5",
+        "@rspack/core": "^2.3.5",
+        "@rspack/dev-server": "^2",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "typescript": "^7.0.2",
+      },
+    },
     "apps/tsdown-lib": {
       "name": "tsdown-lib-example",
       "version": "0.1.0",
@@ -893,6 +911,20 @@
         "@rsbuild/core": ">=1.0.0",
       },
     },
+    "packages/rspack-plugin": {
+      "name": "@devup-ui/rspack-plugin",
+      "version": "0.0.0",
+      "dependencies": {
+        "@devup-ui/webpack-plugin": "workspace:^",
+      },
+      "devDependencies": {
+        "@rspack/core": "^2.3.5",
+        "typescript": "^7.0.2",
+      },
+      "peerDependencies": {
+        "@rspack/core": ">=1.0.0",
+      },
+    },
     "packages/vite-plugin": {
       "name": "@devup-ui/vite-plugin",
       "version": "1.0.73",
@@ -1200,6 +1232,8 @@
     "@devup-ui/rollup-plugin": ["@devup-ui/rollup-plugin@workspace:packages/rollup-plugin"],
 
     "@devup-ui/rsbuild-plugin": ["@devup-ui/rsbuild-plugin@workspace:packages/rsbuild-plugin"],
+
+    "@devup-ui/rspack-plugin": ["@devup-ui/rspack-plugin@workspace:packages/rspack-plugin"],
 
     "@devup-ui/vite-plugin": ["@devup-ui/vite-plugin@workspace:packages/vite-plugin"],
 
@@ -1923,7 +1957,13 @@
 
     "@rspack/binding-win32-x64-msvc": ["@rspack/binding-win32-x64-msvc@2.3.5", "", { "os": "win32", "cpu": "x64" }, "sha512-IPvkjM3xAwL1z2N4Jp/GBcZUme703uDy5vrP1IMtXJEl/EOLLfwl7cRb4sSzdeOYGDDHs5dPYDcpgP5eRSRauA=="],
 
+    "@rspack/cli": ["@rspack/cli@2.3.5", "", { "peerDependencies": { "@rspack/core": "^2.3.0-0", "@rspack/dev-server": "^2.0.0-0" }, "optionalPeers": ["@rspack/dev-server"], "bin": { "rspack": "./bin/rspack.js" } }, "sha512-Bhsr8UASVLED7eaib2pdcPrsHUVBommKkn+EdhowkLveTROujzF4rXTG4htXhuB0vH10GPDFvO72Q0UR/f9Nog=="],
+
     "@rspack/core": ["@rspack/core@2.3.5", "", { "dependencies": { "@rspack/binding": "2.3.5" }, "peerDependencies": { "@module-federation/runtime-tools": "^0.24.1 || ^2.0.0", "@swc/helpers": "^0.5.23" }, "optionalPeers": ["@module-federation/runtime-tools", "@swc/helpers"] }, "sha512-4TG6zGTemEU/FU7bymDgeFOO7CRdd7ucn0CmXo+3cG6EhYmY5+hpAFYBRgxDbDuL4Bwo/s5GsgUvZuI7rLqVbQ=="],
+
+    "@rspack/dev-middleware": ["@rspack/dev-middleware@2.0.6", "", { "peerDependencies": { "@rspack/core": "^2.0.0" }, "optionalPeers": ["@rspack/core"] }, "sha512-Rcx7dlDZQ9ddUJGuutFvnSeAKl+ZOc1fnC3htibs8yew3zMD9VgvSUe4MAwEn94Gb390l5heA+s/j5KhoSG5MQ=="],
+
+    "@rspack/dev-server": ["@rspack/dev-server@2.2.3", "", { "dependencies": { "@rspack/dev-middleware": "^2.0.6" }, "peerDependencies": { "@rspack/core": "^2.0.0", "selfsigned": "^5.0.0" }, "optionalPeers": ["selfsigned"] }, "sha512-MGv34e1xJaTLUUNVMFv5t1jKAO91POds8Tr0dg65XEO7a3BT3Vyw4XqfQEV9JmwZSg/6kw0NzfcDZz+ZxtN/9Q=="],
 
     "@rspack/plugin-react-refresh": ["@rspack/plugin-react-refresh@2.0.3", "", { "peerDependencies": { "@rspack/core": "^2.0.0", "react-refresh": ">=0.10.0 <1.0.0" }, "optionalPeers": ["@rspack/core"] }, "sha512-/K86+2fzdtGdqorm8IwxaouAr5uXFdn7yej0P6/JtuqVYEo9tAUMypGbepAZgt3ClVevn6sC8Oo+fUCLhR10zg=="],
 
@@ -3654,6 +3694,8 @@
     "rollup-plugin-preserve-directives": ["rollup-plugin-preserve-directives@0.4.0", "", { "dependencies": { "@rollup/pluginutils": "^5.1.0", "magic-string": "^0.30.5" }, "peerDependencies": { "rollup": "2.x || 3.x || 4.x" } }, "sha512-gx4nBxYm5BysmEQS+e2tAMrtFxrGvk+Pe5ppafRibQi0zlW7VYAbEGk6IKDw9sJGPdFWgVTE0o4BU4cdG0Fylg=="],
 
     "rsbuild-example": ["rsbuild-example@workspace:apps/rsbuild"],
+
+    "rspack-example": ["rspack-example@workspace:apps/rspack"],
 
     "run-applescript": ["run-applescript@7.1.0", "", {}, "sha512-DPe5pVFaAsinSaV6QjQ6gdiedWDcRCbUuiQfQa2wmWV7+xC9bGulGI8+TdRmoFkAPaBXk8CrAbnlY2ISniJ47Q=="],
 

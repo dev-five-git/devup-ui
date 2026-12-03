@@ -1,0 +1,26 @@
+{
+  "name": "rspack-example",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "rspack build",
+    "dev": "rspack dev",
+    "start": "npx serve ./dist",
+    "lint": "bun ../../node_modules/@typescript/native/bin/tsc && eslint"
+  },
+  "dependencies": {
+    "@devup-ui/react": "workspace:^",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@devup-ui/rspack-plugin": "workspace:^",
+    "@rspack/cli": "^2.3.5",
+    "@rspack/core": "^2.3.5",
+    "@rspack/dev-server": "^2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}

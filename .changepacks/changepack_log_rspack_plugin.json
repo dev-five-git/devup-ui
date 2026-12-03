@@ -1,0 +1,8 @@
+{
+  "changes": {
+    "packages/rspack-plugin/package.json": "Minor",
+    "packages/webpack-plugin/package.json": "Patch"
+  },
+  "note": "Add `@devup-ui/rspack-plugin` for Rspack without Rsbuild: `plugins: [new DevupUIRspackPlugin()]` runs the Webpack plugin and loaders against the Rspack compiler, which implements the Webpack APIs they use, with the same options (`singleCss`, `watch`, `include`, `atomHoist`, ...). The package is private and is not published yet. In watch mode the Webpack loader no longer rewrites a compiler state file (`df/sheet.json`, `df/classMap.json`, `df/fileMap.json`) with the content it already holds; every module depends on those files, so under Rspack each rewrite compiled every module again, without end. Under Rspack, watch mode rebuilds a stylesheet built before the last styles were extracted once the make phase ends, as Rspack rebuilds no module from `finishModules`, where Webpack keeps doing it.",
+  "date": "2026-12-02T00:00:00.000Z"
+}

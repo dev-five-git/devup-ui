@@ -4,7 +4,7 @@
 // stylesheet of a lazily loaded chunk and, where the app renders one, a
 // library compiled through `include`. A browser error fails the check.
 //
-//   node e2e/examples/check.mjs rollup rolldown
+//   node e2e/examples/check.mjs rollup rolldown rspack
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -31,6 +31,7 @@ const common = {
 /** What each example renders besides, by test id */
 const examples = {
   rollup: {},
+  rspack: {},
   rolldown: {
     library: {
       'background-color': 'rgb(254, 220, 186)',
