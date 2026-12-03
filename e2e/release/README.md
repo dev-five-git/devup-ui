@@ -22,6 +22,15 @@ package does not ship. This consumer uses the public production configuration
 minifier compatibility. The missing default-minifier module is retained as a
 toolchain finding rather than attributed to Devup UI.
 
+The Rollup and Rolldown consumers build with the packed
+`@devup-ui/rollup-plugin` and the bundler versions installed for `apps/rollup`
+and `apps/rolldown`. Rollup reads JSX through the same TypeScript 6
+`transpileModule` the Webpack consumer uses, and resolves and converts React
+with the official node-resolve, CommonJS and replace plugins; Rolldown needs no
+other plugin. Neither bundler has an HTML pipeline, so a small fixture plugin
+(`html-page.mjs`) writes `index.html` linking every emitted stylesheet and the
+entry chunk.
+
 The browser checks layout primitives, static spacing/color, an imported styling
 module, responsive rules, hover selectors, extended theme tokens, and a dynamic
 value delivered through the compiler's CSS variable path. A browser error or

@@ -529,8 +529,13 @@ fn extract_source(
             .any(|package| code.contains(package))
     {
         let source_type = supported_source_type(filename)?;
+        // A program constant inlining analyzes keeps validation's bindings,
+        // which inlining reads when the program goes on unchanged
         Some(
-            parsing::checked(&allocator, code, source_type).map_err(|errors| {
+            parsing::checked_scoped(&allocator, code, source_type, |program| {
+                imported_constants::imports_style_package(program, &option)
+            })
+            .map_err(|errors| {
                 let (source, edits) = evaluated.unwrap_or((code, &[]));
                 located_errors(filename, source, edits, errors)
             })?,
@@ -847,31 +852,48 @@ fn extract_source(
         css_files.push(main_css_path(&option.css_dir));
     }
     css_files.push(css_file.clone());
-    let mut program = if let Some(program) = original_program.filter(|_| code_to_parse == code) {
-        program
+    // A program validated in place is reused only where inlining reads its bindings
+    let (mut program, scoping) = if let Some(parsed) = original_program.filter(|(_, scoping)| {
+        code_to_parse == code && (scoping.is_none() || processed_code.is_none())
+    }) {
+        parsed
     } else {
-        parsing::checked(&allocator, code_to_parse, source_type).map_err(|errors| {
-            let (source, earlier_edits) = evaluated.unwrap_or((code, &[]));
-            let edits: Vec<&[import_alias_visit::Edit]> =
-                [alias_edits.as_slice(), namespace_edits.as_slice()]
-                    .into_iter()
-                    .chain(earlier_edits.iter().copied())
-                    .collect();
-            located_errors(filename, source, &edits, errors)
-        })?
+        let program =
+            parsing::checked(&allocator, code_to_parse, source_type).map_err(|errors| {
+                let (source, earlier_edits) = evaluated.unwrap_or((code, &[]));
+                let edits: Vec<&[import_alias_visit::Edit]> =
+                    [alias_edits.as_slice(), namespace_edits.as_slice()]
+                        .into_iter()
+                        .chain(earlier_edits.iter().copied())
+                        .collect();
+                located_errors(filename, source, &edits, errors)
+            })?;
+        (program, None)
     };
     let header_pragmas = jsx_pragmas::HeaderPragmas::capture(&program);
     let styled_capability = extractor::styled_capability::StyledCapability::reserve(&program);
     let mut inlined = if processed_code.is_none() {
-        imported_constants::inline_constants(
-            &oxc_ast::builder::AstBuilder::new(&allocator),
-            &mut program,
-            filename,
-            &option,
-            resolver,
-            css_prop,
-            &px,
-        )
+        let ast_builder = oxc_ast::builder::AstBuilder::new(&allocator);
+        match scoping {
+            Some(scoping) => imported_constants::inline_scoped(
+                scoping,
+                &ast_builder,
+                &mut program,
+                filename,
+                &option,
+                resolver,
+                (css_prop, &px),
+            ),
+            None => imported_constants::inline_constants(
+                &ast_builder,
+                &mut program,
+                filename,
+                &option,
+                resolver,
+                css_prop,
+                &px,
+            ),
+        }
     } else {
         imported_constants::Inlined::default()
     };

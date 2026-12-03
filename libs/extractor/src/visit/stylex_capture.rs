@@ -14,7 +14,17 @@ pub(super) struct Captures {
     pub context: Option<&'static str>,
 }
 
+/// The prefix of every name [`Captures::capture`] gives
+const CAPTURE_PREFIX: &str = "_s";
+
 impl Captures {
+    /// Keep clear of `name` where it could be a name [`Self::capture`] gives
+    fn keep(&mut self, name: &str) {
+        if name.starts_with(CAPTURE_PREFIX) {
+            self.names.insert(name.to_string());
+        }
+    }
+
     /// Generated props share the existing scope and direct-eval admission gates.
     pub(super) fn binds(&self) -> bool {
         self.context.is_none() && self.frames.last().is_some_and(|visible| !*visible)
@@ -54,7 +64,7 @@ impl Captures {
             ));
         }
         let name = loop {
-            let name = format!("_s{}", self.next);
+            let name = format!("{CAPTURE_PREFIX}{}", self.next);
             self.next += 1;
             if self.names.insert(name.clone()) {
                 break name;
@@ -78,10 +88,10 @@ impl<'a> Visit<'a> for Captures {
         self.scopes.pop();
     }
     fn visit_binding_identifier(&mut self, it: &oxc_ast::ast::BindingIdentifier<'a>) {
-        self.names.insert(it.name.to_string());
+        self.keep(&it.name);
     }
     fn visit_identifier_reference(&mut self, it: &oxc_ast::ast::IdentifierReference<'a>) {
-        self.names.insert(it.name.to_string());
+        self.keep(&it.name);
     }
     fn visit_formal_parameters(&mut self, it: &oxc_ast::ast::FormalParameters<'a>) {
         // Parameter-created eval closures cannot see the function body's lexical declarations.
@@ -118,3 +128,33 @@ pub(super) fn sequence<'a>(
 /// The tests a `stylex.props()` call runs, in order, each with the name its
 /// result is read by when it is read
 pub(super) type Evaluations<'a> = Vec<(Option<String>, Expression<'a>)>;
+
+#[cfg(test)]
+mod tests {
+    use super::Captures;
+    use oxc_allocator::Allocator;
+    use oxc_ast::{ast::Expression, builder::AstBuilder};
+    use oxc_parser::Parser;
+    use oxc_span::{SPAN, SourceType};
+
+    #[test]
+    fn captures_skip_only_the_names_they_could_give() {
+        let allocator = Allocator::default();
+        let source = "let _s0, s1, _x2; _s2; s3;";
+        let program = Parser::new(&allocator, source, SourceType::mjs())
+            .parse()
+            .program;
+        let ast = AstBuilder::new(&allocator);
+        let mut captures = Captures::default();
+        captures.reserve(&program);
+        captures.push_frame();
+        let mut capture = || {
+            captures
+                .capture(&ast, Expression::new_boolean_literal(SPAN, true, &ast))
+                .map(|(name, _)| name)
+        };
+        assert_eq!(capture(), Ok("_s1".to_string()));
+        assert_eq!(capture(), Ok("_s3".to_string()));
+        assert!(!captures.names.contains("s1") && !captures.names.contains("_x2"));
+    }
+}
