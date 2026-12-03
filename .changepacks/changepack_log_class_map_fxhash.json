@@ -1,0 +1,8 @@
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "bindings/devup-ui-binding/package.json": "Patch"
+  },
+  "note": "Look up class names faster: the class, file and bucket maps the engine probes for every generated class name now hash with FxHash instead of SipHash. No behaviour change: the generated CSS, class names and the exportClassMap/exportFileMap/exportCanonicalMap JSON are byte-identical, and JSON exported by earlier versions imports unchanged.",
+  "date": "2026-12-03T00:00:00.000Z"
+}

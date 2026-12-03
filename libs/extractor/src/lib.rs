@@ -1860,7 +1860,7 @@ mod tests {
         reset_file_map();
         reset_canonical_map();
         // child.tsx is a single-importer leaf collapsed into parent.tsx's bucket.
-        let mut m = std::collections::HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("child.tsx".to_string(), "parent.tsx".to_string());
         set_canonical_map(m);
 
@@ -1895,7 +1895,7 @@ mod tests {
         reset_file_map();
         reset_canonical_map();
         // shared.tsx is hoisted to the global chunk; normal.tsx is a per-file bucket.
-        let mut m = std::collections::HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("shared.tsx".to_string(), GLOBAL_BUCKET.to_string());
         set_canonical_map(m);
 

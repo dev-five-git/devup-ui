@@ -1,11 +1,10 @@
-use bimap::BiHashMap;
 use serde::de::{DeserializeOwned, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use std::marker::PhantomData;
 use wasm_bindgen::prelude::*;
 
 /// File slots grow only from decoded entries, never a JavaScript length hint.
-pub(crate) struct FileMap(pub(crate) BiHashMap<String, usize>);
+pub(crate) struct FileMap(pub(crate) css::file_map::FileMap);
 
 struct FileMapVisitor;
 
@@ -17,7 +16,7 @@ impl<'de> Visitor<'de> for FileMapVisitor {
     }
 
     fn visit_map<A: MapAccess<'de>>(self, mut entries: A) -> Result<FileMap, A::Error> {
-        let mut map = BiHashMap::new();
+        let mut map = css::file_map::FileMap::default();
         while let Some((file, index)) = entries.next_entry::<String, usize>()? {
             map.insert(file, index);
         }

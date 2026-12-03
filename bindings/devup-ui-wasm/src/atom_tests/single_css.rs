@@ -130,7 +130,9 @@ fn canonical_global_placement_keeps_atom_mode_in_a_per_file_build() {
     let _scope = TestStateGuard::new();
     // Given
     setup();
-    import_canonical_map_internal(HashMap::from([("global.tsx".into(), "@global".into())]));
+    import_canonical_map_internal(
+        std::iter::once(("global.tsx".into(), "@global".into())).collect(),
+    );
     // When
     let output = compile("global.tsx", RED);
     // Then

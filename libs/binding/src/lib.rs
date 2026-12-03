@@ -108,7 +108,7 @@ pub fn export_sheet_internal() -> Result<String, String> {
 }
 
 /// Restore class allocations decoded by a host adapter.
-pub fn import_class_map_internal(map: HashMap<String, HashMap<String, usize>>) {
+pub fn import_class_map_internal(map: css::class_map::ClassMap) {
     set_class_map(map);
 }
 
@@ -125,7 +125,7 @@ pub fn export_class_map_internal() -> Result<String, String> {
 }
 
 /// Restore file numbers decoded by a host adapter.
-pub fn import_file_map_internal(map: bimap::BiHashMap<String, usize>) {
+pub fn import_file_map_internal(map: css::file_map::FileMap) {
     set_file_map(map);
 }
 
@@ -139,7 +139,7 @@ pub fn export_file_map_internal() -> Result<String, String> {
 }
 
 /// Restore canonical bucket identities decoded by a host adapter.
-pub fn import_canonical_map_internal(map: HashMap<String, String>) {
+pub fn import_canonical_map_internal(map: css::file_map::CanonicalMap) {
     change_setting(|| set_canonical_map(map));
 }
 

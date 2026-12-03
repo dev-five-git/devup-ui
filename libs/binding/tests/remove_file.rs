@@ -53,7 +53,9 @@ fn removed_files_leave_no_styles_of_their_own() -> Result<(), String> {
     assert!(!remove_file_internal("a.tsx"));
 
     // Given: a file collapsed into the remaining file's bucket.
-    import_canonical_map_internal([("c.tsx".to_string(), "b.tsx".to_string())].into());
+    import_canonical_map_internal(
+        std::iter::once(("c.tsx".to_string(), "b.tsx".to_string())).collect(),
+    );
     extract(
         "c.tsx",
         "import { Box } from '@devup-ui/react'; export const view = <Box bg=\"green\" />;",

@@ -43,7 +43,7 @@ fn reset_returns_fresh_extraction_when_engine_is_dirty() {
         )
         .unwrap(),
     );
-    css::file_map::set_canonical_map(HashMap::from([("member".into(), "root".into())]));
+    css::file_map::set_canonical_map(std::iter::once(("member".into(), "root".into())).collect());
     import_file_routes_internal(HashMap::from([(
         "fresh.tsx".into(),
         std::collections::HashSet::from([1, 2]),
@@ -56,9 +56,9 @@ fn reset_returns_fresh_extraction_when_engine_is_dirty() {
     assert_eq!(get_prefix(), None);
     assert!(!is_debug());
     assert_eq!(css::atom_hoist::atom_hoist_threshold(), None);
-    assert_eq!(css::class_map::get_class_map(), HashMap::new());
+    assert!(css::class_map::get_class_map().is_empty());
     assert_eq!(css::file_map::get_file_map().len(), 0);
-    assert_eq!(css::file_map::get_canonical_map(), HashMap::new());
+    assert!(css::file_map::get_canonical_map().is_empty());
     assert_eq!(css::file_routes::get_file_routes(), HashMap::new());
     assert_eq!(css::get_custom_shorthand_names(), Vec::<String>::new());
     assert_eq!(

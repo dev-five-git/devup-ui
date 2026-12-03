@@ -39,7 +39,7 @@ fn setup() {
 fn w66_atom_symbols_share_short_global_slots_and_canonical_local_slots() {
     // Given
     setup();
-    file_map::set_canonical_map(HashMap::from([("alias".into(), "private".into())]));
+    file_map::set_canonical_map(std::iter::once(("alias".into(), "private".into())).collect());
     // When / Then
     assert_eq!(
         sheet_to_classname("color", 0, Some("red"), None, None, Some("shared")),
