@@ -999,7 +999,11 @@ mod tests {
             .collect();
         styles.sort_unstable();
         assert_eq!(styles, [("color", "blue"), ("padding", "8px")]);
-        assert!(output.code.contains("DevupAs = \"div\""), "{}", output.code);
+        assert!(
+            output.code.contains("__devupStyledComponent(\"div\""),
+            "{}",
+            output.code
+        );
         assert_eq!(output.dependencies, ["/src/base.ts", "/src/values.ts"]);
     }
 
@@ -1060,7 +1064,11 @@ mod tests {
             .collect();
         styles.sort_unstable();
         assert_eq!(styles, [("color", "blue"), ("padding", "8px")]);
-        assert!(output.code.contains("DevupAs = \"div\""), "{}", output.code);
+        assert!(
+            output.code.contains("__devupStyledComponent(\"div\""),
+            "{}",
+            output.code
+        );
         assert!(
             !output.code.contains("__devupImportedValues"),
             "{}",

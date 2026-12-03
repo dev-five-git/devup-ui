@@ -52,6 +52,7 @@ export default defineConfig({
         'compat/index': 'src/compat/index.ts',
         'native/index': 'src/native/index.ts',
         scale: 'src/scale.ts',
+        'styled-component': 'src/styled-component.ts',
       },
     },
     outDir: 'dist',

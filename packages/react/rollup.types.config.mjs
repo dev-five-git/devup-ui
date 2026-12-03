@@ -17,6 +17,7 @@ const entries = {
   'utils/stylex': 'dist/utils/stylex.d.ts',
   'native/index': 'dist/native/index.d.ts',
   scale: 'dist/scale.d.ts',
+  'styled-component': 'dist/styled-component.d.ts',
 }
 const shared = '_shared'
 

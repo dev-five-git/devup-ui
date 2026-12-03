@@ -18,7 +18,18 @@ use oxc_span::{ContentEq, SPAN};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 /// Write what `program` writes in a longer form than it means as the code it means
+#[cfg(test)]
 pub(crate) fn simplify<'a>(ast: &AstBuilder<'a>, program: &mut Program<'a>) {
+    simplify_with(ast, program, None);
+}
+
+/// Simplify `program`, writing each styled wrapper the package's component renders
+/// alike as a call of `styled`, the name the file imports it as
+pub(crate) fn simplify_with<'a>(
+    ast: &AstBuilder<'a>,
+    program: &mut Program<'a>,
+    styled: Option<&str>,
+) {
     // Code the build wrote as text is read as the code it is.
     crate::utils::rewrite_program(program, &mut |value| {
         if let Expression::Identifier(id) = value
@@ -52,8 +63,19 @@ pub(crate) fn simplify<'a>(ast: &AstBuilder<'a>, program: &mut Program<'a>) {
         defined: literals.defined(),
     };
     simplify.visit_program(program);
+    // The component reads the global `Object` where the wrapper reads the module's.
+    if let Some(styled) = styled.filter(|_| !simplify.declared.contains("Object")) {
+        styled::share(ast, program, styled);
+    }
     omit::share(ast, program, &simplify.declared);
 }
+
+#[path = "peephole_styled.rs"]
+mod styled;
+
+#[cfg(test)]
+pub(crate) use styled::module_script as styled_component_module_script;
+pub(crate) use styled::{STYLED_COMPONENT, STYLED_COMPONENT_SUBPATH};
 
 #[path = "peephole_omit.rs"]
 mod omit;
