@@ -1998,6 +1998,33 @@ describe('devupUIWebpackPlugin', () => {
       return { compiler, plugin, compilation, taps, run, start }
     }
 
+    it('reconciles when the make phase ends under Rspack, which rebuilds no module later', () => {
+      // Given: an Rspack compiler, whose namespace carries `rspackVersion`
+      const compiler = createCompiler()
+      const finishMake = mock()
+      const rspack = Object.assign(compiler, {
+        webpack: { ...compiler.webpack, rspackVersion: '2.3.5' },
+        hooks: { ...compiler.hooks, finishMake: { tapPromise: finishMake } },
+      })
+      // When: the plugin applies in watch mode
+      new DevupUIWebpackPlugin({ engine: 'wasm', watch: true }).apply(
+        asCompiler(rspack),
+      )
+      const setup = rspack.hooks.thisCompilation.tap.mock.calls[0]?.[1]
+      assert(typeof setup === 'function')
+      const finishModules = mock()
+      setup({
+        errors: [],
+        hooks: { finishModules: { tapPromise: finishModules } },
+      })
+      // Then: reconciliation waits for the make phase, not finishModules
+      expect(finishMake).toHaveBeenCalledWith(
+        'DevupUIWebpackPluginWatchCss',
+        expect.any(Function),
+      )
+      expect(finishModules).not.toHaveBeenCalled()
+    })
+
     it('uses same-compilation reconciliation instead of another pass in watch mode', async () => {
       const { compiler } = compile(true)
       expect(compiler.hooks.run.tap.mock.calls.map(([name]) => name)).toEqual([

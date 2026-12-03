@@ -4,7 +4,7 @@ import { loadCompiler } from '@devup-ui/plugin-utils'
 import { afterEach, expect, it, mock, spyOn } from 'bun:test'
 
 import { servedCss } from '../served-css'
-import { reconcileWatchCss } from '../watch-css'
+import { reconcileWatchCss, reconcileWatchCssAtFinishMake } from '../watch-css'
 
 const wasm = loadCompiler('wasm')
 
@@ -88,4 +88,38 @@ it('reads the retained namespace method when a delayed completion runs', async (
   // Then
   expect(method).toHaveBeenCalledTimes(1)
   expect(rebuilt).toEqual([{ resource: '/devup-ui.css' }])
+})
+
+it('rebuilds stale CSS modules of a compilation when Rspack ends its make phase', async () => {
+  // Given: Rspack, which rebuilds modules only once the make phase ends.
+  spyOn(wasm, 'getCss').mockReturnValue('current')
+  let finishMake: ((compilation: object) => Promise<void>) | undefined
+  reconcileWatchCssAtFinishMake(
+    {
+      finishMake: {
+        tapPromise(name, callback) {
+          expect(name).toBe('DevupUIWebpackPluginWatchCss')
+          finishMake = callback
+        },
+      },
+    },
+    loadCompiler('wasm'),
+  )
+  assert(finishMake)
+  const rebuilt: CssModule[] = []
+  const stale = { resource: '/devup-ui-0.css' }
+  const current = { resource: '/devup-ui.css' }
+  const owner = {
+    modules: [stale, current, {}],
+    rebuildModule(module: CssModule, callback: (error?: Error | null) => void) {
+      rebuilt.push(module)
+      callback()
+    },
+  }
+  servedCss(owner).set(stale.resource, 'stale')
+  servedCss(owner).set(current.resource, 'current')
+  // When: the make phase ends.
+  await finishMake(owner)
+  // Then: only the stale module is rebuilt, within that compilation.
+  expect(rebuilt).toEqual([stale])
 })

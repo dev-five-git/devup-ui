@@ -2,7 +2,7 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
-use super::{Use, uses};
+use super::{Use, touched, uses};
 use crate::css_prop::CssProp;
 
 const COMPAT: &str = "@devup-ui/react/compat";
@@ -21,7 +21,14 @@ fn describe(code: &str, styles: &[&str], css: Option<(CssProp, &str)>) -> Vec<St
             .unwrap_or_default()
             .to_string()
     };
-    let mut found: Vec<String> = uses(&program, &|name| styles.contains(&name), css)
+    let style = |name: &str| styles.contains(&name);
+    let found = uses(&program, &style, css);
+    // Every name a use is found for is one the syntax tells may be touched
+    let touched = touched(&program, &style);
+    for name in found.keys() {
+        assert!(touched.contains(name), "{name} is touched in {code}");
+    }
+    let mut found: Vec<String> = found
         .into_iter()
         .filter(|(name, _)| name == "a")
         .flat_map(|(name, uses)| {

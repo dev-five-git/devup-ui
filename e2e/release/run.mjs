@@ -36,6 +36,7 @@ const packages = [
   'vite-plugin',
   'rsbuild-plugin',
   'rollup-plugin',
+  'rspack-plugin',
   'webpack-plugin',
   'next-plugin',
   'bun-plugin',
@@ -75,6 +76,15 @@ async function buildAndCheck(name, directory, singleCss) {
         join(
           dirname(require.resolve('@rsbuild/core/package.json')),
           'bin/rsbuild.js',
+        ),
+        'build',
+      ]
+      break
+    case 'rspack':
+      args = [
+        join(
+          dirname(require.resolve('@rspack/cli/package.json')),
+          'bin/rspack.js',
         ),
         'build',
       ]
@@ -189,7 +199,7 @@ try {
     )
   const targets = (
     process.env.RELEASE_TARGETS ??
-    'vite,rsbuild,webpack,rollup,rolldown,next-webpack,next-turbopack'
+    'vite,rsbuild,webpack,rspack,rollup,rolldown,next-webpack,next-turbopack'
   ).split(',')
   for (const name of targets) {
     for (const singleCss of [false, true]) {
