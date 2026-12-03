@@ -1,0 +1,69 @@
+{
+  "name": "@devup-ui/rollup-plugin",
+  "description": "Devup UI for Rollup, Rolldown and tsdown: Zero Config, Zero FOUC, Zero Runtime, CSS in JS Preprocessor",
+  "repository": "https://github.com/dev-five-git/devup-ui",
+  "author": "devfive",
+  "license": "Apache-2.0",
+  "homepage": "https://devup-ui.com",
+  "bugs": {
+    "url": "https://github.com/dev-five-git/devup-ui/issues",
+    "email": "contact@devfive.kr"
+  },
+  "keywords": [
+    "css",
+    "css-in-js",
+    "css-in-js-preprocessor",
+    "css-in-js-framework",
+    "react",
+    "rollup",
+    "rolldown",
+    "tsdown"
+  ],
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "eslint",
+    "build": "bun ../../node_modules/@typescript/native/bin/tsc && bun ../../node_modules/@typescript/native/bin/tsc -p type-tests/tsconfig.json && bun build --target node src/index.ts --production --env=disable --outfile dist/index.cjs --format cjs --packages external && bun build --target node src/index.ts --production --env=disable --outfile dist/index.mjs --format esm --packages external"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@devup-ui/plugin-utils": "workspace:^",
+    "@devup-ui/wasm": "workspace:^"
+  },
+  "peerDependencies": {
+    "rolldown": ">=1.0.0",
+    "rollup": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "rolldown": {
+      "optional": true
+    },
+    "rollup": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "rolldown": "^1.2.19",
+    "rollup": "^4.68.7",
+    "typescript": "^7.0.2"
+  }
+}
