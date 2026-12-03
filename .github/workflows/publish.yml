@@ -893,6 +893,36 @@ jobs:
         working-directory: apps/react-18
         run: bun run test:e2e
 
+  # The example apps of the bundlers without an app framework: a tsdown
+  # library in library mode, a Rolldown app that compiles it through
+  # `include`, and a Rollup app. Each is type-checked against its bundler's
+  # own types and built, and the served builds are checked in Chromium.
+  bundler-examples:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - *record-runner-image
+      - *setup-bun
+      - *restore-bun-cache
+      - *setup-node
+      - run: bun install
+      - *download-build
+      - *unpack-build
+      - name: Build and type-check the example apps
+        run: |
+          set -euo pipefail
+          for app in tsdown-lib rollup rolldown; do
+            (cd "apps/$app" && bun run build && bun ../../node_modules/@typescript/native/bin/tsc)
+          done
+      - *record-playwright-revisions
+      - *restore-playwright-cache
+      - *install-chromium
+      - name: Check the example apps in Chromium
+        run: node e2e/examples/check.mjs rollup rolldown
+
   # Vite-based frameworks with the Vite plugin: React Router in framework mode
   # and TanStack Start, each served by its production server, and Astro with
   # React islands built to static pages. Each is built and type-checked, then

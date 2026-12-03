@@ -25,11 +25,21 @@ use serde_json::Value;
 
 pub const BASE: &str = "import {styled} from '@devup-ui/react';const trace=[];const selected=true;const Base=styled.article({...((trace.push('controller'),selected)?{color:(trace.push('leaf'),'red')}:{}),color:'green'});export {Base,trace};";
 
-/// The runtime unit conversions the compiled output imports, as the package
-/// publishes them, declared as plain functions
-fn scale_module() -> String {
+/// The runtime modules the compiled output imports, the unit conversions and
+/// the styled component, as the package publishes them, declared as plain
+/// functions reading the `forwardRef` and `jsx` the script declares
+fn runtime_modules() -> String {
+    [
+        include_str!("../../../../packages/react/src/scale.ts"),
+        include_str!("../../../../packages/react/src/styled-component.ts"),
+    ]
+    .into_iter()
+    .map(plain_module)
+    .collect()
+}
+
+fn plain_module(source: &str) -> String {
     let arena = Allocator::default();
-    let source = include_str!("../../../../packages/react/src/scale.ts");
     let mut program = Parser::new(&arena, source, SourceType::ts())
         .parse()
         .program;
@@ -43,7 +53,13 @@ fn scale_module() -> String {
         &TransformOptions::default(),
     )
     .build_with_scoping(scoping, &mut program);
-    Codegen::new().build(&program).code.replace("export ", "")
+    Codegen::new()
+        .build(&program)
+        .code
+        .lines()
+        .filter(|line| !line.starts_with("import "))
+        .map(|line| line.replace("export ", "") + "\n")
+        .collect()
 }
 
 pub fn run(files: &[(&str, &str)], observation: &str) -> Value {
@@ -87,7 +103,7 @@ pub fn run_with_options(files: &[(&str, &str)], observation: &str, options: RunO
                 code: code.clone(),
             })
     };
-    let mut script = scale_module();
+    let mut script = runtime_modules();
     script.push_str(
         r"const modules={};const frames=[];const order=[];
 function forwardRef(render){return {render};}

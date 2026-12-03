@@ -85,7 +85,9 @@ page. The examples below use `ja`; use the language's lowercase two-letter
    the only list of locales. It drives the next-intl routing
    (`src/i18n/navigation.ts`), the request locale (`src/i18n/request.ts`), the
    `Locale` type (`src/i18n/next-intl.d.ts`), the exported `/<locale>` routes
-   (`src/app/[locale]/layout.tsx`), script.js and the e2e route list.
+   (`src/app/[locale]/layout.tsx`), the browser-language redirect on English
+   pages (`src/components/layout/SiteLayout.tsx`), script.js and the e2e route
+   list.
 2. **Messages.** Add `src/i18n/messages/ja.json` with the namespaces of `en.json`
    and only the keys you translate; English fills in the rest. Import it in
    `src/i18n/messages.ts` and add it to `overrides`; TypeScript reports a locale

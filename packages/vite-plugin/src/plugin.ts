@@ -5,6 +5,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import {
   beginBuild,
   collectNumberedFiles,
+  createChunkMarkers,
   createCompatTypes,
   createModuleResolver,
   createNodeModulesExcludeRegex,
@@ -43,7 +44,6 @@ import type {
 
 import { assetNames, hashSheetAssetNames } from './asset-names'
 import { createCompiledDependencies } from './compiled-dependencies'
-import { createViteMarkers } from './component-markers'
 import { createEnvironmentSheets } from './environment-sheets'
 import { createViteReservation } from './reservation'
 import { createServerWatch } from './server-watch'
@@ -468,7 +468,7 @@ export function DevupUI({
     compiler.getCss(fileNum, false),
   )
   const compiledDependencies = createCompiledDependencies()
-  const markers = createViteMarkers()
+  const markers = createChunkMarkers()
   /** Whether this is a one-shot production build, which drops unread markers */
   let dropsMarkers = false
   let stopWatching: (() => void) | undefined

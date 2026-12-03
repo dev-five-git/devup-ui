@@ -8,6 +8,7 @@ import { AnchorScroll } from '@/components/AnchorScroll'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { SearchModal } from '@/components/SearchModal'
+import { TRANSLATED_LOCALES } from '@/i18n/locales'
 import { getTranslatedPaths } from '@/i18n/translated-paths'
 import { disableLinkAutoPrefetch } from '@/utils/disable-link-auto-prefetch'
 import {
@@ -23,10 +24,14 @@ const linkAutoPrefetchPolicy = escapeScriptClosingTag(
   `(${disableLinkAutoPrefetch.toString()})()`,
 )
 
+const translatedPathsByLocale = Object.fromEntries(
+  TRANSLATED_LOCALES.map((locale) => [locale, getTranslatedPaths(locale)]),
+)
+
 // English documents only: a translated document never redirects, so the two
 // can never bounce a visitor between each other.
 const preferredLocaleRedirect = escapeScriptClosingTag(
-  `(${redirectToPreferredLocale.toString()})(${JSON.stringify(LOCALE_CHOICE_STORAGE_KEY)},${JSON.stringify({ ko: getTranslatedPaths('ko') })})`,
+  `(${redirectToPreferredLocale.toString()})(${JSON.stringify(LOCALE_CHOICE_STORAGE_KEY)},${JSON.stringify(translatedPathsByLocale)})`,
 )
 
 // vinext's static export already maps every RSC navigation to the `.txt`

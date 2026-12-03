@@ -31,7 +31,11 @@ export async function prepareConsumer(name, artifacts, run) {
   for (const filename of ['devup.json', 'base-theme.json', 'index.html'])
     await cp(join(templates, filename), join(directory, filename))
   const isNext = name.startsWith('next-')
-  const plugin = isNext ? 'next-plugin' : `${name}-plugin`
+  const plugin = isNext
+    ? 'next-plugin'
+    : name === 'rolldown'
+      ? 'rollup-plugin'
+      : `${name}-plugin`
   const dependencies = {
     react: installedVersion('react', 'apps/vite'),
     'react-dom': installedVersion('react-dom', 'apps/vite'),
@@ -55,6 +59,23 @@ export async function prepareConsumer(name, artifacts, run) {
       'apps/rsbuild',
     )
   }
+  if (name === 'rollup') {
+    for (const dependency of [
+      'rollup',
+      '@rollup/plugin-commonjs',
+      '@rollup/plugin-node-resolve',
+      '@rollup/plugin-replace',
+    ])
+      dependencies[dependency] = installedVersion(dependency, 'apps/rollup')
+    dependencies['@typescript/typescript6'] = installedVersion(
+      '@typescript/typescript6',
+      '.',
+    )
+  }
+  if (name === 'rolldown')
+    dependencies.rolldown = installedVersion('rolldown', 'apps/rolldown')
+  if (name === 'rollup' || name === 'rolldown')
+    await cp(join(templates, 'html-page.mjs'), join(directory, 'html-page.mjs'))
   if (isNext || name === 'webpack')
     dependencies.next = installedVersion('next', 'apps/next')
   if (isNext) {
