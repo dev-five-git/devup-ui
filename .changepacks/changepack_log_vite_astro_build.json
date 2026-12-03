@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/vite-plugin/package.json": "Patch"
+  },
+  "note": "Compile Devup UI in an Astro build. Astro syncs its content with a dev server before it builds with the same plugin; once that server closed, the plugin dropped the build's `configResolved` as late dev-server work, so it kept treating the build as a closed dev server and compiled nothing: every `Box` threw \"Cannot run on the runtime\" while Astro prerendered. A config resolving again now starts the next session.",
+  "date": "2026-12-02T00:00:00.000Z"
+}
