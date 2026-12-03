@@ -282,3 +282,66 @@ fn strings_in_template_literals_are_written_as_their_text(
 ) {
     assert_eq!(unwrapped(source), expected, "{source}");
 }
+
+#[rstest]
+#[case::nested_generated(
+    "import { D } from 'm'; function f() { if (x) { { const __devupA = D; g(__devupA); } } return 1; }",
+    "import { D } from \"m\";
+function f() {
+	if (x) {
+		{
+			g(D);
+		}
+	}
+	return 1;
+}
+"
+)]
+#[case::nested_authored(
+    "import { D } from 'm'; function f() { if (x) { { const a = D; g(a); } } return 1; }",
+    "import { D } from \"m\";
+function f() {
+	if (x) {
+		{
+			const a = D;
+			g(a);
+		}
+	}
+	return 1;
+}
+"
+)]
+#[case::authored_beside_generated(
+    "import { D } from 'm'; function f() { { const a = D; g(a); } const __devupA = []; return 1; }",
+    "import { D } from \"m\";
+function f() {
+	{
+		const a = D;
+		g(a);
+	}
+	return 1;
+}
+"
+)]
+fn blocks_without_generated_declarations_stay_as_written(
+    #[case] source: &str,
+    #[case] expected: &str,
+) {
+    assert_eq!(unwrapped_jsx(source), expected, "{source}");
+}
+
+#[rstest]
+#[case::no_imports("const a = 1;", &[])]
+#[case::type_only("import type { T } from 'm'; import { type U, V } from 'm';", &["V"])]
+#[case::rebound("import { D, E } from 'm'; function f(D) {}", &["E"])]
+fn sole_imports_are_the_value_imports_bound_once(#[case] source: &str, #[case] expected: &[&str]) {
+    let allocator = Allocator::default();
+    let program = Parser::new(&allocator, source, SourceType::ts())
+        .parse()
+        .program;
+    let mut imports = sole_imports(&program)
+        .into_iter()
+        .collect::<std::vec::Vec<_>>();
+    imports.sort();
+    assert_eq!(imports, expected);
+}

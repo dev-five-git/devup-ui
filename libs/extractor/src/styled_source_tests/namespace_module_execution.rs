@@ -77,9 +77,18 @@ function slots(element){return Object.keys(element.props).filter(key=>key.starts
         "{}export {{ __devupScale, __devupNativeScale }};",
         crate::runtime_units::module_script()
     );
+    let styled_component = format!(
+        "{}export const __devupStyledComponent = __devupStyledComponentModule.__devupStyledComponent;",
+        crate::peephole::styled_component_module_script()
+    );
     for (name, code) in [
         ("@devup-ui/core/scale", scale.as_str()),
         ("@devup-ui/react/scale", scale.as_str()),
+        ("@devup-ui/core/styled-component", styled_component.as_str()),
+        (
+            "@devup-ui/react/styled-component",
+            styled_component.as_str(),
+        ),
         ("react", "export const forwardRef=globalThis.forwardRef;"),
         (
             "react/jsx-runtime",

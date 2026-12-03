@@ -184,7 +184,17 @@ pub(crate) const NATIVE_EXPORT: &str = "__devupNativeScale";
 /// The statement binding `local` to the conversion `export` of `package`'s
 /// conversions: an import, or a `require` in a `CommonJS` file
 pub(crate) fn import_code(package: &str, export: &str, local: &str, commonjs: bool) -> String {
-    let module = format!("{package}/{SUBPATH}");
+    module_import_code(&format!("{package}/{SUBPATH}"), export, local, commonjs)
+}
+
+/// The statement binding `local` to the export `export` of `module`: an
+/// import, or a `require` in a `CommonJS` file
+pub(crate) fn module_import_code(
+    module: &str,
+    export: &str,
+    local: &str,
+    commonjs: bool,
+) -> String {
     if commonjs {
         format!("const {local} = require(\"{module}\").{export};\n")
     } else if local == export {
@@ -211,7 +221,7 @@ pub(crate) fn applies(
 }
 
 /// Whether `program` reads `name`
-fn reads(program: &Program<'_>, name: &str) -> bool {
+pub(crate) fn reads(program: &Program<'_>, name: &str) -> bool {
     struct Reads<'n> {
         name: &'n str,
         found: bool,
@@ -234,11 +244,27 @@ pub(crate) fn import<'a>(
     package: &str,
     local: &str,
 ) {
+    import_export(
+        allocator,
+        program,
+        (&format!("{package}/{SUBPATH}"), WEB_EXPORT),
+        local,
+    );
+}
+
+/// `program` importing `export` of `module` as `local` after its leading
+/// imports, when it reads it
+pub(crate) fn import_export<'a>(
+    allocator: &'a Allocator,
+    program: &mut Program<'a>,
+    (module, export): (&str, &str),
+    local: &str,
+) {
     if !reads(program, local) {
         return;
     }
     let commonjs = program.source_type.is_commonjs();
-    let source = allocator.alloc_str(&import_code(package, WEB_EXPORT, local, commonjs));
+    let source = allocator.alloc_str(&module_import_code(module, export, local, commonjs));
     let mut statements = oxc_parser::Parser::new(allocator, source, SourceType::mjs())
         .parse()
         .program;
@@ -267,19 +293,36 @@ pub(crate) fn module_script() -> String {
 }
 
 /// The script a test runs before `code`, the build's output with its imports
-/// left out: the conversions' module as `__devupScaleModule`, which a test's
-/// `require` can return, and each local name `code` imports from it
+/// left out: the conversions' module as `__devupScaleModule` and the styled
+/// component's as `__devupStyledComponentModule`, which a test's `require`
+/// can return, and each local name `code` imports from them
 #[cfg(test)]
 pub(crate) fn linked(code: &str) -> String {
     let mut script = format!(
-        "var __devupScaleModule = (function () {{ {} return {{ {WEB_EXPORT}, {NATIVE_EXPORT} }}; }})();\n",
-        module_script()
+        "var __devupScaleModule = (function () {{ {} return {{ {WEB_EXPORT}, {NATIVE_EXPORT} }}; }})();\n{}",
+        module_script(),
+        crate::peephole::styled_component_module_script(),
     );
-    let module = format!("/{SUBPATH}\";");
+    for (subpath, module) in [
+        (SUBPATH, "__devupScaleModule"),
+        (
+            crate::peephole::STYLED_COMPONENT_SUBPATH,
+            "__devupStyledComponentModule",
+        ),
+    ] {
+        link(&mut script, code, subpath, module);
+    }
+    script
+}
+
+/// Bind each local name `code` imports from `subpath` to its export of `module`
+#[cfg(test)]
+fn link(script: &mut String, code: &str, subpath: &str, module: &str) {
+    let suffix = format!("/{subpath}\";");
     for line in code.lines() {
         let Some((names, _)) = line
             .strip_prefix("import { ")
-            .filter(|_| line.ends_with(&module))
+            .filter(|_| line.ends_with(&suffix))
             .and_then(|rest| rest.split_once(" }"))
         else {
             continue;
@@ -288,10 +331,11 @@ pub(crate) fn linked(code: &str) -> String {
             let (export, local) = name.split_once(" as ").unwrap_or((name, name));
             script.push_str("var ");
             script.push_str(local);
-            script.push_str(" = __devupScaleModule.");
+            script.push_str(" = ");
+            script.push_str(module);
+            script.push('.');
             script.push_str(export);
             script.push_str(";\n");
         }
     }
-    script
 }
