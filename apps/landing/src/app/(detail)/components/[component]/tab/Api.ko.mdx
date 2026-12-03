@@ -1,3 +1,86 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+Tab 컴포넌트는 WAI-ARIA tabs 패턴을 따르는 복합 컴포넌트입니다. 각 부분은 해당 요소의 HTML 속성을 받고 ref를 전달합니다.
+
+###### Tab
+
+선택된 값을 관리하는 루트 컴포넌트입니다. props는 div HTML 속성을 확장합니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: '선택된 탭의 값(제어 컴포넌트로 사용할 때)',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description:
+        '처음에 선택할 탭의 값. 생략하면 첫 번째 활성 탭이 선택됩니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onValueChange',
+      description: '사용자가 탭을 선택하면 그 탭의 값과 함께 호출됩니다',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'activation',
+      description:
+        '`automatic`은 방향키로 포커스가 옮겨질 때 탭을 선택하고, `manual`은 `Enter`나 `Space`를 기다립니다',
+      type: "`'automatic' | 'manual'`",
+      default: "`'automatic'`",
+    },
+    {
+      property: 'colors',
+      description: '탭의 사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  text?: string<br>  hoverText?: string<br>  selectedText?: string<br>  disabledText?: string<br>  border?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### TabList
+
+탭을 담는 `tablist`입니다. `aria-label`이나 `aria-labelledby`로 이름을 지정하세요. 방향키는 활성 탭 사이를 이동하며 양 끝에서 순환하고, `Home`과 `End`는 첫 번째와 마지막 탭으로 이동합니다.
+
+###### TabTrigger
+
+`tab` 버튼이며, 선택된 탭만 탭 순서에 포함됩니다. props는 button HTML 속성(`type`, `role` 제외)을 확장합니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: '탭과 탭이 보여 줄 패널을 가리키는 값',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'disabled',
+      description: '탭을 선택할 수 없는지 여부. 방향키도 건너뜁니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### TabPanel
+
+같은 `value`의 탭이 선택된 동안 보이는 `tabpanel`입니다. 탭이 이름이 되며 포커스를 받을 수 있습니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: '이 패널을 보여 주는 탭의 값',
+      type: '`string`',
+      default: '-',
+    },
+  ]}
+/>

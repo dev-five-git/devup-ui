@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Tab` component with `TabList`, `TabTrigger` and `TabPanel`, following the WAI-ARIA tabs pattern: a `tablist` of `tab`s linked to their `tabpanel`s, a roving tab index, arrow keys, Home and End that skip disabled tabs, automatic or manual activation, and a controlled or uncontrolled value that defaults to the first enabled tab",
+  "date": "2026-11-29T00:00:00.000Z"
+}
