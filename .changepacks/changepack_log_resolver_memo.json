@@ -1,1 +1,8 @@
-{"changes":{"packages/plugin-utils/package.json":"Patch"},"note":"Remember package resolutions and module code in the module resolver, so a module imported by many files is read once until it changes","date":"2026-11-15T00:00:00.000Z"}
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "bindings/devup-ui-binding/package.json": "Patch"
+  },
+  "note": "Call the module resolver once per import an extraction reads: a repeated (specifier, importer) request in one extraction or reservation batch is answered from what the resolver returned before, instead of crossing into JavaScript, resolving and copying the module again. No behaviour change: code, source maps, CSS and resolver diagnostics are the same.",
+  "date": "2026-12-03T00:00:00.000Z"
+}
