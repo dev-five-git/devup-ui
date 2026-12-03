@@ -15,13 +15,16 @@ fn a_styled_component_renders_the_props_it_is_given_before_its_own_styles() {
         "import { styled } from '@devup-ui/react';\nconst Card = styled('div', { color: 'red' });\nexport const a = (rest) => <Card {...rest} />;",
     );
 
-    let spread = rendered
-        .find("{...")
-        .unwrap_or_else(|| panic!("{rendered}"));
-    let own = rendered
-        .find("className=")
-        .unwrap_or_else(|| panic!("{rendered}"));
-    assert!(spread < own, "{rendered}");
+    let element = super::whole::execute(
+        &rendered,
+        "Object.keys(Card.render({ id: 'given', className: 'own' }, null).props)",
+    )
+    .element;
+    assert_eq!(
+        element,
+        serde_json::json!(["id", "ref", "as", "className", "style"]),
+        "{rendered}"
+    );
 }
 
 #[test]
@@ -62,14 +65,26 @@ fn the_component_keeps_rendering_its_theme_attrs_and_ref() {
     assert!(
         output
             .code
-            .contains("const Card = __devupStyled(__devupForwardRef(({ style, className, as: DevupAs = \"div\", forwardedAs, ...rest }, __devupRef) =>"),
+            .contains("const Card = __devupStyledComponent(\"div\", \""),
         "{}",
         output.code
     );
-    assert!(output.code.contains("ref={__devupRef}"), "{}", output.code);
-    assert!(output.code.contains("k !== \"theme\""), "{}", output.code);
+    let element = super::whole::execute(
+        &output.code,
+        "Card.render({ theme: {}, $tone: 'x', title: 't', className: 'own' }, 'ref')",
+    )
+    .element;
+    assert_eq!(element["type"], "div", "{}", output.code);
+    assert_eq!(element["props"]["ref"], "ref", "{}", output.code);
+    assert_eq!(element["props"]["title"], "t", "{}", output.code);
+    assert!(element["props"].get("theme").is_none(), "{}", output.code);
+    assert!(element["props"].get("$tone").is_none(), "{}", output.code);
     assert!(
-        output.code.contains("background-0-white--255"),
+        element["props"]["className"]
+            .as_str()
+            .is_some_and(
+                |classes| classes.contains("background-0-white--255") && classes.ends_with(" own")
+            ),
         "{}",
         output.code
     );

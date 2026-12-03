@@ -13,7 +13,7 @@ use oxc_ast::{
         Expression, FormalParameters, Function, FunctionBody, IdentifierReference,
         ImportDeclarationSpecifier, JSXElementName, ObjectProperty, Program,
         SimpleAssignmentTarget, Statement, TaggedTemplateExpression, TemplateLiteral,
-        VariableDeclarationKind, VariableDeclarator,
+        VariableDeclaration, VariableDeclarationKind, VariableDeclarator,
     },
     builder::AstBuilder,
 };
@@ -24,11 +24,15 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 /// Unwrap the generated functions of `program` that only pass values in
 pub(crate) fn unwrap<'a>(ast: &AstBuilder<'a>, program: &mut Program<'a>) {
-    let mut eval = DirectEval(false);
-    eval.visit_program(program);
+    let mut scan = Scan::default();
+    scan.visit_program(program);
     // Code given to direct eval could read a name declared here.
-    if !eval.0 {
-        let imports = sole_imports(program);
+    if !scan.eval {
+        let imports = if scan.generated {
+            sole_imports(program)
+        } else {
+            FxHashSet::default()
+        };
         Unwrap {
             ast,
             parameters: std::vec::Vec::new(),
@@ -38,12 +42,29 @@ pub(crate) fn unwrap<'a>(ast: &AstBuilder<'a>, program: &mut Program<'a>) {
     }
 }
 
-struct DirectEval(bool);
+/// Whether a program calls direct eval, and whether it holds a generated
+/// arrow or `const`: only those can declare what [`tidy`] removes, so the
+/// imports it reads are needed only then
+#[derive(Default)]
+struct Scan {
+    eval: bool,
+    generated: bool,
+}
 
-impl<'a> Visit<'a> for DirectEval {
+impl<'a> Visit<'a> for Scan {
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
-        self.0 |= matches!(it.callee.get_inner_expression(), Expression::Identifier(id) if id.name == "eval");
+        self.eval |= matches!(it.callee.get_inner_expression(), Expression::Identifier(id) if id.name == "eval");
         walk::walk_call_expression(self, it);
+    }
+
+    fn visit_arrow_function_expression(&mut self, it: &ArrowFunctionExpression<'a>) {
+        self.generated |= it.span == SPAN;
+        walk::walk_arrow_function_expression(self, it);
+    }
+
+    fn visit_variable_declaration(&mut self, it: &VariableDeclaration<'a>) {
+        self.generated |= it.span == SPAN && it.kind == VariableDeclarationKind::Const;
+        walk::walk_variable_declaration(self, it);
     }
 }
 
@@ -100,10 +121,9 @@ impl<'a> VisitMut<'a> for Unwrap<'_, 'a> {
     }
 
     fn visit_arrow_function_expression(&mut self, it: &mut ArrowFunctionExpression<'a>) {
-        let parameters = names_of(&it.params);
-        self.parameters.push(parameters.clone());
+        self.parameters.push(names_of(&it.params));
         walk_mut::walk_arrow_function_expression(self, it);
-        self.parameters.pop();
+        let parameters = self.parameters.pop().unwrap_or_default();
         if let Some(value) = it.body.as_expression_mut()
             && candidate(value, false).is_some()
         {
@@ -129,8 +149,9 @@ impl<'a> VisitMut<'a> for Unwrap<'_, 'a> {
 
     fn visit_function_body(&mut self, it: &mut FunctionBody<'a>) {
         walk_mut::walk_function_body(self, it);
-        let parameters = self.parameters.last().cloned().unwrap_or_default();
-        statements(self.ast, &mut it.statements, &parameters, &self.imports);
+        let none = FxHashSet::default();
+        let parameters = self.parameters.last().unwrap_or(&none);
+        statements(self.ast, &mut it.statements, parameters, &self.imports);
     }
 
     fn visit_block_statement(&mut self, it: &mut oxc_ast::ast::BlockStatement<'a>) {
@@ -450,8 +471,20 @@ impl<'a> Visit<'a> for Bindings {
 /// The imported names `program` binds nowhere else, which every read of them
 /// anywhere reads
 fn sole_imports(program: &Program<'_>) -> FxHashSet<String> {
+    let imported = imported_names(program);
+    if imported.is_empty() {
+        return imported;
+    }
     let mut bindings = Bindings::default();
     bindings.visit_program(program);
+    imported
+        .into_iter()
+        .filter(|name| bindings.0.get(name) == Some(&1))
+        .collect()
+}
+
+/// The value names `program` imports
+fn imported_names(program: &Program<'_>) -> FxHashSet<String> {
     program
         .body
         .iter()
@@ -466,7 +499,6 @@ fn sole_imports(program: &Program<'_>) -> FxHashSet<String> {
             !matches!(specifier, ImportDeclarationSpecifier::ImportSpecifier(specifier) if specifier.import_kind.is_type())
         })
         .map(|specifier| specifier.local().name.to_string())
-        .filter(|name| bindings.0.get(name) == Some(&1))
         .collect()
 }
 
@@ -561,6 +593,13 @@ fn tidy<'a>(
     parameters: &FxHashSet<String>,
     imports: &FxHashSet<String>,
 ) -> bool {
+    // Only a generated declaration can go: without one, nothing here changes.
+    if !statements
+        .iter()
+        .any(|statement| generated_const(statement).is_some())
+    {
+        return false;
+    }
     let mut everywhere = Names::default();
     let mut bindings = Bindings::default();
     let mut uses = Uses::default();

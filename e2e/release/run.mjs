@@ -35,6 +35,7 @@ const packages = [
   'react',
   'vite-plugin',
   'rsbuild-plugin',
+  'rollup-plugin',
   'webpack-plugin',
   'next-plugin',
   'bun-plugin',
@@ -76,6 +77,23 @@ async function buildAndCheck(name, directory, singleCss) {
           'bin/rsbuild.js',
         ),
         'build',
+      ]
+      break
+    case 'rollup':
+      args = [
+        join(
+          dirname(require.resolve('rollup/package.json')),
+          'dist/bin/rollup',
+        ),
+        '-c',
+        'rollup.config.mjs',
+      ]
+      break
+    case 'rolldown':
+      args = [
+        join(dirname(require.resolve('rolldown/package.json')), 'bin/cli.mjs'),
+        '-c',
+        'rolldown.config.mjs',
       ]
       break
     case 'next-webpack':
@@ -171,7 +189,7 @@ try {
     )
   const targets = (
     process.env.RELEASE_TARGETS ??
-    'vite,rsbuild,webpack,next-webpack,next-turbopack'
+    'vite,rsbuild,webpack,rollup,rolldown,next-webpack,next-turbopack'
   ).split(',')
   for (const name of targets) {
     for (const singleCss of [false, true]) {
