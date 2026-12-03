@@ -93,10 +93,14 @@ fn canonical_bucket_reach_is_frozen_before_imported_styles_are_processed() {
     let _scope = TestStateGuard::new();
     // Given
     setup();
-    import_canonical_map_internal(HashMap::from([
-        ("member.tsx".into(), "bucket.tsx".into()),
-        ("peer.tsx".into(), "bucket.tsx".into()),
-    ]));
+    import_canonical_map_internal(
+        [
+            ("member.tsx".into(), "bucket.tsx".into()),
+            ("peer.tsx".into(), "bucket.tsx".into()),
+        ]
+        .into_iter()
+        .collect(),
+    );
     css::file_routes::set_file_routes(HashMap::from([
         ("member.tsx".into(), HashSet::from([0])),
         ("peer.tsx".into(), HashSet::from([1])),

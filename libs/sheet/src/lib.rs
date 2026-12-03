@@ -2046,7 +2046,7 @@ mod tests {
         reset_class_map();
         reset_file_map();
         reset_canonical_map();
-        let mut m = std::collections::HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("child.tsx".to_string(), "parent.tsx".to_string());
         set_canonical_map(m);
 

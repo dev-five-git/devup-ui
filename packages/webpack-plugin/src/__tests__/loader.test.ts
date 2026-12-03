@@ -443,6 +443,59 @@ describe('devupUILoader', () => {
     })
   })
 
+  it('does not rewrite a state file with what it already holds', async () => {
+    // Given state files this process wrote
+    const dir = mkdtempSync(join(tmpdir(), 'devup-loader-state-'))
+    try {
+      const files = {
+        sheetFile: join(dir, 'sheet.json'),
+        classMapFile: join(dir, 'classMap.json'),
+        fileMapFile: join(dir, 'fileMap.json'),
+      }
+      for (const file of Object.values(files)) writeFileSync(file, '')
+      exportSheetSpy.mockReturnValue('sheet')
+      exportClassMapSpy.mockReturnValue('classMap')
+      exportFileMapSpy.mockReturnValue('fileMap')
+      codeExtractSpy.mockImplementation(() =>
+        createCodeExtractResult({ code: 'code', cssFile: 'devup-ui-0.css' }),
+      )
+      const load = async () => {
+        const asyncCallback = mock()
+        const t = createLoaderContext(
+          {
+            package: 'package',
+            cssDir: dir,
+            ...files,
+            watch: true,
+            singleCss: false,
+          },
+          asyncCallback,
+        )
+        devupUILoader.bind(t)(Buffer.from('code'), 'index.tsx')
+        await waitFor(() => expect(asyncCallback).toHaveBeenCalled())
+      }
+      await load()
+      expect(writeFileSpy).toHaveBeenCalledWith(files.sheetFile, 'sheet')
+      writeFileSpy.mockClear()
+      // When a module compiles again to the same state
+      await load()
+      // Then only its stylesheet is touched, which reloads it
+      const written = writeFileSpy.mock.calls.map(([path]) => path)
+      expect(written).toEqual([join(dir, 'devup-ui-0.css')])
+      // And a state that changes is written
+      exportSheetSpy.mockReturnValue('changed')
+      writeFileSpy.mockClear()
+      await load()
+      expect(writeFileSpy).toHaveBeenCalledWith(files.sheetFile, 'changed')
+      expect(writeFileSpy).not.toHaveBeenCalledWith(
+        files.classMapFile,
+        'classMap',
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it('should extract code without css', async () => {
     const asyncCallback = mock()
     const t = createLoaderContext(

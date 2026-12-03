@@ -5,11 +5,11 @@ expression: outputs
 [
     (
         "export const A = styled(motion.div)`color: red;`;",
-        "const __devupStyled = (c) => (c.styledComponentId = \"devup\", c);\nexport const A = __devupStyled(__devupForwardRef(({ style, className, as: DevupAs = ((c) => c.__devupBase || c)(motion.div), forwardedAs, ...rest }, __devupRef) => <DevupAs {...Object.fromEntries(Object.entries(rest).filter(([k]) => k[0] !== \"$\"))} ref={__devupRef} as={forwardedAs} className={className ? `a--a a-a ${className}` : \"a--a a-a\"} style={style} />));",
+        "export const A = __devupStyledComponent(() => motion.div, \"a--a a-a\", []);",
     ),
     (
         "export const B = styled((Motion as any).Div.Inner)({ color: 'red' });",
-        "const __devupStyled = (c) => (c.styledComponentId = \"devup\", c);\nexport const B = __devupStyled(__devupForwardRef(({ style, className, as: DevupAs = ((c) => c.__devupBase || c)((Motion as any).Div.Inner), forwardedAs, ...rest }, __devupRef) => <DevupAs {...Object.fromEntries(Object.entries(rest).filter(([k]) => k[0] !== \"$\"))} ref={__devupRef} as={forwardedAs} className={className ? `a--a a-a ${className}` : \"a--a a-a\"} style={style} />));",
+        "export const B = __devupStyledComponent(() => (Motion as any).Div.Inner, \"a--a a-a\", []);",
     ),
     (
         "export const C = styled(forwardRef((p, r) => <div ref={r} {...p} />)).attrs({ role: 'x' })`color: red;`;",
@@ -17,10 +17,10 @@ expression: outputs
     ),
     (
         "export const D = (tag) => styled(tag, { color: 'red' });",
-        "const __devupStyled = (c) => (c.styledComponentId = \"devup\", c);\nexport const D = (tag) => {\n\tconst DevupStyled = tag;\n\treturn __devupStyled(__devupForwardRef(({ style, className, as: DevupAs = DevupStyled.__devupBase || DevupStyled, forwardedAs, ...rest }, __devupRef) => <DevupAs {...Object.fromEntries(Object.entries(rest).filter(([k]) => k[0] !== \"$\"))} ref={__devupRef} as={forwardedAs} className={className ? `a-a ${className}` : \"a-a\"} style={style} />));\n};",
+        "export const D = (tag) => {\n\tconst DevupStyled = tag;\n\treturn __devupStyledComponent(() => DevupStyled, \"a-a\", []);\n};",
     ),
     (
         "export const E = styled(getThing().div)`color: red;`;",
-        "const __devupStyled = (c) => (c.styledComponentId = \"devup\", c);\nexport const E = ((DevupStyled) => __devupStyled(__devupForwardRef(({ style, className, as: DevupAs = DevupStyled.__devupBase || DevupStyled, forwardedAs, ...rest }, __devupRef) => <DevupAs {...Object.fromEntries(Object.entries(rest).filter(([k]) => k[0] !== \"$\"))} ref={__devupRef} as={forwardedAs} className={className ? `a--a a-a ${className}` : \"a--a a-a\"} style={style} />)))(getThing().div);",
+        "export const E = ((DevupStyled) => __devupStyledComponent(() => DevupStyled, \"a--a a-a\", []))(getThing().div);",
     ),
 ]

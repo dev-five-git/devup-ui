@@ -49,7 +49,7 @@ import { type Compiler, type RuleSetRule } from 'webpack'
 import { stripComponentMarkers } from './component-markers'
 import { createWebpackReservation } from './reservation'
 import { servedCss } from './served-css'
-import { reconcileWatchCss } from './watch-css'
+import { reconcileWatchCss, reconcileWatchCssAtFinishMake } from './watch-css'
 
 /** The graph of the files a reservation discovered */
 interface DiscoveredGraph {
@@ -622,6 +622,8 @@ export class DevupUIWebpackPlugin {
       )
 
     if (this.options.watch) {
+      // Rspack runs this plugin through @devup-ui/rspack-plugin
+      const rspack = 'rspackVersion' in compiler.webpack
       compiler.hooks.thisCompilation.tap(
         'DevupUIWebpackPluginWatchCss',
         (compilation) => {
@@ -631,9 +633,10 @@ export class DevupUIWebpackPlugin {
                 `[devup-ui] ${this.themeError instanceof Error ? this.themeError.message : String(this.themeError)}`,
               ),
             )
-          reconcileWatchCss(compilation, this.compiler)
+          if (!rspack) reconcileWatchCss(compilation, this.compiler)
         },
       )
+      if (rspack) reconcileWatchCssAtFinishMake(compiler.hooks, this.compiler)
       let lastModifiedTime: string | null = null
       compiler.hooks.watchRun.tapPromise('DevupUIWebpackPlugin', async () => {
         this.removeFiles(compiler.removedFiles)

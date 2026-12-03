@@ -1903,7 +1903,7 @@ mod tests {
         reset_file_map();
         reset_canonical_map();
         // child.tsx is a single-importer leaf collapsed into parent.tsx's bucket.
-        let mut m = std::collections::HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("child.tsx".to_string(), "parent.tsx".to_string());
         set_canonical_map(m);
 
@@ -1938,7 +1938,7 @@ mod tests {
         reset_file_map();
         reset_canonical_map();
         // shared.tsx is hoisted to the global chunk; normal.tsx is a per-file bucket.
-        let mut m = std::collections::HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("shared.tsx".to_string(), GLOBAL_BUCKET.to_string());
         set_canonical_map(m);
 
@@ -16544,8 +16544,8 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
                 "\"div\"",
                 Some("margin-0-4px--255 color-0-blue--255 padding-0-8px--255"),
             ),
-            ("FromRuntime", "Runtime.__devupBase || Runtime", None),
-            ("FromChanging", "Changing.__devupBase || Changing", None),
+            ("FromRuntime", "() => Runtime", None),
+            ("FromChanging", "() => Changing", None),
             ("Ordered", "\"div\"", Some("color-0-red--3")),
         ] {
             let body = styled_renderer(&code, name);
@@ -16557,15 +16557,11 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
                 );
                 continue;
             }
+            // A component the build cannot read is read when it renders.
             assert!(
-                body.contains(&format!("as: DevupAs = {target}, forwardedAs, ...rest")),
+                body.contains(&format!("__devupStyledComponent({target}, \"")),
                 "{body}"
             );
-            assert!(
-                body.contains("Object.fromEntries(Object.entries(") || body.contains("__devupOmit"),
-                "{body}"
-            );
-            assert!(body.contains("as={forwardedAs}"), "{body}");
         }
     }
 

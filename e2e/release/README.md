@@ -31,6 +31,11 @@ other plugin. Neither bundler has an HTML pipeline, so a small fixture plugin
 (`html-page.mjs`) writes `index.html` linking every emitted stylesheet and the
 entry chunk.
 
+The Rspack consumer builds with the packed `@devup-ui/rspack-plugin` (which
+runs the packed Webpack plugin) through the Rspack CLI installed for
+`apps/rspack`, reading JSX with Rspack's built-in SWC loader and CSS with its
+native CSS support.
+
 The browser checks layout primitives, static spacing/color, an imported styling
 module, responsive rules, hover selectors, extended theme tokens, and a dynamic
 value delivered through the compiler's CSS variable path. A browser error or

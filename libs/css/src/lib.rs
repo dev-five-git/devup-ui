@@ -449,7 +449,8 @@ fn class_num_for_key(filename_key: &str, build_key: impl FnOnce(&mut String)) ->
                 // from a zero-capacity map (which would rehash/grow on the first few
                 // inserts). Output/behavior is byte-identical — same single entry,
                 // same `0` numbering — this only fixes the allocation shape.
-                let mut inner = std::collections::HashMap::with_capacity(1);
+                let mut inner =
+                    rustc_hash::FxHashMap::with_capacity_and_hasher(1, Default::default());
                 inner.insert(key.clone(), 0);
                 map.insert(filename_key.to_string(), inner);
                 slot_reservation::record_insert();
@@ -754,7 +755,6 @@ pub fn sheet_to_variable_name(property: &str, level: u8, selector: Option<&str>)
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
 
     use crate::{
         class_map::{get_class_map, reset_class_map, set_class_map},
@@ -1327,8 +1327,8 @@ mod tests {
     #[serial]
     fn test_set_class_map() {
         let _state = test_state::TestStateGuard::new();
-        let mut map = HashMap::new();
-        map.insert(String::new(), HashMap::new());
+        let mut map = crate::class_map::ClassMap::default();
+        map.insert(String::new(), rustc_hash::FxHashMap::default());
         map.entry(String::new())
             .or_default()
             .insert("background-0-rgba(255,0,0,0.5)-".to_string(), 1);

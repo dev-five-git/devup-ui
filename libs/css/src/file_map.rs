@@ -1,4 +1,13 @@
 use bimap::BiHashMap;
+use rustc_hash::{FxBuildHasher, FxHashMap};
+
+/// File numbers: file key <-> number, probed for every file-scoped class name.
+///
+/// Hashed with `FxHash` on both sides; exports sort it, so only lookup cost changes.
+pub type FileMap = BiHashMap<String, usize, FxBuildHasher, FxBuildHasher>;
+
+/// Real filename -> bucket-root filename, probed per class name under atom hoisting.
+pub type CanonicalMap = FxHashMap<String, String>;
 
 #[cfg(target_arch = "wasm32")]
 use std::cell::RefCell;
@@ -11,17 +20,16 @@ use std::sync::LazyLock;
 
 #[cfg(target_arch = "wasm32")]
 thread_local! {
-    static GLOBAL_FILE_MAP: RefCell<BiHashMap<String, usize>> = RefCell::new(BiHashMap::new());
+    static GLOBAL_FILE_MAP: RefCell<FileMap> = RefCell::new(FileMap::default());
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-static GLOBAL_FILE_MAP: LazyLock<Mutex<BiHashMap<String, usize>>> =
-    LazyLock::new(|| Mutex::new(BiHashMap::new()));
+static GLOBAL_FILE_MAP: LazyLock<Mutex<FileMap>> = LazyLock::new(|| Mutex::new(FileMap::default()));
 
 #[inline]
 pub fn with_file_map<F, R>(f: F) -> R
 where
-    F: FnOnce(&BiHashMap<String, usize>) -> R,
+    F: FnOnce(&FileMap) -> R,
 {
     #[cfg(target_arch = "wasm32")]
     #[cfg(not(tarpaulin_include))]
@@ -40,7 +48,7 @@ where
 #[inline]
 pub(crate) fn with_file_map_mut<F, R>(f: F) -> R
 where
-    F: FnOnce(&mut BiHashMap<String, usize>) -> R,
+    F: FnOnce(&mut FileMap) -> R,
 {
     #[cfg(target_arch = "wasm32")]
     #[cfg(not(tarpaulin_include))]
@@ -58,14 +66,14 @@ where
 
 /// for test
 pub fn reset_file_map() {
-    with_file_map_mut(BiHashMap::clear);
+    with_file_map_mut(FileMap::clear);
 }
 
-pub fn set_file_map(new_map: BiHashMap<String, usize>) {
+pub fn set_file_map(new_map: FileMap) {
     with_file_map_mut(|map| *map = new_map);
 }
 
-pub fn get_file_map() -> BiHashMap<String, usize> {
+pub fn get_file_map() -> FileMap {
     with_file_map(Clone::clone)
 }
 
@@ -122,18 +130,18 @@ pub fn get_filename_by_file_num(file_num: usize) -> String {
 // so existing behavior (and all snapshots) is unchanged — the dedup is opt-in.
 #[cfg(target_arch = "wasm32")]
 thread_local! {
-    static GLOBAL_CANONICAL_MAP: RefCell<std::collections::HashMap<String, String>> =
-        RefCell::new(std::collections::HashMap::new());
+    static GLOBAL_CANONICAL_MAP: RefCell<CanonicalMap> =
+        RefCell::new(CanonicalMap::default());
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-static GLOBAL_CANONICAL_MAP: LazyLock<Mutex<std::collections::HashMap<String, String>>> =
-    LazyLock::new(|| Mutex::new(std::collections::HashMap::new()));
+static GLOBAL_CANONICAL_MAP: LazyLock<Mutex<CanonicalMap>> =
+    LazyLock::new(|| Mutex::new(CanonicalMap::default()));
 
 #[inline]
 pub fn with_canonical_map<F, R>(f: F) -> R
 where
-    F: FnOnce(&std::collections::HashMap<String, String>) -> R,
+    F: FnOnce(&CanonicalMap) -> R,
 {
     #[cfg(target_arch = "wasm32")]
     #[cfg(not(tarpaulin_include))]
@@ -152,7 +160,7 @@ where
 #[inline]
 pub(crate) fn with_canonical_map_mut<F, R>(f: F) -> R
 where
-    F: FnOnce(&mut std::collections::HashMap<String, String>) -> R,
+    F: FnOnce(&mut CanonicalMap) -> R,
 {
     #[cfg(target_arch = "wasm32")]
     #[cfg(not(tarpaulin_include))]
@@ -170,15 +178,15 @@ where
 
 /// for test
 pub fn reset_canonical_map() {
-    with_canonical_map_mut(std::collections::HashMap::clear);
+    with_canonical_map_mut(CanonicalMap::clear);
 }
 
-pub fn set_canonical_map(new_map: std::collections::HashMap<String, String>) {
+pub fn set_canonical_map(new_map: CanonicalMap) {
     with_canonical_map_mut(|map| *map = new_map);
 }
 
 #[must_use]
-pub fn get_canonical_map() -> std::collections::HashMap<String, String> {
+pub fn get_canonical_map() -> CanonicalMap {
     with_canonical_map(Clone::clone)
 }
 
@@ -225,10 +233,7 @@ mod tests {
     #[serial]
     fn test_seed_file_numbers_numbers_buckets_not_their_members() {
         reset_file_map();
-        set_canonical_map(std::collections::HashMap::from([(
-            "x.tsx".to_string(),
-            "a.tsx".to_string(),
-        )]));
+        set_canonical_map(std::iter::once(("x.tsx".to_string(), "a.tsx".to_string())).collect());
         seed_file_numbers(&[
             "x.tsx".to_string(),
             "b.tsx".to_string(),
@@ -266,7 +271,7 @@ mod tests {
     #[serial]
     fn test_set_and_get_file_map() {
         let _state = crate::test_state::TestStateGuard::new();
-        let mut test_map = BiHashMap::new();
+        let mut test_map = FileMap::default();
         test_map.insert("test-key".to_string(), 42);
         set_file_map(test_map.clone());
         let got = get_file_map();
@@ -280,7 +285,7 @@ mod tests {
     #[serial]
     fn test_reset_file_map() {
         let _state = crate::test_state::TestStateGuard::new();
-        let mut test_map = BiHashMap::new();
+        let mut test_map = FileMap::default();
         test_map.insert("reset-key".to_string(), 1);
         set_file_map(test_map);
         reset_file_map();
@@ -300,7 +305,7 @@ mod tests {
     #[serial]
     fn test_canonical_mapped_and_unmapped() {
         let _state = crate::test_state::TestStateGuard::new();
-        let mut m = std::collections::HashMap::new();
+        let mut m = CanonicalMap::default();
         m.insert("child.tsx".to_string(), "parent.tsx".to_string());
         set_canonical_map(m);
         // mapped -> bucket root
@@ -314,7 +319,7 @@ mod tests {
     #[serial]
     fn test_canonical_map_roundtrip() {
         let _state = crate::test_state::TestStateGuard::new();
-        let mut m = std::collections::HashMap::new();
+        let mut m = CanonicalMap::default();
         m.insert("a".to_string(), "b".to_string());
         set_canonical_map(m.clone());
         assert_eq!(get_canonical_map(), m);
@@ -380,7 +385,7 @@ mod tests {
     fn test_is_global() {
         reset_canonical_map();
         assert!(!is_global("shared.tsx"));
-        let mut m = std::collections::HashMap::new();
+        let mut m = CanonicalMap::default();
         m.insert("shared.tsx".to_string(), GLOBAL_BUCKET.to_string());
         m.insert("child.tsx".to_string(), "parent.tsx".to_string());
         set_canonical_map(m);

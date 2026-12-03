@@ -88,7 +88,11 @@ pub fn import_canonical_map<'env>(
         schema_token,
         failure_token: access_token,
     };
-    core::import_canonical_map_internal(decode::<HashMap<String, String>>(value, &access, 0)?);
+    core::import_canonical_map_internal(
+        decode::<HashMap<String, String>>(value, &access, 0)?
+            .into_iter()
+            .collect(),
+    );
     Ok(())
 }
 #[doc = "Restore iterable route sets."]

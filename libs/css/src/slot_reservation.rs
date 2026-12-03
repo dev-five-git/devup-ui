@@ -1,7 +1,5 @@
 //! Tracks live allocator misses without changing counter keys or spelling.
 
-use std::collections::HashMap;
-
 use crate::class_map::{get_class_map, set_class_map};
 use crate::file_map::{get_file_map, set_file_map};
 
@@ -71,8 +69,8 @@ impl Drop for FileSeedGuard {
 
 /// Suppresses scratch misses and rolls back allocator additions unless committed.
 pub struct ScratchSlots {
-    original: HashMap<String, HashMap<String, usize>>,
-    files: bimap::BiHashMap<String, usize>,
+    original: crate::class_map::ClassMap,
+    files: crate::file_map::FileMap,
     state: State,
     committed: bool,
 }

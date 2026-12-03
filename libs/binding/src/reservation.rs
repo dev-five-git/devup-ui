@@ -1,6 +1,5 @@
 //! Rule-free reservation through the real extractor and sheet allocation path.
 
-use bimap::BiHashMap;
 use css::{file_map, slot_reservation::ScratchSlots};
 use extractor::reservation_state::ScratchExtractionState;
 use extractor::{ExtractOption, ModuleResolver, extract_with_modules, extract_without_source_map};
@@ -20,7 +19,7 @@ pub struct ReservationInput {
 
 struct ScratchSheet {
     live: StyleSheet,
-    files: BiHashMap<String, usize>,
+    files: file_map::FileMap,
 }
 
 impl Default for ScratchSheet {

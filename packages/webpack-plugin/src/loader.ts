@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
@@ -52,6 +52,23 @@ function parseSourceMap(sourceMap: string | undefined): LoaderSourceMap {
 const stateWriter = createStateWriter((path, content, encoding) =>
   encoding ? writeFile(path, content, encoding) : writeFile(path, content),
 )
+/** What each compiler state file was last written with */
+const writtenState = new Map<string, string>()
+
+/**
+ * Write a compiler state file unless this process last wrote it with the same
+ * content. Every module depends on the state files in watch mode, so
+ * rewriting an unchanged one compiles every module again: Rspack's watcher
+ * reports any write made during a compilation, and the compilation it starts
+ * would write them once more, without end.
+ */
+function writeState(path: string, content: string): Promise<void> {
+  if (writtenState.get(path) === content && existsSync(path))
+    return Promise.resolve()
+  writtenState.set(path, content)
+  return stateWriter.write(path, content)
+}
+
 const moduleResolvers = new Map<
   string,
   ReturnType<typeof createModuleResolver>
@@ -236,9 +253,9 @@ const devupUILoader: RawLoaderDefinitionFunction<DevupUILoaderOptions> =
         )
         if (watch) {
           promises.push(
-            stateWriter.write(sheetFile, compiler.exportSheet()),
-            stateWriter.write(classMapFile, compiler.exportClassMap()),
-            stateWriter.write(fileMapFile, compiler.exportFileMap()),
+            writeState(sheetFile, compiler.exportSheet()),
+            writeState(classMapFile, compiler.exportClassMap()),
+            writeState(fileMapFile, compiler.exportFileMap()),
           )
         }
       }

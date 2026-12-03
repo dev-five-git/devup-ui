@@ -318,7 +318,7 @@ pub fn export_file_map() -> Result<String, JsValue> {
 }
 
 /// Internal function to import the canonical (bucket) map (testable without `JsValue`)
-pub fn import_canonical_map_internal(map: HashMap<String, String>) {
+pub fn import_canonical_map_internal(map: css::file_map::CanonicalMap) {
     binding_core::import_canonical_map_internal(map);
 }
 
@@ -1029,7 +1029,7 @@ mod tests {
         use css::file_map::{get_canonical_map, reset_canonical_map};
         let _state = TestStateGuard::new();
         reset_canonical_map();
-        let mut m = HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("src/child.tsx".to_string(), "src/parent.tsx".to_string());
         import_canonical_map_internal(m.clone());
         assert_eq!(get_canonical_map(), m);
@@ -1704,7 +1704,7 @@ mod tests {
     fn collapse_member_after_root_keeps_global_css() {
         let _state = TestStateGuard::new();
         collapse_setup();
-        let mut m = HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("footer.tsx".to_string(), "layout.tsx".to_string());
         import_canonical_map_internal(m);
 
@@ -1734,7 +1734,7 @@ mod tests {
     fn collapse_member_before_root_keeps_global_css() {
         let _state = TestStateGuard::new();
         collapse_setup();
-        let mut m = HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("footer.tsx".to_string(), "layout.tsx".to_string());
         import_canonical_map_internal(m);
 
@@ -1759,7 +1759,7 @@ mod tests {
     fn collapse_member_with_own_global_css_preserves_both() {
         let _state = TestStateGuard::new();
         collapse_setup();
-        let mut m = HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("footer.tsx".to_string(), "layout.tsx".to_string());
         import_canonical_map_internal(m);
 
@@ -1787,7 +1787,7 @@ mod tests {
     fn collapse_multiple_members_keep_root_global_css() {
         let _state = TestStateGuard::new();
         collapse_setup();
-        let mut m = HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("footer.tsx".to_string(), "layout.tsx".to_string());
         m.insert("header.tsx".to_string(), "layout.tsx".to_string());
         import_canonical_map_internal(m);
@@ -1810,7 +1810,7 @@ mod tests {
     fn collapse_member_reextract_clears_only_its_own_global_css() {
         let _state = TestStateGuard::new();
         collapse_setup();
-        let mut m = HashMap::new();
+        let mut m = css::file_map::CanonicalMap::default();
         m.insert("footer.tsx".to_string(), "layout.tsx".to_string());
         import_canonical_map_internal(m);
 
@@ -1967,13 +1967,22 @@ mod tests {
         css::class_map::reset_class_map();
         css::file_map::reset_file_map();
         css::file_map::reset_canonical_map();
-        css::class_map::set_class_map(HashMap::from([
-            (
-                "b.tsx".to_string(),
-                HashMap::from([("z".to_string(), 1), ("a".to_string(), 0)]),
-            ),
-            ("a.tsx".to_string(), HashMap::from([("k".to_string(), 0)])),
-        ]));
+        css::class_map::set_class_map(
+            [
+                (
+                    "b.tsx".to_string(),
+                    [("z".to_string(), 1), ("a".to_string(), 0)]
+                        .into_iter()
+                        .collect(),
+                ),
+                (
+                    "a.tsx".to_string(),
+                    std::iter::once(("k".to_string(), 0)).collect(),
+                ),
+            ]
+            .into_iter()
+            .collect(),
+        );
         assert_eq!(
             export_class_map_internal().unwrap(),
             r#"{"a.tsx":{"k":0},"b.tsx":{"a":0,"z":1}}"#
@@ -1983,10 +1992,14 @@ mod tests {
             export_file_map_internal().unwrap(),
             r#"{"a.tsx":0,"b.tsx":1}"#
         );
-        import_canonical_map_internal(HashMap::from([
-            ("y".to_string(), "b".to_string()),
-            ("x".to_string(), "a".to_string()),
-        ]));
+        import_canonical_map_internal(
+            [
+                ("y".to_string(), "b".to_string()),
+                ("x".to_string(), "a".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        );
         assert_eq!(
             export_canonical_map_internal().unwrap(),
             r#"{"x":"a","y":"b"}"#
@@ -1996,6 +2009,36 @@ mod tests {
         assert_eq!(export_file_map_internal().unwrap(), "{}");
         assert_eq!(export_canonical_map_internal().unwrap(), "{}");
         assert_eq!(get_prefix(), None);
+    }
+
+    #[test]
+    #[serial]
+    fn test_maps_exported_by_previous_builds_import_unchanged() {
+        // Given: JSON exactly as earlier builds exported it, before the maps
+        // moved to the Fx hasher (the hasher never reaches the JSON format).
+        let classes = r#"{"":{"color-0-red--255":0},"a.tsx":{"k":0,"z":1}}"#;
+        let files = r#"{"a.tsx":0,"b.tsx":1}"#;
+        let canonical = r#"{"x.tsx":"a.tsx"}"#;
+        reset_build_state();
+        // When
+        set_class_map(serde_json::from_str(classes).unwrap());
+        set_file_map(serde_json::from_str(files).unwrap());
+        import_canonical_map_internal(serde_json::from_str(canonical).unwrap());
+        // Then: it round-trips byte for byte and numbering resumes after it.
+        assert_eq!(export_class_map_internal().unwrap(), classes);
+        assert_eq!(export_file_map_internal().unwrap(), files);
+        assert_eq!(export_canonical_map_internal().unwrap(), canonical);
+        assert_eq!(
+            css::sheet_to_classname("color", 0, Some("red"), None, None, None),
+            "a"
+        );
+        assert_eq!(
+            css::sheet_to_classname("color", 0, Some("blue"), None, None, None),
+            "b"
+        );
+        assert_eq!(css::file_map::get_file_num_by_filename("b.tsx"), 1);
+        assert_eq!(css::file_map::get_file_num_by_filename("c.tsx"), 2);
+        reset_build_state();
     }
 
     #[test]
