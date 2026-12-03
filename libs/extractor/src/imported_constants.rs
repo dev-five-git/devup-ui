@@ -1892,6 +1892,9 @@ struct ModuleScope<'p, 'a> {
     /// and the entry absorbing Emotion's own `jsx`
     css_prop: Option<(CssProp, &'p str)>,
     uses: Option<Rc<FxHashMap<String, Vec<crate::mutations::Use>>>>,
+    /// The names whose references may change or hand on what they hold;
+    /// the others have no uses
+    touched: Option<FxHashSet<String>>,
     changes: FxHashMap<String, Option<Rc<Change>>>,
     /// Local rule evaluation resolves dependencies by symbol, never by name.
     scoped: Option<&'p Scoping>,
@@ -1921,6 +1924,7 @@ impl<'p, 'a> ModuleScope<'p, 'a> {
             style_names: FxHashSet::default(),
             css_prop: None,
             uses: None,
+            touched: None,
             changes: FxHashMap::default(),
             scoped: None,
             exact: FxHashMap::default(),
@@ -2067,11 +2071,11 @@ impl<'p, 'a> ModuleScope<'p, 'a> {
             return change.clone();
         }
         self.changes.insert(name.to_string(), None);
-        let uses = self.uses(modules);
+        let uses = self.uses_of(modules, name);
         let namespace = matches!(self.imports.get(name), Some((_, Imported::Namespace)));
         let value = self.lookup_raw(modules, name);
         let mut change = None;
-        for found in uses.get(name).into_iter().flatten() {
+        for found in uses.iter().filter_map(|uses| uses.get(name)).flatten() {
             change = match found {
                 crate::mutations::Use::Changes { at, depth } => {
                     (!namespace || *depth > 1).then(|| self.site(name, *at, false))
@@ -2106,6 +2110,25 @@ impl<'p, 'a> ModuleScope<'p, 'a> {
         change
     }
 
+    /// How code uses each top-level binding of the module, when it may use
+    /// `name`: telling it may not is far cheaper than finding the uses
+    fn uses_of(
+        &mut self,
+        modules: &Modules<'_>,
+        name: &str,
+    ) -> Option<Rc<FxHashMap<String, Vec<crate::mutations::Use>>>> {
+        let option = modules.option;
+        if self.touched.is_none() {
+            let touched =
+                crate::mutations::touched(self.program, &|name| self.is_style_import(option, name));
+            self.touched = Some(touched);
+        }
+        self.touched
+            .as_ref()
+            .is_some_and(|touched| touched.contains(name))
+            .then(|| self.uses(modules))
+    }
+
     /// How code uses each top-level binding of the module
     fn uses(&mut self, modules: &Modules<'_>) -> Rc<FxHashMap<String, Vec<crate::mutations::Use>>> {
         if let Some(uses) = &self.uses {
@@ -2125,13 +2148,13 @@ impl<'p, 'a> ModuleScope<'p, 'a> {
     /// of while the build cannot read it here: the code the build runs may
     /// still find an object there, which that code could change
     fn handed(&mut self, modules: &mut Modules<'_>, name: &str) -> Vec<Vec<Option<String>>> {
-        let uses = self.uses(modules);
+        let uses = self.uses_of(modules, name);
         if matches!(self.imports.get(name), Some((_, Imported::Namespace))) {
             return Vec::new();
         }
         let paths: Vec<Vec<Option<String>>> = uses
-            .get(name)
-            .into_iter()
+            .iter()
+            .filter_map(|uses| uses.get(name))
             .flatten()
             .filter_map(|found| match found {
                 crate::mutations::Use::Escapes { path, .. }
