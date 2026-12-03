@@ -3,14 +3,12 @@ source: libs/extractor/src/styled_compat_contract_tests.rs
 expression: compile(code)
 ---
 import "@devup-ui/react/devup-ui-0.css";
-import { forwardRef as __devupForwardRef } from "react";
 import { __devupStyledComponent } from "@devup-ui/react/styled-component";
-const __devupStyled = (c) => (c.styledComponentId = "devup", c);
 export const Empty = Object.assign(__devupStyledComponent("div", "a--b a-a"), { styledComponentId: "" });
 export const Other = Object.assign(__devupStyledComponent("div", "a--e a-b"), { styledComponentId: "" });
 export const Blank = Object.assign(__devupStyledComponent("div", "a--a a-a"), { styledComponentId: "  " });
 export const Words = Object.assign(__devupStyledComponent("div", "a--f two words a-a"), { styledComponentId: "two words" });
-export const Wrapped = Object.assign(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = Base.__devupBase || Base, forwardedAs, ...rest }, __devupRef) => <DevupAs {...Object.fromEntries(Object.entries(rest).filter(([k]) => k[0] !== "$" && k !== "theme"))} ref={__devupRef} as={forwardedAs} className={className ? `a--g a-a ${className}` : "a--g a-a"} style={style} />)), { styledComponentId: "" });
+export const Wrapped = Object.assign(__devupStyledComponent(() => Base, "a--g a-a"), { styledComponentId: "" });
 export const Missing = __devupStyledComponent("div", "a--d a-a");
 export const Last = Object.assign(__devupStyledComponent("div", "a--c last a-a"), { styledComponentId: "last" });
 

@@ -21,6 +21,7 @@ mod forward_ref_captures;
 mod lowering;
 pub(crate) mod namespace_module_execution;
 mod scalar_lookup;
+mod styled_component_base;
 
 use crate::{ExtractOption, extract, utils::readable_code};
 use css::{class_map::reset_class_map, file_map::reset_file_map};

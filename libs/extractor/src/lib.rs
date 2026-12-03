@@ -16537,8 +16537,8 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
                 "\"div\"",
                 Some("margin-0-4px--255 color-0-blue--255 padding-0-8px--255"),
             ),
-            ("FromRuntime", "Runtime.__devupBase || Runtime", None),
-            ("FromChanging", "Changing.__devupBase || Changing", None),
+            ("FromRuntime", "() => Runtime", None),
+            ("FromChanging", "() => Changing", None),
             ("Ordered", "\"div\"", Some("color-0-red--3")),
         ] {
             let body = styled_renderer(&code, name);
@@ -16550,15 +16550,11 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
                 );
                 continue;
             }
+            // A component the build cannot read is read when it renders.
             assert!(
-                body.contains(&format!("as: DevupAs = {target}, forwardedAs, ...rest")),
+                body.contains(&format!("__devupStyledComponent({target}, \"")),
                 "{body}"
             );
-            assert!(
-                body.contains("Object.fromEntries(Object.entries(") || body.contains("__devupOmit"),
-                "{body}"
-            );
-            assert!(body.contains("as={forwardedAs}"), "{body}");
         }
     }
 
