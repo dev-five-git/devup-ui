@@ -2,15 +2,15 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { resetMarkerProcessState } from '@devup-ui/plugin-utils'
 import { afterEach, beforeEach, expect, it, mock } from 'bun:test'
 
-import { createViteMarkers } from '../component-markers'
+import { createChunkMarkers } from '../chunk-markers'
+import { resetMarkerProcessState } from '../component-markers'
 
 let root: string
 beforeEach(() => {
   resetMarkerProcessState()
-  root = mkdtempSync(join(tmpdir(), 'devup-vite-markers-'))
+  root = mkdtempSync(join(tmpdir(), 'devup-chunk-markers-'))
 })
 afterEach(() => {
   rmSync(root, { recursive: true, force: true })
@@ -20,7 +20,7 @@ const silent = { warn: mock() }
 
 it('drops the markers no module selects from each chunk, with a map', () => {
   // Given
-  const markers = createViteMarkers()
+  const markers = createChunkMarkers()
   markers.reset()
   markers.scanned(['a--b'], ['/src/A.tsx'])
   markers.record('/src/A.tsx', '', { givenMarkers: ['a--a', 'a--b', 'a--c'] })
@@ -49,7 +49,7 @@ it('drops the markers no module selects from each chunk, with a map', () => {
 
 it('keeps every marker and warns once when the scan missed a selecting module', () => {
   // Given
-  const markers = createViteMarkers()
+  const markers = createChunkMarkers()
   markers.scanned([], [])
   writeFileSync(join(root, 'Late.tsx'), 'on disk')
   markers.record(join(root, 'Late.tsx'), 'on disk', {
@@ -71,7 +71,7 @@ it('keeps every marker and warns once when the scan missed a selecting module', 
 
 it('keeps every marker quietly without a scan', () => {
   // Given
-  const markers = createViteMarkers()
+  const markers = createChunkMarkers()
   markers.record('/a.tsx', '', { givenMarkers: ['a--a'] })
   const context = { warn: mock() }
   // When

@@ -1,0 +1,9 @@
+{
+  "changes": {
+    "packages/plugin-utils/package.json": "Patch",
+    "packages/vite-plugin/package.json": "Patch",
+    "packages/rollup-plugin/package.json": "Minor"
+  },
+  "note": "Add `@devup-ui/rollup-plugin`, one plugin for Rollup, Rolldown and tsdown: `plugins: [DevupUI()]` compiles Devup UI at build time, loads devup.json and its `extends` chain, writes the theme types, and emits `devup-ui.css` with the shared styles plus one stylesheet per chunk (or every style in `devup-ui.css` with `singleCss`). Class names are reserved before the first transform, so they do not depend on transform order. Watch mode reloads the theme on a devup.json or Tailwind CSS change and compiles cached modules again, a deleted module's styles are dropped, `extractCss: false` is library mode, and one-shot builds drop unselected component-selector markers. The package is private and is not published yet. The chunk marker pass the Vite plugin used moves to `@devup-ui/plugin-utils` as `createChunkMarkers`, unchanged.",
+  "date": "2026-12-01T00:00:00.000Z"
+}
