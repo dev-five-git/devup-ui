@@ -64,10 +64,14 @@ struct Built {
 
 fn build(order: [usize; 2], single: bool, hoist: bool) -> Result<Built, Box<dyn Error>> {
     let (_reset, option) = setup(single);
-    file_map::set_canonical_map(HashMap::from([
-        ("a.tsx".into(), "bucket.tsx".into()),
-        ("b.tsx".into(), "bucket.tsx".into()),
-    ]));
+    file_map::set_canonical_map(
+        [
+            ("a.tsx".into(), "bucket.tsx".into()),
+            ("b.tsx".into(), "bucket.tsx".into()),
+        ]
+        .into_iter()
+        .collect(),
+    );
     if hoist {
         css::atom_hoist::set_atom_hoist(Some(2));
         css::file_routes::set_file_routes(HashMap::from([(

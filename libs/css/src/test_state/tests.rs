@@ -9,12 +9,11 @@ fn seed() {
     license_banner::set_license_banner(false);
     style_resolution::set_style_resolution(style_resolution::StyleResolution::ApplicationOrder);
     atom_hoist::set_atom_hoist(Some(3));
-    class_map::set_class_map(HashMap::from([(
-        "x".into(),
-        HashMap::from([("y".into(), 7)]),
-    )]));
+    class_map::set_class_map(
+        std::iter::once(("x".into(), std::iter::once(("y".into(), 7)).collect())).collect(),
+    );
     let _file_num = file_map::get_file_num_by_filename("outer.tsx");
-    file_map::set_canonical_map(HashMap::from([("member".into(), "root".into())]));
+    file_map::set_canonical_map(std::iter::once(("member".into(), "root".into())).collect());
     file_routes::set_file_routes(HashMap::from([("outer.tsx".into(), HashSet::from([2]))]));
     assert_eq!(
         crate::set_custom_shorthands(BTreeMap::from([("insetX".into(), vec!["left".into()])])),
@@ -92,9 +91,9 @@ fn assert_clean() {
         style_resolution::StyleResolution::PropertySpecificity
     );
     assert_eq!(atom_hoist::atom_hoist_threshold(), None);
-    assert_eq!(class_map::get_class_map(), HashMap::new());
+    assert!(class_map::get_class_map().is_empty());
     assert_eq!(file_map::get_file_map().len(), 0);
-    assert_eq!(file_map::get_canonical_map(), HashMap::new());
+    assert!(file_map::get_canonical_map().is_empty());
     assert_eq!(file_routes::get_file_routes(), HashMap::new());
     assert_eq!(crate::get_custom_shorthand_names(), Vec::<String>::new());
     assert!(!crate::HAS_CUSTOM_SHORTHANDS.load(Ordering::Relaxed));

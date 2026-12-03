@@ -543,6 +543,7 @@ dependencies = [
  "phf",
  "regex-lite",
  "rstest",
+ "rustc-hash",
  "serde",
  "serial_test",
 ]

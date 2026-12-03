@@ -127,7 +127,7 @@ fn css_follows_every_atom_hoisting_setting() -> Result<(), String> {
         HashSet::from([0, 1]),
     )]));
     let routed = (read(), fresh());
-    import_canonical_map_internal(HashMap::new());
+    import_canonical_map_internal(css::file_map::CanonicalMap::default());
     let canonical = (read(), fresh());
     set_atom_hoist(Some(2));
     let hoisted = (read(), fresh());
