@@ -43,7 +43,10 @@ pub(super) fn cached(path: &str, code: &str) -> Option<(Exports, bool)> {
 /// evaluating it runs nothing (`pure`)
 pub(super) fn keep(path: &str, code: &str, exports: &Exports, pure: bool) {
     LEAVES.with_borrow_mut(|leaves| {
-        leaves.insert(path.to_string(), (code.to_string(), Rc::clone(exports), pure));
+        leaves.insert(
+            path.to_string(),
+            (code.to_string(), Rc::clone(exports), pure),
+        );
     });
 }
 
@@ -160,7 +163,11 @@ mod tests {
 
     #[rstest]
     #[case("export const space = { m: 8 };", None, true)]
-    #[case("export const space = { m: 8 }; globalThis.x = 1;", Some("import \"./tokens\";"), false)]
+    #[case(
+        "export const space = { m: 8 }; globalThis.x = 1;",
+        Some("import \"./tokens\";"),
+        false
+    )]
     #[serial]
     fn kept_leaf_remembers_whether_it_runs_nothing(
         #[case] tokens: &str,
