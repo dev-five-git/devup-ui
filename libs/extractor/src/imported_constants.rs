@@ -28,6 +28,8 @@ use crate::stylex::StylexFunction;
 use crate::{ExtractOption, ExtractStyleValue, ModuleResolver};
 
 mod initialization;
+mod leaves;
+pub(crate) use leaves::reset as reset_leaves;
 mod lexical;
 #[cfg(test)]
 #[path = "local_capture_coverage_tests.rs"]
@@ -599,23 +601,19 @@ pub(crate) fn inline_constants<'a>(
     if !imports_style_package(program, option) && css_prop == CssProp::Off {
         return Inlined::default();
     }
-    let scoping = Rc::new(
-        SemanticBuilder::new()
-            .build(program)
-            .semantic
-            .into_scoping(),
-    );
-    let mut inlined = inline_in(
-        &scoping,
+    let scoping = SemanticBuilder::new()
+        .build(program)
+        .semantic
+        .into_scoping();
+    inline_scoped(
+        scoping,
         ast_builder,
         program,
         filename,
         option,
         resolver,
         (css_prop, px),
-    );
-    inlined.scoping = Some(scoping);
-    inlined
+    )
 }
 
 /// Whether `program` imports the style package, which [`inline_constants`]
@@ -625,6 +623,31 @@ pub(crate) fn imports_style_package(program: &Program<'_>, option: &ExtractOptio
         matches!(statement, Statement::ImportDeclaration(import)
             if import.source.value.as_str().is_some_and(|source| is_style_package(option, source)))
     })
+}
+
+/// [`inline_constants`] given `scoping`, the bindings of `program` as it is,
+/// for a program it analyzes
+pub(crate) fn inline_scoped<'a>(
+    scoping: Scoping,
+    ast_builder: &AstBuilder<'a>,
+    program: &mut Program<'a>,
+    filename: &str,
+    option: &ExtractOption,
+    resolver: Option<&ModuleResolver>,
+    css_input: (CssProp, &crate::import_alias_visit::PxMarks),
+) -> Inlined {
+    let scoping = Rc::new(scoping);
+    let mut inlined = inline_in(
+        &scoping,
+        ast_builder,
+        program,
+        filename,
+        option,
+        resolver,
+        css_input,
+    );
+    inlined.scoping = Some(scoping);
+    inlined
 }
 
 fn is_style_package(option: &ExtractOption, source: &str) -> bool {
@@ -1524,6 +1547,11 @@ impl Modules<'_> {
         if let Some(exports) = self.exports.get(&module.path) {
             return Ok(exports.clone());
         }
+        let leaf = leaves::is_leaf(&module.path, &module.code);
+        if leaf && let Some(exports) = leaves::cached(&module.path, &module.code) {
+            self.exports.insert(module.path, exports.clone());
+            return Ok(exports);
+        }
         if self.loading.contains(&module.path) {
             return Err(ChainReason::Cycle);
         }
@@ -1541,6 +1569,9 @@ impl Modules<'_> {
             None => module.code,
         };
         let exports = Rc::new(self.read(&module.path, &code));
+        if leaf {
+            leaves::keep(&module.path, &code, &exports);
+        }
         self.loading.pop();
         self.exports.insert(module.path, exports.clone());
         Ok(exports)

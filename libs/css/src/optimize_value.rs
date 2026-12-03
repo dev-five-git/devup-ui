@@ -168,7 +168,10 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
     // post-wrap buffer so we skip the regex-engine setup on the common no-paren
     // values (`red`, `14px`, `$primary`, `0px`) — matching the existing
     // `if ret.contains(',')` / `if ret.contains("rgba(")` guard style below.
-    if has_open_paren {
+    // Every match keeps what it encloses and only drops the whitespace right
+    // inside its parentheses, so it changes nothing where whitespace neither
+    // follows a `(` nor precedes a `)`.
+    if has_open_paren && pads_parenthesis(ret.as_bytes()) {
         let replaced = INNER_TRIM_RE.replace_all(&ret, "(${1})");
         if let std::borrow::Cow::Owned(s) = replaced {
             ret = s;
@@ -177,7 +180,8 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
 
     // Skip RM_MINUS_ZERO_RE for values containing CSS custom property references
     // to preserve names like --var-0 (the -0 should not be converted to 0)
-    if !has_custom_prop {
+    // Every match starts with `-0`.
+    if !has_custom_prop && ret.contains("-0") {
         let replaced = RM_MINUS_ZERO_RE.replace_all(&ret, "0${1}");
         if let std::borrow::Cow::Owned(s) = replaced {
             ret = s;
@@ -188,14 +192,17 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
     // (`red`, `14px`, `0px`, `$primary`) can never match — skip the regex pass.
     // `\s` in regex_lite is ASCII-only (`[ \t\n\r\x0b\x0c]`), so an ASCII byte
     // scan is a sound (and cheaper, non-Unicode) gate matching the sibling scans.
-    if ret.bytes().any(|b| b.is_ascii_whitespace()) {
+    // A match only changes the whitespace it joins numbers across into one
+    // space, so it changes nothing where every whitespace is a lone space.
+    if ret.bytes().any(|b| b.is_ascii_whitespace()) && uneven_space(ret.as_bytes()) {
         let replaced = NUM_TRIM_RE.replace_all(&ret, "${1} ${3}");
         if let std::borrow::Cow::Owned(s) = replaced {
             ret = s;
         }
     }
 
-    if ret.contains(',') {
+    // A match only drops the whitespace around a comma.
+    if ret.contains(',') && pads_comma(ret.as_bytes()) {
         let replaced = F_SPACE_RE.replace_all(&ret, ",");
         if let std::borrow::Cow::Owned(s) = replaced {
             ret = s;
@@ -263,19 +270,28 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
     if has_zero {
         // DOT_ZERO_RE and F_DOT_RE both require a `.`; keep them first (preserving
         // the original replacement order) but only when a `.` is present.
+        // Both read a `0.`, which the first can leave behind, so each probes
+        // the value as it is when it runs.
         if has_dot {
-            let replaced = DOT_ZERO_RE.replace_all(&ret, "${1}0${2}");
-            if let std::borrow::Cow::Owned(s) = replaced {
-                ret = s;
+            if ret.contains("0.") {
+                let replaced = DOT_ZERO_RE.replace_all(&ret, "${1}0${2}");
+                if let std::borrow::Cow::Owned(s) = replaced {
+                    ret = s;
+                }
             }
-            let replaced = F_DOT_RE.replace_all(&ret, "${1}.${2}");
-            if let std::borrow::Cow::Owned(s) = replaced {
-                ret = s;
+            if ret.contains("0.") {
+                let replaced = F_DOT_RE.replace_all(&ret, "${1}.${2}");
+                if let std::borrow::Cow::Owned(s) = replaced {
+                    ret = s;
+                }
             }
         }
-        let replaced = ZERO_RE.replace_all(&ret, "${1}0");
-        if let std::borrow::Cow::Owned(s) = replaced {
-            ret = s;
+        // Every match is a `0` followed by a unit.
+        if zero_before_unit(ret.as_bytes()) {
+            let replaced = ZERO_RE.replace_all(&ret, "${1}0");
+            if let std::borrow::Cow::Owned(s) = replaced {
+                ret = s;
+            }
         }
 
         // Every ZERO_PERCENT_FUNCTION token ends in '(', so a value with no '('
@@ -405,6 +421,57 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
         }
     }
     ret
+}
+
+/// Whether `byte` is whitespace to a regex: `\s` is ASCII `[\t\n\v\f\r ]`
+const fn is_regex_space(byte: u8) -> bool {
+    matches!(byte, b'\t' | b'\n' | b'\x0B' | b'\x0C' | b'\r' | b' ')
+}
+
+/// Whether whitespace follows a `(` of `bytes` or precedes a `)`
+fn pads_parenthesis(bytes: &[u8]) -> bool {
+    bytes.windows(2).any(|pair| {
+        (pair[0] == b'(' && is_regex_space(pair[1])) || (is_regex_space(pair[0]) && pair[1] == b')')
+    })
+}
+
+/// Whether whitespace is beside a comma of `bytes`
+fn pads_comma(bytes: &[u8]) -> bool {
+    bytes.windows(2).any(|pair| {
+        (pair[0] == b',' && is_regex_space(pair[1])) || (is_regex_space(pair[0]) && pair[1] == b',')
+    })
+}
+
+/// Whether `bytes` holds whitespace other than lone spaces
+fn uneven_space(bytes: &[u8]) -> bool {
+    bytes
+        .iter()
+        .any(|&byte| is_regex_space(byte) && byte != b' ')
+        || bytes
+            .windows(2)
+            .any(|pair| is_regex_space(pair[0]) && is_regex_space(pair[1]))
+}
+
+/// Whether a `0` of `bytes` starts a word and is followed by the first letter
+/// of a unit `ZERO_RE` drops (`px`, `em`, `rem`, `vh`, `%`, `dvh`, `mm`, `cm`,
+/// `in`, `lh`, ...): whatever comes before its `0`, a match puts it at the
+/// start, after a `-`, or after one of `,`, `(`, whitespace or another
+/// boundary, none of which is an ASCII word character
+fn zero_before_unit(bytes: &[u8]) -> bool {
+    bytes.iter().enumerate().any(|(index, &byte)| {
+        byte == b'0'
+            && bytes
+                .get(index + 1)
+                .is_some_and(|unit| b"perv%dmcil".contains(unit))
+            && index
+                .checked_sub(1)
+                .is_none_or(|before| !is_word(bytes[before]))
+    })
+}
+
+/// Whether `byte` is a word character to a regex: `\w` is ASCII `[0-9A-Za-z_]`
+const fn is_word(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_'
 }
 
 fn optimize_color(value: &str) -> String {
@@ -691,5 +758,120 @@ mod tests {
     fn test_text_around_quoted_strings_is_optimized(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
         assert_eq!(optimize_value(expected), expected);
+    }
+
+    /// Values each gate of `rewrite` reads: where a gate is false, its pass must
+    /// give the value back unchanged
+    const GATED: [&str; 24] = [
+        "( 1px )",
+        "(1px)",
+        "a(b(c)",
+        "calc(1px +\t2px)",
+        "f(\x0B1)",
+        "f(1\x0C)",
+        "-0px",
+        "0px",
+        "1px 2px",
+        "1px  2px",
+        "1px\x0B2px",
+        "1px\r\n2px",
+        "a, b",
+        "a ,b",
+        "a,b",
+        "0.0px",
+        "0.5",
+        "10.5px",
+        "0.0.5",
+        "10px",
+        "0deg 0%",
+        "0 0",
+        "100ms",
+        "rgba(0,0,0,0.5)",
+    ];
+
+    #[test]
+    fn test_skipped_passes_change_nothing() {
+        for value in GATED {
+            let bytes = value.as_bytes();
+            if !pads_parenthesis(bytes) {
+                assert_eq!(INNER_TRIM_RE.replace_all(value, "(${1})"), value);
+            }
+            if !value.contains("-0") {
+                assert_eq!(RM_MINUS_ZERO_RE.replace_all(value, "0${1}"), value);
+            }
+            if !uneven_space(bytes) {
+                assert_eq!(NUM_TRIM_RE.replace_all(value, "${1} ${3}"), value);
+            }
+            if !pads_comma(bytes) {
+                assert_eq!(F_SPACE_RE.replace_all(value, ","), value);
+            }
+            if !value.contains("0.") {
+                assert_eq!(DOT_ZERO_RE.replace_all(value, "${1}0${2}"), value);
+                assert_eq!(F_DOT_RE.replace_all(value, "${1}.${2}"), value);
+            }
+            if !zero_before_unit(bytes) {
+                assert_eq!(ZERO_RE.replace_all(value, "${1}0"), value);
+            }
+        }
+    }
+
+    #[rstest]
+    #[case("( 1px)", true)]
+    #[case("(1px\t)", true)]
+    #[case("f(\x0B1)", true)]
+    #[case("(1px)", false)]
+    #[case("a (b", false)]
+    fn test_pads_parenthesis(#[case] value: &str, #[case] expected: bool) {
+        assert_eq!(pads_parenthesis(value.as_bytes()), expected);
+    }
+
+    #[rstest]
+    #[case("a, b", true)]
+    #[case("a\r,b", true)]
+    #[case("a,b", false)]
+    #[case("a b,c", false)]
+    fn test_pads_comma(#[case] value: &str, #[case] expected: bool) {
+        assert_eq!(pads_comma(value.as_bytes()), expected);
+    }
+
+    #[rstest]
+    #[case("1px 2px", false)]
+    #[case("1px  2px", true)]
+    #[case("1px\t2px", true)]
+    #[case("1px\x0B2px", true)]
+    #[case("1px", false)]
+    fn test_uneven_space(#[case] value: &str, #[case] expected: bool) {
+        assert_eq!(uneven_space(value.as_bytes()), expected);
+    }
+
+    #[rstest]
+    #[case("0px", true)]
+    #[case("1px -0em", true)]
+    #[case("a,0%", true)]
+    #[case("é0px", true)]
+    #[case("10%", false)]
+    #[case("100ms", false)]
+    #[case("x_0px", false)]
+    #[case("0 0", false)]
+    #[case("0", false)]
+    fn test_zero_before_unit(#[case] value: &str, #[case] expected: bool) {
+        assert_eq!(zero_before_unit(value.as_bytes()), expected);
+    }
+
+    #[rstest]
+    #[case("( 1px  ,  2px )", "(1px,2px)")]
+    #[case("a(b( c )", "a(b( c))")]
+    #[case("1px2px", "1px2px")]
+    #[case("0.0.5", ".5")]
+    #[case("1px , -0px", "1px,0")]
+    #[case("f(1)", "f(1)")]
+    #[case("1px  2px", "1px 2px")]
+    #[case("a ,b", "a,b")]
+    #[case("calc( 1px +  -0px )", "calc(1px +  0%)")]
+    #[case("rgba( 0 , 0 , 0 , 0.50 )", "#00000080")]
+    #[case("0.0px 0.5em", "0 .5em")]
+    #[case("translate( 0px, -0% )", "translate(0,0)")]
+    fn test_gated_passes_still_run(#[case] input: &str, #[case] expected: &str) {
+        assert_eq!(optimize_value(input), expected);
     }
 }

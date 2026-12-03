@@ -1,6 +1,6 @@
 ---
 source: libs/extractor/src/lib.rs
-expression: "ToBTreeSet::from(extract(\"test.tsx\",\nr\"import styled from '@emotion/styled'\nconst Button = styled.button({ bg: 'red', p: 4 })\n\",\nExtractOption\n{\n    package: \"@devup-ui/react\".to_string(), css_dir:\n    \"@devup-ui/react\".to_string(), single_css: true, import_main_css: false,\n    import_aliases: aliases\n},).unwrap())"
+expression: "ToBTreeSet::from(extract(\"test.tsx\",\nr\"import styled from '@emotion/styled'\nconst Button = styled.button({ bg: 'red', p: 4 })\n\",\nExtractOption\n{\n    package: \"@devup-ui/react\".to_string(), css_dir:\n    \"@devup-ui/react\".to_string(), single_css: true, import_main_css: false,\n    import_aliases: aliases, ..Default::default()\n},).unwrap())"
 ---
 ToBTreeSet {
     styles: {
@@ -25,5 +25,5 @@ ToBTreeSet {
             },
         ),
     },
-    code: "import \"@devup-ui/react/devup-ui.css\";\nimport { forwardRef as __devupForwardRef } from \"react\";\nconst __devupStyled = (c) => (c.styledComponentId = \"devup\", c);\nconst __devupAs = (c, t) => __devupStyled(__devupForwardRef((p, r) => c.render({\n\t...p,\n\tas: p.as || t\n}, r)));\nconst __devupWithComponent = (c) => (c.withComponent = (t) => __devupWithComponent(Object.assign(__devupAs(c, t), c.__devupBase && { __devupBase: __devupAs(c.__devupBase, t) })), c);\nconst Button = __devupWithComponent(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = \"button\", forwardedAs, ...rest }, __devupRef) => <DevupAs {...Object.fromEntries(Object.entries(rest).filter(([k]) => k[0] !== \"$\" && k !== \"theme\"))} ref={__devupRef} as={forwardedAs} className={className ? `a b ${className}` : \"a b\"} style={style} />)));\n",
+    code: "import \"@devup-ui/react/devup-ui.css\";\nimport { forwardRef as __devupForwardRef } from \"react\";\nimport { __devupStyledComponent } from \"@devup-ui/react/styled-component\";\nconst __devupStyled = (c) => (c.styledComponentId = \"devup\", c);\nconst __devupAs = (c, t) => __devupStyled(__devupForwardRef((p, r) => c.render({\n\t...p,\n\tas: p.as || t\n}, r)));\nconst __devupWithComponent = (c) => (c.withComponent = (t) => __devupWithComponent(Object.assign(__devupAs(c, t), c.__devupBase && { __devupBase: __devupAs(c.__devupBase, t) })), c);\nconst Button = __devupWithComponent(__devupStyledComponent(\"button\", \"a b\"));\n",
 }

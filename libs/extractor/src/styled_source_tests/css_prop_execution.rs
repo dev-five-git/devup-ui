@@ -311,6 +311,9 @@ pub(super) fn execute_extracted(
                         "jsx" | "jsxs" | "jsxDEV" => "jsx",
                         "forwardRef" => "forwardRef",
                         "__devupScale" => "__devupScale",
+                        "__devupStyledComponent" => {
+                            "__devupStyledComponentModule.__devupStyledComponent"
+                        }
                         _ => panic!("unexpected runtime import: {imported}"),
                     };
                     if local != value {
@@ -350,9 +353,11 @@ function atoms(element){{return (element.props.className||'').split(/\s+/).flatM
 function values(element,property,level=0,selector=''){{return atoms(element).filter(rule=>rule[0]===property&&rule[2]===level&&rule[3]===selector).map(rule=>{{const value=rule[1];return value.startsWith('var(')?element.props.style[value.slice(4,-1)]:value;}}).sort();}}
 function slots(element){{return Object.keys(element.props).filter(key=>key.startsWith('__devupCss'));}}
 {scale}
+{styled_component}
 {aliases}{code}
 {observation}",
-        scale = crate::runtime_units::module_script()
+        scale = crate::runtime_units::module_script(),
+        styled_component = crate::peephole::styled_component_module_script()
     );
     let result = Context::default()
         .eval(Source::from_bytes(&script))
