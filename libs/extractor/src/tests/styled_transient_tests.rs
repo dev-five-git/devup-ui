@@ -61,15 +61,19 @@ pub(super) fn executable_component(code: String) -> String {
         .strip_prefix("import \"@devup-ui/core/devup-ui.css\";\n")
         .unwrap_or(&code)
         .to_owned();
+    // A tag with known classes renders through the package's component, which
+    // the module imports in place of `forwardRef`.
     let code = code
         .strip_prefix("import { forwardRef as __devupForwardRef } from \"react\";\n")
-        .expect("generated styled component must import forwardRef");
-    let scale = crate::runtime_units::linked(code);
+        .unwrap_or(&code);
+    let linked = crate::runtime_units::linked(code);
     let code: String = code
         .lines()
-        .filter(|line| !line.ends_with("/scale\";"))
+        .filter(|line| !line.ends_with("/scale\";") && !line.ends_with("/styled-component\";"))
         .fold(String::new(), |code, line| code + line + "\n");
-    let mut code = format!("{scale}const __devupForwardRef = render => ({{ render }});\n{code}");
+    let mut code = format!(
+        "{linked}const __devupForwardRef = render => ({{ render }});\nconst jsx = (target, props) => ({{ target, props }});\n{code}"
+    );
     assert!(
         !code.contains("import "),
         "unexpected generated import: {code}"
@@ -79,11 +83,16 @@ pub(super) fn executable_component(code: String) -> String {
     assert_eq!(parsed.diagnostics.len(), 0, "{code}");
     let mut renderer = Renderer::default();
     renderer.visit_program(&parsed.program);
-    let (span, replacement) = renderer.replacement.expect("generated styled renderer");
-    code.replace_range(
-        usize::try_from(span.start).unwrap()..usize::try_from(span.end).unwrap(),
-        &replacement,
-    );
+    match renderer.replacement {
+        Some((span, replacement)) => code.replace_range(
+            usize::try_from(span.start).unwrap()..usize::try_from(span.end).unwrap(),
+            &replacement,
+        ),
+        None => assert!(
+            code.contains("= __devupStyledComponent("),
+            "generated styled renderer: {code}"
+        ),
+    }
     code
 }
 

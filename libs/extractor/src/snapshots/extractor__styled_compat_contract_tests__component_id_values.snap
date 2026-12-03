@@ -4,17 +4,15 @@ expression: compile(code)
 ---
 import "@devup-ui/react/devup-ui-0.css";
 import { forwardRef as __devupForwardRef } from "react";
-function __devupOmit0(__devupOmitted) {
-	return Object.fromEntries(Object.entries(__devupOmitted).filter(([k]) => k[0] !== "$" && k !== "theme"));
-}
+import { __devupStyledComponent } from "@devup-ui/react/styled-component";
 const __devupStyled = (c) => (c.styledComponentId = "devup", c);
-export const Empty = Object.assign(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = "div", forwardedAs, ...rest }, __devupRef) => <DevupAs {...__devupOmit0(rest)} ref={__devupRef} as={forwardedAs} className={className ? `a--b a-a ${className}` : "a--b a-a"} style={style} />)), { styledComponentId: "" });
-export const Other = Object.assign(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = "div", forwardedAs, ...rest }, __devupRef) => <DevupAs {...__devupOmit0(rest)} ref={__devupRef} as={forwardedAs} className={className ? `a--e a-b ${className}` : "a--e a-b"} style={style} />)), { styledComponentId: "" });
-export const Blank = Object.assign(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = "div", forwardedAs, ...rest }, __devupRef) => <DevupAs {...__devupOmit0(rest)} ref={__devupRef} as={forwardedAs} className={className ? `a--a a-a ${className}` : "a--a a-a"} style={style} />)), { styledComponentId: "  " });
-export const Words = Object.assign(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = "div", forwardedAs, ...rest }, __devupRef) => <DevupAs {...__devupOmit0(rest)} ref={__devupRef} as={forwardedAs} className={className ? `a--f two words a-a ${className}` : "a--f two words a-a"} style={style} />)), { styledComponentId: "two words" });
-export const Wrapped = Object.assign(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = Base.__devupBase || Base, forwardedAs, ...rest }, __devupRef) => <DevupAs {...__devupOmit0(rest)} ref={__devupRef} as={forwardedAs} className={className ? `a--g a-a ${className}` : "a--g a-a"} style={style} />)), { styledComponentId: "" });
-export const Missing = __devupStyled(__devupForwardRef(({ style, className, as: DevupAs = "div", forwardedAs, ...rest }, __devupRef) => <DevupAs {...__devupOmit0(rest)} ref={__devupRef} as={forwardedAs} className={className ? `a--d a-a ${className}` : "a--d a-a"} style={style} />));
-export const Last = Object.assign(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = "div", forwardedAs, ...rest }, __devupRef) => <DevupAs {...__devupOmit0(rest)} ref={__devupRef} as={forwardedAs} className={className ? `a--c last a-a ${className}` : "a--c last a-a"} style={style} />)), { styledComponentId: "last" });
+export const Empty = Object.assign(__devupStyledComponent("div", "a--b a-a"), { styledComponentId: "" });
+export const Other = Object.assign(__devupStyledComponent("div", "a--e a-b"), { styledComponentId: "" });
+export const Blank = Object.assign(__devupStyledComponent("div", "a--a a-a"), { styledComponentId: "  " });
+export const Words = Object.assign(__devupStyledComponent("div", "a--f two words a-a"), { styledComponentId: "two words" });
+export const Wrapped = Object.assign(__devupStyled(__devupForwardRef(({ style, className, as: DevupAs = Base.__devupBase || Base, forwardedAs, ...rest }, __devupRef) => <DevupAs {...Object.fromEntries(Object.entries(rest).filter(([k]) => k[0] !== "$" && k !== "theme"))} ref={__devupRef} as={forwardedAs} className={className ? `a--g a-a ${className}` : "a--g a-a"} style={style} />)), { styledComponentId: "" });
+export const Missing = __devupStyledComponent("div", "a--d a-a");
+export const Last = Object.assign(__devupStyledComponent("div", "a--c last a-a"), { styledComponentId: "last" });
 
 Static(ExtractStaticStyle { property: "color", value: "blue", level: 0, selector: None, style_order: None, layer: None })
 Static(ExtractStaticStyle { property: "color", value: "red", level: 0, selector: None, style_order: None, layer: None })

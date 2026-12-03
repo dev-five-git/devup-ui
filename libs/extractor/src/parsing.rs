@@ -1,6 +1,7 @@
 use oxc_allocator::{Allocator, CloneIn};
 use oxc_ast::ast::Program;
 use oxc_parser::{ParseOptions, Parser, ParserReturn};
+use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::{SourceType, UnknownExtension};
 #[cfg(test)]
 use std::error::Error;
@@ -52,6 +53,21 @@ pub(super) fn checked<'a>(
     code: &'a str,
     source_type: SourceType,
 ) -> Result<Program<'a>, Vec<(u32, String)>> {
+    checked_scoped(allocator, code, source_type, |_| false).map(|(program, _)| program)
+}
+
+/// A parsed program, with its bindings when validation ran on it
+pub(super) type Scoped<'a> = (Program<'a>, Option<Scoping>);
+
+/// [`checked`], except that a program `in_place` accepts is validated as it
+/// is, so it keeps validation's semantic IDs and its bindings are returned:
+/// for a caller that analyzes this same program next and would build them again
+pub(super) fn checked_scoped<'a>(
+    allocator: &'a Allocator,
+    code: &'a str,
+    source_type: SourceType,
+    in_place: impl FnOnce(&Program<'a>) -> bool,
+) -> Result<Scoped<'a>, Vec<(u32, String)>> {
     let parsed = parse_physical(allocator, code, source_type);
     let parser_error = parsed
         .diagnostics
@@ -63,14 +79,19 @@ pub(super) fn checked<'a>(
             goal_policy::is_declaration_goal(&parsed, &error.to_string(), &error.labels)
         });
     let validation_allocator = Allocator::default();
-    let semantic_diagnostics = if parser_error.is_none() && !parsed.fatal_error {
-        let validation_program = parsed.program.clone_in(&validation_allocator);
-        oxc_semantic::SemanticBuilder::new()
-            .with_check_syntax_error(true)
-            .build(&validation_program)
-            .diagnostics
-    } else {
+    let (semantic_diagnostics, scoping) = if parser_error.is_some() || parsed.fatal_error {
         Default::default()
+    } else if in_place(&parsed.program) {
+        let built = SemanticBuilder::new()
+            .with_check_syntax_error(true)
+            .build(&parsed.program);
+        (built.diagnostics, Some(built.semantic.into_scoping()))
+    } else {
+        let validation_program = parsed.program.clone_in(&validation_allocator);
+        let built = SemanticBuilder::new()
+            .with_check_syntax_error(true)
+            .build(&validation_program);
+        (built.diagnostics, None)
     };
     if let Some(error) = parser_error.or_else(|| semantic_diagnostics.errors().next()) {
         let offset = error
@@ -87,7 +108,7 @@ pub(super) fn checked<'a>(
             ),
         )]);
     }
-    Ok(parsed.program)
+    Ok((parsed.program, scoping))
 }
 
 /// Parse source, reporting syntax errors at their primary source locations.
@@ -136,7 +157,7 @@ pub(super) fn parse<'a>(
 #[cfg(test)]
 #[allow(clippy::expect_used, clippy::unwrap_used)]
 mod tests {
-    use super::{parse, source_type};
+    use super::{checked, checked_scoped, parse, source_type};
     use crate::extract_style::extract_style_value::ExtractStyleValue;
     use crate::{
         ExtractOption, ImportAlias, ResolvedModule, extract, extract_with_modules, has_devup_ui,
@@ -397,5 +418,47 @@ mod tests {
         // Then invalid source is not silently emitted or compiled as an absent prop.
         assert!(error.starts_with("page.js:2:"), "{error}");
         assert!(error.contains("non-empty 'expression'"), "{error}");
+    }
+
+    #[rstest]
+    #[case(false)]
+    #[case(true)]
+    fn validates_in_place_only_when_asked(#[case] in_place: bool) {
+        // Given a program asked, or not, to be validated where it was parsed.
+        let allocator = Allocator::default();
+        let source = "import { Box } from '@devup-ui/react';
+const a = 1;";
+        // When it is checked.
+        let (program, scoping) =
+            checked_scoped(&allocator, source, SourceType::mjs(), |_| in_place).unwrap();
+        // Then only validation in place returns its bindings, and only it leaves IDs on the AST.
+        assert_eq!(scoping.is_some(), in_place);
+        assert_eq!(program.scope_id.get().is_some(), in_place);
+        if let Some(scoping) = scoping {
+            assert!(scoping.get_root_binding("a".into()).is_some());
+        }
+    }
+
+    #[rstest]
+    #[case(false)]
+    #[case(true)]
+    fn rejects_semantic_errors_wherever_validated(#[case] in_place: bool) {
+        // Given a redeclaration, which only semantic analysis rejects.
+        let allocator = Allocator::default();
+        let source = "let a = 1;
+let a = 2;";
+        // When it is validated in place or on a copy.
+        let error = checked_scoped(&allocator, source, SourceType::mjs(), |_| in_place)
+            .err()
+            .unwrap();
+        // Then both report the same location.
+        assert_eq!(
+            error,
+            checked(&allocator, source, SourceType::mjs())
+                .err()
+                .unwrap()
+        );
+        assert_eq!(error[0].0, 4, "{error:?}");
+        assert!(error[0].1.contains("already been declared"), "{error:?}");
     }
 }

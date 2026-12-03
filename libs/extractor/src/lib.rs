@@ -529,8 +529,13 @@ fn extract_source(
             .any(|package| code.contains(package))
     {
         let source_type = supported_source_type(filename)?;
+        // A program constant inlining analyzes keeps validation's bindings,
+        // which inlining reads when the program goes on unchanged
         Some(
-            parsing::checked(&allocator, code, source_type).map_err(|errors| {
+            parsing::checked_scoped(&allocator, code, source_type, |program| {
+                imported_constants::imports_style_package(program, &option)
+            })
+            .map_err(|errors| {
                 let (source, edits) = evaluated.unwrap_or((code, &[]));
                 located_errors(filename, source, edits, errors)
             })?,
@@ -847,31 +852,48 @@ fn extract_source(
         css_files.push(main_css_path(&option.css_dir));
     }
     css_files.push(css_file.clone());
-    let mut program = if let Some(program) = original_program.filter(|_| code_to_parse == code) {
-        program
+    // A program validated in place is reused only where inlining reads its bindings
+    let (mut program, scoping) = if let Some(parsed) = original_program.filter(|(_, scoping)| {
+        code_to_parse == code && (scoping.is_none() || processed_code.is_none())
+    }) {
+        parsed
     } else {
-        parsing::checked(&allocator, code_to_parse, source_type).map_err(|errors| {
-            let (source, earlier_edits) = evaluated.unwrap_or((code, &[]));
-            let edits: Vec<&[import_alias_visit::Edit]> =
-                [alias_edits.as_slice(), namespace_edits.as_slice()]
-                    .into_iter()
-                    .chain(earlier_edits.iter().copied())
-                    .collect();
-            located_errors(filename, source, &edits, errors)
-        })?
+        let program =
+            parsing::checked(&allocator, code_to_parse, source_type).map_err(|errors| {
+                let (source, earlier_edits) = evaluated.unwrap_or((code, &[]));
+                let edits: Vec<&[import_alias_visit::Edit]> =
+                    [alias_edits.as_slice(), namespace_edits.as_slice()]
+                        .into_iter()
+                        .chain(earlier_edits.iter().copied())
+                        .collect();
+                located_errors(filename, source, &edits, errors)
+            })?;
+        (program, None)
     };
     let header_pragmas = jsx_pragmas::HeaderPragmas::capture(&program);
     let styled_capability = extractor::styled_capability::StyledCapability::reserve(&program);
     let mut inlined = if processed_code.is_none() {
-        imported_constants::inline_constants(
-            &oxc_ast::builder::AstBuilder::new(&allocator),
-            &mut program,
-            filename,
-            &option,
-            resolver,
-            css_prop,
-            &px,
-        )
+        let ast_builder = oxc_ast::builder::AstBuilder::new(&allocator);
+        match scoping {
+            Some(scoping) => imported_constants::inline_scoped(
+                scoping,
+                &ast_builder,
+                &mut program,
+                filename,
+                &option,
+                resolver,
+                (css_prop, &px),
+            ),
+            None => imported_constants::inline_constants(
+                &ast_builder,
+                &mut program,
+                filename,
+                &option,
+                resolver,
+                css_prop,
+                &px,
+            ),
+        }
     } else {
         imported_constants::Inlined::default()
     };
@@ -1061,7 +1083,21 @@ fn extract_source(
         CodegenOptions::default()
     };
     unwrap_iife::unwrap(&oxc_ast::builder::AstBuilder::new(&allocator), &mut program);
-    peephole::simplify(&oxc_ast::builder::AstBuilder::new(&allocator), &mut program);
+    let styled_component = fresh_name::fresh_name(peephole::STYLED_COMPONENT, code_to_parse);
+    peephole::simplify_with(
+        &oxc_ast::builder::AstBuilder::new(&allocator),
+        &mut program,
+        Some(&styled_component),
+    );
+    runtime_units::import_export(
+        &allocator,
+        &mut program,
+        (
+            &format!("{}/{}", option.package, peephole::STYLED_COMPONENT_SUBPATH),
+            peephole::STYLED_COMPONENT,
+        ),
+        &styled_component,
+    );
     if let Some(helper) = &units_helper {
         runtime_units::import(&allocator, &mut program, &option.package, helper);
     }
@@ -16462,7 +16498,8 @@ const Button = styled.button({ bg: 'red' })
             .strip_prefix(&format!("{declaration}__devupWithComponent("))
             .unwrap_or_else(|| &body[declaration.len()..]);
         assert!(
-            rendered.starts_with("__devupStyled(__devupForwardRef("),
+            rendered.starts_with("__devupStyled(__devupForwardRef(")
+                || rendered.starts_with("__devupStyledComponent("),
             "{body}"
         );
         body
@@ -16505,6 +16542,14 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
             ("Ordered", "\"div\"", Some("color-0-red--3")),
         ] {
             let body = styled_renderer(&code, name);
+            // A tag with known classes renders through the package's component.
+            if let Some(classes) = classes {
+                assert!(
+                    body.contains(&format!("__devupStyledComponent({target}, \"{classes}\")")),
+                    "{body}"
+                );
+                continue;
+            }
             assert!(
                 body.contains(&format!("as: DevupAs = {target}, forwardedAs, ...rest")),
                 "{body}"
@@ -16514,14 +16559,6 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
                 "{body}"
             );
             assert!(body.contains("as={forwardedAs}"), "{body}");
-            if let Some(classes) = classes {
-                assert!(
-                    body.contains(&format!(
-                        "className={{className ? `{classes} ${{className}}` : \"{classes}\"}}"
-                    )),
-                    "{body}"
-                );
-            }
         }
     }
 
@@ -16614,8 +16651,8 @@ export const f = <F junk=\"j\" xlink:href=\"#a\" />
 export const k = <K title=\"t\" tone=\"x\" />";
         let code = readable_code(source);
         for expected in [
-            "k[0] !== \"$\" && k !== \"tone\"))",
-            "k[0] !== \"$\" && k !== \"x\" && k !== \"y\" && k !== \"theme\"))",
+            "__devupStyledComponent(\"h1\", \"color-0-red--255\", [\"tone\"]);",
+            "__devupStyledComponent(\"div\", \"color-0-red--255\", [\n\t\"x\",\n\t\"y\",\n\t\"theme\"\n]);",
             "export const a = <A invalidThing=\"x\" data-ok=\"yes\" />",
             "export const b = <B tone=\"x\" $c=\"red\" aria-label=\"ok\" {...rest} />",
             "export const j = <J junk=\"j\" />",

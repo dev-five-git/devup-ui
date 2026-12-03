@@ -18,7 +18,18 @@ use oxc_span::{ContentEq, SPAN};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 /// Write what `program` writes in a longer form than it means as the code it means
+#[cfg(test)]
 pub(crate) fn simplify<'a>(ast: &AstBuilder<'a>, program: &mut Program<'a>) {
+    simplify_with(ast, program, None);
+}
+
+/// Simplify `program`, writing each styled wrapper the package's component renders
+/// alike as a call of `styled`, the name the file imports it as
+pub(crate) fn simplify_with<'a>(
+    ast: &AstBuilder<'a>,
+    program: &mut Program<'a>,
+    styled: Option<&str>,
+) {
     // Code the build wrote as text is read as the code it is.
     crate::utils::rewrite_program(program, &mut |value| {
         if let Expression::Identifier(id) = value
@@ -44,7 +55,7 @@ pub(crate) fn simplify<'a>(ast: &AstBuilder<'a>, program: &mut Program<'a>) {
     }
     let mut simplify = Simplify {
         ast,
-        known: known::Known::new(program),
+        known: known::needed(program).then(|| known::Known::new(program)),
         guards: literals.guards(),
         declared: literals.bound.keys().cloned().collect(),
         settled: literals.settled(),
@@ -52,8 +63,19 @@ pub(crate) fn simplify<'a>(ast: &AstBuilder<'a>, program: &mut Program<'a>) {
         defined: literals.defined(),
     };
     simplify.visit_program(program);
+    // The component reads the global `Object` where the wrapper reads the module's.
+    if let Some(styled) = styled.filter(|_| !simplify.declared.contains("Object")) {
+        styled::share(ast, program, styled);
+    }
     omit::share(ast, program, &simplify.declared);
 }
+
+#[path = "peephole_styled.rs"]
+mod styled;
+
+#[cfg(test)]
+pub(crate) use styled::module_script as styled_component_module_script;
+pub(crate) use styled::{STYLED_COMPONENT, STYLED_COMPONENT_SUBPATH};
 
 #[path = "peephole_omit.rs"]
 mod omit;
@@ -406,8 +428,9 @@ impl<'a> VisitMut<'a> for Alias<'a> {
 
 struct Simplify<'s, 'a> {
     ast: &'s AstBuilder<'a>,
-    /// The objects generated constants hold, where the statements read them
-    known: known::Known<'a>,
+    /// The objects generated constants hold, where the statements read them;
+    /// `None` for a program declaring nothing it acts on
+    known: Option<known::Known<'a>>,
     /// The generated constants holding `undefined` unless their guard holds
     guards: FxHashMap<String, String>,
     /// Every name the module declares
@@ -764,7 +787,10 @@ impl<'a> Simplify<'_, 'a> {
     fn once(&self, it: &mut Expression<'a>) -> bool {
         // A member of an object the build wrote is the value it wrote there.
         if let Expression::StaticMemberExpression(member) = it
-            && let Some(value) = self.known.read(self.ast, member)
+            && let Some(value) = self
+                .known
+                .as_ref()
+                .and_then(|known| known.read(self.ast, member))
         {
             *it = value;
             return true;
@@ -926,7 +952,10 @@ impl<'a> Simplify<'_, 'a> {
                     if let ObjectPropertyKind::SpreadProperty(spread) = property
                         && let Expression::StaticMemberExpression(member) =
                             unwrapped(&spread.argument)
-                        && let Some(value) = self.known.spread(self.ast, member)
+                        && let Some(value) = self
+                            .known
+                            .as_ref()
+                            .and_then(|known| known.spread(self.ast, member))
                     {
                         spread.argument = value;
                     }
@@ -1561,8 +1590,10 @@ fn ref_as_attribute<'a>(
 
 impl<'a> Simplify<'_, 'a> {
     fn rest_then_props(&self, statements: &mut Vec<'a, oxc_ast::ast::Statement<'a>>) {
-        for statement in statements.iter_mut() {
-            self.known.drop_overridden(statement);
+        if let Some(known) = &self.known {
+            for statement in statements.iter_mut() {
+                known.drop_overridden(statement);
+            }
         }
         let mut index = 0;
         while index < statements.len() {
@@ -1589,15 +1620,20 @@ impl<'a> VisitMut<'a> for Simplify<'_, 'a> {
         inline_spread(it);
         for statement in it.iter_mut() {
             self.visit_statement(statement);
-            self.known.register(self.ast, statement);
+            if let Some(known) = &mut self.known {
+                known.register(self.ast, statement);
+            }
         }
         self.rest_then_props(it);
         // What moved into the statements reading it is simplified there.
         loop {
-            let objects = self.known.inline_objects(it);
-            let sunk = self.known.sink(it);
-            let tidied = self.known.tidy(self.ast, it);
-            if !(inline_spread(it) | objects | sunk | tidied) {
+            let known = self.known.as_ref().is_some_and(|known| {
+                let objects = known.inline_objects(it);
+                let sunk = known.sink(it);
+                let tidied = known.tidy(self.ast, it);
+                objects | sunk | tidied
+            });
+            if !(inline_spread(it) | known) {
                 break;
             }
             for statement in it.iter_mut() {
