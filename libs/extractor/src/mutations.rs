@@ -19,6 +19,9 @@ use rustc_hash::FxHashMap;
 use crate::css_prop::{CssProp, CssTakers, binding_of};
 use crate::imported_constants::jsx_root_identifier;
 
+mod touched;
+pub(crate) use touched::touched;
+
 /// How code uses a top-level binding
 #[derive(Debug)]
 pub(crate) enum Use {
@@ -564,19 +567,24 @@ impl Context<'_, '_> {
     }
 
     fn is_style(&self, callee: &Expression<'_>) -> bool {
-        let mut expression = callee;
-        loop {
-            match crate::utils::unwrap_syntax_only(expression) {
-                Expression::Identifier(identifier) => return self.is_style_reference(identifier),
-                Expression::StaticMemberExpression(member) => expression = &member.object,
-                Expression::CallExpression(call) => expression = &call.callee,
-                _ => return false,
-            }
-        }
+        style_root(callee).is_some_and(|identifier| self.is_style_reference(identifier))
     }
 
     fn is_style_element(&self, name: &JSXElementName<'_>) -> bool {
         jsx_root_identifier(name).is_some_and(|identifier| self.is_style_reference(identifier))
+    }
+}
+
+/// The name `callee` calls a member or result of, when one is
+fn style_root<'e, 'a>(callee: &'e Expression<'a>) -> Option<&'e IdentifierReference<'a>> {
+    let mut expression = callee;
+    loop {
+        match crate::utils::unwrap_syntax_only(expression) {
+            Expression::Identifier(identifier) => return Some(identifier),
+            Expression::StaticMemberExpression(member) => expression = &member.object,
+            Expression::CallExpression(call) => expression = &call.callee,
+            _ => return None,
+        }
     }
 }
 
@@ -605,7 +613,7 @@ mod tests {
     use oxc_parser::Parser;
     use oxc_span::SourceType;
 
-    use super::{Use, uses};
+    use super::{Use, touched, uses};
 
     fn describe(code: &str) -> Vec<String> {
         let allocator = Allocator::default();
@@ -619,24 +627,27 @@ mod tests {
                 .unwrap_or_default()
                 .to_string()
         };
-        let mut found: Vec<String> = uses(
-            &program,
-            &|name| matches!(name, "css" | "Box" | "Devup"),
-            None,
-        )
-        .into_iter()
-        .flat_map(|(name, uses)| {
-            uses.into_iter().map(move |found| match found {
-                Use::Changes { at, depth } => {
-                    format!("{name} changes {depth}: {}", line(at))
-                }
-                Use::Escapes { at, path, into } => {
-                    format!("{name} escapes {path:?} into {into:?}: {}", line(at))
-                }
-                Use::Calls { at, path } => format!("{name} calls {path:?}: {}", line(at)),
+        let style = |name: &str| matches!(name, "css" | "Box" | "Devup");
+        let found = uses(&program, &style, None);
+        // Every name a use is found for is one the syntax tells may be touched
+        let touched = touched(&program, &style);
+        for name in found.keys() {
+            assert!(touched.contains(name), "{name} is touched");
+        }
+        let mut found: Vec<String> = found
+            .into_iter()
+            .flat_map(|(name, uses)| {
+                uses.into_iter().map(move |found| match found {
+                    Use::Changes { at, depth } => {
+                        format!("{name} changes {depth}: {}", line(at))
+                    }
+                    Use::Escapes { at, path, into } => {
+                        format!("{name} escapes {path:?} into {into:?}: {}", line(at))
+                    }
+                    Use::Calls { at, path } => format!("{name} calls {path:?}: {}", line(at)),
+                })
             })
-        })
-        .collect();
+            .collect();
         found.sort();
         found
     }
