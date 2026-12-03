@@ -79,7 +79,7 @@ fn imported_extension_flattens_when_base_composes_known_object_mixin() {
             ("padding".into(), "4px".into())
         ]
     );
-    assert!(output.code.contains("DevupAs = \"div\""));
+    assert!(output.code.contains("__devupStyledComponent(\"div\""));
     assert!(!output.code.contains("DevupAs = Base"));
     assert!(!output.code.contains("mixin"));
     assert!(output.code.contains("--"));
@@ -128,7 +128,7 @@ fn selectors_and_breakpoints_survive_when_imported_mixin_is_composed() {
         })
         .collect();
     assert_eq!(hover, ["blue"]);
-    assert!(output.code.contains("DevupAs = \"div\""));
+    assert!(output.code.contains("__devupStyledComponent(\"div\""));
 }
 
 #[test]

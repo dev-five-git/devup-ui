@@ -5,6 +5,10 @@ use oxc_ast::{
 
 use super::styled_css_slot::StyledCssSlot;
 
+#[cfg(test)]
+#[path = "styled_capability_tests.rs"]
+mod tests;
+
 /// Independently reserved complete replacements consumed by the defining renderer.
 #[derive(Clone)]
 pub(crate) struct StyledCapability {
@@ -14,9 +18,10 @@ pub(crate) struct StyledCapability {
 
 impl StyledCapability {
     pub(crate) fn reserve(program: &Program<'_>) -> Self {
+        let names = StyledCssSlot::reserved(program);
         Self {
-            classes: StyledCssSlot::reserve(program),
-            forwarded: StyledCssSlot::reserve_named(program, "__devupForwarded"),
+            classes: StyledCssSlot::free(&names, "__devupCss"),
+            forwarded: StyledCssSlot::free(&names, "__devupForwarded"),
         }
     }
 

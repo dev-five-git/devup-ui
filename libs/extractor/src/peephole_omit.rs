@@ -85,6 +85,20 @@ pub(super) fn share<'a>(
 pub(super) fn filtered<'s, 'a>(
     call: &'s CallExpression<'a>,
 ) -> Option<(&'s Expression<'a>, &'s Expression<'a>)> {
+    filter(call).map(|filter| (filter.value, filter.predicate))
+}
+
+/// What `Object.fromEntries(Object.entries(value).filter(([key]) => ...))`
+/// filters, and with what
+pub(super) struct Filter<'s, 'a> {
+    pub(super) value: &'s Expression<'a>,
+    pub(super) predicate: &'s Expression<'a>,
+    pub(super) arrow: &'s oxc_ast::ast::ArrowFunctionExpression<'a>,
+    pub(super) key: &'s oxc_ast::ast::BindingIdentifier<'a>,
+}
+
+/// [`filtered`], with the predicate's arrow and the key it reads
+pub(super) fn filter<'s, 'a>(call: &'s CallExpression<'a>) -> Option<Filter<'s, 'a>> {
     let object_member = |callee: &Expression<'_>, property: &str| {
         matches!(unwrapped(callee), Expression::StaticMemberExpression(member)
             if !member.optional
@@ -146,7 +160,12 @@ pub(super) fn filtered<'s, 'a>(
         .names
         .iter()
         .all(|name| name == key.name.as_str())
-        .then_some((value, predicate))
+        .then_some(Filter {
+            value,
+            predicate,
+            arrow,
+            key,
+        })
 }
 
 /// The names `predicate` reads

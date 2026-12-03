@@ -28,7 +28,11 @@ pub(crate) fn active(output: &ExtractOutput, props: &str) -> Vec<ExtractStyleVal
     assert_eq!(parsed.diagnostics.len(), 0);
     let mut classes = Classes::default();
     classes.visit_program(&parsed.program);
-    assert_ne!(classes.0, "", "expected generated className expression");
+    // A component the package's styled component renders passes it its classes.
+    assert!(
+        !classes.0.is_empty() || output.code.contains(crate::peephole::STYLED_COMPONENT),
+        "expected generated className expression"
+    );
     crate::styled_source_tests::captured_render::active(("choice.tsx", None), output, props)
 }
 

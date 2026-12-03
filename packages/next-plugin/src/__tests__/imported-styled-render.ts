@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 
 import * as wasm from '@devup-ui/wasm'
 import { expect } from 'bun:test'
@@ -15,6 +16,22 @@ export const render = element => typeof element.target === 'string' ? element
   : render(typeof element.target === 'function' ? (0,element.target)(element.props)
     : element.target.render(element.props, element.props.ref));
 `)
+
+// The styled component the emitted modules import, as the package publishes
+// it, reading the recording React
+const styledComponent = moduleUrl(
+  new Bun.Transpiler({ loader: 'ts' })
+    .transformSync(
+      readFileSync(
+        new URL('../../../react/src/styled-component.ts', import.meta.url),
+        'utf8',
+      ),
+    )
+    .replace(
+      /from\s*["']react(?:\/jsx-runtime)?["']/g,
+      `from ${JSON.stringify(invocationModule)}`,
+    ),
+)
 
 function record(value: unknown): Record<string, unknown> {
   assert(typeof value === 'object' && value !== null && !Array.isArray(value))
@@ -57,6 +74,8 @@ export async function assertImportedStyledRendering(
             case 'react/jsx-runtime':
             case 'react/jsx-dev-runtime':
               return `${prefix}${JSON.stringify(invocationModule)}`
+            case '@devup-ui/react/styled-component':
+              return `${prefix}${JSON.stringify(styledComponent)}`
             case '@/Base':
               return `${prefix}${JSON.stringify(emit('base'))}`
             case '@acme/ui':
