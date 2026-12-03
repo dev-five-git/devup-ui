@@ -141,9 +141,9 @@ export async function runContext(h) {
         }
       })
       const first = h.read(h.open({ code, file: 'src/current.tsx' }))
+      // One call per import: the extraction asks again for every name it
+      // reads, and is answered from the first call.
       assert.deepEqual(events, [
-        ['old', './one', 'src/current.tsx'],
-        ['old', './two', 'src/current.tsx'],
         ['old', './one', 'src/current.tsx'],
         ['old', './two', 'src/current.tsx'],
       ])
@@ -153,8 +153,6 @@ export async function runContext(h) {
         events.slice(boundary),
         mutation === 'replace'
           ? [
-              ['new', './one', 'src/next.tsx'],
-              ['new', './two', 'src/next.tsx'],
               ['new', './one', 'src/next.tsx'],
               ['new', './two', 'src/next.tsx'],
             ]

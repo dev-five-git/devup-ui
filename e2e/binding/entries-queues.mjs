@@ -86,24 +86,26 @@ export async function runAliasConversions(h, barrel, resolved) {
 }
 
 export async function runResolverOrder(h) {
+  // Each import is asked once, in the order first needed; later reads of the
+  // same import are answered from that call.
   for (const [id, imports, use, expected] of [
     [
       'resolver-order-declarations',
       "import {shade} from './two'; import {color} from './one';",
       '<Box bg={shade} color={color}/>',
-      ['./two', './one', './one', './two'],
+      ['./two', './one'],
     ],
     [
       'resolver-order-first-use',
       "import {color} from './one'; import {shade} from './two';",
       '<Box bg={shade} color={color}/>',
-      ['./one', './two', './one', './two'],
+      ['./one', './two'],
     ],
     [
       'resolver-order-local-aliases',
       "import {color as shade} from './one'; import {shade as color} from './two';",
       '<Box color={shade} bg={color}/>',
-      ['./one', './two', './two', './one'],
+      ['./one', './two'],
     ],
   ]) {
     await h.test(id, () => {
