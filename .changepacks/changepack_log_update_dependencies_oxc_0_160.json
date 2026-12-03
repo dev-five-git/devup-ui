@@ -1,9 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-wasm/package.json": "Patch",
-    "bindings/devup-ui-binding/package.json": "Patch",
-    "packages/eslint-plugin/package.json": "Patch"
-  },
-  "note": "Update dependencies to their latest releases: Oxc 0.160 (non-computed literal keys are now their own `PropertyKey` variants, and Oxc groups sequences in JSX containers itself, so the extractor's repair pass is gone), napi 3.16.3 and typescript-eslint 8.74. Extracted CSS and class names are unchanged.",
-  "date": "2026-11-29T00:00:00.000Z"
-}
