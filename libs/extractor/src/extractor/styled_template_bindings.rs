@@ -3,8 +3,11 @@ use oxc_ast::{ast::Expression, builder::AstBuilder};
 
 use super::{StyledBindings, identifier, props, records};
 use crate::{
-    extractor::{rule_array_evaluation, styled_record_evaluation::Evaluations},
-    utils::{readable_code, unwrap_syntax_only, wrap_direct_call},
+    extractor::{
+        rule_array_evaluation,
+        styled_record_evaluation::{Evaluations, record_source},
+    },
+    utils::{unwrap_syntax_only, wrap_direct_call},
 };
 
 pub(super) struct Schedule<'b, 'a> {
@@ -46,7 +49,7 @@ impl<'b, 'a> Schedule<'b, 'a> {
             }
             _ => expression.clone_in_with_semantic_ids(self.builder.allocator()),
         };
-        let mut evaluations = Evaluations::new(self.builder, readable_code(&self.scope));
+        let mut evaluations = Evaluations::new(self.builder, record_source(&[&self.scope]));
         *expression = evaluations.capture(&value, &evaluations.boolean(true));
         self.commit(evaluations.bindings);
         Ok(())
@@ -57,7 +60,7 @@ impl<'b, 'a> Schedule<'b, 'a> {
         expression: &mut Expression<'a>,
         bindings: &StyledBindings<'_>,
     ) -> Result<(), (u32, String)> {
-        let mut evaluations = Evaluations::new(self.builder, readable_code(&self.scope));
+        let mut evaluations = Evaluations::new(self.builder, record_source(&[&self.scope]));
         match unwrap_syntax_only(expression) {
             Expression::ArrowFunctionExpression(_)
             | Expression::FunctionExpression(_)
