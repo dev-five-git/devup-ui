@@ -953,11 +953,17 @@ describe('outputs the warm-up extracted', () => {
     importAliases: {},
   }
   let root: string
+  // Other suites leave builds of their own running in this process
+  let ownership: ReturnType<typeof spyOn>
   beforeEach(() => {
     resetMarkerProcessState()
     root = mkdtempSync(join(tmpdir(), 'devup-loader-warmed-'))
+    ownership = spyOn(pluginUtils, 'getBuildOwnership').mockReturnValue({
+      running: 1,
+    } as ReturnType<typeof pluginUtils.getBuildOwnership>)
   })
   afterEach(() => {
+    ownership.mockRestore()
     warmedOutputs(wasm).clear()
     rmSync(root, { recursive: true, force: true })
   })
@@ -1058,16 +1064,12 @@ describe('outputs the warm-up extracted', () => {
     // Given: a second build may have extracted the file since the warm-up
     warm()
     codeExtractSpy.mockReturnValue(createCodeExtractResult({ code: 'fresh' }))
-    const ownership = spyOn(pluginUtils, 'getBuildOwnership').mockReturnValue({
+    ownership.mockReturnValue({
       running: 2,
     } as ReturnType<typeof pluginUtils.getBuildOwnership>)
-    try {
-      const { callback } = await load()
-      expect(codeExtractSpy).toHaveBeenCalledTimes(1)
-      expect(callback).toHaveBeenCalledWith(null, 'fresh', null)
-    } finally {
-      ownership.mockRestore()
-    }
+    const { callback } = await load()
+    expect(codeExtractSpy).toHaveBeenCalledTimes(1)
+    expect(callback).toHaveBeenCalledWith(null, 'fresh', null)
   })
 
   it('passes the warmed output on without its map when webpack asks for none', async () => {
