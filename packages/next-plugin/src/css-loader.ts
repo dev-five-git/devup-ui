@@ -17,7 +17,7 @@ export interface DevupUICoordinatorCssLoaderOptions {
   /** Every file the theme is read from, relative to the project root or absolute */
   themeFiles?: string[]
   watch: boolean
-  /** Changes with the setup state, so Turbopack re-runs the loader then */
+  /** Changes with the settings and theme, so Turbopack re-runs the loader then */
   stateKey?: string
 }
 
@@ -90,6 +90,9 @@ const devupUICssLoader: RawLoaderDefinitionFunction<DevupUICssLoaderOptions> =
     // Coordinator mode: fetch live CSS from coordinator (disk content is stale)
     if (isCoordinatorOptions(options)) {
       const { coordinatorPortFile, themeFiles = [], watch } = options
+      // The CSS is the sheet of one coordinator session, which writes a port
+      // file of its own: like the source loader, never reuse it in another.
+      this.addDependency(coordinatorPortFile)
       // The sheet holds the theme's variables: re-run when the theme changes.
       for (const file of themeFiles) this.addDependency(resolve(file))
       const callback = this.async()
