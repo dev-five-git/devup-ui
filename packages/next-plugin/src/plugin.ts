@@ -25,9 +25,11 @@ import {
   normalizeShorthands,
   normalizeStylexOptions,
   readJsxImportSource,
+  readSource,
   seedFileNumbers,
   type StaticImportGraph,
   type WasmImportAliases,
+  withSourceCache,
 } from '@devup-ui/plugin-utils'
 // The published declarations name only these: `next.config.ts` type-checks
 // against them, so they come from the entry that loads nothing else
@@ -718,7 +720,7 @@ export function DevupUI(
           ).replaceAll('\\', '/')}`
           const readStartedAt =
             prewarmStartedAt === undefined ? undefined : performance.now()
-          const source = readFileSync(resourcePath, 'utf-8')
+          const source = readSource(resourcePath)
           if (readStartedAt !== undefined) {
             prewarmReadMs += performance.now() - readStartedAt
             prewarmSourceBytes += Buffer.byteLength(source)
@@ -839,7 +841,9 @@ export function DevupUI(
     const coordinator = startCoordinator({
       distDir,
       coordinatorPortFile,
-      setup: deferredSetup(setupCoordinator),
+      // The import graph, the file numbering, the prewarm and the module
+      // resolver read the same sources: one cache serves them all
+      setup: deferredSetup(() => withSourceCache(setupCoordinator, new Map())),
     })
     watchSetup(coordinator.ready)
 
