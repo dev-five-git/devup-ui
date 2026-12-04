@@ -445,6 +445,43 @@ export class DevupUIWebpackPlugin {
     })
   }
 
+  /**
+   * Number every file the build can extract in path order, so class prefixes
+   * do not depend on which file a worker reaches first (debug builds). Numbers
+   * already handed out (a restored map in watch mode) stay.
+   */
+  private numberFiles() {
+    if (!this.options.debug) return
+    try {
+      const cwd = this.root
+      seedFileNumbers(
+        this.compiler,
+        collectNumberedFiles({
+          roots: [resolve(cwd, 'src')],
+          include: this.options.include,
+          cwd,
+          needles: extractedNeedles(this.options.package, this.importAliases),
+          importAliases: this.importAliases,
+          toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
+        }),
+      )
+    } catch (error) {
+      if (
+        !this.options.watch &&
+        this.options.productionPrewarmFiles !== undefined
+      )
+        throw error
+      // Best-effort; numbering falls back to arrival order.
+      console.warn(
+        setupWarning(
+          'webpack file numbering',
+          error,
+          'Stylesheet file numbers follow the order webpack compiles files in, so they can differ between builds of the same source.',
+        ),
+      )
+    }
+  }
+
   /** The files of the discovered graph webpack's entries reach, in path order */
   private reachableFiles(discovered: DiscoveredGraph | undefined): string[] {
     if (!discovered) return []
@@ -538,70 +575,52 @@ export class DevupUIWebpackPlugin {
       atomHoist !== undefined &&
       Number.isFinite(atomHoist) &&
       atomHoist > 0
-    // One discovery serves the canonical map, the routes and the warm-up, as
-    // in the Vite plugin: the reservation's, over the `src` and `app`
-    // directories, the closures of webpack's entries and the included
-    // packages. It runs here, with a reservation that reserves nothing:
-    // compilers that share the engine in one process (Next's server and
-    // client) must all install their plan before any of them extracts.
+    // One discovery serves the canonical map, the routes, the warm-up and the
+    // first reservation, as in the Vite plugin: the reservation's, over the
+    // `src` and `app` directories, the closures of webpack's entries and the
+    // included packages, made with a reservation that reserves nothing.
+    // Compilers that share the engine in one process (Next's server and
+    // client) must all install their plan before any of them extracts, so it
+    // runs here, except in a one-shot build running alone, which makes it
+    // when it prepares: a compilation that builds no module the plugin loads
+    // (Next's edge compiler of an app without edge routes) skips it.
     const discoverOnly = createWebpackReservation(
       this.options,
       this.importAliases,
       { reserveClassSlots: () => [], setModuleResolver() {} },
     )
-    const discovered = this.installGraph(
-      () => {
-        let found: ReservationInventory | undefined
-        discoverOnly(compiler.options, (inventory) => {
-          found = inventory
-        })
-        if (!found) throw new Error('no files were discovered')
-        // The files the loader transforms: an entry webpack resolves into a
-        // package (Next's client runtime) adds no route, so every compiler of
-        // a project plans the same
-        const excluded = createNodeModulesExcludeRegex(this.options.include)
-        const graph = reservationGraph(found, (path) => !excluded.test(path))
-        return {
-          graph,
-          entries: found.resolutions.entries.map((entry) => resolve(entry)),
-          routes: reservationRoutes(graph, found),
-        }
-      },
-      atomMode ? atomHoist : undefined,
-    )
-
-    // Number every file the build can extract in path order, so class
-    // prefixes do not depend on which file a worker reaches first. Numbers
-    // already handed out (a restored map in watch mode) stay.
-    if (this.options.debug)
-      try {
-        const cwd = this.root
-        seedFileNumbers(
-          this.compiler,
-          collectNumberedFiles({
-            roots: [resolve(cwd, 'src')],
-            include: this.options.include,
-            cwd,
-            needles: extractedNeedles(this.options.package, this.importAliases),
-            importAliases: this.importAliases,
-            toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-          }),
-        )
-      } catch (error) {
-        if (
-          !this.options.watch &&
-          this.options.productionPrewarmFiles !== undefined
-        )
-          throw error
-        // Best-effort; numbering falls back to arrival order.
-        console.warn(
-          setupWarning(
-            'webpack file numbering',
-            error,
-            'Stylesheet file numbers follow the order webpack compiles files in, so they can differ between builds of the same source.',
-          ),
-        )
-      }
+    /** The discovery the next reservation takes instead of discovering again */
+    let unreserved: ReservationInventory | undefined
+    const discover = () =>
+      this.installGraph(
+        () => {
+          let found: ReservationInventory | undefined
+          discoverOnly(compiler.options, (inventory) => {
+            found = inventory
+          })
+          if (!found) throw new Error('no files were discovered')
+          unreserved = found
+          // The files the loader transforms: an entry webpack resolves into a
+          // package (Next's client runtime) adds no route, so every compiler of
+          // a project plans the same
+          const excluded = createNodeModulesExcludeRegex(this.options.include)
+          const graph = reservationGraph(found, (path) => !excluded.test(path))
+          return {
+            graph,
+            entries: found.resolutions.entries.map((entry) => resolve(entry)),
+            routes: reservationRoutes(graph, found),
+          }
+        },
+        atomMode ? atomHoist : undefined,
+      )
+    let discovered: DiscoveredGraph | undefined
+    let undiscovered = !this.options.watch && getBuildOwnership().running === 1
+    const setUp = () => {
+      undiscovered = false
+      discovered = discover()
+      this.numberFiles()
+    }
+    if (!undiscovered) setUp()
     // Pre-warm the extractor so the css-loader serves COMPLETE CSS.
     //
     // Webpack builds a stylesheet module ONCE, at its FIRST import: the shared
@@ -618,7 +637,9 @@ export class DevupUIWebpackPlugin {
     )
     registerMarkerLedger(compiler, this.markers)
     const reserveSlots = () => {
-      reserve(compiler.options)
+      const inventory = unreserved
+      unreserved = undefined
+      reserve(compiler.options, undefined, inventory)
       this.markers.scanned(
         reserve.slots.markerSelections,
         reserve.slots.reservedIds,
@@ -633,6 +654,7 @@ export class DevupUIWebpackPlugin {
     const excluded = createNodeModulesExcludeRegex(this.options.include)
     const prepare = () => {
       pending = false
+      if (undiscovered) setUp()
       reserveSlots()
       this.prewarmExtractor(discovered, compiler.options)
     }
