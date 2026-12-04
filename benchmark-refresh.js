@@ -13,6 +13,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
+import { controlOf } from './benchmark-gate.js'
 import {
   addToHistory,
   applyRun,
@@ -33,9 +34,9 @@ const history = () =>
 if (process.argv.includes('--trend')) {
   const target = process.argv[process.argv.indexOf('--trend') + 1]
   const manifest = read('benchmark-manifest.json')
-  const group = manifest.targets.find((entry) => entry.name === target)?.group
-  if (!group) throw new TypeError(`benchmark-manifest.json has no ${target}`)
-  console.info(trend(history(), target, manifest.controls[group]))
+  const entry = manifest.targets.find((entry) => entry.name === target)
+  if (!entry) throw new TypeError(`benchmark-manifest.json has no ${target}`)
+  console.info(trend(history(), target, controlOf(manifest, entry)))
 } else {
   const run = read('benchmark-run.json')
   const results = read('benchmark-results.json')

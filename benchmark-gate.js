@@ -5,8 +5,10 @@
 // every other library's row is informational.
 //
 // Build time is compared as a ratio to a control row measured in the same run
-// (Tailwind on the same bundler), because the shared CI runner drifts by about
-// 25% between runs while the ratio drifts by a few percent. A row fails when
+// (Tailwind on the same bundler, or the Tailwind app a target names as its
+// `control`: the large Devup UI apps are compared with the large Tailwind app),
+// because the shared CI runner drifts by about 25% between runs while the ratio
+// drifts by a few percent. A row fails when
 //   ratio > baseline ratio * (1 + timeTolerance)
 // where the tolerance is at least 10% and at least twice the spread the ratio
 // showed over the calibration runs stored with the baseline, so ordinary noise
@@ -117,14 +119,22 @@ export function evaluate(run, baseline) {
   return { results, failed: results.some((entry) => entry.failures.length > 0) }
 }
 
+/** The control row of a manifest target: its own `control`, or the one of its group */
+export function controlOf(manifest, target) {
+  return target.control ?? manifest.controls[target.group]
+}
+
 /** The baseline for this run: the stored calibration runs plus this one, and what they say */
 export function nextBaseline(run, manifest, previous) {
   const gated = manifest.targets.filter((target) => target.gate)
   const rows = {}
-  for (const { name, group } of gated) {
-    const control = manifest.controls[group]
+  for (const target of gated) {
+    const { name } = target
+    const control = controlOf(manifest, target)
+    // Ratios to another control do not compare: a new control restarts the calibration
+    const kept = previous?.rows[name]
     const calibration = [
-      ...(previous?.rows[name]?.calibration ?? []),
+      ...(kept?.control === control ? kept.calibration : []),
       timeRatio(run, name, control),
     ].slice(-KEPT_CALIBRATION_RUNS)
     rows[name] = {
