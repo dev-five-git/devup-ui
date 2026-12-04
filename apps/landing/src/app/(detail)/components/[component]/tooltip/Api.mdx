@@ -1,3 +1,78 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Tooltip` props extend the div HTML attributes (except `children`, `content` and `role`), which go to the `tooltip` element along with the ref. Its only child is the trigger, one focusable element; the tooltip is linked to it with `aria-describedby`.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'content',
+      description: 'What the tooltip says',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'children',
+      description: 'The trigger, one focusable element such as a button',
+      type: '`ReactElement`',
+      default: '-',
+    },
+    {
+      property: 'placement',
+      description: 'Which side of the trigger the tooltip appears on',
+      type: "`'top' | 'bottom' | 'left' | 'right'`",
+      default: "`'top'`",
+    },
+    {
+      property: 'open',
+      description: 'Whether the tooltip is shown, for a controlled tooltip',
+      type: '`boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultOpen',
+      description: 'Whether the tooltip is shown at first',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'onOpenChange',
+      description: 'Called with the new state when the tooltip opens or closes',
+      type: '`(open: boolean) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'openDelay',
+      description:
+        'Milliseconds the pointer rests on the trigger before the tooltip opens; focus opens it at once',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'closeDelay',
+      description:
+        'Milliseconds before the tooltip closes once the pointer leaves, so the pointer can move onto it',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'disabled',
+      description: 'Never shows the tooltip',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  wrapper?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables for the tooltip',
+      type: '```{<br>  background?: string<br>  text?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
