@@ -74,9 +74,13 @@ const compiler = webpack({
   plugins: [new DevupUIWebpackPlugin({ engine: 'wasm', atomHoist: 0 })],
 })
 assert(compiler)
-compiler.hooks.thisCompilation.tap('root-custody', () => {
-  compiling = true
+// A compilation compiles from its first module build on: the plugin prepares
+// the engine in that build's hook, ahead of this one
+compiler.hooks.thisCompilation.tap('root-custody', (compilation) => {
   compilations += 1
+  compilation.hooks.buildModule.tap('root-custody', () => {
+    compiling = true
+  })
 })
 async function run() {
   try {
