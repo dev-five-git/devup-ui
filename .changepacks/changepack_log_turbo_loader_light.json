@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/next-plugin/package.json": "Patch"
+  },
+  "note": "Load the standalone half of the Next source loader on first use. Every Turbopack loader worker requires the loader only to send source to the coordinator, so it no longer loads plugin-utils, the engine glue and the state writer at startup. Output is unchanged.",
+  "date": "2026-12-04T00:00:00.000Z"
+}
