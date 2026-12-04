@@ -23,6 +23,7 @@ import {
   planAtomHoist,
   runImportGraphCli,
 } from './import-graph'
+import { type SourceCache, withSourceCache } from './source-cache'
 
 describe('computeReachableFiles', () => {
   let tempRoot: string
@@ -1452,6 +1453,43 @@ describe('createModuleResolver', () => {
     expect(resolveModule('./style.css', 'src/App.tsx')).toBeUndefined()
     expect(resolveModule('./missing.ts', 'src/App.tsx')).toBeUndefined()
     expect(resolveModule('not-installed', 'src/App.tsx')).toBeUndefined()
+  })
+
+  it('finds each project file once per source cache run, reading changes', () => {
+    // Given
+    const resolveModule = createModuleResolver({ cwd: root })
+    const cache: SourceCache = new Map()
+    // When: `./late` is looked up, then created, inside one run
+    const inRun = withSourceCache(() => {
+      const before = resolveModule('./late', 'src/App.tsx')
+      writeFileSync(join(root, 'src/late.ts'), 'export const late = 1')
+      const tokens = resolveModule('./tokens', 'src/App.tsx')
+      writeFileSync(
+        join(root, 'src/tokens.ts'),
+        'export const PRIMARY = "blue"',
+      )
+      return {
+        before,
+        after: resolveModule('./late', 'src/Other.tsx'),
+        tokens: [tokens?.code, resolveModule('./tokens', 'src/App.tsx')?.code],
+      }
+    }, cache)
+    // Then: the run keeps the files it found, but not their old contents
+    expect(inRun).toEqual({
+      before: undefined,
+      after: undefined,
+      tokens: ['export const PRIMARY = "red"', 'export const PRIMARY = "blue"'],
+    })
+    // A new run, and code outside any run, find the new file
+    expect(
+      withSourceCache(
+        () => resolveModule('./late', 'src/App.tsx')?.code,
+        new Map(),
+      ),
+    ).toBe('export const late = 1')
+    expect(resolveModule('./late', 'src/App.tsx')?.code).toBe(
+      'export const late = 1',
+    )
   })
 
   it('resolves packages like the bundler', () => {
