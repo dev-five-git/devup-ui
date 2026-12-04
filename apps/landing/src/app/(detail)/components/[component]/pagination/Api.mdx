@@ -1,3 +1,79 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Pagination` props extend the nav HTML attributes (except `children` and `onChange`). It renders a `navigation` landmark, named "Pagination" unless you pass `aria-label`, holding a list of page buttons between previous and next buttons. The current page has `aria-current="page"` and ellipses are hidden from assistive technology.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'totalPages',
+      description: 'How many pages there are; at least 1',
+      type: '`number`',
+      default: '-',
+    },
+    {
+      property: 'page',
+      description:
+        'The current page from 1, for a controlled pagination; clamped between 1 and `totalPages`',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultPage',
+      description: 'The page shown at first',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'onPageChange',
+      description: 'Called with the page the user moves to',
+      type: '`(page: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'siblingCount',
+      description:
+        'How many pages to show on each side of the current page before an ellipsis',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether every button is disabled',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'previousLabel',
+      description: 'The accessible name of the previous page button',
+      type: '`string`',
+      default: "`'Previous page'`",
+    },
+    {
+      property: 'nextLabel',
+      description: 'The accessible name of the next page button',
+      type: '`string`',
+      default: "`'Next page'`",
+    },
+    {
+      property: 'getPageLabel',
+      description:
+        'The accessible name of a page button: `Page 1`, `Page 2`... by default',
+      type: '`(page: number) => string`',
+      default: '-',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  item?: string<br>  selected?: string<br>  ellipsis?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables for the pagination',
+      type: '```{<br>  primary?: string<br>  selectedBackground?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
