@@ -19,13 +19,32 @@
     { "name": "tailwind-turbo-devup-ui", "group": "turbopack", "gate": true },
     { "name": "vinext-devup-ui", "group": "vite", "gate": true },
     { "name": "devup-ui-collapse", "group": "turbopack", "gate": true },
-    { "name": "devup-ui-large", "group": "webpack" },
-    { "name": "devup-ui-large-wasm", "group": "webpack" },
-    { "name": "devup-ui-large-turbo", "group": "turbopack" },
-    { "name": "devup-ui-large-turbo-wasm", "group": "turbopack" },
+    { "name": "tailwind-large", "group": "webpack" },
+    { "name": "tailwind-large-turbo", "group": "turbopack" },
+    {
+      "name": "devup-ui-large",
+      "group": "webpack",
+      "control": "tailwind-large"
+    },
+    {
+      "name": "devup-ui-large-wasm",
+      "group": "webpack",
+      "control": "tailwind-large"
+    },
+    {
+      "name": "devup-ui-large-turbo",
+      "group": "turbopack",
+      "control": "tailwind-large-turbo"
+    },
+    {
+      "name": "devup-ui-large-turbo-wasm",
+      "group": "turbopack",
+      "control": "tailwind-large-turbo"
+    },
     {
       "name": "devup-ui-large-styled-turbo",
       "group": "turbopack",
+      "control": "tailwind-large-turbo",
       "gate": true
     }
   ],
@@ -53,6 +72,8 @@
     "tailwind-turbo-devup-ui": "@devup-ui/react",
     "vinext-devup-ui": "@devup-ui/react",
     "devup-ui-collapse": "@devup-ui/react",
+    "tailwind-large": "tailwindcss",
+    "tailwind-large-turbo": "tailwindcss",
     "devup-ui-large": "@devup-ui/react",
     "devup-ui-large-wasm": "@devup-ui/react",
     "devup-ui-large-turbo": "@devup-ui/react",
