@@ -1,3 +1,77 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Confirm` props는 div HTML 속성(`children`, `role`, `title` 제외)을 확장하며, 이 속성과 ref는 대화상자에 전달됩니다. `open`인 동안 배경 위에 모달 `alertdialog`를 렌더링하며, `title`이 이름이 되고 `description`이 설명이 됩니다. 포커스는 취소 버튼으로 옮겨지고, `Tab`은 대화상자 안에서만 이동하며, `Escape`는 취소하고, 대화상자가 닫히면 포커스가 원래 위치로 돌아갑니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: '대화상자 표시 여부',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'title',
+      description: '대화상자의 이름이 되는 질문',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'description',
+      description: '대화상자의 설명이 되는, 무엇이 일어나는지에 대한 내용',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onConfirm',
+      description: '사용자가 확인하면 호출됩니다',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'onCancel',
+      description: '사용자가 취소 버튼이나 `Escape`로 취소하면 호출됩니다',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'confirmText',
+      description: '확인 버튼의 텍스트',
+      type: '`string`',
+      default: "`'Confirm'`",
+    },
+    {
+      property: 'cancelText',
+      description: '취소 버튼의 텍스트',
+      type: '`string`',
+      default: "`'Cancel'`",
+    },
+    {
+      property: 'danger',
+      description: '확인 버튼을 되돌릴 수 없는 동작의 색으로 표시합니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'icon',
+      description:
+        '제목 위의 아이콘. 기본값은 경고 표시이며 `null`이면 표시하지 않습니다',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  overlay?: string<br>  icon?: string<br>  title?: string<br>  description?: string<br>  actions?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '대화상자의 사용자 정의 색상 변수',
+      type: '```{<br>  background?: string<br>  title?: string<br>  description?: string<br>  overlay?: string<br>  icon?: string<br>  primary?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

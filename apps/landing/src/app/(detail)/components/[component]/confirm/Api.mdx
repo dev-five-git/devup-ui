@@ -1,3 +1,78 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Confirm` props extend the div HTML attributes (except `children`, `role` and `title`), which go to the dialog along with the ref. While `open`, it renders a modal `alertdialog` over a backdrop, named by `title` and described by `description`. Focus moves to Cancel, `Tab` stays inside the dialog, `Escape` cancels, and focus goes back where it was once the dialog closes.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: 'Whether the dialog is shown',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'title',
+      description: 'The question, which names the dialog',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'description',
+      description: 'More about what happens, which describes the dialog',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onConfirm',
+      description: 'Called when the user confirms',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'onCancel',
+      description:
+        'Called when the user cancels, with the cancel button or `Escape`',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'confirmText',
+      description: 'The text of the confirm button',
+      type: '`string`',
+      default: "`'Confirm'`",
+    },
+    {
+      property: 'cancelText',
+      description: 'The text of the cancel button',
+      type: '`string`',
+      default: "`'Cancel'`",
+    },
+    {
+      property: 'danger',
+      description: 'Colors the confirm button as a destructive action',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'icon',
+      description:
+        'The icon above the title; a warning sign by default, `null` for none',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  overlay?: string<br>  icon?: string<br>  title?: string<br>  description?: string<br>  actions?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables for the dialog',
+      type: '```{<br>  background?: string<br>  title?: string<br>  description?: string<br>  overlay?: string<br>  icon?: string<br>  primary?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
