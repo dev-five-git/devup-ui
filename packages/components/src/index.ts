@@ -12,6 +12,7 @@ export {
   SelectOption,
   SelectTrigger,
 } from './components/Select'
+export { Snackbar } from './components/Snackbar'
 export {
   Stepper,
   StepperContainer,

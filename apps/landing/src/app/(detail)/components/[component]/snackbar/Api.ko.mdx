@@ -1,3 +1,73 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Snackbar` props는 div HTML 속성(`children`, `role` 제외)을 확장하며, 이 속성과 ref는 라이브 영역에 전달됩니다. 라이브 영역은 화면 하단 가운데에 고정된 채 페이지에 남아 있고 `status`(오류는 `alert`)이므로, 메시지가 나타날 때 읽어 줍니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: '스낵바 표시 여부',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'message',
+      description: '스낵바에 표시할 내용',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'variant',
+      description:
+        '`success`와 `error`는 아이콘을 더하고, `error`는 `alert`로 바로 읽어 줍니다',
+      type: "`'default' | 'success' | 'error'`",
+      default: "`'default'`",
+    },
+    {
+      property: 'action',
+      description: '메시지 옆의 짧은 동작(예: 실행 취소)',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onClose',
+      description:
+        '스낵바가 닫히려 할 때 호출됩니다: `duration`이 지났을 때, 안에서 `Escape`를 눌렀을 때, 닫기 버튼을 눌렀을 때',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'duration',
+      description:
+        '`onClose`가 호출되기까지의 밀리초. `null`이면 열린 채로 둡니다. 호버나 포커스 중에는 멈춥니다',
+      type: '`number | null`',
+      default: '`4000`',
+    },
+    {
+      property: 'showClose',
+      description: '닫기 버튼을 표시합니다. `onClose`가 필요합니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'closeLabel',
+      description: '닫기 버튼의 접근 가능한 이름',
+      type: '`string`',
+      default: "`'Close'`",
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  snackbar?: string<br>  icon?: string<br>  message?: string<br>  action?: string<br>  close?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '스낵바의 사용자 정의 색상 변수',
+      type: '```{<br>  background?: string<br>  text?: string<br>  action?: string<br>  success?: string<br>  error?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

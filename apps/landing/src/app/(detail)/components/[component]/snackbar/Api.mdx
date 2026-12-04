@@ -1,3 +1,73 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Snackbar` props extend the div HTML attributes (except `children` and `role`), which go to its live region along with the ref. The region stays in the page, fixed at the bottom center, and is a `status` (an `alert` for errors), so the message is announced when it appears.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: 'Whether the snackbar is shown',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'message',
+      description: 'What the snackbar says',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'variant',
+      description:
+        '`success` and `error` add an icon; `error` is announced at once as an `alert`',
+      type: "`'default' | 'success' | 'error'`",
+      default: "`'default'`",
+    },
+    {
+      property: 'action',
+      description: 'A short action next to the message, such as Undo',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onClose',
+      description:
+        'Called when the snackbar asks to close: after `duration`, on `Escape` inside it, or from the close button',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'duration',
+      description:
+        'Milliseconds before `onClose` is called; `null` keeps it open. Paused while hovered or focused',
+      type: '`number | null`',
+      default: '`4000`',
+    },
+    {
+      property: 'showClose',
+      description: 'Shows a close button; it needs `onClose`',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'closeLabel',
+      description: 'The accessible name of the close button',
+      type: '`string`',
+      default: "`'Close'`",
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  snackbar?: string<br>  icon?: string<br>  message?: string<br>  action?: string<br>  close?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables for the snackbar',
+      type: '```{<br>  background?: string<br>  text?: string<br>  action?: string<br>  success?: string<br>  error?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

@@ -1,0 +1,53 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`Snackbar renders each variant 1`] = `
+"<div>
+  <div role="status" class=" bottom-0-24px--1 left-0-50_pc_--1 max-width-0-calc_lp_100vw_s_-_s_32px_rp_--1 position-0-fixed--1 transform-0-translateX_lp_-50_pc__rp_--1 width-0-max-content--1 z-index-0-1000--1">
+    <div data-variant="default" class=" display-0-flex--0 align-items-0-center--1 background-0-var_lp_--snackbarBackground_cm_light-dark_lp__h_29292CE6_cm__h_47474AE6_rp__rp_--1 border-radius-0-8px--1 box-shadow-0-0_s_4px_s_16px_s__h_0003--1 color-0-var_lp_--snackbarText_cm__h_FFF_rp_--1 gap-0-12px--1 min-width-0-min_lp_320px_cm_calc_lp_100vw_s_-_s_32px_rp__rp_--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-12px--1 padding-top-0-12px--1">
+      <span class=" flex-0-1--1 font-size-0-14px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_4--1">
+        Saved
+      </span>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Snackbar renders each variant 2`] = `
+"<div>
+  <div role="status" class=" bottom-0-24px--1 left-0-50_pc_--1 max-width-0-calc_lp_100vw_s_-_s_32px_rp_--1 position-0-fixed--1 transform-0-translateX_lp_-50_pc__rp_--1 width-0-max-content--1 z-index-0-1000--1">
+    <div data-variant="success" class=" display-0-flex--0 align-items-0-center--1 background-0-var_lp_--snackbarBackground_cm_light-dark_lp__h_29292CE6_cm__h_47474AE6_rp__rp_--1 border-radius-0-8px--1 box-shadow-0-0_s_4px_s_16px_s__h_0003--1 color-0-var_lp_--snackbarText_cm__h_FFF_rp_--1 gap-0-12px--1 min-width-0-min_lp_320px_cm_calc_lp_100vw_s_-_s_32px_rp__rp_--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-12px--1 padding-top-0-12px--1">
+      <div aria-hidden="true" class=" display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 flex-shrink-0-0--1 color-0-var_lp_--snackbarSuccess_cm_light-dark_lp__h_2CA353_cm__h_4CAF50_rp__rp_--1">
+        <svg fill="none" height="24" viewBox="0 0 24 24" width="24">
+          <circle cx="12" cy="12" fill="currentColor" r="10">
+          </circle>
+          <path d="M7.5 12.5l3 3 6-6.5" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+          </path>
+        </svg>
+      </div>
+      <span class=" flex-0-1--1 font-size-0-14px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_4--1">
+        Saved
+      </span>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Snackbar renders each variant 3`] = `
+"<div>
+  <div role="alert" class=" bottom-0-24px--1 left-0-50_pc_--1 max-width-0-calc_lp_100vw_s_-_s_32px_rp_--1 position-0-fixed--1 transform-0-translateX_lp_-50_pc__rp_--1 width-0-max-content--1 z-index-0-1000--1">
+    <div data-variant="error" class=" display-0-flex--0 align-items-0-center--1 background-0-var_lp_--snackbarBackground_cm_light-dark_lp__h_29292CE6_cm__h_47474AE6_rp__rp_--1 border-radius-0-8px--1 box-shadow-0-0_s_4px_s_16px_s__h_0003--1 color-0-var_lp_--snackbarText_cm__h_FFF_rp_--1 gap-0-12px--1 min-width-0-min_lp_320px_cm_calc_lp_100vw_s_-_s_32px_rp__rp_--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-12px--1 padding-top-0-12px--1">
+      <div aria-hidden="true" class=" display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 flex-shrink-0-0--1 color-0-var_lp_--snackbarError_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1">
+        <svg fill="none" height="24" viewBox="0 0 24 24" width="24">
+          <circle cx="12" cy="12" fill="currentColor" r="10">
+          </circle>
+          <path d="M9 9l6 6M15 9l-6 6" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2">
+          </path>
+        </svg>
+      </div>
+      <span class=" flex-0-1--1 font-size-0-14px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_4--1">
+        Saved
+      </span>
+    </div>
+  </div>
+</div>"
+`;

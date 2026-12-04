@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Snackbar` component: a short message fixed at the bottom of the screen in a live region that stays in the page, a polite `status` or an `alert` for errors, with success and error icons, an optional action and close button, and `onClose` called after `duration` (paused while hovered or focused) or on Escape",
+  "date": "2026-11-29T00:00:00.000Z"
+}
