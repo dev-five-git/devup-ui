@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import * as nodePath from 'node:path'
 import { join } from 'node:path'
 
+import * as pluginUtils from '@devup-ui/plugin-utils'
 import {
   ComponentMarkerLedger,
   type DevupCompilerOutput,
@@ -23,6 +24,7 @@ import {
 
 import type { DevupUILoaderOptions } from '../loader'
 import devupUILoader from '../loader'
+import { extractionKey, type WarmedOutput, warmedOutputs } from '../warmed'
 
 const wasm = loadCompiler('wasm')
 
@@ -31,7 +33,7 @@ type LoaderThis = ThisParameterType<typeof devupUILoader>
 type LoaderCallback = ReturnType<LoaderThis['async']>
 interface TestLoaderContext extends Pick<
   LoaderThis,
-  'async' | 'resourcePath' | 'addDependency'
+  'async' | 'resourcePath' | 'addDependency' | 'sourceMap'
 > {
   getOptions: () => Partial<DevupUILoaderOptions>
   _compiler?: {
@@ -937,5 +939,168 @@ describe('component-selector markers', () => {
         ],
       },
     })
+  })
+})
+
+describe('outputs the warm-up extracted', () => {
+  const options = {
+    package: 'package',
+    cssDir: 'df/devup-ui',
+    sheetFile: 's',
+    classMapFile: 'c',
+    fileMapFile: 'f',
+    singleCss: false,
+    importAliases: {},
+  }
+  let root: string
+  beforeEach(() => {
+    resetMarkerProcessState()
+    root = mkdtempSync(join(tmpdir(), 'devup-loader-warmed-'))
+  })
+  afterEach(() => {
+    warmedOutputs(wasm).clear()
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  /** Warm `src/A.tsx` up the way the plugin does for `options` */
+  function warm(overrides: Partial<WarmedOutput> = {}) {
+    warmedOutputs(wasm).set('src/A.tsx', {
+      source: 'source',
+      key: extractionKey(
+        options.package,
+        './../df/devup-ui',
+        options.singleCss,
+        options.importAliases,
+        root,
+        ['import'],
+      ),
+      code: 'warmed code',
+      map: '{"version":3}',
+      cssFile: 'devup-ui-7.css',
+      dependencies: ['src/tokens.ts'],
+      givenMarkers: ['a--a'],
+      selectedMarkers: ['a--b'],
+      ...overrides,
+    })
+  }
+
+  async function load(watch = false, compiler?: object, sourceMap = true) {
+    const callback = mock()
+    const t = createLoaderContext(
+      { ...options, cssDir: join(root, options.cssDir), root, watch },
+      callback,
+      join(root, 'src', 'A.tsx'),
+      {
+        _compiler: compiler ?? {
+          __DEVUP_CACHE: '',
+          options: { resolve: { conditionNames: ['import'] } },
+        },
+        sourceMap,
+      },
+    )
+    devupUILoader.bind(t)(Buffer.from('source'), join(root, 'src', 'A.tsx'))
+    await waitFor(() => expect(callback).toHaveBeenCalled())
+    return { callback, t }
+  }
+
+  it('passes the output on without extracting the file again', async () => {
+    // Given: the warm-up extracted the same source with the same inputs
+    warm()
+    getCssSpy.mockReturnValue('bucket css')
+    const ledger = new ComponentMarkerLedger()
+    const compiler = {
+      __DEVUP_CACHE: '',
+      options: { resolve: { conditionNames: ['import'] } },
+    }
+    registerMarkerLedger(compiler, ledger)
+    // When
+    const { callback, t } = await load(false, compiler)
+    // Then: the stylesheet is written as the engine holds it now
+    expect(codeExtractSpy).not.toHaveBeenCalled()
+    expect(callback).toHaveBeenCalledWith(null, 'warmed code', {
+      version: 3,
+    })
+    expect(t.addDependency).toHaveBeenCalledWith(join(root, 'src', 'tokens.ts'))
+    expect(getCssSpy).toHaveBeenCalledWith(7, true)
+    expect(writeFileSpy).toHaveBeenCalledWith(
+      join(root, options.cssDir, 'devup-ui-7.css'),
+      'bucket css',
+    )
+    expect(writeFileSpy).toHaveBeenCalledTimes(1)
+    expect(ledger.recorded('src/A.tsx')).toBe(true)
+  })
+
+  it('passes an output without a stylesheet on as it is', async () => {
+    warm({ cssFile: undefined, map: undefined })
+    const { callback } = await load()
+    expect(codeExtractSpy).not.toHaveBeenCalled()
+    expect(getCssSpy).not.toHaveBeenCalled()
+    expect(writeFileSpy).not.toHaveBeenCalled()
+    expect(callback).toHaveBeenCalledWith(null, 'warmed code', null)
+  })
+
+  it('extracts a source, inputs or watch mode the warm-up did not see', async () => {
+    codeExtractSpy.mockReturnValue(createCodeExtractResult({ code: 'fresh' }))
+    for (const [overrides, watch] of [
+      [{ source: 'older source' }, false],
+      [{ key: 'other inputs' }, false],
+      [{}, true],
+    ] as const) {
+      warm(overrides)
+      codeExtractSpy.mockClear()
+      const { callback } = await load(watch)
+      expect(codeExtractSpy).toHaveBeenCalledTimes(1)
+      expect(callback).toHaveBeenCalledWith(null, 'fresh', null)
+    }
+  })
+
+  it('extracts while another build shares the engine', async () => {
+    // Given: a second build may have extracted the file since the warm-up
+    warm()
+    codeExtractSpy.mockReturnValue(createCodeExtractResult({ code: 'fresh' }))
+    const ownership = spyOn(pluginUtils, 'getBuildOwnership').mockReturnValue({
+      running: 2,
+    } as ReturnType<typeof pluginUtils.getBuildOwnership>)
+    try {
+      const { callback } = await load()
+      expect(codeExtractSpy).toHaveBeenCalledTimes(1)
+      expect(callback).toHaveBeenCalledWith(null, 'fresh', null)
+    } finally {
+      ownership.mockRestore()
+    }
+  })
+
+  it('passes the warmed output on without its map when webpack asks for none', async () => {
+    warm()
+    const { callback } = await load(false, undefined, false)
+    expect(codeExtractSpy).not.toHaveBeenCalled()
+    expect(callback).toHaveBeenCalledWith(null, 'warmed code', null)
+  })
+
+  it('extracts without a source map when webpack asks for none', async () => {
+    // Given: a file the warm-up did not extract with these inputs
+    warm()
+    const withoutMap = spyOn(
+      wasm,
+      'codeExtractWithoutSourceMap',
+    ).mockReturnValue(createCodeExtractResult({ code: 'no map' }))
+    try {
+      const callback = mock()
+      const t = createLoaderContext(
+        { ...options, cssDir: join(root, options.cssDir), root },
+        callback,
+        join(root, 'src', 'A.tsx'),
+        { sourceMap: false },
+      )
+      // When
+      devupUILoader.bind(t)(Buffer.from('source'), undefined)
+      await waitFor(() => expect(callback).toHaveBeenCalled())
+      // Then
+      expect(codeExtractSpy).not.toHaveBeenCalled()
+      expect(withoutMap).toHaveBeenCalledTimes(1)
+      expect(callback).toHaveBeenCalledWith(null, 'no map', null)
+    } finally {
+      withoutMap.mockRestore()
+    }
   })
 })
