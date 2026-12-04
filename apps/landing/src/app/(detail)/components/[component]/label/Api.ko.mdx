@@ -1,3 +1,41 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Label` props는 label HTML 속성을 확장합니다. `htmlFor`와 필드의 `id`로 필드와 연결하거나, 네이티브 필드를 감싸서 사용합니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'required',
+      description:
+        '텍스트 뒤에 별표를 표시합니다. 보조 기술에는 숨겨지므로 필드에도 `required`를 지정하세요',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: '비활성화된 필드에 맞춰 레이블을 흐리게 표시합니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'typography',
+      description: '레이블 텍스트에 적용할 테마 타이포그래피 토큰',
+      type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  required?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '레이블의 사용자 정의 색상 변수',
+      type: '```{<br>  text?: string<br>  required?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

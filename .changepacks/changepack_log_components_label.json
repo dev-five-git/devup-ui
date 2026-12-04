@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Label` component: a `<label>` for a form field, linked with `htmlFor` or by wrapping the field, which can mark the field as required with an asterisk kept out of the accessible name and dim itself for a disabled field",
+  "date": "2026-11-29T00:00:00.000Z"
+}

@@ -1,0 +1,28 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`Label renders a label, a required one and a disabled one 1`] = `
+"<div>
+  <label class=" align-items-0-center--1 display-0-inline-flex--1 font-size-0-14px--1 font-weight-0-500--1 gap-0-2px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 ">
+    Email
+  </label>
+</div>"
+`;
+
+exports[`Label renders a label, a required one and a disabled one 2`] = `
+"<div>
+  <label class=" align-items-0-center--1 display-0-inline-flex--1 font-size-0-14px--1 font-weight-0-500--1 gap-0-2px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 ">
+    Email
+    <span aria-hidden="true" class=" color-0-var_lp_--required_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1">
+      *
+    </span>
+  </label>
+</div>"
+`;
+
+exports[`Label renders a label, a required one and a disabled one 3`] = `
+"<div>
+  <label data-disabled="true" class=" align-items-0-center--1 display-0-inline-flex--1 font-size-0-14px--1 font-weight-0-500--1 gap-0-2px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 color-0-var_lp_--disabledText_cm_light-dark_lp__h_A9A8AB_cm__h_5E5E62_rp__rp_--1 cursor-0-default--1 ">
+    Email
+  </label>
+</div>"
+`;

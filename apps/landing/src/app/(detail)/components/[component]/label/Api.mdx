@@ -1,3 +1,41 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Label` props extend the label HTML attributes. Link it to its field with `htmlFor` and the field's `id`, or wrap a native field in it.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'required',
+      description:
+        'Shows an asterisk after the text. It is hidden from assistive technology, so set `required` on the field too',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: 'Dims the label to match a disabled field',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'typography',
+      description: 'Typography token of the theme for the label text',
+      type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  required?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables for the label',
+      type: '```{<br>  text?: string<br>  required?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
