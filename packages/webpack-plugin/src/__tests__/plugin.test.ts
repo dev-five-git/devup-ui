@@ -2246,6 +2246,31 @@ describe('devupUIWebpackPlugin', () => {
         }
       })
 
+      it('discovers when it prepares and reserves what it discovered', () => {
+        const { taps, start, runReservation } = prepared(1)
+        const { reserve } = reservationSpy.mock.results[0]!.value as {
+          reserve: ReturnType<typeof mock>
+        }
+        const inventories = () =>
+          reserve.mock.calls.map(
+            ([, options]) =>
+              (options as pluginUtils.ReservationBatchOptions).inventory,
+          )
+        runReservation()
+        start()
+        // Nothing is discovered for a compilation that builds no module the
+        // plugin loads
+        taps.buildModule!({})
+        expect(reserve).not.toHaveBeenCalled()
+        taps.buildModule!({ resource: join(process.cwd(), 'src', 'A.tsx') })
+        expect(inventories()).toEqual([undefined, inventory])
+        // A later run reserves what it discovers then
+        runReservation()
+        start()
+        taps.buildModule!({ resource: join(process.cwd(), 'src', 'B.tsx') })
+        expect(inventories()).toEqual([undefined, inventory, undefined])
+      })
+
       it('prepares at the start while another build shares the engine', () => {
         const { taps, start, scanned, runReservation } = prepared(2)
         runReservation()
@@ -2271,7 +2296,7 @@ describe('devupUIWebpackPlugin', () => {
       })
 
       it('fails the compilation, not the hook, when it cannot prepare', () => {
-        // The plugin's own discovery warns of the same failure when it applies
+        // The plugin's own discovery warns of the same failure first
         const warn = spyOn(console, 'warn').mockReturnValue(undefined)
         for (const thrown of [new Error('no slots'), 'no slots']) {
           reservationSpy.mockReturnValue({

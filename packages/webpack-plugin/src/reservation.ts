@@ -21,7 +21,8 @@ export function createWebpackReservation(
   return Object.assign(reserve, { slots })
   /**
    * Reserve the slots of the files webpack's options reach, handing their
-   * inventory to `beforeReserve` first whenever it changed
+   * inventory to `beforeReserve` first whenever it changed. `inventory`, when
+   * given, is a discovery made with the same options just before.
    */
   function reserve(
     {
@@ -31,6 +32,7 @@ export function createWebpackReservation(
     }: Pick<Compiler['options'], 'context' | 'entry'> &
       Partial<Pick<Compiler['options'], 'resolve'>>,
     beforeReserve?: (inventory: ReservationInventory) => void,
+    inventory?: ReservationInventory,
   ) {
     const cwd = process.cwd()
     const root = resolve(context ?? cwd)
@@ -67,6 +69,7 @@ export function createWebpackReservation(
       },
       {
         beforeReserve,
+        inventory,
         singleCss: options.singleCss,
         importMainCssInCode: false,
         importMainCssInCss: true,
