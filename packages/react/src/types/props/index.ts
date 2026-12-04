@@ -79,13 +79,39 @@ export type DevupIntrinsicProps<T extends keyof React.JSX.IntrinsicElements> =
     ? DevupElementProps[T]
     : React.ComponentProps<T>
 
+/**
+ * What `children` of type `C` takes, written so JSX children match it as a
+ * subtype: JSX elements, arrays of children, or `C`. A JSX element is a
+ * `ReactElement<any, any>`, and `any` is assignable to `ReactNode` but not its
+ * subtype, so against `ReactNode` alone the subtype pass of overload
+ * resolution rejects the first overload of every component with element
+ * children, and the checker goes on to infer and check the polymorphic one
+ * before it assigns to the first. It is used only where `C` accepts every
+ * value of the union, so the props take the same values as with `C`.
+ */
+type DevupJsxChildren<C> =
+  C | React.JSX.Element | readonly DevupJsxChildren<C>[]
+
+/** The `children` of the props `P`, typed with `DevupJsxChildren` where that takes the same values */
+type DevupDefaultChildrenProps<P> = {
+  [K in keyof P as K extends 'children' ? K : never]: [
+    DevupJsxChildren<P[K]>,
+  ] extends [P[K]]
+    ? DevupJsxChildren<P[K]>
+    : P[K]
+}
+
 // Component declarations put this overload first for fast resolution and last
 // so Parameters<typeof Component> keeps describing the default element.
 export type DevupDefaultComponentMergedProps<
   T extends keyof React.JSX.IntrinsicElements,
-> = Omit<DevupIntrinsicProps<T>, DevupDefaultIntrinsicPropConflicts> & {
-  props?: FilterChildren<DevupIntrinsicProps<T>>
-} & DevupComponentProps<T>
+> = Omit<
+  DevupIntrinsicProps<T>,
+  DevupDefaultIntrinsicPropConflicts | 'children'
+> &
+  DevupDefaultChildrenProps<DevupIntrinsicProps<T>> & {
+    props?: FilterChildren<DevupIntrinsicProps<T>>
+  } & DevupComponentProps<T>
 
 export type DevupComponentBaseProps<T extends React.ElementType> =
   NoInfer<T> extends string
