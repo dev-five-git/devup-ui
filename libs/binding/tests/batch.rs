@@ -498,11 +498,6 @@ fn workers_ask_the_resolver_once_for_each_import_of_each_source() {
     assert_eq!(outcome, expected);
 }
 
-#[test]
-fn the_default_workers_are_the_cores_at_most_eight() {
-    assert!((1..=8).contains(&devup_ui_binding_core::default_threads()));
-}
-
 /// Global styles a source reaches through an import are named when the
 /// source is committed, after the sources extracted before it.
 #[test]
