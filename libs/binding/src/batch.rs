@@ -78,7 +78,8 @@ pub type Ask = Rc<dyn Fn(&str, &str) -> HostAnswer>;
 /// the next source changes the sheet, and a batch serializes none.
 pub struct Batch {
     pub outputs: Vec<Result<Output, String>>,
-    /// Whether the sources were extracted on worker threads.
+    /// Whether the outputs come from worker threads: not when the batch ran
+    /// one by one from the start, or again after a source numbered out of turn.
     pub parallel: bool,
 }
 
@@ -357,8 +358,9 @@ fn extract_parallel(
             (events, resolves),
         );
     };
-    let (sender, events) = channel();
     let (extracted, in_order) = std::thread::scope(|scope| {
+        // Dropped here should serving unwind, so no worker waits for an answer
+        let (sender, events) = channel();
         let workers = spawn(scope, options.threads.min(sources.len()), &sender, &run);
         drop(sender);
         let served = serve(&events, ask, sources.len());
@@ -373,58 +375,76 @@ fn extract_parallel(
         .flatten()
 }
 
-/// Extract the sources one after another on this thread.
+/// Commit an extracted source to the stylesheet, keeping no CSS.
+fn commit(
+    source: &BatchSource,
+    extracted: Result<ExtractOutput, String>,
+    css: CssOptions,
+) -> Result<Output, String> {
+    extracted.map(|output| Output {
+        css: None,
+        ..Output::new(output, source.filename.clone(), css)
+    })
+}
+
+/// Extract the sources one after another on this thread, committing each
+/// before extracting the next: committing a source can name classes too.
 fn extract_sequential(
     sources: &[BatchSource],
     options: &BatchOptions,
     ask: Option<&Ask>,
-) -> Vec<Result<ExtractOutput, String>> {
+    css: CssOptions,
+) -> Vec<Result<Output, String>> {
     sources
         .iter()
-        .map(|source| extract_source(source, options, ask))
+        .map(|source| commit(source, extract_source(source, options, ask), css))
         .collect()
 }
 
-/// What the workers extracted, or when they could not, the numbering they
-/// changed put back as `snapshot` holds it and every source extracted one by one.
+/// What the workers extracted and that they did, or when they could not, the
+/// numbering they changed put back as `snapshot` holds it and every source
+/// extracted one by one.
 fn or_one_by_one<T>(
     parallel: Option<Vec<T>>,
     snapshot: Snapshot,
     one_by_one: impl FnOnce() -> Vec<T>,
-) -> Vec<T> {
-    parallel.unwrap_or_else(|| {
-        snapshot.restore();
-        one_by_one()
-    })
+) -> (Vec<T>, bool) {
+    parallel.map_or_else(
+        || {
+            snapshot.restore();
+            (one_by_one(), false)
+        },
+        |parallel| (parallel, true),
+    )
 }
 
 /// Extract `sources` as extracting them one by one in their order would,
 /// resolving imports through `ask` on this thread.
 pub fn extract_batch(sources: &[BatchSource], options: &BatchOptions, ask: Option<&Ask>) -> Batch {
-    // Hoisted atoms are named from a plan the first extraction freezes
-    let parallel = options.threads > 1 && css::atom_hoist::atom_hoist_threshold().is_none();
-    let extracted = if parallel {
-        let snapshot = Snapshot::take();
-        or_one_by_one(extract_parallel(sources, options, ask), snapshot, || {
-            extract_sequential(sources, options, ask)
-        })
-    } else {
-        extract_sequential(sources, options, ask)
-    };
     let css = CssOptions {
         single_css: options.option.single_css,
         import_main_css: options.import_main_css_in_css,
     };
-    let outputs = sources
-        .iter()
-        .zip(extracted)
-        .map(|(source, extracted)| {
-            extracted.map(|output| Output {
-                css: None,
-                ..Output::new(output, source.filename.clone(), css)
-            })
-        })
-        .collect();
+    // Hoisted atoms are named from a plan the first extraction freezes
+    if options.threads < 2 || css::atom_hoist::atom_hoist_threshold().is_some() {
+        return Batch {
+            outputs: extract_sequential(sources, options, ask, css),
+            parallel: false,
+        };
+    }
+    let snapshot = Snapshot::take();
+    // Each worker named what committing its source names in its turn, so the
+    // sources are committed in order once all are extracted
+    let parallel = extract_parallel(sources, options, ask).map(|extracted| {
+        sources
+            .iter()
+            .zip(extracted)
+            .map(|(source, extracted)| commit(source, extracted, css))
+            .collect()
+    });
+    let (outputs, parallel) = or_one_by_one(parallel, snapshot, || {
+        extract_sequential(sources, options, ask, css)
+    });
     Batch { outputs, parallel }
 }
 

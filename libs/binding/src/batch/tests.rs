@@ -13,7 +13,7 @@ fn workers_that_could_not_extract_leave_the_numbering_to_one_by_one() {
 
     let extracted = or_one_by_one(None, snapshot, || vec![css::class_map::get_class_map()]);
 
-    assert_eq!(extracted, [numbered]);
+    assert_eq!(extracted, (vec![numbered], false));
 }
 
 #[test]
@@ -25,7 +25,7 @@ fn what_workers_extracted_stands() {
 
     let extracted = or_one_by_one(Some(vec![1]), snapshot, || vec![2]);
 
-    assert_eq!(extracted, [1]);
+    assert_eq!(extracted, (vec![1], true));
     assert_eq!(css::class_map::get_class_map()[""].len(), 1);
 }
 

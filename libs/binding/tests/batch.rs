@@ -534,9 +534,35 @@ export const Page = () => <Grid gap={{{index}}}><Flex m={{{index}}} /></Grid>
     }
     let expected = one_by_one(&app, false);
 
-    for threads in [2, 4, 8] {
+    for threads in [1, 2, 4, 8] {
         for _ in 0..4 {
             assert_eq!(batch(&app, threads, false).0, expected, "{threads} threads");
         }
     }
+}
+
+/// A resolver that panics on the calling thread fails the batch: no worker
+/// waits for an answer it can no longer get.
+#[test]
+#[serial]
+fn a_resolver_that_panics_fails_the_batch_without_hanging() {
+    let app = app();
+    set_up(&app);
+    let ask: Ask = Rc::new(|_: &str, _: &str| panic!("resolver panicked"));
+    let sources = sources(&app);
+
+    let batch = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        extract_batch(
+            &sources,
+            &BatchOptions {
+                option: option(),
+                source_map: SourceMapMode::Skip,
+                import_main_css_in_css: true,
+                threads: 8,
+            },
+            Some(&ask),
+        )
+    }));
+
+    assert!(batch.is_err());
 }
