@@ -11,6 +11,7 @@ export const {
   exportClassMap,
   exportFileMap,
   exportSheet,
+  extractBatch,
   getCss,
   getDefaultTheme,
   getPrefix,

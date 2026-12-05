@@ -734,6 +734,63 @@ pub fn code_extract_without_source_map(
     )
 }
 
+/// Extract many sources one by one in order, as `codeExtract` would each.
+///
+/// The native engine runs this on worker threads; here it stays sequential.
+/// Each result is an output without CSS or the error its source failed with.
+#[cfg(not(tarpaulin_include))]
+#[wasm_bindgen(js_name = "extractBatch")]
+#[allow(clippy::too_many_arguments, clippy::fn_params_excessive_bools)]
+pub fn extract_batch(
+    rows: JsValue,
+    package: &str,
+    single_css: bool,
+    import_main_css_in_code: bool,
+    import_main_css_in_css: bool,
+    import_aliases: JsValue,
+    source_map: bool,
+    _threads: Option<u32>,
+) -> Result<js_sys::Array, JsValue> {
+    let rows: Vec<Vec<String>> = const { boundary::wasm() }.decode(rows, 0)?;
+    let inputs = reservation::rows::parse_rows(rows).map_err(|_| boundary::fail(0))?;
+    let import_aliases = import_aliases_from_js(import_aliases, 5)?;
+    let source_map = if source_map {
+        SourceMapMode::Generate
+    } else {
+        SourceMapMode::Skip
+    };
+    Ok(inputs
+        .into_iter()
+        .map(|input| {
+            let state = std::rc::Rc::new(RefCell::new(ResolverState::new(
+                &input.filename,
+                &input.code,
+            )));
+            let resolver = resolver_from_js(std::rc::Rc::clone(&state));
+            code_extract_internal_impl(
+                &input.filename,
+                &input.code,
+                package,
+                input.css_dir,
+                single_css,
+                import_main_css_in_code,
+                import_main_css_in_css,
+                import_aliases.clone(),
+                source_map,
+                resolver.as_deref(),
+                Some(&state),
+            )
+            .map_or_else(js_error, |output| {
+                Output {
+                    css: None,
+                    ..output
+                }
+                .into()
+            })
+        })
+        .collect())
+}
+
 /// Internal function to compile a source for React Native (testable without
 /// `JsValue`)
 pub fn code_extract_native_internal(

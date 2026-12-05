@@ -488,6 +488,7 @@ fn extract_with_source_map(
     if let ExtractTarget::Native(target) = option.target {
         return native::extract(filename, code, &option.package, target, source_map);
     }
+    let _extracting = css::numbering_order::extracting();
     extract_source(filename, code, None, None, option, source_map, resolver)
 }
 
@@ -1092,6 +1093,8 @@ fn extract_source(
         message += &changed_notes(&message, filename, source, &edits, &inlined.changed);
         return Err(message.into());
     }
+    // Generating the code names nothing more
+    css::numbering_order::numbering_done();
     let codegen_options = if source_map {
         CodegenOptions {
             source_map_path: Some(PathBuf::from(filename)),
