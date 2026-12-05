@@ -86,7 +86,6 @@ pub fn get_file_num_by_filename(filename: &str) -> usize {
     // RefCell::borrow_mut contention); only fall back to the write guard on a
     // genuine miss.
     if let Some(file_num) = with_file_map(|map| map.get_by_left(filename).copied()) {
-        crate::numbering_order::observe();
         return file_num;
     }
     crate::numbering_order::before_numbering();
