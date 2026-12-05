@@ -231,6 +231,84 @@ pub fn extract<'env>(
         },
     )
 }
+/// Turn a resolver call into what core reads, without keeping JavaScript values.
+fn host_answer(answer: Result<Option<Either<String, Resolved>>>) -> core::HostAnswer {
+    match answer {
+        Ok(Some(Either::B(module))) => core::HostAnswer::Module {
+            path: module.path,
+            code: module.code,
+        },
+        Ok(Some(Either::A(cause))) => core::HostAnswer::Failed(cause),
+        Ok(None) => core::HostAnswer::Unresolved,
+        Err(error) => core::HostAnswer::Transport(error.reason),
+    }
+}
+/// Extract many sources on worker threads as one by one in order would.
+///
+/// This thread alone calls the resolver. Each result is an output without CSS
+/// or the error extracting its source failed with.
+#[napi]
+pub fn extract_batch<'env>(
+    env: Env,
+    request: Array<'env>,
+    callback: AccessCallback<'env>,
+    schema_token: Unknown<'env>,
+    access_token: Unknown<'env>,
+) -> Result<Vec<Either<NativeOutput, String>>> {
+    let access = Access {
+        env,
+        callback,
+        schema_token,
+        failure_token: access_token,
+    };
+    let value = arg(&request, 0)?;
+    let rows: Vec<Vec<String>> = decode(value, &access, 0)?;
+    let sources = rows
+        .into_iter()
+        .map(|row| {
+            let [filename, code, css_dir]: [String; 3] = row
+                .try_into()
+                .map_err(|_: Vec<String>| schema_error(value, &access, 0))?;
+            Ok(core::BatchSource {
+                filename,
+                code,
+                css_dir,
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let threads: Option<u32> = arg(&request, 7)?;
+    let options = core::BatchOptions {
+        option: ExtractOption {
+            package: arg(&request, 1)?,
+            single_css: arg(&request, 2)?,
+            import_main_css: arg(&request, 3)?,
+            import_aliases: aliases(decode(arg(&request, 5)?, &access, 5)?),
+            ..ExtractOption::default()
+        },
+        import_main_css_in_css: arg(&request, 4)?,
+        source_map: if arg(&request, 6)? {
+            core::SourceMapMode::Generate
+        } else {
+            core::SourceMapMode::Skip
+        },
+        threads: threads.map_or_else(core::default_threads, |threads| threads as usize),
+    };
+    let ask = state(&env)?.0.live().map(|current| {
+        Rc::new(move |specifier: &str, importer: &str| {
+            host_answer(current.borrow_back(&env).and_then(|callback| {
+                callback.call((specifier.to_string(), importer.to_string()).into())
+            }))
+        }) as core::Ask
+    });
+    Ok(core::extract_batch(&sources, &options, ask.as_ref())
+        .outputs
+        .into_iter()
+        .map(|output| match output {
+            Ok(output) => Either::A(NativeOutput(Some(output))),
+            Err(error) => Either::B(error),
+        })
+        .collect())
+}
 /// Prepare the entire reservation packet before any core allocation or scratch state.
 #[napi]
 pub fn reserve<'env>(

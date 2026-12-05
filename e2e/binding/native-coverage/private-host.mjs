@@ -133,6 +133,31 @@ if (group === 'raw-resolver-failure') {
       assert.equal(w.exportSheet(), before)
     }
   })
+  check('unwrapped-resolver-throw-in-batch', () => {
+    // Given: a raw resolver that throws past the adapter.
+    w.resetStateForTesting()
+    raw.setResolver(() => {
+      throw new Error('private batch transport failure')
+    })
+    // Then: the batch hands the failure back for that source alone.
+    for (const threads of [1, 2])
+      assert.deepEqual(
+        call('extractBatch', [
+          [
+            [file, code, 'df'],
+            ['plain.tsx', 'export const value = 1', 'df'],
+          ],
+          pkg,
+          false,
+          false,
+          false,
+          {},
+          false,
+          threads,
+        ]).map((output) => (typeof output === 'string' ? output : output.code)),
+        ['Error: private batch transport failure', 'export const value = 1'],
+      )
+  })
   check('private-textual-failure-payload', () => {
     w.resetStateForTesting()
     raw.setResolver(() => 'private formatted cause')

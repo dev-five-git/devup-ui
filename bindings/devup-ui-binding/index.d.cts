@@ -62,6 +62,22 @@ export function exportCanonicalMap(): string
 export function exportClassMap(): string
 export function exportFileMap(): string
 export function exportSheet(): string
+/**
+ * Extract many `[filename, code, cssDir]` sources as calling `codeExtract`
+ * (or `codeExtractWithoutSourceMap`) on each in order would, on worker
+ * threads. Each result is the source's output, whose `css` is never kept, or
+ * the error extracting it failed with.
+ */
+export function extractBatch(
+  rows: readonly (readonly [string, string, string])[],
+  packageName: string,
+  singleCss: boolean,
+  importMainCssInCode: boolean,
+  importMainCssInCss: boolean,
+  importAliases: unknown,
+  sourceMap: boolean,
+  threads?: number | null,
+): (Output | Error)[]
 export function getCss(
   fileNum: number | null | undefined,
   importMainCss: boolean,

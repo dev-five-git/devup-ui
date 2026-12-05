@@ -8,6 +8,8 @@ module.exports = function createBoundary() {
     codeExtractNative:
       'filename:s code:s _package:s platform:s runtime:b reanimated:b',
     dropSession: 'id:u',
+    extractBatch:
+      'rows:rows _package:s single_css:b import_main_css_in_code:b import_main_css_in_css:b import_aliases:aliases source_map:b threads:n',
     getCss: 'file_num:n import_main_css:b',
     getThemeInterface:
       'package_name:s color_interface_name:s typography_interface_name:s length_interface_name:s shadows_interface_name:s theme_interface_name:s',

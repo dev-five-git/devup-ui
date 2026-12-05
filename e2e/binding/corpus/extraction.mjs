@@ -238,4 +238,78 @@ add('react-native-target', (h) => {
       [code, platform, runtime, reanimated],
     )
 })
+add('extract-batch-sources-in-order', (h) => {
+  const modules = {
+    './tokens': resolved,
+    './barrel': {
+      path: 'src/barrel.ts',
+      code: `export { Box } from "${pkg}";`,
+    },
+    './malformed': { path: 7, code: '' },
+  }
+  h.call('setModuleResolver', (specifier) => {
+    if (specifier === './throws') throw new Error('batch resolver throw')
+    return modules[specifier]
+  })
+  const rows = [
+    ['src/a.tsx', dependent, 'df'],
+    ['src/b.tsx', source, 'df'],
+    [
+      'src/c.tsx',
+      `import { Box } from "./barrel"; export const view = <Box p={4} />`,
+      'df',
+    ],
+    ['src/d.tsx', 'export const value = 1', 'df'],
+    [
+      'src/e.tsx',
+      `import {css} from "${pkg}"; export const cls=css({color:window.name});`,
+      'df',
+    ],
+    [
+      'src/f.tsx',
+      `import { color } from "./throws"; import { Box } from "${pkg}"; export const view = <Box color={color} />`,
+      'df',
+    ],
+    [
+      'src/g.tsx',
+      `import { color } from "./malformed"; import { Box } from "${pkg}"; export const view = <Box color={color} />`,
+      'df',
+    ],
+    [
+      'src/h.tsx',
+      `import { color } from "./missing"; import { Box } from "${pkg}"; export const view = <Box color={color} m={1} />`,
+      'df',
+    ],
+    ['src/b.tsx', box('p={2} bg="blue"'), 'df'],
+  ]
+  const batch = (...args) =>
+    h.step(
+      'extractBatch',
+      () =>
+        h.w.extractBatch(...args).map((out) => {
+          if (out instanceof Error) return { error: out.message }
+          try {
+            return {
+              instanceOfOutput: out instanceof h.w.Output,
+              ...Object.fromEntries(
+                h.fields.map((key) => [
+                  key,
+                  key in out ? out[key] : { tag: 'absent' },
+                ]),
+              ),
+            }
+          } finally {
+            out.free()
+          }
+        }),
+      args,
+    )
+  batch(rows, pkg, false, false, true, {}, false)
+  batch(rows, pkg, false, false, true, {}, true, 3)
+  batch(rows, pkg, true, true, false, {}, false, 1)
+  batch([], pkg, false, false, false, {}, false, 2)
+  batch([['src/a.tsx']], pkg, false, false, false, {}, false, 2)
+  h.call('setModuleResolver', undefined)
+  batch(rows, pkg, false, false, true, {}, false, 2)
+})
 export const extraction = cases
