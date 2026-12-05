@@ -67,6 +67,10 @@ export function exportSheet(): string
  * (or `codeExtractWithoutSourceMap`) on each in order would, on worker
  * threads. Each result is the source's output, whose `css` is never kept, or
  * the error extracting it failed with.
+ *
+ * `threads` is the number of worker threads, from 1 up to 8. Leave it out, or
+ * pass anything but a whole number from 1 up, for the default: the cores, at
+ * most 8.
  */
 export function extractBatch(
   rows: readonly (readonly [string, string, string])[],

@@ -32,12 +32,28 @@ const STACK_SIZE: usize = 16 * 1024 * 1024;
 /// Past this many workers the resolver on the calling thread is the bottleneck.
 const MAX_DEFAULT_THREADS: usize = 8;
 
+/// [`MAX_DEFAULT_THREADS`] as a requested count is compared.
+const MAX_THREADS: f64 = 8.0;
+
 /// Workers to use when the caller names none: the cores, at most eight.
 #[must_use]
 pub fn default_threads() -> usize {
     std::thread::available_parallelism()
         .map_or(1, std::num::NonZero::get)
         .min(MAX_DEFAULT_THREADS)
+}
+
+/// Workers for the count a caller asks for: a whole number from one up,
+/// at most eight like the default; none, zero, a negative, a fraction or a
+/// number that is not finite gets the default.
+#[must_use]
+pub fn batch_threads(requested: Option<f64>) -> usize {
+    match requested {
+        Some(threads) if threads >= 1.0 && threads.fract() == 0.0 => {
+            threads.min(MAX_THREADS) as usize
+        }
+        _ => default_threads(),
+    }
 }
 
 /// One source of a batch: its name, its code and the directory its CSS goes to.
