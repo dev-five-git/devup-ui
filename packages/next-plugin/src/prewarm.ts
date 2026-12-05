@@ -9,6 +9,7 @@ import {
   SOURCE_FILE_REGEX,
   type StaticImportGraph,
 } from '@devup-ui/plugin-utils'
+import type { DevupCompiler } from '@devup-ui/plugin-utils/types'
 
 function packageNameFromSpecifier(specifier: string): string | undefined {
   if (specifier.startsWith('#') || specifier.startsWith('node:')) {
@@ -110,4 +111,78 @@ export function collectProductionPrewarmFiles({
   }
 
   return [...files].sort()
+}
+
+/** A production prewarm source: its key, its code and the CSS directory it imports from. */
+export interface PrewarmSource {
+  filename: string
+  code: string
+  cssDir: string
+}
+
+/** What extracting a prewarm source gave: its output, or what it threw. */
+export type PrewarmResult =
+  { output: ReturnType<DevupCompiler['codeExtract']> } | { error: unknown }
+
+export interface ExtractPrewarmSourcesOptions {
+  libPackage: string
+  singleCss: boolean
+  importAliases: Record<string, string | null>
+  sourceMap: boolean
+}
+
+/**
+ * Extract the prewarm sources as the loader does, one after another in their
+ * order. An engine that extracts a batch on worker threads does it at once:
+ * its outputs and stylesheet are those of extracting one by one.
+ */
+export function extractPrewarmSources(
+  compiler: Pick<
+    DevupCompiler,
+    'codeExtract' | 'codeExtractWithoutSourceMap' | 'extractBatch'
+  >,
+  sources: readonly PrewarmSource[],
+  {
+    libPackage,
+    singleCss,
+    importAliases,
+    sourceMap,
+  }: ExtractPrewarmSourcesOptions,
+): PrewarmResult[] {
+  if (compiler.extractBatch) {
+    return compiler
+      .extractBatch(
+        sources.map(({ filename, code, cssDir }) => [filename, code, cssDir]),
+        libPackage,
+        singleCss,
+        false,
+        true,
+        importAliases,
+        sourceMap,
+      )
+      .map((result) =>
+        result instanceof Error ? { error: result } : { output: result },
+      )
+  }
+  const extract = sourceMap
+    ? compiler.codeExtract
+    : compiler.codeExtractWithoutSourceMap
+  return sources.map(({ filename, code, cssDir }) => {
+    try {
+      return {
+        output: extract(
+          filename,
+          code,
+          libPackage,
+          cssDir,
+          singleCss,
+          false,
+          true,
+          importAliases,
+        ),
+      }
+    } catch (error) {
+      return { error }
+    }
+  })
 }

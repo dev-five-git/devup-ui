@@ -12,6 +12,7 @@ pub mod file_routes;
 pub mod is_special_property;
 pub mod license_banner;
 mod num_to_nm_base;
+pub mod numbering_order;
 pub mod optimize_multi_css_value;
 pub mod optimize_value;
 mod property_names;
@@ -65,27 +66,29 @@ mod prefix_state {
 
 #[cfg(not(target_arch = "wasm32"))]
 mod prefix_state {
-    use std::sync::LazyLock;
-    use std::sync::Mutex;
-    static GLOBAL_PREFIX: LazyLock<Mutex<Option<String>>> = LazyLock::new(|| Mutex::new(None));
-    pub fn set_prefix(prefix: Option<String>) {
-        *GLOBAL_PREFIX
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = prefix;
-    }
-    pub fn get_prefix() -> Option<String> {
+    use std::sync::{Arc, LazyLock, Mutex};
+    static GLOBAL_PREFIX: LazyLock<Mutex<Option<Arc<str>>>> = LazyLock::new(|| Mutex::new(None));
+    fn current() -> Option<Arc<str>> {
         GLOBAL_PREFIX
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone()
     }
-    /// Run `f` with the current prefix as `&str` (empty when unset) without cloning.
-    pub(crate) fn with_prefix<R>(f: impl FnOnce(&str) -> R) -> R {
-        f(GLOBAL_PREFIX
+    pub fn set_prefix(prefix: Option<String>) {
+        *GLOBAL_PREFIX
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .as_deref()
-            .unwrap_or_default())
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = prefix.map(Arc::from);
+    }
+    pub fn get_prefix() -> Option<String> {
+        current().as_deref().map(str::to_string)
+    }
+    /// Run `f` with the current prefix as `&str` (empty when unset) without cloning it.
+    ///
+    /// The lock is released before `f` runs: `f` names classes, which can wait
+    /// for an earlier file's turn, and that file names classes with the prefix too.
+    pub(crate) fn with_prefix<R>(f: impl FnOnce(&str) -> R) -> R {
+        let prefix = current();
+        f(prefix.as_deref().unwrap_or_default())
     }
 }
 
@@ -424,6 +427,7 @@ thread_local! {
 /// Single home for the class naming algorithm shared by keyframes, classname
 /// and variable-name generation.
 fn class_num_for_key(filename_key: &str, build_key: impl FnOnce(&mut String)) -> String {
+    numbering_order::before_numbering();
     KEY_BUF.with(|buf| {
         let mut key = buf.borrow_mut();
         key.clear();
@@ -776,6 +780,23 @@ mod tests {
         let prefix = with_prefix(str::to_string);
 
         assert_eq!(prefix, "host-");
+        set_prefix(None);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    #[serial]
+    fn test_with_prefix_holds_no_lock_while_naming() {
+        // Given: a naming step that reads the prefix again (as a worker
+        // waiting for its turn lets an earlier file do)
+        let _state = test_state::TestStateGuard::new();
+        set_prefix(Some("host-".to_string()));
+
+        // When
+        let prefixes = with_prefix(|outer| (outer.to_string(), get_prefix()));
+
+        // Then: the inner read does not wait on the outer one
+        assert_eq!(prefixes, ("host-".to_string(), Some("host-".to_string())));
         set_prefix(None);
     }
 

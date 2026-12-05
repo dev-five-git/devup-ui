@@ -1,5 +1,6 @@
 //! Host-neutral binding orchestration; JavaScript values belong to the host adapter.
 
+mod batch;
 mod css_cache;
 mod lazy_css;
 mod native_theme;
@@ -8,6 +9,10 @@ mod reservation;
 mod resolver_state;
 pub mod session;
 
+pub use batch::{
+    Ask, Batch, BatchOptions, BatchSource, HostAnswer, batch_threads, default_threads,
+    extract_batch,
+};
 pub use css::debug::{is_debug, set_debug};
 pub use css::license_banner::{is_license_banner, set_license_banner};
 pub use css::slot_reservation::unreserved_slot_count as get_unreserved_class_slot_count;

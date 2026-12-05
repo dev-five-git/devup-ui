@@ -78,7 +78,7 @@ describe('compiler structural types', () => {
           Object.keys(compiler).filter(
             (key) => key !== 'Output' && key !== 'default',
           ),
-        ).toHaveLength(36)
+        ).toHaveLength(37)
       } finally {
         compiler.resetStateForTesting()
       }

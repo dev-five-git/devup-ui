@@ -68,7 +68,7 @@ save('provenance.json', {
   scenarios: corpus.map((c) => c.name),
 })
 const names =
-  'Output codeExtract codeExtractNative codeExtractWithoutSourceMap createSession dropSession exportCanonicalMap exportClassMap exportFileMap exportSheet getCss getDefaultTheme getPrefix getThemeInterface getUnreservedClassSlotCount hasDevupUI importCanonicalMap importClassMap importFileMap importFileRoutes importSheet isDebug isLicenseBanner registerShorthands registerTheme removeFile reserveClassSlots resetBuildState resetStateForTesting seedFileMap selectSession setAtomHoist setDebug setLicenseBanner setModuleResolver setPrefix setStylexStyleResolution'.split(
+  'Output codeExtract codeExtractNative codeExtractWithoutSourceMap createSession dropSession exportCanonicalMap exportClassMap exportFileMap exportSheet extractBatch getCss getDefaultTheme getPrefix getThemeInterface getUnreservedClassSlotCount hasDevupUI importCanonicalMap importClassMap importFileMap importFileRoutes importSheet isDebug isLicenseBanner registerShorthands registerTheme removeFile reserveClassSlots resetBuildState resetStateForTesting seedFileMap selectSession setAtomHoist setDebug setLicenseBanner setModuleResolver setPrefix setStylexStyleResolution'.split(
     ' ',
   )
 const abi = {
@@ -203,8 +203,8 @@ const h = {
     )
   },
 }
-assert.equal(corpus.length, 30)
-assert.equal(new Set(corpus.map((c) => c.name)).size, 30)
+assert.equal(corpus.length, 31)
+assert.equal(new Set(corpus.map((c) => c.name)).size, 31)
 h.note('public-error-inventory', runDiagnostics(w))
 for (const test of corpus) {
   scenario = test.name

@@ -20,4 +20,5 @@ serde_json = "1.0.154"
 bimap = { version = "0.6.3", features = ["serde"] }
 
 [dev-dependencies]
+rstest = "0.29.1"
 serial_test = "4.0.1"

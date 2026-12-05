@@ -53,7 +53,7 @@ import {
   resolveStateDir,
 } from './coordinator-port'
 import { collectCompiledMdxFiles, collectNumberedMdxFiles } from './mdx'
-import { collectProductionPrewarmFiles } from './prewarm'
+import { collectProductionPrewarmFiles, extractPrewarmSources } from './prewarm'
 import { elapsedMs, profileStart, reportProfile } from './profile'
 import { readSessionState, writeSessionStateSync } from './session-state'
 import { isSingleRouteApp } from './single-route'
@@ -435,8 +435,6 @@ export function DevupUI(
     // never changes its numbering, sheet, theme or settings.
     const wasm = openCoordinatorCompiler(distDir, loadWasm(engine))
     const {
-      codeExtract,
-      codeExtractWithoutSourceMap,
       exportClassMap,
       exportFileMap,
       exportSheet,
@@ -540,7 +538,6 @@ export function DevupUI(
       // Collapse and legacy whole-file hoisting remain independent of the
       // deferred Turbopack atom reservation. Never install atom
       // reach/threshold without it.
-      const extract = sourceMap ? codeExtract : codeExtractWithoutSourceMap
       // Handed to the coordinator for per-bucket completion. Stays `{}` if the
       // best-effort pre-pass fails.
       let canonicalMap: Record<string, string> = {}
@@ -712,37 +709,38 @@ export function DevupUI(
           include,
         })
         const collectDurationMs = elapsedMs(collectStartedAt)
-        for (const filename of prewarmFiles) {
+        const sources = prewarmFiles.map((filename) => {
           const resourcePath = resolve(cwd, filename)
-          const relCssDir = `./${relative(
-            dirname(resourcePath),
-            cssDir,
-          ).replaceAll('\\', '/')}`
           const readStartedAt =
             prewarmStartedAt === undefined ? undefined : performance.now()
-          const source = readSource(resourcePath)
+          const code = readSource(resourcePath)
           if (readStartedAt !== undefined) {
             prewarmReadMs += performance.now() - readStartedAt
-            prewarmSourceBytes += Buffer.byteLength(source)
+            prewarmSourceBytes += Buffer.byteLength(code)
           }
-          const extractStartedAt =
-            prewarmStartedAt === undefined ? undefined : performance.now()
-          let output: ReturnType<typeof takeExtractOutput>
-          try {
-            output = takeExtractOutput(
-              extract(
-                filename,
-                source,
-                libPackage,
-                relCssDir,
-                singleCss,
-                false,
-                true,
-                importAliases as unknown as Record<string, string | null>,
-              ),
-              false,
-            )
-          } catch (error) {
+          return {
+            filename,
+            code,
+            cssDir: `./${relative(dirname(resourcePath), cssDir).replaceAll(
+              '\\',
+              '/',
+            )}`,
+          }
+        })
+        const extractStartedAt =
+          prewarmStartedAt === undefined ? undefined : performance.now()
+        const results = extractPrewarmSources(wasm, sources, {
+          libPackage,
+          singleCss,
+          importAliases: importAliases as unknown as Record<
+            string,
+            string | null
+          >,
+          sourceMap,
+        })
+        sources.forEach(({ filename, code }, index) => {
+          const result = results[index]
+          if ('error' in result) {
             // The prewarm covers every source file, including ones no route
             // imports, so a file it cannot extract must not fail the build. It
             // stays out of the prewarm: when Next.js compiles it, its loader
@@ -750,24 +748,25 @@ export function DevupUI(
             console.warn(
               setupWarning(
                 `prewarm of ${filename}`,
-                error,
+                result.error,
                 'The file is skipped; if Next.js compiles it, the build fails with this error.',
               ),
             )
-            continue
+            return
           }
-          if (extractStartedAt !== undefined) {
-            prewarmExtractMs += performance.now() - extractStartedAt
-          }
+          const output = takeExtractOutput(result.output, false)
           prewarmedOutputs.set(filename, {
             code: output.code,
             cssFile: output.cssFile,
             map: output.map,
-            source,
+            source: code,
             updatedBaseStyle: output.updatedBaseStyle,
             dependencies: output.dependencies,
           })
           prewarmedFiles.push(filename)
+        })
+        if (extractStartedAt !== undefined) {
+          prewarmExtractMs = performance.now() - extractStartedAt
         }
         reportProfile('next.prewarm', {
           collectMs: collectDurationMs,
