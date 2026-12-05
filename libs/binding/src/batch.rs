@@ -1,13 +1,13 @@
 //! Extract many sources at once, as extracting them one by one in their order
 //! would, but on several threads.
 //!
-//! Worker threads take the sources in order and extract them at once, each
-//! numbering classes and files only in its turn (see
-//! [`css::numbering_order`]), so every number comes out as one by one. The
-//! calling thread, the only one that may run the host's module resolver,
-//! answers the workers' resolver requests, then commits the outputs to the
-//! stylesheet in source order. An extraction that numbered out of its turn
-//! sends the whole batch back to extracting one by one.
+//! Worker threads take the sources in order and extract them at once. Each
+//! numbers classes and files and commits its styles to the stylesheet only in
+//! its turn (see [`css::numbering_order`]): from its first number on, until
+//! the commit, no other source numbers, so every number and the stylesheet
+//! come out as one by one. Parsing and resolving imports before that run at
+//! once. The calling thread, the only one that may run the host's module
+//! resolver, answers the workers' resolver requests.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -17,7 +17,7 @@ use std::sync::mpsc::{Receiver, Sender, SyncSender, channel, sync_channel};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{Builder, Scope, ScopedJoinHandle};
 
-use css::numbering_order::{Snapshot, Turn};
+use css::numbering_order::Turn;
 use extractor::{
     ExtractOption, ExtractOutput, ResolvedModule, extract, extract_with_modules,
     extract_without_source_map,
@@ -90,11 +90,10 @@ enum Event {
         importer: String,
         reply: SyncSender<HostAnswer>,
     },
-    /// A source is extracted, numbering only in its turn or not.
+    /// A source is extracted and committed.
     Extracted {
         index: usize,
-        result: Result<ExtractOutput, String>,
-        in_order: bool,
+        result: Result<Output, String>,
     },
 }
 
@@ -256,6 +255,28 @@ impl Turns {
     }
 }
 
+/// Extract one source and commit it to the stylesheet, as one by one would.
+///
+/// Committing names classes too, so it runs in the source's turn: `wait`
+/// returns once every earlier source has ended its own.
+fn extract_and_commit(
+    source: &BatchSource,
+    options: &BatchOptions,
+    ask: Option<&Ask>,
+    wait: impl FnOnce(),
+) -> Result<Output, String> {
+    let extracted = extract_source(source, options, ask);
+    wait();
+    let css = CssOptions {
+        single_css: options.option.single_css,
+        import_main_css: options.import_main_css_in_css,
+    };
+    extracted.map(|output| Output {
+        css: None,
+        ..Output::new(output, source.filename.clone(), css)
+    })
+}
+
 /// Extract the sources a worker takes, in order, until none are left.
 fn work(
     sources: &[BatchSource],
@@ -275,27 +296,21 @@ fn work(
             break;
         };
         let turn = turns.turn(index);
-        let result = extract_source(source, options, ask.as_ref());
-        let in_order = turn.finish();
+        let result = extract_and_commit(source, options, ask.as_ref(), || turns.wait(index));
+        drop(turn);
         // The calling thread receives until every worker is done
-        let _ = events.send(Event::Extracted {
-            index,
-            result,
-            in_order,
-        });
+        let _ = events.send(Event::Extracted { index, result });
     }
 }
 
 /// Answer the workers' requests until every worker is done, returning what
-/// they extracted in source order and whether all of it numbered in turn.
+/// they extracted in source order.
 fn serve(
     events: &Receiver<Event>,
     ask: Option<&Ask>,
     sources: usize,
-) -> (Vec<Option<Result<ExtractOutput, String>>>, bool) {
-    let mut extracted: Vec<Option<Result<ExtractOutput, String>>> =
-        (0..sources).map(|_| None).collect();
-    let mut in_order = true;
+) -> Vec<Option<Result<Output, String>>> {
+    let mut extracted: Vec<Option<Result<Output, String>>> = (0..sources).map(|_| None).collect();
     for event in events {
         match event {
             Event::Resolve {
@@ -307,20 +322,13 @@ fn serve(
                 // A worker waits for every answer it asks for
                 let _ = reply.send(answer);
             }
-            Event::Extracted {
-                index,
-                result,
-                in_order: ordered,
-            } => {
-                extracted[index] = Some(result);
-                in_order &= ordered;
-            }
+            Event::Extracted { index, result } => extracted[index] = Some(result),
         }
     }
-    (extracted, in_order)
+    extracted
 }
 
-/// Start up to `threads` workers.
+/// Start `threads` workers running `run` with their own handle to `events`.
 fn spawn<'scope>(
     scope: &'scope Scope<'scope, '_>,
     threads: usize,
@@ -338,13 +346,13 @@ fn spawn<'scope>(
         .collect()
 }
 
-/// Every source extracted on worker threads, or `None` when one numbered out
-/// of its turn or no worker extracted it.
+/// Every source extracted on worker threads. A worker that panics fails
+/// the batch with its panic, as extracting one by one would.
 fn extract_parallel(
     sources: &[BatchSource],
     options: &BatchOptions,
     ask: Option<&Ask>,
-) -> Option<Vec<Result<ExtractOutput, String>>> {
+) -> Vec<Result<Output, String>> {
     let next = AtomicUsize::new(0);
     let turns = Arc::new(Turns::new(sources.len()));
     let answers = Arc::new(Answers::default());
@@ -358,44 +366,30 @@ fn extract_parallel(
         );
     };
     let (sender, events) = channel();
-    let (extracted, in_order) = std::thread::scope(|scope| {
+    let extracted = std::thread::scope(|scope| {
         let workers = spawn(scope, options.threads.min(sources.len()), &sender, &run);
         drop(sender);
         let served = serve(&events, ask, sources.len());
         for worker in workers {
-            // A worker that panicked left its source unextracted
-            let _ = worker.join();
+            if let Err(panic) = worker.join() {
+                std::panic::resume_unwind(panic);
+            }
         }
         served
     });
-    in_order
-        .then(|| extracted.into_iter().collect::<Option<Vec<_>>>())
-        .flatten()
+    extracted.into_iter().flatten().collect()
 }
 
-/// Extract the sources one after another on this thread.
+/// Every source extracted and committed one by one, in order.
 fn extract_sequential(
     sources: &[BatchSource],
     options: &BatchOptions,
     ask: Option<&Ask>,
-) -> Vec<Result<ExtractOutput, String>> {
+) -> Vec<Result<Output, String>> {
     sources
         .iter()
-        .map(|source| extract_source(source, options, ask))
+        .map(|source| extract_and_commit(source, options, ask, || {}))
         .collect()
-}
-
-/// What the workers extracted, or when they could not, the numbering they
-/// changed put back as `snapshot` holds it and every source extracted one by one.
-fn or_one_by_one<T>(
-    parallel: Option<Vec<T>>,
-    snapshot: Snapshot,
-    one_by_one: impl FnOnce() -> Vec<T>,
-) -> Vec<T> {
-    parallel.unwrap_or_else(|| {
-        snapshot.restore();
-        one_by_one()
-    })
 }
 
 /// Extract `sources` as extracting them one by one in their order would,
@@ -403,30 +397,10 @@ fn or_one_by_one<T>(
 pub fn extract_batch(sources: &[BatchSource], options: &BatchOptions, ask: Option<&Ask>) -> Batch {
     // Hoisted atoms are named from a plan the first extraction freezes
     let parallel = options.threads > 1 && css::atom_hoist::atom_hoist_threshold().is_none();
-    let extracted = if parallel {
-        let snapshot = Snapshot::take();
-        or_one_by_one(extract_parallel(sources, options, ask), snapshot, || {
-            extract_sequential(sources, options, ask)
-        })
+    let outputs = if parallel {
+        extract_parallel(sources, options, ask)
     } else {
         extract_sequential(sources, options, ask)
     };
-    let css = CssOptions {
-        single_css: options.option.single_css,
-        import_main_css: options.import_main_css_in_css,
-    };
-    let outputs = sources
-        .iter()
-        .zip(extracted)
-        .map(|(source, extracted)| {
-            extracted.map(|output| Output {
-                css: None,
-                ..Output::new(output, source.filename.clone(), css)
-            })
-        })
-        .collect();
     Batch { outputs, parallel }
 }
-
-#[cfg(test)]
-mod tests;
