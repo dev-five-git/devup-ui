@@ -130,6 +130,7 @@ let exportClassMapSpy: ReturnType<typeof spyOn>
 let exportFileMapSpy: ReturnType<typeof spyOn>
 let codeExtractSpy: ReturnType<typeof spyOn>
 let codeExtractWithoutSourceMapSpy: ReturnType<typeof spyOn>
+let extractBatchSpy: ReturnType<typeof spyOn>
 let devupUIWebpackPluginSpy: ReturnType<typeof spyOn>
 let startCoordinatorSpy: ReturnType<typeof spyOn>
 let readJsxImportSourceSpy: ReturnType<typeof spyOn>
@@ -178,6 +179,37 @@ beforeEach(() => {
     'codeExtractWithoutSourceMap',
   ).mockImplementation((_path: string, contents: string) =>
     createCodeExtractResult(contents),
+  )
+  // The engine extracts a batch in Rust: run its sources through the spies
+  // above, so a test sees each prewarmed source as the loader extracts it
+  extractBatchSpy = spyOn(wasm, 'extractBatch').mockImplementation(
+    (
+      rows: [string, string, string][],
+      pkg: string,
+      singleCss: boolean,
+      importMainCssInCode: boolean,
+      importMainCssInCss: boolean,
+      aliases: unknown,
+      sourceMap: boolean,
+    ) =>
+      rows.map(([filename, code, cssDir]) => {
+        try {
+          return (
+            sourceMap ? wasm.codeExtract : wasm.codeExtractWithoutSourceMap
+          )(
+            filename,
+            code,
+            pkg,
+            cssDir,
+            singleCss,
+            importMainCssInCode,
+            importMainCssInCss,
+            aliases,
+          )
+        } catch (error) {
+          return error
+        }
+      }),
   )
   devupUIWebpackPluginSpy = spyOn(
     webpackPluginModule,
@@ -233,6 +265,7 @@ afterEach(() => {
   exportFileMapSpy.mockRestore()
   codeExtractSpy.mockRestore()
   codeExtractWithoutSourceMapSpy.mockRestore()
+  extractBatchSpy.mockRestore()
   devupUIWebpackPluginSpy.mockRestore()
   startCoordinatorSpy.mockRestore()
 })
