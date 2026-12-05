@@ -12,6 +12,7 @@ pub mod file_routes;
 pub mod is_special_property;
 pub mod license_banner;
 mod num_to_nm_base;
+pub mod numbering_order;
 pub mod optimize_multi_css_value;
 pub mod optimize_value;
 mod property_names;
@@ -424,6 +425,7 @@ thread_local! {
 /// Single home for the class naming algorithm shared by keyframes, classname
 /// and variable-name generation.
 fn class_num_for_key(filename_key: &str, build_key: impl FnOnce(&mut String)) -> String {
+    numbering_order::before_numbering();
     KEY_BUF.with(|buf| {
         let mut key = buf.borrow_mut();
         key.clear();
