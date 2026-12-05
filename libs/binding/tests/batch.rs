@@ -497,3 +497,51 @@ fn workers_ask_the_resolver_once_for_each_import_of_each_source() {
     assert_eq!(asked, unique);
     assert_eq!(outcome, expected);
 }
+
+#[test]
+fn the_default_workers_are_the_cores_at_most_eight() {
+    assert!((1..=8).contains(&devup_ui_binding_core::default_threads()));
+}
+
+/// Global styles a source reaches through an import are named when the
+/// source is committed, after the sources extracted before it.
+#[test]
+#[serial]
+fn a_batch_commits_each_source_before_a_later_one_names() {
+    let file = |name: &str, code: &str| (name.to_string(), code.to_string());
+    let mut app = vec![
+        file(
+            "src/reset.ts",
+            "import { globalCss } from '@devup-ui/react'
+export function reset() {
+  globalCss({ body: { margin: 0 }, h1: { fontSize: '2em' }, '*': { boxSizing: 'border-box' } })
+}
+",
+        ),
+        file(
+            "src/layout.tsx",
+            "import { Box } from '@devup-ui/react'
+import { reset } from './reset'
+reset()
+export const Layout = () => <Box p={1} />
+",
+        ),
+    ];
+    for index in 0..6 {
+        app.push(file(
+            &format!("src/page{index}.tsx"),
+            &format!(
+                "import {{ Grid, Flex }} from '@devup-ui/react'
+export const Page = () => <Grid gap={{{index}}}><Flex m={{{index}}} /></Grid>
+"
+            ),
+        ));
+    }
+    let expected = one_by_one(&app, false);
+
+    for threads in [2, 4, 8] {
+        for _ in 0..4 {
+            assert_eq!(batch(&app, threads, false).0, expected, "{threads} threads");
+        }
+    }
+}
