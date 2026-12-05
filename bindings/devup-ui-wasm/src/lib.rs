@@ -749,8 +749,10 @@ pub fn extract_batch(
     import_main_css_in_css: bool,
     import_aliases: JsValue,
     source_map: bool,
-    _threads: Option<u32>,
+    threads: Option<u32>,
 ) -> Result<js_sys::Array, JsValue> {
+    // One thread runs WASM: the rows go one by one whatever the caller asks
+    let _ = threads;
     let rows: Vec<Vec<String>> = const { boundary::wasm() }.decode(rows, 0)?;
     let inputs = reservation::rows::parse_rows(rows).map_err(|_| boundary::fail(0))?;
     let import_aliases = import_aliases_from_js(import_aliases, 5)?;
