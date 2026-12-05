@@ -598,6 +598,7 @@ dependencies = [
  "bimap",
  "css",
  "extractor",
+ "rstest",
  "serde_json",
  "serial_test",
  "sheet",

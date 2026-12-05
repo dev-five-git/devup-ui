@@ -48,6 +48,29 @@ exports.createBinding = function createBinding(raw) {
       false,
     ])
   }
+  function extractBatch(
+    rows,
+    packageName,
+    singleCss,
+    importCode,
+    importCss,
+    aliases,
+    sourceMap,
+    threads,
+  ) {
+    return call(raw.extractBatch, [
+      rows,
+      packageName,
+      singleCss,
+      importCode,
+      importCss,
+      aliases,
+      sourceMap,
+      threads,
+    ]).map((result) =>
+      typeof result === 'string' ? new Error(result) : result,
+    )
+  }
   function setModuleResolver(resolver) {
     raw.setResolver(
       resolver == null
@@ -90,6 +113,7 @@ exports.createBinding = function createBinding(raw) {
     exportClassMap: raw.exportClassMap,
     exportFileMap: raw.exportFileMap,
     exportSheet: raw.exportSheet,
+    extractBatch,
     getCss: (file, main) => raw.getCss(index(file), main),
     getDefaultTheme: raw.getDefaultTheme,
     getPrefix: raw.getPrefix,

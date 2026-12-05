@@ -53,6 +53,7 @@ describe('@devup-ui/wasm exports', () => {
       'exportClassMap',
       'exportFileMap',
       'exportSheet',
+      'extractBatch',
       'getCss',
       'getDefaultTheme',
       'getPrefix',
