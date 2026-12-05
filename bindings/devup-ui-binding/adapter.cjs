@@ -66,7 +66,7 @@ exports.createBinding = function createBinding(raw) {
       importCss,
       aliases,
       sourceMap,
-      threads == null ? undefined : threads >>> 0,
+      threads,
     ]).map((result) =>
       typeof result === 'string' ? new Error(result) : result,
     )

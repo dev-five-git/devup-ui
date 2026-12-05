@@ -276,7 +276,7 @@ pub fn extract_batch<'env>(
             })
         })
         .collect::<Result<Vec<_>>>()?;
-    let threads: Option<u32> = arg(&request, 7)?;
+    let threads: Option<f64> = arg(&request, 7)?;
     let options = core::BatchOptions {
         option: ExtractOption {
             package: arg(&request, 1)?,
@@ -291,7 +291,7 @@ pub fn extract_batch<'env>(
         } else {
             core::SourceMapMode::Skip
         },
-        threads: threads.map_or_else(core::default_threads, |threads| threads as usize),
+        threads: core::batch_threads(threads),
     };
     let ask = state(&env)?.0.live().map(|current| {
         Rc::new(move |specifier: &str, importer: &str| {

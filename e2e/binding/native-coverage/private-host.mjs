@@ -140,7 +140,7 @@ if (group === 'raw-resolver-failure') {
       throw new Error('private batch transport failure')
     })
     // Then: the batch hands the failure back for that source alone.
-    for (const threads of [1, 2])
+    for (const threads of [1, 2, 0, -1, 2.5, Number.NaN, 64])
       assert.deepEqual(
         call('extractBatch', [
           [

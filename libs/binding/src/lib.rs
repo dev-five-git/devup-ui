@@ -10,7 +10,8 @@ mod resolver_state;
 pub mod session;
 
 pub use batch::{
-    Ask, Batch, BatchOptions, BatchSource, HostAnswer, default_threads, extract_batch,
+    Ask, Batch, BatchOptions, BatchSource, HostAnswer, batch_threads, default_threads,
+    extract_batch,
 };
 pub use css::debug::{is_debug, set_debug};
 pub use css::license_banner::{is_license_banner, set_license_banner};

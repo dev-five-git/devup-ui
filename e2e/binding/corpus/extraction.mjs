@@ -308,6 +308,18 @@ add('extract-batch-sources-in-order', (h) => {
   batch(rows, pkg, false, false, true, {}, true, 3)
   batch(rows, pkg, true, true, false, {}, false, 1)
   batch([], pkg, false, false, false, {}, false, 2)
+  // A count that is not a whole number from 1 up gets the default, and one
+  // past 8 gets 8: no count fails the batch or changes its outputs
+  for (const threads of [
+    0,
+    -1,
+    2.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    64,
+    2 ** 32 + 1,
+  ])
+    batch(rows, pkg, false, false, true, {}, false, threads)
   batch([['src/a.tsx']], pkg, false, false, false, {}, false, 2)
   h.call('setModuleResolver', undefined)
   batch(rows, pkg, false, false, true, {}, false, 2)
