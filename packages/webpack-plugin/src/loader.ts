@@ -9,6 +9,8 @@ import {
   type DevupCompilerOutput,
   type DevupEngine,
   esmImportConditions,
+  getBuildOwnership,
+  getFileNumByFilename,
   loadCompiler,
   markerLedgerOf,
   markerLikeTokens,
@@ -18,7 +20,9 @@ import {
 } from '@devup-ui/plugin-utils'
 import type { LoaderContext, RawLoaderDefinitionFunction } from 'webpack'
 
+import { spoilCarry } from './carry'
 import { MARKER_BUILD_INFO } from './component-markers'
+import { extractionKey, type WarmedOutput, warmedOutputs } from './warmed'
 
 export interface DevupUILoaderOptions {
   readonly engine?: DevupEngine
@@ -150,6 +154,105 @@ function markerCause(
   return unscannedCause(id, input, onDisk)
 }
 
+/** What the loader passes on and writes of one extraction */
+type Snapshot = Pick<
+  DevupCompilerOutput,
+  'code' | 'css' | 'map' | 'cssFile' | 'updatedBaseStyle' | 'dependencies'
+>
+
+interface ExtractInput {
+  readonly relativePath: string
+  readonly input: string
+  readonly libPackage: string
+  readonly relCssDir: string
+  readonly singleCss: boolean
+  readonly importAliases: Record<string, string | null>
+  readonly root: string
+  readonly conditions: string[] | undefined
+  readonly watch: boolean
+  /** Whether webpack asks the loaders for source maps */
+  readonly sourceMap: boolean
+}
+
+function extract(
+  context: LoaderContext<DevupUILoaderOptions>,
+  compiler: DevupCompiler,
+  {
+    relativePath,
+    input,
+    libPackage,
+    relCssDir,
+    singleCss,
+    importAliases,
+    root,
+    conditions,
+    watch,
+    sourceMap,
+  }: ExtractInput,
+): Snapshot {
+  setRootModuleResolver(compiler, root, conditions)
+  const output: DevupCompilerOutput = (
+    sourceMap ? compiler.codeExtract : compiler.codeExtractWithoutSourceMap
+  )(
+    relativePath,
+    input,
+    libPackage,
+    relCssDir,
+    singleCss,
+    false,
+    true,
+    importAliases,
+  )
+  try {
+    reportMarkers(context, relativePath, input, output)
+    const cssFile = output.cssFile
+    // The engine no longer holds what the build prepared alone: the next
+    // build cannot take it over
+    if (!watch && (cssFile || output.updatedBaseStyle)) spoilCarry(compiler)
+    return {
+      code: output.code,
+      // The engine serializes the CSS only when it is read; watch mode
+      // never writes it
+      css: cssFile && !watch ? output.css : undefined,
+      map: output.map,
+      cssFile,
+      updatedBaseStyle: output.updatedBaseStyle,
+      dependencies: output.dependencies,
+    }
+  } finally {
+    output.free()
+  }
+}
+
+/**
+ * The output the warm-up extracted the same source and inputs into. The
+ * engine holds its styles already, so extracting it again would change
+ * nothing: the stylesheet is read as it stands.
+ */
+function fromWarmUp(
+  context: LoaderContext<DevupUILoaderOptions>,
+  compiler: DevupCompiler,
+  relativePath: string,
+  input: string,
+  warmed: WarmedOutput,
+  sourceMap: boolean,
+): Snapshot {
+  reportMarkers(context, relativePath, input, {
+    givenMarkers: [...warmed.givenMarkers],
+    selectedMarkers: [...warmed.selectedMarkers],
+  })
+  return {
+    code: warmed.code,
+    css: warmed.cssFile
+      ? compiler.getCss(getFileNumByFilename(warmed.cssFile), true)
+      : undefined,
+    map: sourceMap ? warmed.map : undefined,
+    cssFile: warmed.cssFile,
+    updatedBaseStyle: false,
+    dependencies: [...warmed.dependencies],
+  }
+}
+
 const devupUILoader: RawLoaderDefinitionFunction<DevupUILoaderOptions> =
   function (source) {
     const {
@@ -184,41 +287,39 @@ const devupUILoader: RawLoaderDefinitionFunction<DevupUILoaderOptions> =
       const relativePath = relative(root, id).replaceAll('\\', '/')
 
       if (!relCssDir.startsWith('./')) relCssDir = `./${relCssDir}`
-      setRootModuleResolver(
-        compiler,
-        root,
-        esmImportConditions(this._compiler?.options.resolve),
-      )
-      const output: DevupCompilerOutput = compiler.codeExtract(
-        relativePath,
-        source.toString(),
-        libPackage,
-        relCssDir,
-        singleCss,
-        false,
-        true,
-        importAliases,
-      )
-      let snapshot: Pick<
-        DevupCompilerOutput,
-        'code' | 'css' | 'map' | 'cssFile' | 'updatedBaseStyle' | 'dependencies'
-      >
-      try {
-        reportMarkers(this, relativePath, source.toString(), output)
-        const cssFile = output.cssFile
-        snapshot = {
-          code: output.code,
-          // The engine serializes the CSS only when it is read; watch mode
-          // never writes it
-          css: cssFile && !watch ? output.css : undefined,
-          map: output.map,
-          cssFile,
-          updatedBaseStyle: output.updatedBaseStyle,
-          dependencies: output.dependencies,
-        }
-      } finally {
-        output.free()
-      }
+      const conditions = esmImportConditions(this._compiler?.options.resolve)
+      const input = source.toString()
+      // Webpack sets it from `devtool`; a build that wants no map gets none
+      const wantsMap = this.sourceMap !== false
+      // Another build sharing the engine may have extracted the file since
+      const warmed =
+        watch || getBuildOwnership().running > 1
+          ? undefined
+          : warmedOutputs(compiler).get(relativePath)
+      const snapshot =
+        warmed?.source === input &&
+        warmed.key ===
+          extractionKey(
+            libPackage,
+            relCssDir,
+            singleCss,
+            importAliases,
+            root,
+            conditions,
+          )
+          ? fromWarmUp(this, compiler, relativePath, input, warmed, wantsMap)
+          : extract(this, compiler, {
+              relativePath,
+              input,
+              libPackage,
+              relCssDir,
+              singleCss,
+              importAliases,
+              root,
+              conditions,
+              watch,
+              sourceMap: wantsMap,
+            })
       const {
         code,
         css = '',

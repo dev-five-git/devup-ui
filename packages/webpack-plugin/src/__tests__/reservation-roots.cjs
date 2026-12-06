@@ -23,24 +23,28 @@ wasm.reserveClassSlots = (...args) => {
   reservations.push({ revision: 0, rows: args[0].map(([id]) => id) })
   events.push('reserve')
 }
-const originalExtract = wasm.codeExtract
-wasm.codeExtract = (...args) => {
-  const classes = wasm.exportClassMap()
-  const files = wasm.exportFileMap()
-  const output = originalExtract(...args)
-  state.transformed[args[0]] = output.code
-  extracts.push({
-    id: args[0],
-    prewarm: !compiling,
-    sameClasses: classes === wasm.exportClassMap(),
-    sameFiles: files === wasm.exportFileMap(),
-    residual: wasm.getUnreservedClassSlotCount(),
-    map: output.map,
-    dependencies: output.dependencies,
-  })
-  events.push(compiling ? 'extract' : 'prewarm')
-  return output
-}
+// The loader extracts without a source map when webpack asks for none
+const record =
+  (originalExtract) =>
+  (...args) => {
+    const classes = wasm.exportClassMap()
+    const files = wasm.exportFileMap()
+    const output = originalExtract(...args)
+    state.transformed[args[0]] = output.code
+    extracts.push({
+      id: args[0],
+      prewarm: !compiling,
+      sameClasses: classes === wasm.exportClassMap(),
+      sameFiles: files === wasm.exportFileMap(),
+      residual: wasm.getUnreservedClassSlotCount(),
+      map: output.map,
+      dependencies: output.dependencies,
+    })
+    events.push(compiling ? 'extract' : 'prewarm')
+    return output
+  }
+wasm.codeExtract = record(wasm.codeExtract)
+wasm.codeExtractWithoutSourceMap = record(wasm.codeExtractWithoutSourceMap)
 const { DevupUIWebpackPlugin } = require('../../dist/index.cjs')
 const compiler = webpack({
   mode: 'production',
