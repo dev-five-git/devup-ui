@@ -38,6 +38,7 @@ import type {
 import { type NextConfig } from 'next'
 
 import {
+  type CoordinatorOptions,
   openCoordinatorCompiler,
   type PrewarmedOutput,
   startCoordinator,
@@ -77,9 +78,7 @@ interface ProductionTurboSetupCache {
   defaultTheme?: string
   key: string
   owner: string
-  prewarmedFiles: number
   rules: TurboRules
-  singleCss: boolean
   token: string
 }
 
@@ -144,6 +143,45 @@ export function reloadTurboSetupModuleForTesting(): void {
 export function resetTurboSetupCacheForTesting(): void {
   delete process.env[productionTurboSetupTokenEnv]
   productionTurboSetupOwner = `${performance.timeOrigin}-${Math.random()}`
+}
+
+/** The setups still running after their config returned. */
+const pendingSetups = new Set<Promise<void>>()
+
+/**
+ * The coordinator setup the config defers: profiled, and failing with an
+ * error that says it is the setup that failed.
+ */
+function deferredSetup<T>(setup: () => T): () => T {
+  return () => {
+    const startedAt = profileStart()
+    let result: T
+    try {
+      result = setup()
+    } catch (error) {
+      const cause = error instanceof Error ? error.message : String(error)
+      throw new Error(`[devup-ui] Turbopack setup failed: ${cause}`, {
+        cause: error,
+      })
+    }
+    reportProfile('next.deferredSetup', { durationMs: elapsedMs(startedAt) })
+    return result
+  }
+}
+
+/**
+ * Report a failed setup once, so it is not missed when no loader runs to
+ * report it, and keep track of it for tests.
+ */
+function watchSetup(ready: Promise<void>): void {
+  const settled = ready.catch((error: unknown) => console.error(error))
+  pendingSetups.add(settled)
+  void settled.then(() => pendingSetups.delete(settled))
+}
+
+/** @internal Wait for every setup still running, failed or not. */
+export async function settleTurboSetupsForTesting(): Promise<void> {
+  await Promise.allSettled([...pendingSetups])
 }
 
 /**
@@ -369,8 +407,6 @@ export function DevupUI(
         cacheHit: true,
         durationMs: elapsedMs(pluginStartedAt),
         pid: process.pid,
-        prewarmedFiles: cachedSetup.prewarmedFiles,
-        singleCss: cachedSetup.singleCss,
         watch,
       })
       return config
@@ -421,45 +457,8 @@ export function DevupUI(
       join(distDir, 'compat.d.ts'),
       createCompatTypes(importAliases),
     )
-    // Import previous session state to handle Turbopack persistent cache.
-    // When the dev server restarts, Turbopack may skip re-running loaders for
-    // unchanged files. Without importing previous state, the coordinator's WASM
-    // starts empty and CSS for cached files would be missing.
-    // Always restore from the shared `distDir` state: a process writing its
-    // own state dir still starts from what the cache was built against.
-    const removedSources = restoreSessionState(wasm, [
-      join(distDir, 'sheet.json'),
-      join(distDir, 'classMap.json'),
-      join(distDir, 'fileMap.json'),
-    ])
-    // The coordinator only writes state once something is extracted again, so
-    // a restart that extracts nothing would restore the deleted files' styles
-    // every time.
-    if (removedSources.length > 0) {
-      try {
-        writeSessionStateSync(
-          [sheetFile, classMapFile, fileMapFile],
-          [exportSheet(), exportClassMap(), exportFileMap()],
-        )
-      } catch (error) {
-        console.warn(
-          setupWarning(
-            'state write',
-            error,
-            'The styles of deleted files are dropped from this session, and are dropped again on the next start.',
-          ),
-        )
-      }
-    }
-    // After the restore: dropping a state that does not import resets these.
-    setPrefix(prefix ?? null)
-    setDebug(debug)
-    setLicenseBanner(licenseBanner)
-
-    // Register current theme after importing previous state,
-    // since importSheet replaces the entire sheet including its theme.
-    // Returns every file the theme was read from: devup.json, the configs it
-    // extends and the project's Tailwind CSS.
+    // Registers the theme and returns every file it was read from: devup.json,
+    // the configs it extends and the project's Tailwind CSS.
     const registerProjectTheme = () => {
       const inputs = new Set<string>()
       const devupConfig = loadDevupConfigSync(devupFile, inputs)
@@ -476,269 +475,359 @@ export function DevupUI(
       writeFileSync(join(distDir, 'theme.d.ts'), themeInterface)
       return { theme, files: [...inputs, ...(tailwind?.files ?? [])] }
     }
+    // Before the config returns: `next build` type-checks a Pages Router app
+    // against `theme.d.ts` before it compiles anything, the default theme goes
+    // into `config.env`, and a theme the engine rejects fails the config.
     const { theme, files: themeFiles } = registerProjectTheme()
+    // for theme script
+    const defaultTheme = getDefaultTheme()
+    if (defaultTheme) {
+      process.env.DEVUP_UI_DEFAULT_THEME = defaultTheme
+      config.env ??= {}
+      Object.assign(config.env, {
+        DEVUP_UI_DEFAULT_THEME: defaultTheme,
+      })
+    }
     // disable turbo parallel
     const excludeRegex = createNodeModulesExcludeRegex(include)
 
-    // Collapse and legacy whole-file hoisting remain independent of the deferred
-    // Turbopack atom reservation. Never install atom reach/threshold without it.
-    const extract = sourceMap ? codeExtract : codeExtractWithoutSourceMap
-    // Hoisted out of the try so the coordinator can receive it for per-bucket
-    // completion. Stays `{}` if the best-effort pre-pass fails.
-    let canonicalMap: Record<string, string> = {}
-    // Every runtime file the bundler will compile (cwd-relative POSIX) — the
-    // deterministic base-css completion signal handed to the coordinator. Stays
-    // `[]` (idle fallback) when no routes are detected or the pre-pass fails.
-    let expectedBaseFiles: string[] = []
-    let staticGraph: StaticImportGraph | undefined
-    // A one-route production build gets one stylesheet, unless asked otherwise
-    let singleRoute = false
-    const graphStartedAt = profileStart()
-    try {
-      const srcDir = sourceDir(process.cwd())
-      const tsconfigPath = resolve(process.cwd(), 'tsconfig.json')
-      const cwd = process.cwd()
-      // One scan+parse of the source tree, shared by all three consumers below.
-      const graph = buildStaticImportGraph(srcDir, tsconfigPath)
-      staticGraph = graph
-      singleRoute =
-        !watch &&
-        requestedSingleCss === undefined &&
-        isSingleRouteApp(srcDir, graph)
-      const hoistV = process.env.DEVUP_HOIST_V
-        ? Number(process.env.DEVUP_HOIST_V)
-        : undefined
-      canonicalMap = buildCanonicalMap({
-        srcDir,
-        tsconfigPath,
-        cwd,
-        hoistV,
-        graph,
-      })
-      importCanonicalMap(canonicalMap)
-      writeFileSync(canonicalMapFile, JSON.stringify(canonicalMap))
+    // Everything else the coordinator needs (the restored state, the import
+    // graph, file numbers, the production prewarm) only matters once a loader
+    // asks it for something. It runs after the config returns, while Next goes
+    // on starting up; the coordinator listens now and holds each request
+    // until it is done (see `PendingCoordinatorOptions`).
+    const setupCoordinator = (): CoordinatorOptions => {
+      // Import previous session state to handle Turbopack persistent cache.
+      // When the dev server restarts, Turbopack may skip re-running loaders for
+      // unchanged files. Without importing previous state, the coordinator's
+      // WASM starts empty and CSS for cached files would be missing.
+      // Always restore from the shared `distDir` state: a process writing its
+      // own state dir still starts from what the cache was built against.
+      const removedSources = restoreSessionState(wasm, [
+        join(distDir, 'sheet.json'),
+        join(distDir, 'classMap.json'),
+        join(distDir, 'fileMap.json'),
+      ])
+      // The coordinator only writes state once something is extracted again,
+      // so a restart that extracts nothing would restore the deleted files'
+      // styles every time.
+      if (removedSources.length > 0) {
+        try {
+          writeSessionStateSync(
+            [sheetFile, classMapFile, fileMapFile],
+            [exportSheet(), exportClassMap(), exportFileMap()],
+          )
+        } catch (error) {
+          console.warn(
+            setupWarning(
+              'state write',
+              error,
+              'The styles of deleted files are dropped from this session, and are dropped again on the next start.',
+            ),
+          )
+        }
+      }
+      // After the restore: dropping a state that does not import resets these.
+      setPrefix(prefix ?? null)
+      setDebug(debug)
+      setLicenseBanner(licenseBanner)
+      // Again after the restore, since importSheet replaces the entire sheet
+      // including its theme.
+      registerTheme(theme)
 
-      // The base sheet must wait for every file the bundler compiles, INCLUDING
-      // the ones only a dynamic `import()` reaches. `computeFileRoutes` stops at
-      // static edges (correct for hoisting, where a lazy chunk is its own unit),
-      // so using its keys here resolved the wait before any `dynamic()` module
-      // had extracted and shipped a sheet missing all of their atoms.
-      expectedBaseFiles = computeCompiledFiles({
-        srcDir,
-        tsconfigPath,
-        cwd,
-        graph,
-      })
-
-      reportProfile('next.graph', {
-        durationMs: elapsedMs(graphStartedAt),
-        files: staticGraph.files.length,
-        expectedBaseFiles: expectedBaseFiles.length,
-      })
-    } catch (error) {
-      // Pre-pass is best-effort; on failure canonical() is the identity (no
-      // merge) and atom hoisting stays off. Say so: the build still works,
-      // but its output differs from what the graph would have given.
-      console.warn(
-        setupWarning(
-          'import graph',
-          error,
-          'Classes are not merged across files only one module imports, and the production stylesheet waits for extraction to go quiet instead of for every compiled file.',
-        ),
-      )
-      reportProfile('next.graph', {
-        durationMs: elapsedMs(graphStartedAt),
-        failed: true,
-      })
-    }
-    const singleCss = requestedSingleCss ?? singleRoute
-    // The MDX documents the build compiles. The graph cannot read MDX and the
-    // prewarm cannot extract it before its compiler runs, so the coordinator
-    // waits for their loaders instead: Turbopack hands each compiled document
-    // to the source rule. Added only to a deterministic set, never prewarmed.
-    let expectedMdxFiles: string[] = []
-    if (expectedBaseFiles.length > 0) {
+      // Collapse and legacy whole-file hoisting remain independent of the
+      // deferred Turbopack atom reservation. Never install atom
+      // reach/threshold without it.
+      const extract = sourceMap ? codeExtract : codeExtractWithoutSourceMap
+      // Handed to the coordinator for per-bucket completion. Stays `{}` if the
+      // best-effort pre-pass fails.
+      let canonicalMap: Record<string, string> = {}
+      // Every runtime file the bundler will compile (cwd-relative POSIX) — the
+      // deterministic base-css completion signal handed to the coordinator.
+      // Stays `[]` (idle fallback) when no routes are detected or the pre-pass
+      // fails.
+      let expectedBaseFiles: string[] = []
+      let staticGraph: StaticImportGraph | undefined
+      // A one-route production build gets one stylesheet, unless asked otherwise
+      let singleRoute = false
+      const graphStartedAt = profileStart()
       try {
+        const srcDir = sourceDir(process.cwd())
+        const tsconfigPath = resolve(process.cwd(), 'tsconfig.json')
         const cwd = process.cwd()
-        expectedMdxFiles = collectCompiledMdxFiles({
+        // One scan+parse of the source tree, shared by all three consumers below.
+        const graph = buildStaticImportGraph(srcDir, tsconfigPath)
+        staticGraph = graph
+        singleRoute =
+          !watch &&
+          requestedSingleCss === undefined &&
+          isSingleRouteApp(srcDir, graph)
+        const hoistV = process.env.DEVUP_HOIST_V
+          ? Number(process.env.DEVUP_HOIST_V)
+          : undefined
+        canonicalMap = buildCanonicalMap({
+          srcDir,
+          tsconfigPath,
           cwd,
-          srcDir: sourceDir(cwd),
-          pageExtensions: config.pageExtensions,
-          compiledFiles: expectedBaseFiles,
+          hoistV,
+          graph,
+        })
+        importCanonicalMap(canonicalMap)
+        writeFileSync(canonicalMapFile, JSON.stringify(canonicalMap))
+
+        // The base sheet must wait for every file the bundler compiles,
+        // INCLUDING the ones only a dynamic `import()` reaches.
+        // `computeFileRoutes` stops at static edges (correct for hoisting,
+        // where a lazy chunk is its own unit), so using its keys here resolved
+        // the wait before any `dynamic()` module had extracted and shipped a
+        // sheet missing all of their atoms.
+        expectedBaseFiles = computeCompiledFiles({
+          srcDir,
+          tsconfigPath,
+          cwd,
+          graph,
+        })
+
+        reportProfile('next.graph', {
+          durationMs: elapsedMs(graphStartedAt),
+          files: staticGraph.files.length,
+          expectedBaseFiles: expectedBaseFiles.length,
         })
       } catch (error) {
+        // Pre-pass is best-effort; on failure canonical() is the identity (no
+        // merge) and atom hoisting stays off. Say so: the build still works,
+        // but its output differs from what the graph would have given.
         console.warn(
           setupWarning(
-            'MDX scan',
+            'import graph',
             error,
-            'The production stylesheet does not wait for MDX documents, so classes only they use can be missing from it.',
+            'Classes are not merged across files only one module imports, and the production stylesheet waits for extraction to go quiet instead of for every compiled file.',
+          ),
+        )
+        reportProfile('next.graph', {
+          durationMs: elapsedMs(graphStartedAt),
+          failed: true,
+        })
+      }
+      const singleCss = requestedSingleCss ?? singleRoute
+      // The MDX documents the build compiles. The graph cannot read MDX and
+      // the prewarm cannot extract it before its compiler runs, so the
+      // coordinator waits for their loaders instead: Turbopack hands each
+      // compiled document to the source rule. Added only to a deterministic
+      // set, never prewarmed.
+      let expectedMdxFiles: string[] = []
+      if (expectedBaseFiles.length > 0) {
+        try {
+          const cwd = process.cwd()
+          expectedMdxFiles = collectCompiledMdxFiles({
+            cwd,
+            srcDir: sourceDir(cwd),
+            pageExtensions: config.pageExtensions,
+            compiledFiles: expectedBaseFiles,
+          })
+        } catch (error) {
+          console.warn(
+            setupWarning(
+              'MDX scan',
+              error,
+              'The production stylesheet does not wait for MDX documents, so classes only they use can be missing from it.',
+            ),
+          )
+        }
+      }
+
+      // Number every file the build can extract in path order, so class
+      // prefixes do not depend on the order modules reach a loader. Numbers
+      // restored above stay; files that appear later get the numbers after
+      // them.
+      try {
+        const cwd = process.cwd()
+        const roots = ['src', 'app', 'pages'].map((dir) => resolve(cwd, dir))
+        const needles = extractedNeedles(libPackage, importAliases)
+        seedFileNumbers(
+          { seedFileMap: wasm.seedFileMap },
+          [
+            ...collectNumberedFiles({
+              roots,
+              include,
+              cwd,
+              needles,
+              importAliases,
+              toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
+            }),
+            // Compiled MDX reaches the loader under the document's own path.
+            ...collectNumberedMdxFiles(roots, cwd, needles),
+          ].sort(),
+        )
+      } catch (error) {
+        // Best-effort; numbering falls back to arrival order.
+        console.warn(
+          setupWarning(
+            'file numbering',
+            error,
+            'Stylesheet file numbers follow the order Turbopack compiles files in, so they can differ between builds of the same source.',
           ),
         )
       }
-    }
+      // A class shared by several files takes the next free slot of whichever
+      // file extracts it first. `next dev` extracts in Turbopack's request
+      // order, so reserve those slots in path order before any loader runs.
+      // One-shot builds already extract in path order through the prewarm
+      // below.
+      if (watch)
+        reserveSharedSlots(wasm, {
+          libPackage,
+          include,
+          importAliases,
+          cssDir,
+          singleCss,
+        })
+      // Turbopack can request a CSS module before it has scheduled every
+      // source loader. Waiting for a quiet window is not a
+      // compilation-complete signal: a CSS request can itself hold up the next
+      // extraction wave. In one-shot builds, extract every source candidate
+      // plus accepted external package entries first. The wider set covers
+      // template imports, MDX dependencies and package-level globalCss
+      // (notably reset-css) that the route graph cannot represent.
+      // Loader-time extraction uses the same keys/options and is idempotent. A
+      // file that fails to extract is skipped with a warning; the loader
+      // reports its error if Next.js compiles it.
+      const prewarmedFiles: string[] = []
+      const prewarmedOutputs = new Map<string, PrewarmedOutput>()
+      if (!watch && staticGraph) {
+        const prewarmStartedAt = profileStart()
+        let prewarmExtractMs = 0
+        let prewarmReadMs = 0
+        let prewarmSourceBytes = 0
+        const cwd = process.cwd()
+        const collectStartedAt =
+          prewarmStartedAt === undefined ? undefined : performance.now()
+        const prewarmFiles = collectProductionPrewarmFiles({
+          cwd,
+          graph: staticGraph,
+          expectedBaseFiles,
+          libPackage,
+          include,
+        })
+        const collectDurationMs = elapsedMs(collectStartedAt)
+        for (const filename of prewarmFiles) {
+          const resourcePath = resolve(cwd, filename)
+          const relCssDir = `./${relative(
+            dirname(resourcePath),
+            cssDir,
+          ).replaceAll('\\', '/')}`
+          const readStartedAt =
+            prewarmStartedAt === undefined ? undefined : performance.now()
+          const source = readFileSync(resourcePath, 'utf-8')
+          if (readStartedAt !== undefined) {
+            prewarmReadMs += performance.now() - readStartedAt
+            prewarmSourceBytes += Buffer.byteLength(source)
+          }
+          const extractStartedAt =
+            prewarmStartedAt === undefined ? undefined : performance.now()
+          let output: ReturnType<typeof takeExtractOutput>
+          try {
+            output = takeExtractOutput(
+              extract(
+                filename,
+                source,
+                libPackage,
+                relCssDir,
+                singleCss,
+                false,
+                true,
+                importAliases as unknown as Record<string, string | null>,
+              ),
+              false,
+            )
+          } catch (error) {
+            // The prewarm covers every source file, including ones no route
+            // imports, so a file it cannot extract must not fail the build. It
+            // stays out of the prewarm: when Next.js compiles it, its loader
+            // extracts it again and fails the build with the same error.
+            console.warn(
+              setupWarning(
+                `prewarm of ${filename}`,
+                error,
+                'The file is skipped; if Next.js compiles it, the build fails with this error.',
+              ),
+            )
+            continue
+          }
+          if (extractStartedAt !== undefined) {
+            prewarmExtractMs += performance.now() - extractStartedAt
+          }
+          prewarmedOutputs.set(filename, {
+            code: output.code,
+            cssFile: output.cssFile,
+            map: output.map,
+            source,
+            updatedBaseStyle: output.updatedBaseStyle,
+            dependencies: output.dependencies,
+          })
+          prewarmedFiles.push(filename)
+        }
+        reportProfile('next.prewarm', {
+          collectMs: collectDurationMs,
+          durationMs: elapsedMs(prewarmStartedAt),
+          extractMs:
+            prewarmStartedAt === undefined
+              ? undefined
+              : Number(prewarmExtractMs.toFixed(2)),
+          files: prewarmedFiles.length,
+          readMs:
+            prewarmStartedAt === undefined
+              ? undefined
+              : Number(prewarmReadMs.toFixed(2)),
+          sourceBytes: prewarmSourceBytes,
+        })
+      }
 
-    // Number every file the build can extract in path order, so class prefixes
-    // do not depend on the order modules reach a loader. Numbers restored above
-    // stay; files that appear later get the numbers after them.
-    try {
-      const cwd = process.cwd()
-      const roots = ['src', 'app', 'pages'].map((dir) => resolve(cwd, dir))
-      const needles = extractedNeedles(libPackage, importAliases)
-      seedFileNumbers(
-        { seedFileMap: wasm.seedFileMap },
-        [
-          ...collectNumberedFiles({
-            roots,
-            include,
-            cwd,
-            needles,
-            importAliases,
-            toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-          }),
-          // Compiled MDX reaches the loader under the document's own path.
-          ...collectNumberedMdxFiles(roots, cwd, needles),
-        ].sort(),
-      )
-    } catch (error) {
-      // Best-effort; numbering falls back to arrival order.
-      console.warn(
-        setupWarning(
-          'file numbering',
-          error,
-          'Stylesheet file numbers follow the order Turbopack compiles files in, so they can differ between builds of the same source.',
-        ),
-      )
-    }
-    // A class shared by several files takes the next free slot of whichever
-    // file extracts it first. `next dev` extracts in Turbopack's request
-    // order, so reserve those slots in path order before any loader runs.
-    // One-shot builds already extract in path order through the prewarm below.
-    if (watch)
-      reserveSharedSlots(wasm, {
-        libPackage,
-        include,
-        importAliases,
+      // create devup-ui.css file
+      const initialCssStartedAt = profileStart()
+      const initialCssSerializeStartedAt =
+        initialCssStartedAt === undefined ? undefined : performance.now()
+      const initialCss = getCss(null, false)
+      const initialCssSerializeMs = elapsedMs(initialCssSerializeStartedAt)
+      const initialCssWriteStartedAt =
+        initialCssStartedAt === undefined ? undefined : performance.now()
+      writeFileSync(join(cssDir, 'devup-ui.css'), initialCss)
+      reportProfile('next.initialCss', {
+        bytes:
+          initialCssStartedAt === undefined
+            ? undefined
+            : Buffer.byteLength(initialCss),
+        durationMs: elapsedMs(initialCssStartedAt),
+        serializeMs: initialCssSerializeMs,
+        writeMs: elapsedMs(initialCssWriteStartedAt),
+      })
+
+      return {
+        distDir,
+        wasm,
+        package: libPackage,
         cssDir,
         singleCss,
-      })
-    // Turbopack can request a CSS module before it has scheduled every source
-    // loader. Waiting for a quiet window is not a compilation-complete signal:
-    // a CSS request can itself hold up the next extraction wave. In one-shot
-    // builds, extract every source candidate plus accepted external package
-    // entries synchronously first. The wider set covers template imports, MDX
-    // dependencies and package-level globalCss (notably reset-css) that the
-    // route graph cannot represent. Loader-time extraction uses the same
-    // keys/options and is idempotent. A file that fails to extract is skipped
-    // with a warning; the loader reports its error if Next.js compiles it.
-    const prewarmedFiles: string[] = []
-    const prewarmedOutputs = new Map<string, PrewarmedOutput>()
-    if (!watch && staticGraph) {
-      const prewarmStartedAt = profileStart()
-      let prewarmExtractMs = 0
-      let prewarmReadMs = 0
-      let prewarmSourceBytes = 0
-      const cwd = process.cwd()
-      const collectStartedAt =
-        prewarmStartedAt === undefined ? undefined : performance.now()
-      const prewarmFiles = collectProductionPrewarmFiles({
-        cwd,
-        graph: staticGraph,
-        expectedBaseFiles,
-        libPackage,
-        include,
-      })
-      const collectDurationMs = elapsedMs(collectStartedAt)
-      for (const filename of prewarmFiles) {
-        const resourcePath = resolve(cwd, filename)
-        const relCssDir = `./${relative(
-          dirname(resourcePath),
-          cssDir,
-        ).replaceAll('\\', '/')}`
-        const readStartedAt =
-          prewarmStartedAt === undefined ? undefined : performance.now()
-        const source = readFileSync(resourcePath, 'utf-8')
-        if (readStartedAt !== undefined) {
-          prewarmReadMs += performance.now() - readStartedAt
-          prewarmSourceBytes += Buffer.byteLength(source)
-        }
-        const extractStartedAt =
-          prewarmStartedAt === undefined ? undefined : performance.now()
-        let output: ReturnType<typeof takeExtractOutput>
-        try {
-          output = takeExtractOutput(
-            extract(
-              filename,
-              source,
-              libPackage,
-              relCssDir,
-              singleCss,
-              false,
-              true,
-              importAliases as unknown as Record<string, string | null>,
-            ),
-            false,
-          )
-        } catch (error) {
-          // The prewarm covers every source file, including ones no route
-          // imports, so a file it cannot extract must not fail the build. It
-          // stays out of the prewarm: when Next.js compiles it, its loader
-          // extracts it again and fails the build with the same error.
-          console.warn(
-            setupWarning(
-              `prewarm of ${filename}`,
-              error,
-              'The file is skipped; if Next.js compiles it, the build fails with this error.',
-            ),
-          )
-          continue
-        }
-        if (extractStartedAt !== undefined) {
-          prewarmExtractMs += performance.now() - extractStartedAt
-        }
-        prewarmedOutputs.set(filename, {
-          code: output.code,
-          cssFile: output.cssFile,
-          map: output.map,
-          source,
-          updatedBaseStyle: output.updatedBaseStyle,
-          dependencies: output.dependencies,
-        })
-        prewarmedFiles.push(filename)
+        sheetFile,
+        classMapFile,
+        fileMapFile,
+        importAliases: importAliases as unknown as Record<
+          string,
+          string | null
+        >,
+        coordinatorPortFile,
+        canonicalMap,
+        expectedBaseFiles: [...expectedBaseFiles, ...expectedMdxFiles],
+        prewarmedFiles,
+        prewarmedOutputs,
+        sourceMap,
+        // Next does not reload next.config when devup.json changes, so under
+        // `next dev` the coordinator registers the theme again itself.
+        theme: watch
+          ? { files: themeFiles, reload: () => registerProjectTheme().files }
+          : undefined,
       }
-      reportProfile('next.prewarm', {
-        collectMs: collectDurationMs,
-        durationMs: elapsedMs(prewarmStartedAt),
-        extractMs:
-          prewarmStartedAt === undefined
-            ? undefined
-            : Number(prewarmExtractMs.toFixed(2)),
-        files: prewarmedFiles.length,
-        readMs:
-          prewarmStartedAt === undefined
-            ? undefined
-            : Number(prewarmReadMs.toFixed(2)),
-        sourceBytes: prewarmSourceBytes,
-      })
     }
-
-    // create devup-ui.css file
-    const initialCssStartedAt = profileStart()
-    const initialCssSerializeStartedAt =
-      initialCssStartedAt === undefined ? undefined : performance.now()
-    const initialCss = getCss(null, false)
-    const initialCssSerializeMs = elapsedMs(initialCssSerializeStartedAt)
-    const initialCssWriteStartedAt =
-      initialCssStartedAt === undefined ? undefined : performance.now()
-    writeFileSync(join(cssDir, 'devup-ui.css'), initialCss)
-    reportProfile('next.initialCss', {
-      bytes:
-        initialCssStartedAt === undefined
-          ? undefined
-          : Buffer.byteLength(initialCss),
-      durationMs: elapsedMs(initialCssStartedAt),
-      serializeMs: initialCssSerializeMs,
-      writeMs: elapsedMs(initialCssWriteStartedAt),
-    })
 
     // Delete stale port file from previous session so loaders don't connect
     // to a dead coordinator port. The new coordinator writes a fresh port file
@@ -749,96 +838,33 @@ export function DevupUI(
 
     const coordinator = startCoordinator({
       distDir,
-      wasm,
-      package: libPackage,
-      cssDir,
-      singleCss,
-      sheetFile,
-      classMapFile,
-      fileMapFile,
-      importAliases: importAliases as unknown as Record<string, string | null>,
       coordinatorPortFile,
-      canonicalMap,
-      expectedBaseFiles: [...expectedBaseFiles, ...expectedMdxFiles],
-      prewarmedFiles,
-      prewarmedOutputs,
-      sourceMap,
-      // Next does not reload next.config when devup.json changes, so under
-      // `next dev` the coordinator registers the theme again itself.
-      theme: watch
-        ? { files: themeFiles, reload: () => registerProjectTheme().files }
-        : undefined,
+      setup: deferredSetup(setupCoordinator),
     })
+    watchSetup(coordinator.ready)
 
     // Cleanup on exit
     process.on('exit', () => {
       coordinator.close()
     })
-    const stateSnapshotStartedAt = profileStart()
-    const sheetSerializeStartedAt =
-      stateSnapshotStartedAt === undefined ? undefined : performance.now()
-    const defaultSheetJson = exportSheet()
-    const sheetSerializeMs = elapsedMs(sheetSerializeStartedAt)
-
-    const classMapSerializeStartedAt =
-      stateSnapshotStartedAt === undefined ? undefined : performance.now()
-    const defaultClassMapJson = exportClassMap()
-    const classMapSerializeMs = elapsedMs(classMapSerializeStartedAt)
-
-    const fileMapSerializeStartedAt =
-      stateSnapshotStartedAt === undefined ? undefined : performance.now()
-    const defaultFileMapJson = exportFileMap()
-    const fileMapSerializeMs = elapsedMs(fileMapSerializeStartedAt)
-    reportProfile('next.stateSnapshot', {
-      classMapBytes:
-        stateSnapshotStartedAt === undefined
-          ? undefined
-          : Buffer.byteLength(defaultClassMapJson),
-      classMapSerializeMs,
-      durationMs: elapsedMs(stateSnapshotStartedAt),
-      fileMapBytes:
-        stateSnapshotStartedAt === undefined
-          ? undefined
-          : Buffer.byteLength(defaultFileMapJson),
-      fileMapSerializeMs,
-      sheetBytes:
-        stateSnapshotStartedAt === undefined
-          ? undefined
-          : Buffer.byteLength(defaultSheetJson),
-      sheetSerializeMs,
-    })
-    // for theme script
-    const defaultTheme = getDefaultTheme()
-    if (defaultTheme) {
-      process.env.DEVUP_UI_DEFAULT_THEME = defaultTheme
-      config.env ??= {}
-      Object.assign(config.env, {
-        DEVUP_UI_DEFAULT_THEME: defaultTheme,
-      })
-    }
 
     // Every loader call runs in coordinator mode: it reads only the port file
-    // and depends on the theme files. Next serializes the resolved config into
-    // `.next/required-server-files.{js,json}`, which ships with the app, so the
-    // rules carry nothing else. The state the loaders used to receive still
-    // keys Turbopack's loader cache through `stateKey`: a change to it re-runs
-    // the loaders as before.
+    // and depends on it and the theme files. Next serializes the resolved
+    // config into `.next/required-server-files.{js,json}`, which ships with
+    // the app, so the rules carry nothing else. Each coordinator writes a
+    // port file of its own, so no loader result outlives the session it was
+    // made in; `stateKey` re-runs the loaders as well when a setting or the
+    // theme they were made under changes. It is made of those inputs alone,
+    // not of the state the setup builds from them, so the config does not
+    // wait for that setup.
     const stateKey = createHash('sha256')
       .update(
         JSON.stringify([
-          defaultSheetJson,
-          defaultClassMapJson,
-          defaultFileMapJson,
+          productionSetupKey,
           theme,
-          engine,
-          libPackage,
-          cssDir,
           sheetFile,
           classMapFile,
           fileMapFile,
-          devupFile,
-          singleCss,
-          importAliases,
           watch,
         ]),
       )
@@ -892,17 +918,13 @@ export function DevupUI(
       storeProductionTurboSetup(setupHandoffFile, {
         defaultTheme,
         key: productionSetupKey,
-        prewarmedFiles: prewarmedFiles.length,
         rules,
-        singleCss,
       })
     }
     reportProfile('next.setup', {
       cacheHit: false,
       durationMs: elapsedMs(pluginStartedAt),
       pid: process.pid,
-      prewarmedFiles: prewarmedFiles.length,
-      singleCss,
       watch,
     })
     return config

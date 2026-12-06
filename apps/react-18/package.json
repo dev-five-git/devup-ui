@@ -18,11 +18,11 @@
   },
   "devDependencies": {
     "@devup-ui/vite-plugin": "workspace:^",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.1"
   }
 }

@@ -63,13 +63,17 @@ struct ResolverFailure {
 pub struct ResolverState {
     sources: HashMap<String, ModuleSource>,
     failures: BTreeSet<ResolverFailure>,
+    /// The path each specifier resolved to from each importer, or nothing when
+    /// it did not resolve: the extraction asks again for every name it reads
+    /// through an import, and the host answers once
+    resolved: HashMap<String, HashMap<String, Option<String>>>,
 }
 
 impl ResolverState {
     pub fn new(filename: &str, source: &str) -> Self {
         Self {
             sources: HashMap::from([(filename.to_string(), ModuleSource::new(source, None))]),
-            failures: BTreeSet::new(),
+            ..Self::default()
         }
     }
 
@@ -78,6 +82,40 @@ impl ResolverState {
             module.path.clone(),
             ModuleSource::new(&module.code, Some(request.origins.clone())),
         );
+        self.remember(request, Some(&module.path));
+    }
+
+    /// What the host answered `request` with before, when it did: the module
+    /// is loaded again from that request, as a new answer would load it
+    pub fn reuse(&mut self, request: &ResolverRequest) -> Option<Option<ResolvedModule>> {
+        let path = self
+            .resolved
+            .get(&request.importer)?
+            .get(&request.specifier)?
+            .clone();
+        Some(path.and_then(|path| self.reload(path, request)))
+    }
+
+    fn reload(&mut self, path: String, request: &ResolverRequest) -> Option<ResolvedModule> {
+        let source = self.sources.get_mut(&path)?;
+        source.ingress = Some(request.origins.clone());
+        Some(ResolvedModule {
+            code: source.code.clone(),
+            path,
+        })
+    }
+
+    /// Remember that the host resolved `request` to no module
+    pub fn unresolved(&mut self, request: &ResolverRequest) -> Option<ResolvedModule> {
+        self.remember(request, None);
+        None
+    }
+
+    fn remember(&mut self, request: &ResolverRequest, path: Option<&str>) {
+        self.resolved
+            .entry(request.importer.clone())
+            .or_default()
+            .insert(request.specifier.clone(), path.map(str::to_string));
     }
 
     pub fn add_source(&mut self, filename: &str, code: &str) {
@@ -122,6 +160,7 @@ impl ResolverState {
                 cause: cause.to_string(),
             });
         }
+        self.remember(request, None);
     }
 
     pub fn check(&self) -> Result<(), String> {
@@ -156,6 +195,7 @@ pub fn check_resolved_path(path: &str) -> Result<(), String> {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -184,5 +224,62 @@ mod tests {
         state.add_source("second.ts", "\nimport './shared';");
         // Then
         assert_eq!(state.sources.len(), 2);
+    }
+
+    #[test]
+    fn a_request_answered_before_is_answered_again_without_the_host() {
+        // Given: an entry that imports a barrel, and the barrel one module
+        let mut state = ResolverState::new("entry.tsx", "import { a, b } from './barrel';");
+        let request = state.request("./barrel", "entry.tsx").unwrap();
+        assert!(state.reuse(&request).is_none());
+        let barrel = ResolvedModule {
+            path: "barrel.ts".to_string(),
+            code: "export { a, b } from './color';".to_string(),
+        };
+        state.cache(&barrel, &request);
+        let inner = state.request("./color", "barrel.ts").unwrap();
+        assert!(state.reuse(&inner).is_none());
+        state.unresolved(&inner);
+        // When
+        let again = state.reuse(&request).unwrap().unwrap();
+        // Then: the same module, loaded again from the same import
+        assert_eq!((again.path, again.code), (barrel.path, barrel.code));
+        assert_eq!(
+            state.sources["barrel.ts"]
+                .ingress
+                .as_ref()
+                .unwrap()
+                .first
+                .filename,
+            "entry.tsx"
+        );
+        assert!(state.reuse(&inner).unwrap().is_none());
+        assert!(
+            state
+                .reuse(&state.request("./other", "barrel.ts").unwrap())
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn a_failed_request_is_not_asked_again() {
+        // Given
+        let mut state = ResolverState::new("entry.tsx", "import './color';");
+        let request = state.request("./color", "entry.tsx").unwrap();
+        // When
+        state.record(&request, "broken resolver");
+        // Then
+        assert!(state.reuse(&request).unwrap().is_none());
+        assert_eq!(state.failures.len(), 1);
+    }
+
+    #[test]
+    fn a_remembered_module_no_longer_loaded_is_nothing() {
+        // Given: a path remembered without its source
+        let mut state = ResolverState::new("entry.tsx", "import './color';");
+        let request = state.request("./color", "entry.tsx").unwrap();
+        state.remember(&request, Some("color.ts"));
+        // When / Then
+        assert!(state.reuse(&request).unwrap().is_none());
     }
 }

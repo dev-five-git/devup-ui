@@ -1440,6 +1440,122 @@ describe('coordinator', () => {
   })
 })
 
+describe('coordinator with a pending setup', () => {
+  const portFile = join(tmpDir, 'coordinator.port')
+  /** The port the coordinator wrote, once it has. */
+  const writtenPort = (): number | undefined => {
+    const call = writeFileSyncSpy.mock.calls.find(
+      ([path]) => String(path) === portFile,
+    ) as [string, string] | undefined
+    return call && parseInt(call[1])
+  }
+  const portWritten = async (): Promise<number> => {
+    for (;;) {
+      const port = writtenPort()
+      if (port !== undefined) return port
+      await new Promise((r) => setTimeout(r, 5))
+    }
+  }
+
+  it('listens and runs the setup only after its caller returns, port first', async () => {
+    const events: string[] = []
+    const setup = mock(() => {
+      events.push(writtenPort() === undefined ? 'setup' : 'setup after port')
+      return makeOptions()
+    })
+    const coordinator = startCoordinator({
+      distDir: tmpDir,
+      coordinatorPortFile: portFile,
+      setup,
+    })
+    expect(setup).not.toHaveBeenCalled()
+    expect(writtenPort()).toBeUndefined()
+
+    await coordinator.ready
+    expect(events).toEqual(['setup after port'])
+    const res = await httpRequest(await portWritten(), 'GET', '/health')
+    expect(res).toEqual({ status: 200, body: 'ok' })
+    coordinator.close()
+  })
+
+  it('serves what the setup built', async () => {
+    getCssSpy.mockReturnValue('.a{color:red}')
+    const coordinator = startCoordinator({
+      distDir: tmpDir,
+      coordinatorPortFile: portFile,
+      setup: makeOptions,
+    })
+    const css = await httpRequest(
+      await portWritten(),
+      'GET',
+      '/css?importMainCss=false',
+    )
+    expect(css).toEqual({ status: 200, body: '.a{color:red}' })
+    coordinator.close()
+  })
+
+  it.each([
+    [new Error('theme boom'), 'theme boom'],
+    ['plain boom', 'plain boom'],
+  ])(
+    'answers every request with the error the setup threw (%p)',
+    async (thrown, message) => {
+      const coordinator = startCoordinator({
+        distDir: tmpDir,
+        coordinatorPortFile: portFile,
+        setup: () => {
+          throw thrown
+        },
+      })
+      await expect(coordinator.ready).rejects.toBe(thrown)
+      const port = await portWritten()
+
+      const extract = await httpRequest(
+        port,
+        'POST',
+        '/extract',
+        JSON.stringify({ filename: 'a.tsx', code: '', resourcePath: 'a.tsx' }),
+      )
+      expect(extract).toEqual({
+        status: 500,
+        body: JSON.stringify({ error: message }),
+      })
+      expect(await httpRequest(port, 'GET', '/css')).toEqual({
+        status: 500,
+        body: message,
+      })
+      expect(codeExtractSpy).not.toHaveBeenCalled()
+      coordinator.close()
+    },
+  )
+
+  it('never listens once closed or replaced before it would', async () => {
+    const closed = startCoordinator({
+      distDir: tmpDir,
+      coordinatorPortFile: portFile,
+      setup: makeOptions,
+    })
+    closed.close()
+    const replaced = startCoordinator({
+      distDir: tmpDir,
+      coordinatorPortFile: portFile,
+      setup: makeOptions,
+    })
+    const current = startCoordinator({
+      distDir: tmpDir,
+      coordinatorPortFile: portFile,
+      setup: makeOptions,
+    })
+    await Promise.all([closed.ready, replaced.ready, current.ready])
+    // Only the current coordinator wrote a port file.
+    expect(
+      writeFileSyncSpy.mock.calls.filter(([path]) => String(path) === portFile),
+    ).toHaveLength(1)
+    replaced.close()
+    current.close()
+  })
+})
+
 describe('coordinator per-bucket completion', () => {
   function extractResult(cssFile: string) {
     return {

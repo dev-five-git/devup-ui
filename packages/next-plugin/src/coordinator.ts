@@ -1,5 +1,10 @@
 import { existsSync, statSync, writeFile, writeFileSync } from 'node:fs'
-import { createServer, type IncomingMessage, type Server } from 'node:http'
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import {
@@ -618,8 +623,47 @@ function releaseApp(app: CoordinatorApp): void {
   apps.delete(app.key)
 }
 
-export function startCoordinator(options: CoordinatorOptions): {
+/**
+ * A coordinator whose app is not set up yet: `setup` runs once the caller has
+ * returned, right after the coordinator starts listening and publishes its
+ * port. Every request waits for it, and answers with its error if it throws.
+ */
+export interface PendingCoordinatorOptions {
+  distDir: string
+  coordinatorPortFile: string
+  setup: () => CoordinatorOptions
+}
+
+type RequestHandler = (
+  req: IncomingMessage,
+  res: ServerResponse,
+) => Promise<void>
+
+/** Answer a request with the error its app's setup failed with. */
+function failRequest(
+  req: IncomingMessage,
+  res: ServerResponse,
+  error: unknown,
+): void {
+  // Nothing reads the body: let it drain so a kept-alive socket stays usable.
+  req.resume()
+  const message = error instanceof Error ? error.message : String(error)
+  if (req.method === 'POST' && req.url === '/extract') {
+    // The shape `/extract` answers its own errors with (see the loader).
+    res.writeHead(500, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ error: message }))
+    return
+  }
+  res.writeHead(500, { 'Content-Type': 'text/plain' })
+  res.end(message)
+}
+
+export function startCoordinator(
+  options: CoordinatorOptions | PendingCoordinatorOptions,
+): {
   close: () => void
+  /** Settles once the app is set up: rejects with the error its setup threw. */
+  ready: Promise<void>
 } {
   const app = appFor(options.distDir)
   // Next may evaluate its config more than once in the same process. Close the
@@ -627,6 +671,76 @@ export function startCoordinator(options: CoordinatorOptions): {
   // closure do not remain live for the rest of the build. Other apps' listeners
   // stay untouched.
   app.server?.close()
+  const { coordinatorPortFile } = options
+  let closed = false
+
+  let handler: Promise<RequestHandler>
+  const coordinatorServer = createServer(async (req, res) => {
+    let handle: RequestHandler
+    try {
+      handle = await handler
+    } catch (error) {
+      failRequest(req, res, error)
+      return
+    }
+    await handle(req, res)
+  })
+  const listen = () => {
+    coordinatorServer.listen(0, '127.0.0.1', () => {
+      const addr = coordinatorServer.address()
+      if (addr && typeof addr !== 'string') {
+        writeFileSync(coordinatorPortFile, formatPortFile(addr.port), 'utf-8')
+      }
+    })
+  }
+  if ('setup' in options) {
+    // Listening loads `node:dns`, so it waits for the caller as well. The
+    // port file is written before the setup runs: loaders give up on a port
+    // file that stays missing, while they wait for any setup.
+    setImmediate(() => {
+      if (!closed && app.server === coordinatorServer) listen()
+    })
+    handler = new Promise((resolve, reject) => {
+      setImmediate(() => {
+        try {
+          resolve(createRequestHandler(options.setup()))
+        } catch (error) {
+          reject(error)
+        }
+      })
+    })
+  } else {
+    handler = Promise.resolve(createRequestHandler(options))
+    listen()
+  }
+  const ready = handler.then(() => undefined)
+  // Each request reports a failed setup itself (see `failRequest`), and the
+  // caller of a pending setup through `ready`: neither goes unhandled.
+  ready.catch(() => {})
+
+  app.server = coordinatorServer
+  app.refs++
+
+  return {
+    ready,
+    close: () => {
+      coordinatorServer.close()
+      if (closed) return
+      closed = true
+      if (app.server === coordinatorServer) {
+        app.server = null
+        removeOwnPortFile(coordinatorPortFile)
+      }
+      // The last CSS and state on disk must hold the final sheet, though
+      // `close` cannot await the writes still pending
+      writePendingSync()
+      releaseApp(app)
+    },
+  }
+}
+
+/** The requests of a coordinator whose app is set up. */
+function createRequestHandler(options: CoordinatorOptions): RequestHandler {
   const {
     wasm,
     package: libPackage,
@@ -636,7 +750,6 @@ export function startCoordinator(options: CoordinatorOptions): {
     classMapFile,
     fileMapFile,
     importAliases,
-    coordinatorPortFile,
   } = options
   const {
     codeExtract,
@@ -682,7 +795,7 @@ export function startCoordinator(options: CoordinatorOptions): {
     ])
   }
 
-  const coordinatorServer = createServer(async (req, res) => {
+  return async (req, res) => {
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`)
 
     if (req.method === 'GET' && url.pathname === '/health') {
@@ -992,32 +1105,6 @@ export function startCoordinator(options: CoordinatorOptions): {
 
     res.writeHead(404, { 'Content-Type': 'text/plain' })
     res.end('Not Found')
-  })
-
-  app.server = coordinatorServer
-  app.refs++
-  coordinatorServer.listen(0, '127.0.0.1', () => {
-    const addr = coordinatorServer.address()
-    if (addr && typeof addr !== 'string') {
-      writeFileSync(coordinatorPortFile, formatPortFile(addr.port), 'utf-8')
-    }
-  })
-
-  let closed = false
-  return {
-    close: () => {
-      coordinatorServer.close()
-      if (closed) return
-      closed = true
-      if (app.server === coordinatorServer) {
-        app.server = null
-        removeOwnPortFile(coordinatorPortFile)
-      }
-      // The last CSS and state on disk must hold the final sheet, though
-      // `close` cannot await the writes still pending
-      writePendingSync()
-      releaseApp(app)
-    },
   }
 }
 

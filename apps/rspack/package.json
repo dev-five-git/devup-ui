@@ -16,10 +16,10 @@
   },
   "devDependencies": {
     "@devup-ui/rspack-plugin": "workspace:^",
-    "@rspack/cli": "^2.3.5",
-    "@rspack/core": "^2.3.5",
+    "@rspack/cli": "^2.3.6",
+    "@rspack/core": "^2.3.6",
     "@rspack/dev-server": "^2",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2"
   }

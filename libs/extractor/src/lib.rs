@@ -59,6 +59,7 @@ mod legacy_semantics_contract_tests;
 mod library_arrays;
 #[cfg(test)]
 mod library_arrays_extract_tests;
+mod mentions;
 #[cfg(test)]
 mod method_property_tests;
 mod module_loader;

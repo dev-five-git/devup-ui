@@ -62,8 +62,8 @@ function fixture(layout: Layout) {
       for (const file of [
         'package.json',
         'index.mjs',
-        'loader.cjs',
-        'pkg/index.cjs',
+        'loader.js',
+        'pkg/index.js',
       ]) {
         cpSync(
           join(root, 'bindings/devup-ui-binding', file),
@@ -137,13 +137,13 @@ const {realpathSync} = require('node:fs');
 const {dirname, join} = require('node:path');
 (async () => {
   const [layout, engine, sibling] = process.argv.slice(1);
-  const facade = join(process.cwd(), 'node_modules/@devup-ui/plugin-utils/dist/index.cjs');
+  const facade = join(process.cwd(), 'node_modules/@devup-ui/plugin-utils/dist/cjs/index.js');
   const physical = realpathSync.native(facade);
   const own = createRequire(physical);
   const originalReport = process.report.getReport;
   if (engine === 'wasm') process.report.getReport = () => { throw new Error('unselected Linux probe'); };
   const cjs = require(facade);
-  const esm = await import(pathToFileURL(join(dirname(physical), 'index.mjs')).href);
+  const esm = await import(pathToFileURL(join(dirname(dirname(physical)), 'index.mjs')).href);
   assert.throws(() => cjs.loadCompiler('invalid'), TypeError);
   if (['missing', 'corrupt', 'transitive'].includes(layout)) {
     let raw;

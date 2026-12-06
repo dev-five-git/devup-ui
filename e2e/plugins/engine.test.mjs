@@ -222,7 +222,7 @@ for (const format of ['require', 'import']) {
   test(`built ${format} shorthand error uses its public constructor, not the other format`, async () => {
     // Given
     const cjs = createRequire(import.meta.url)(
-      '../../packages/plugin-utils/dist/index.cjs',
+      '../../packages/plugin-utils/dist/cjs/index.js',
     )
     const esm = await import('../../packages/plugin-utils/dist/index.mjs')
     const selected = format === 'require' ? cjs : esm

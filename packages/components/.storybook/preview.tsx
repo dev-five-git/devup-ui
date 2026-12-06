@@ -15,6 +15,10 @@ const preview: import('@storybook/react-vite').Preview = {
 
 export default preview
 
+export const initialGlobals = {
+  theme: 'light',
+}
+
 export const globalTypes = {
   theme: {
     name: 'Theme',

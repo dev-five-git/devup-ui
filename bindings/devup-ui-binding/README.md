@@ -15,7 +15,7 @@ From the repository, build an explicit target with
 `node bindings/devup-ui-binding/build.mjs --target x86_64-pc-windows-msvc`.
 The driver uses locked Cargo, optimized `native` profile and two jobs; removes
 the selected previous source/copy, then copies only that target's fresh image
-to its sibling. It also generates package-relative `pkg/index.cjs`.
+to its sibling. It also generates package-relative `pkg/index.js`.
 Linux cross builds may append `--zigbuild` (current cargo-zigbuild/Zig required;
 GNU compatibility floor glibc 2.28); musl uses dynamic linking, not crt-static.
 The canonical eight targets are in `e2e/binding/package/matrix.mjs`.
@@ -53,7 +53,7 @@ bun run test:native:consumer <bundle-dir> <suffix> <report> <tsc-executable> <np
 Package tests require `NATIVE_PROOF_ARTIFACTS` (a directory containing exactly
 one real host artifact directory) and `NATIVE_PROOF_BUNDLE` (its verified bundle,
 full-nine in CI). Explicit dirty/host-only flags are local proof modes, not
-release acceptance. Collector first needs `pkg/index.cjs` generated with the
+release acceptance. Collector first needs `pkg/index.js` generated with the
 public producer. All output directories must live outside the checkout.
 
 Per-manifest changepacks overrides invoke `publish.mjs` from the selected native

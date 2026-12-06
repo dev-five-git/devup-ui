@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/next-plugin/package.json": "Patch"
+  },
+  "note": "Under Turbopack, `DevupUI()` returns the Next.js config before the coordinator's setup runs: restoring the previous session's state, the import graph, file numbering, shared slot reservation and the production prewarm now run right after `next.config` has been evaluated, while Next.js goes on starting up, and the coordinator holds each loader request until they are done. Only what the config itself needs stays before it returns: the engine, the theme (`theme.d.ts`, the default theme in `env`) and the loader rules. The loaders' `stateKey` is made of the settings and theme instead of the state the setup builds, and the CSS loader now depends on the coordinator's port file like the source loader, so no loader result outlives its coordinator session. A setup that fails is logged once and every loader then fails with `[devup-ui] Turbopack setup failed: ...`. Generated CSS and JavaScript are unchanged.",
+  "date": "2026-12-04T00:00:00.000Z"
+}
