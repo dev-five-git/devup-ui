@@ -677,7 +677,7 @@ async function consumeVite(context) {
       })
       await other[0].closeBundle()
       const before = calls.getCss
-      retained.load(join(directory, 'df/devup-ui/devup-ui.css'))
+      retained.load.handler(join(directory, 'df/devup-ui/devup-ui.css'))
       assert.equal(calls.getCss, before + 1)
       await retained.closeBundle()
       assert.equal(utils.getBuildOwnership().running, 0)

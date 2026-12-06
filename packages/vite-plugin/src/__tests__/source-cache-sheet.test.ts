@@ -10,7 +10,7 @@ import {
   writeGate,
 } from './source-cache-fixture'
 const wasm = loadCompiler('wasm')
-it('fully bypasses extraction reuse when identical build inputs repeat', async () => {
+it('extracts once when identical build inputs repeat, as another environment would', async () => {
   // Given: actual build configuration of the source plugin and real facade.
   using state = await cacheFixture()
   await state.plugin.configResolved({ ...state.config, command: 'build' })
@@ -21,9 +21,9 @@ it('fully bypasses extraction reuse when identical build inputs repeat', async (
   // When
   const first = await state.transform()
   const second = await state.transform()
-  // Then: build calls both run extraction; actual CSS is persisted on disk.
+  // Then: the repeat reuses the extraction; actual CSS is persisted on disk.
   expect(second).toEqual(first)
-  expect(extracts).toHaveBeenCalledTimes(2)
+  expect(extracts).toHaveBeenCalledTimes(1)
   expect(readFileSync(state.cssFile, 'utf8')).toMatch(/color:red/)
 })
 

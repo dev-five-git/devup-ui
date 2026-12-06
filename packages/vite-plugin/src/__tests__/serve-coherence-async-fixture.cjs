@@ -47,7 +47,7 @@ function project() {
     singleCss: true,
   })
   assert(Array.isArray(plugins))
-  const plugin = plugins[0]
+  const plugin = require('./hook-handlers.cjs').withHookHandlers(plugins[0])
   assert(hooks(plugin))
   /** @type {Config} */
   const config = { root, command: 'serve' }

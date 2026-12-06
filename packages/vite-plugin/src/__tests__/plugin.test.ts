@@ -17,6 +17,7 @@ import {
 import type { Plugin, ViteBuilder } from 'vite'
 
 import { DevupUI } from '../plugin'
+import { withHookHandlers } from './hook-handlers'
 
 const wasm = pluginUtils.loadCompiler('wasm')
 
@@ -269,6 +270,7 @@ function createPlugins(
     ViteTestPlugin,
     ViteTestRestorePlugin,
   ]
+  withHookHandlers(plugins[0])
   activePlugins.push(plugins[0])
   return plugins
 }
@@ -2266,13 +2268,17 @@ describe('devupUIVitePlugin', () => {
       ViteTestRestorePlugin,
       Pick<ViteTestPlugin, 'name' | 'transform'> & { enforce: 'post' },
     ]
-    activePlugins.push(plugin)
+    activePlugins.push(withHookHandlers(plugin))
     expect(mdxPlugin).toEqual({
       name: 'devup-ui:mdx',
       sharedDuringBuild: true,
       enforce: 'post',
-      transform: expect.any(Function),
+      transform: {
+        filter: { id: /\.mdx(?:\?.*)?$/i },
+        handler: expect.any(Function),
+      },
     })
+    withHookHandlers(mdxPlugin)
     // When / Then: only the post transform takes MDX, and it takes only MDX
     expect(await plugin.transform('compiled', 'docs/page.mdx')).toBeUndefined()
     expect(
@@ -2614,6 +2620,154 @@ describe('module resolver', () => {
     } finally {
       setModuleResolverSpy.mockRestore()
       fs.rmSync(root, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('build transforms shared across environments', () => {
+  function environmentContext(name: string) {
+    return {
+      environment: { name, config: { consumer: 'server' as const } },
+      addWatchFile: mock(),
+    }
+  }
+
+  function transformIn(
+    plugin: ViteTestPlugin,
+    name: string,
+    code = 'source',
+    id = '/app/src/page.tsx',
+  ) {
+    const context = environmentContext(name)
+    return {
+      context,
+      result: plugin.transform.call(context, code, id),
+    }
+  }
+
+  async function buildPlugin(build?: { watch?: object | null }) {
+    const plugin = createPlugin()
+    await plugin.configResolved({ command: 'build', build })
+    codeExtractSpy.mockImplementation(() =>
+      createCodeExtractResult({ dependencies: ['/app/src/tone.ts'] }),
+    )
+    return plugin
+  }
+
+  it('extracts a module once and reports its dependencies in every environment', async () => {
+    // Given
+    const plugin = await buildPlugin()
+    // When
+    const rsc = transformIn(plugin, 'rsc')
+    const first = await rsc.result
+    const ssr = transformIn(plugin, 'ssr')
+    const second = await ssr.result
+    // Then
+    expect(codeExtractSpy).toHaveBeenCalledTimes(1)
+    expect(second).toBe(first)
+    expect(rsc.context.addWatchFile.mock.calls).toEqual([['/app/src/tone.ts']])
+    expect(ssr.context.addWatchFile.mock.calls).toEqual([['/app/src/tone.ts']])
+  })
+
+  it('extracts again once the code changes', async () => {
+    const plugin = await buildPlugin()
+    await transformIn(plugin, 'rsc', 'a').result
+    await transformIn(plugin, 'ssr', 'b').result
+    expect(codeExtractSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('extracts again once the config is read again', async () => {
+    const plugin = await buildPlugin()
+    await transformIn(plugin, 'rsc').result
+    await plugin.watchChange('devup.json')
+    await transformIn(plugin, 'ssr').result
+    expect(codeExtractSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('extracts again once the class-slot reservation changes', async () => {
+    const plugin = await buildPlugin()
+    await transformIn(plugin, 'rsc').result
+    await plugin.watchChange('/app/src/other.tsx')
+    await transformIn(plugin, 'ssr').result
+    expect(codeExtractSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('forgets every transform as a new build starts', async () => {
+    const plugin = await buildPlugin()
+    await transformIn(plugin, 'rsc').result
+    await plugin.configResolved({ command: 'build' })
+    await transformIn(plugin, 'rsc').result
+    expect(codeExtractSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps no transform when writing its sheet fails', async () => {
+    const plugin = await buildPlugin()
+    writeFileSpy.mockRejectedValueOnce(new Error('disk full'))
+    await expect(transformIn(plugin, 'rsc').result).rejects.toThrow('disk full')
+    await transformIn(plugin, 'ssr').result
+    expect(codeExtractSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('extracts every transform in a watch build', async () => {
+    const plugin = createPlugin()
+    await plugin.configResolved({ command: 'build', build: { watch: {} } })
+    await transformIn(plugin, 'client').result
+    await transformIn(plugin, 'ssr').result
+    expect(codeExtractSpy).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('hook filters', () => {
+  type FilteredHook = {
+    filter: { id: RegExp | { include: RegExp; exclude: RegExp } }
+    handler: unknown
+  }
+  function filters() {
+    const [plugin, , mdxPlugin] = DevupUI({ engine: 'wasm' }) as unknown as [
+      Record<'transform' | 'load' | 'resolveId', FilteredHook> & ViteTestPlugin,
+      unknown,
+      { transform: FilteredHook },
+    ]
+    activePlugins.push(plugin)
+    const transform = plugin.transform.filter.id as {
+      include: RegExp
+      exclude: RegExp
+    }
+    return {
+      transform,
+      mdx: mdxPlugin.transform.filter.id as RegExp,
+      load: plugin.load.filter.id as RegExp,
+      resolveId: plugin.resolveId.filter.id as RegExp,
+    }
+  }
+
+  it('passes only source modules outside foreign packages to the transform', () => {
+    const { transform } = filters()
+    const passes = (id: string) =>
+      transform.include.test(id) && !transform.exclude.test(id)
+    expect(passes('/app/src/page.tsx')).toBe(true)
+    expect(passes('/app/src/page.TSX?v=1')).toBe(true)
+    expect(passes('/app/src/util.mts')).toBe(true)
+    expect(passes('/app/node_modules/@devup-ui/react/index.js')).toBe(true)
+    expect(passes('/app/src/page.css')).toBe(false)
+    expect(passes('/app/src/page.mdx')).toBe(false)
+    expect(passes('/app/node_modules/react/index.js')).toBe(false)
+  })
+
+  it('passes only MDX to the post transform', () => {
+    const { mdx } = filters()
+    expect(mdx.test('/app/docs/page.mdx')).toBe(true)
+    expect(mdx.test('/app/docs/page.MDX?import')).toBe(true)
+    expect(mdx.test('/app/docs/page.tsx')).toBe(false)
+  })
+
+  it('passes only devup sheets to resolveId and load', () => {
+    const { load, resolveId } = filters()
+    for (const filter of [load, resolveId]) {
+      expect(filter.test('/app/df/devup-ui.css')).toBe(true)
+      expect(filter.test('../df/devup-ui-12.css?devup-revision=3')).toBe(true)
+      expect(filter.test('/app/src/page.tsx')).toBe(false)
+      expect(filter.test('/app/src/devup-ui.css.ts')).toBe(false)
     }
   })
 })
