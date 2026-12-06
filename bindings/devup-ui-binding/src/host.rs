@@ -86,31 +86,34 @@ fn with_resolver<T>(
         let diagnostics = Rc::clone(&diagnostics);
         move |specifier: &str, importer: &str| {
             let request = diagnostics.borrow().request(specifier, importer)?;
-            match current.borrow_back(&env).and_then(|callback| {
-                callback.call((specifier.to_string(), importer.to_string()).into())
-            }) {
-                Ok(Some(Either::B(module))) => {
-                    match core::resolved_module(module.path, module.code) {
-                        Ok(module) => {
-                            diagnostics.borrow_mut().cache(&module, &request);
-                            Some(module)
-                        }
-                        Err(cause) => {
-                            diagnostics.borrow_mut().record(&request, &cause);
-                            None
+            let reused = diagnostics.borrow_mut().reuse(&request);
+            reused.unwrap_or_else(|| {
+                match current.borrow_back(&env).and_then(|callback| {
+                    callback.call((specifier.to_string(), importer.to_string()).into())
+                }) {
+                    Ok(Some(Either::B(module))) => {
+                        match core::resolved_module(module.path, module.code) {
+                            Ok(module) => {
+                                diagnostics.borrow_mut().cache(&module, &request);
+                                Some(module)
+                            }
+                            Err(cause) => {
+                                diagnostics.borrow_mut().record(&request, &cause);
+                                None
+                            }
                         }
                     }
+                    Ok(Some(Either::A(cause))) => {
+                        diagnostics.borrow_mut().record(&request, &cause);
+                        None
+                    }
+                    Ok(None) => diagnostics.borrow_mut().unresolved(&request),
+                    Err(error) => {
+                        *failure.borrow_mut() = Some(error);
+                        None
+                    }
                 }
-                Ok(Some(Either::A(cause))) => {
-                    diagnostics.borrow_mut().record(&request, &cause);
-                    None
-                }
-                Ok(None) => None,
-                Err(error) => {
-                    *failure.borrow_mut() = Some(error);
-                    None
-                }
-            }
+            })
         }
     });
     let check = || {

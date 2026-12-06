@@ -1,5 +1,5 @@
 'use strict'
-// Private loader: generated pkg/index.cjs is the only CommonJS public entry.
+// Private loader: generated pkg/index.js is the only CommonJS public entry.
 const { platform, arch } = process
 let libc
 if (platform === 'linux') {

@@ -5,10 +5,32 @@ use oxc_ast::{
 };
 use oxc_span::{GetSpan, SPAN};
 
-use crate::utils::is_same_expression;
+use crate::mentions::mentions;
+use crate::utils::{is_same_expression, readable_code};
 #[path = "styled_capture_statements.rs"]
 mod captures;
 pub(crate) use captures::capture_statements;
+
+/// The start of every name a record makes
+const RECORD_NAME: &str = "__devupRecord";
+
+/// The code of `expressions`, joined by `;`, which the names records make
+/// avoid. When none of them holds a name starting like those, no name made can
+/// be in that code, so it is not printed and nothing is returned
+pub(crate) fn record_source(expressions: &[&Expression<'_>]) -> String {
+    if expressions
+        .iter()
+        .any(|expression| mentions(expression, RECORD_NAME))
+    {
+        expressions
+            .iter()
+            .map(|expression| readable_code(expression))
+            .collect::<Vec<_>>()
+            .join(";")
+    } else {
+        String::new()
+    }
+}
 
 /// Ordered reads shared by the class and variable expressions of one render.
 pub(crate) struct Evaluations<'b, 'a> {
@@ -41,7 +63,7 @@ impl<'b, 'a> Evaluations<'b, 'a> {
 
     pub fn fresh_name(&mut self) -> String {
         loop {
-            let name = format!("__devupRecord{}", self.next);
+            let name = format!("{RECORD_NAME}{}", self.next);
             self.next += 1;
             if !self.source.contains(&name) {
                 return name;

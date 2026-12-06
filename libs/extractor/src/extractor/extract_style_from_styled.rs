@@ -28,7 +28,9 @@ use crate::{
         ExtractResult,
         extract_style_from_expression::LiteralHandling,
         styled_record::prepare,
-        styled_record_evaluation::{Evaluations, bind_render_body, visit_style_expressions},
+        styled_record_evaluation::{
+            Evaluations, bind_render_body, record_source, visit_style_expressions,
+        },
     },
     gen_class_name::{gen_class_names, merge_expression_for_class_name},
     gen_style::gen_styles,
@@ -299,7 +301,7 @@ impl<'a> StyledDefinition<'a> {
             oxc_allocator::Vec::from_iter_in(reserved.into_iter().map(Into::into), builder),
             builder,
         );
-        let mut reads = Evaluations::new(builder, readable_code(&reservation));
+        let mut reads = Evaluations::new(builder, record_source(&[&reservation]));
         let mut rename = Rename {
             builder,
             names: FxHashMap::default(),

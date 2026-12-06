@@ -23,24 +23,28 @@ wasm.reserveClassSlots = (...args) => {
   reservations.push({ revision: 0, rows: args[0].map(([id]) => id) })
   events.push('reserve')
 }
-const originalExtract = wasm.codeExtract
-wasm.codeExtract = (...args) => {
-  const classes = wasm.exportClassMap()
-  const files = wasm.exportFileMap()
-  const output = originalExtract(...args)
-  state.transformed[args[0]] = output.code
-  extracts.push({
-    id: args[0],
-    prewarm: !compiling,
-    sameClasses: classes === wasm.exportClassMap(),
-    sameFiles: files === wasm.exportFileMap(),
-    residual: wasm.getUnreservedClassSlotCount(),
-    map: output.map,
-    dependencies: output.dependencies,
-  })
-  events.push(compiling ? 'extract' : 'prewarm')
-  return output
-}
+// The loader extracts without a source map when webpack asks for none
+const record =
+  (originalExtract) =>
+  (...args) => {
+    const classes = wasm.exportClassMap()
+    const files = wasm.exportFileMap()
+    const output = originalExtract(...args)
+    state.transformed[args[0]] = output.code
+    extracts.push({
+      id: args[0],
+      prewarm: !compiling,
+      sameClasses: classes === wasm.exportClassMap(),
+      sameFiles: files === wasm.exportFileMap(),
+      residual: wasm.getUnreservedClassSlotCount(),
+      map: output.map,
+      dependencies: output.dependencies,
+    })
+    events.push(compiling ? 'extract' : 'prewarm')
+    return output
+  }
+wasm.codeExtract = record(wasm.codeExtract)
+wasm.codeExtractWithoutSourceMap = record(wasm.codeExtractWithoutSourceMap)
 const { DevupUIWebpackPlugin } = require('../../dist/index.cjs')
 const compiler = webpack({
   mode: 'production',
@@ -74,9 +78,13 @@ const compiler = webpack({
   plugins: [new DevupUIWebpackPlugin({ engine: 'wasm', atomHoist: 0 })],
 })
 assert(compiler)
-compiler.hooks.thisCompilation.tap('root-custody', () => {
-  compiling = true
+// A compilation compiles from its first module build on: the plugin prepares
+// the engine in that build's hook, ahead of this one
+compiler.hooks.thisCompilation.tap('root-custody', (compilation) => {
   compilations += 1
+  compilation.hooks.buildModule.tap('root-custody', () => {
+    compiling = true
+  })
 })
 async function run() {
   try {

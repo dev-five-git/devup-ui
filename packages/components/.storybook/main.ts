@@ -9,6 +9,11 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: {},
   },
+  // Storybook 11 reads component props through the TypeScript compiler API,
+  // which TypeScript 7 does not ship, so docgen uses the side-by-side TS 6.
+  typescript: {
+    docgenSpecifier: '@typescript/typescript6',
+  },
 
   viteFinal(config) {
     return mergeConfig(config, {

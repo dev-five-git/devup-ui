@@ -277,6 +277,45 @@ describe('compiler selection contract', () => {
     expect(loads).toBe(0)
   })
 
+  it('probes the host once across native selections', () => {
+    // Given
+    const calls = { native: 0, platform: 0 }
+    const select = createCompilerSelector({
+      native() {
+        calls.native++
+        return native
+      },
+      wasm: () => wasm,
+      platform() {
+        calls.platform++
+        return '@devup-ui/binding-test'
+      },
+    })
+    // When
+    const selected = [select(), select('native'), select('wasm'), select()]
+    // Then
+    expect(selected).toEqual([native, native, wasm, native])
+    expect(calls).toEqual({ native: 3, platform: 1 })
+  })
+
+  it('keeps no failed host probe, so the next native selection probes again', () => {
+    // Given
+    let probes = 0
+    const select = createCompilerSelector({
+      native: () => native,
+      wasm: () => wasm,
+      platform() {
+        if (++probes === 1) throw new Error('unknown libc')
+        return '@devup-ui/binding-test'
+      },
+    })
+    // When / Then
+    expect(() => select()).toThrow('unknown libc')
+    expect(select()).toBe(native)
+    expect(select()).toBe(native)
+    expect(probes).toBe(2)
+  })
+
   it('preserves a WASM load failure without probing native context', () => {
     // Given
     const failure = new Error('wasm unavailable')

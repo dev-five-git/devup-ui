@@ -102,6 +102,8 @@ export async function openAdapter({ adapter, worktree, root, files }) {
       let config
       try {
         config = DevupUI({}, options)
+        // The coordinator starts listening once the config has returned.
+        await new Promise((resolve) => setImmediate(resolve))
       } catch (error) {
         await close()
         throw error
