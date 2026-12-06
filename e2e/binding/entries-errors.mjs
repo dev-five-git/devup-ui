@@ -247,10 +247,8 @@ export async function runNamespaceOrder(h) {
       'src/W74l-entry.tsx:1:99: `css()` cannot use `tokens` at build time: its styles must be an object literal or a constant object, or be computed from constants\nsrc/tokens.ts:3:1: `alpha` is changed here, so the build cannot read it as a constant',
     )
     const callback = ['./tokens', 'src/W74l-entry.tsx']
-    assert.deepEqual(
-      events,
-      Array.from({ length: 5 }, () => callback),
-    )
+    // Asked once; every later read of the namespace reuses that answer.
+    assert.deepEqual(events, [callback])
     return { events, message: result.error.message }
   })
 }

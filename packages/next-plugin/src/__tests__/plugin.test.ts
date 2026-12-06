@@ -26,6 +26,7 @@ import {
   reloadTurboSetupModuleForTesting,
   resetTurboSetupCacheForTesting,
   restoreSessionState,
+  settleTurboSetupsForTesting,
 } from '../plugin'
 import * as singleRouteModule from '../single-route'
 import {
@@ -88,6 +89,27 @@ function createSingleFileGraph(filename: string): StaticImportGraph {
     dynamicImports: new Map([[filename, new Set<string>()]]),
     externalImports: new Map([[filename, new Set<string>()]]),
   }
+}
+
+/** The options each coordinator setup the plugin deferred resolved to. */
+const coordinatorSetupSpy = mock((options: unknown) => options)
+
+/**
+ * Stand in for `startCoordinator`: run a deferred setup at once, so the test
+ * reads what it did right after `DevupUI` returns.
+ */
+function fakeCoordinator(
+  options: Parameters<typeof coordinatorModule.startCoordinator>[0],
+): ReturnType<typeof coordinatorModule.startCoordinator> {
+  let ready = Promise.resolve()
+  if ('setup' in options) {
+    try {
+      coordinatorSetupSpy(options.setup())
+    } catch (error) {
+      ready = Promise.reject(error)
+    }
+  }
+  return { close: mock() as () => void, ready }
 }
 
 let existsSyncSpy: ReturnType<typeof spyOn>
@@ -161,10 +183,11 @@ beforeEach(() => {
     webpackPluginModule,
     'DevupUIWebpackPlugin',
   ).mockImplementation(mock() as never)
+  coordinatorSetupSpy.mockClear()
   startCoordinatorSpy = spyOn(
     coordinatorModule,
     'startCoordinator',
-  ).mockReturnValue({ close: mock() as () => void })
+  ).mockImplementation(fakeCoordinator)
   readJsxImportSourceSpy = spyOn(
     importGraphModule,
     'readJsxImportSource',
@@ -678,7 +701,7 @@ describe('DevupUINextPlugin', () => {
           // When
           DevupUI({}, options)
           // Then the coordinator extracts into the layout chosen
-          expect(startCoordinatorSpy).toHaveBeenCalledWith(
+          expect(coordinatorSetupSpy).toHaveBeenCalledWith(
             expect.objectContaining({ singleCss: expected }),
           )
         } finally {
@@ -1033,7 +1056,7 @@ describe('DevupUINextPlugin', () => {
           rules: expect.any(Object),
         },
       })
-      expect(startCoordinatorSpy).toHaveBeenCalledWith({
+      expect(coordinatorSetupSpy).toHaveBeenCalledWith({
         distDir: 'df',
         wasm: coordinatorModule.openCoordinatorCompiler('df', wasm),
         package: '@devup-ui/react',
@@ -1100,7 +1123,7 @@ export const box = style({ color: 'red' })`
 
       DevupUI({ productionBrowserSourceMaps: true })
 
-      expect(startCoordinatorSpy).toHaveBeenCalledWith(
+      expect(coordinatorSetupSpy).toHaveBeenCalledWith(
         expect.objectContaining({ sourceMap: true }),
       )
     })
@@ -1559,6 +1582,79 @@ export const box = style({ color: 'red' })`
       expect(setup('first').stateKey).toBe(first.stateKey)
       expect(setup('second').stateKey).not.toBe(first.stateKey)
     })
+    it('returns the config before the setup the loaders wait for runs', async () => {
+      setNodeEnv('production')
+      process.env.TURBOPACK = '1'
+      const graphSpy = spyOn(importGraphModule, 'buildStaticImportGraph')
+      let pending: Parameters<typeof coordinatorModule.startCoordinator>[0]
+      startCoordinatorSpy.mockImplementation((options) => {
+        pending = options
+        return { close: mock() as () => void, ready: Promise.resolve() }
+      })
+      const keyOf = (config: ReturnType<typeof DevupUI>) =>
+        JSON.stringify(config.turbopack?.rules)
+      try {
+        const config = DevupUI({})
+
+        // The theme is registered and its types written before it returns,
+        expect(registerThemeSpy).toHaveBeenCalledTimes(1)
+        expect(writeFileSyncSpy).toHaveBeenCalledWith(
+          join('df', 'theme.d.ts'),
+          '',
+        )
+        // but nothing the setup does has run.
+        expect(graphSpy).not.toHaveBeenCalled()
+        expect(importSheetSpy).not.toHaveBeenCalled()
+        expect(getCssSpy).not.toHaveBeenCalled()
+        expect(pending!).toEqual({
+          distDir: 'df',
+          coordinatorPortFile: join('df', 'coordinator.port'),
+          setup: expect.any(Function),
+        })
+
+        // The loaders are keyed the same as once the setup ran
+        startCoordinatorSpy.mockImplementation(fakeCoordinator)
+        expect(keyOf(DevupUI({}))).toBe(keyOf(config))
+        expect(graphSpy).toHaveBeenCalledTimes(1)
+      } finally {
+        graphSpy.mockRestore()
+      }
+    })
+    it.each([
+      [new Error('css boom'), 'css boom'],
+      ['plain boom', 'plain boom'],
+    ])(
+      'reports a setup that fails after the config returned (%p)',
+      async (thrown, message) => {
+        process.env.TURBOPACK = '1'
+        const errorSpy = spyOn(console, 'error').mockImplementation(() => {})
+        let ready: Promise<void> | undefined
+        startCoordinatorSpy.mockImplementation((options) => {
+          const coordinator = fakeCoordinator(options)
+          ready = coordinator.ready
+          return coordinator
+        })
+        getCssSpy.mockImplementation(() => {
+          throw thrown
+        })
+        try {
+          // The config itself is still made,
+          expect(DevupUI({}).turbopack?.rules).toBeDefined()
+          await settleTurboSetupsForTesting()
+
+          // and the error every loader then answers with is logged once.
+          expect(errorSpy).toHaveBeenCalledTimes(1)
+          const [error] = errorSpy.mock.calls[0] as [Error]
+          expect(error.message).toBe(
+            `[devup-ui] Turbopack setup failed: ${message}`,
+          )
+          expect(error.cause).toBe(thrown)
+          await expect(ready).rejects.toBe(error)
+        } finally {
+          errorSpy.mockRestore()
+        }
+      },
+    )
     it('writes its own state next to another live process on the same distDir', () => {
       process.env.TURBOPACK = '1'
       const stateDir = join('df', `state.${process.pid}`)
@@ -1584,7 +1680,7 @@ export const box = style({ color: 'red' })`
         // It still restores what the shared state holds...
         expect(importSheetSpy).toHaveBeenCalledWith(prevSheet)
         // ...but writes only its own files.
-        expect(startCoordinatorSpy).toHaveBeenCalledWith(
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             coordinatorPortFile: join('df', `coordinator.${process.pid}.port`),
             sheetFile: join(stateDir, 'sheet.json'),
@@ -1648,7 +1744,10 @@ export const box = style({ color: 'red' })`
       writeFileSyncSpy.mockReturnValue(undefined)
 
       const closeMock = mock() as () => void
-      startCoordinatorSpy.mockReturnValue({ close: closeMock })
+      startCoordinatorSpy.mockImplementation((options) => ({
+        ...fakeCoordinator(options),
+        close: closeMock,
+      }))
 
       const exitHandlers: (() => void)[] = []
       const processOnSpy = spyOn(process, 'on').mockImplementation(
@@ -1662,7 +1761,7 @@ export const box = style({ color: 'red' })`
         DevupUI({})
 
         // Verify coordinator was started with correct options
-        expect(startCoordinatorSpy).toHaveBeenCalledWith({
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith({
           distDir: 'df',
           wasm: coordinatorModule.openCoordinatorCompiler('df', wasm),
           package: '@devup-ui/react',
@@ -1691,7 +1790,7 @@ export const box = style({ color: 'red' })`
           },
         })
         // The coordinator registers an edited theme through the same path.
-        const { theme } = startCoordinatorSpy.mock.calls[0]![0] as {
+        const { theme } = coordinatorSetupSpy.mock.calls[0]![0] as {
           theme: { reload: () => string[] }
         }
         registerThemeSpy.mockClear()
@@ -1775,14 +1874,14 @@ export const box = style({ color: 'red' })`
           })
         },
       )
-      startCoordinatorSpy.mockImplementation(() => {
+      startCoordinatorSpy.mockImplementation((options) => {
         events.push('startCoordinator')
-        return { close: mock() as () => void }
+        return fakeCoordinator(options)
       })
       try {
         DevupUI({}, { atomHoist: 0 })
 
-        expect(startCoordinatorSpy).toHaveBeenCalledWith(
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             expectedBaseFiles: ['src/app/page.tsx', 'src/lazy/panel.tsx'],
             prewarmedFiles: ['src/app/page.tsx', 'src/lazy/panel.tsx'],
@@ -1809,12 +1908,13 @@ export const box = style({ color: 'red' })`
           true,
           expect.anything(),
         )
+        // The coordinator starts first, and runs the setup that prewarms.
         expect(events).toEqual([
+          'startCoordinator',
           'extract:src/app/page.tsx',
           'extract:src/lazy/panel.tsx',
-          'startCoordinator',
         ])
-        const coordinatorOptions = startCoordinatorSpy.mock.calls[0]?.[0]
+        const coordinatorOptions = coordinatorSetupSpy.mock.calls[0]?.[0]
         expect(coordinatorOptions?.prewarmedOutputs).toEqual(
           new Map([
             [
@@ -1857,7 +1957,7 @@ export const box = style({ color: 'red' })`
         expect(profiles).toEqual(
           expect.arrayContaining([
             expect.objectContaining({ phase: 'next.initialCss' }),
-            expect.objectContaining({ phase: 'next.stateSnapshot' }),
+            expect.objectContaining({ phase: 'next.deferredSetup' }),
             expect.objectContaining({ phase: 'next.setup' }),
           ]),
         )
@@ -1889,7 +1989,7 @@ export const box = style({ color: 'red' })`
           pageExtensions: ['tsx', 'mdx'],
           compiledFiles: ['src/app/page.tsx'],
         })
-        expect(startCoordinatorSpy).toHaveBeenCalledWith(
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             expectedBaseFiles: ['src/app/page.tsx', 'src/app/docs/page.mdx'],
             prewarmedFiles: ['src/app/page.tsx'],
@@ -1908,12 +2008,12 @@ export const box = style({ color: 'red' })`
         })
         const warnSpy = spyOn(console, 'warn').mockImplementation(() => {})
         try {
-          startCoordinatorSpy.mockClear()
+          coordinatorSetupSpy.mockClear()
           DevupUI({}, {})
           expect(warnSpy).toHaveBeenCalledWith(
             '[devup-ui] Turbopack MDX scan failed: mdx boom. The production stylesheet does not wait for MDX documents, so classes only they use can be missing from it.',
           )
-          expect(startCoordinatorSpy).toHaveBeenCalledWith(
+          expect(coordinatorSetupSpy).toHaveBeenCalledWith(
             expect.objectContaining({
               expectedBaseFiles: ['src/app/page.tsx'],
             }),
@@ -1962,7 +2062,7 @@ export const box = style({ color: 'red' })`
       try {
         DevupUI({})
 
-        expect(startCoordinatorSpy).toHaveBeenCalledWith(
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             expectedBaseFiles: ['src/app/page.tsx'],
             prewarmedFiles: [
@@ -2024,13 +2124,13 @@ export const box = style({ color: 'red' })`
           '[devup-ui] Turbopack prewarm of src/dead.tsx failed: Cannot parse source: Unexpected token. The file is skipped; if Next.js compiles it, the build fails with this error.',
         )
         expect(codeExtractWithoutSourceMapSpy).toHaveBeenCalledTimes(3)
-        expect(startCoordinatorSpy).toHaveBeenCalledWith(
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             expectedBaseFiles: ['src/app/page.tsx'],
             prewarmedFiles: ['src/app/page.tsx', 'src/late.tsx'],
           }),
         )
-        const coordinatorOptions = startCoordinatorSpy.mock.calls[0]?.[0]
+        const coordinatorOptions = coordinatorSetupSpy.mock.calls[0]?.[0]
         expect([
           ...(coordinatorOptions?.prewarmedOutputs?.keys() ?? []),
         ]).toEqual(['src/app/page.tsx', 'src/late.tsx'])
@@ -2061,7 +2161,7 @@ export const box = style({ color: 'red' })`
           true,
           expect.anything(),
         )
-        expect(startCoordinatorSpy).toHaveBeenCalledWith(
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith(
           expect.objectContaining({
             singleCss: true,
             prewarmedFiles: ['src/app/card.tsx', 'src/app/page.tsx'],

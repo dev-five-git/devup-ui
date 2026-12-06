@@ -70,18 +70,18 @@ impl<'a> Visit<'a> for Scan {
 
 /// How often each name is bound or read
 #[derive(Default)]
-struct Names(FxHashMap<String, usize>);
+struct Names<'a>(FxHashMap<&'a str, usize>);
 
-impl<'a> Visit<'a> for Names {
+impl<'a> Visit<'a> for Names<'a> {
     fn visit_binding_identifier(&mut self, it: &BindingIdentifier<'a>) {
-        *self.0.entry(it.name.to_string()).or_default() += 1;
+        *self.0.entry(it.name.as_str()).or_default() += 1;
     }
     fn visit_identifier_reference(&mut self, it: &IdentifierReference<'a>) {
-        *self.0.entry(it.name.to_string()).or_default() += 1;
+        *self.0.entry(it.name.as_str()).or_default() += 1;
     }
 }
 
-fn names_of(parameters: &FormalParameters<'_>) -> FxHashSet<String> {
+fn names_of<'a>(parameters: &FormalParameters<'a>) -> FxHashSet<&'a str> {
     let mut names = Names::default();
     names.visit_formal_parameters(parameters);
     names.0.into_keys().collect()
@@ -90,9 +90,9 @@ fn names_of(parameters: &FormalParameters<'_>) -> FxHashSet<String> {
 struct Unwrap<'s, 'a> {
     ast: &'s AstBuilder<'a>,
     /// The names a function body cannot declare again: its parameters
-    parameters: std::vec::Vec<FxHashSet<String>>,
+    parameters: std::vec::Vec<FxHashSet<&'a str>>,
     /// The names the module imports and binds nowhere else
-    imports: FxHashSet<String>,
+    imports: FxHashSet<&'a str>,
 }
 
 impl<'a> VisitMut<'a> for Unwrap<'_, 'a> {
@@ -267,7 +267,7 @@ fn head<'s, 'a>(statement: &'s mut Statement<'a>) -> Option<(&'s mut Expression<
 }
 
 /// The names a generated call declares once unwrapped, when it can be
-fn candidate(value: &mut Expression<'_>, alone: bool) -> Option<std::vec::Vec<String>> {
+fn candidate<'a>(value: &mut Expression<'a>, alone: bool) -> Option<std::vec::Vec<&'a str>> {
     let call = generated_call(value)?;
     if call.optional || call.arguments.iter().any(Argument::is_spread) {
         return None;
@@ -289,7 +289,7 @@ fn candidate(value: &mut Expression<'_>, alone: bool) -> Option<std::vec::Vec<St
         if parameter.initializer.is_some() {
             return None;
         }
-        names.push(id.name.to_string());
+        names.push(id.name.as_str());
     }
     let returned = match &mut arrow.body {
         ArrowFunctionBody::FunctionBody(body) => {
@@ -309,7 +309,7 @@ fn candidate(value: &mut Expression<'_>, alone: bool) -> Option<std::vec::Vec<St
                     let BindingPattern::BindingIdentifier(id) = &declarator.id else {
                         return None;
                     };
-                    names.push(id.name.to_string());
+                    names.push(id.name.as_str());
                 }
             }
             returned
@@ -326,8 +326,8 @@ fn candidate(value: &mut Expression<'_>, alone: bool) -> Option<std::vec::Vec<St
 fn statements<'a>(
     ast: &AstBuilder<'a>,
     statements: &mut Vec<'a, Statement<'a>>,
-    parameters: &FxHashSet<String>,
-    imports: &FxHashSet<String>,
+    parameters: &FxHashSet<&'a str>,
+    imports: &FxHashSet<&'a str>,
 ) {
     let mut index = 0;
     while index < statements.len() {
@@ -460,17 +460,17 @@ fn unbound<'a>(ast: &AstBuilder<'a>, value: Expression<'a>) -> Expression<'a> {
 
 /// How often each name is bound
 #[derive(Default)]
-struct Bindings(FxHashMap<String, usize>);
+struct Bindings<'a>(FxHashMap<&'a str, usize>);
 
-impl<'a> Visit<'a> for Bindings {
+impl<'a> Visit<'a> for Bindings<'a> {
     fn visit_binding_identifier(&mut self, it: &BindingIdentifier<'a>) {
-        *self.0.entry(it.name.to_string()).or_default() += 1;
+        *self.0.entry(it.name.as_str()).or_default() += 1;
     }
 }
 
 /// The imported names `program` binds nowhere else, which every read of them
 /// anywhere reads
-fn sole_imports(program: &Program<'_>) -> FxHashSet<String> {
+fn sole_imports<'a>(program: &Program<'a>) -> FxHashSet<&'a str> {
     let imported = imported_names(program);
     if imported.is_empty() {
         return imported;
@@ -484,7 +484,7 @@ fn sole_imports(program: &Program<'_>) -> FxHashSet<String> {
 }
 
 /// The value names `program` imports
-fn imported_names(program: &Program<'_>) -> FxHashSet<String> {
+fn imported_names<'a>(program: &Program<'a>) -> FxHashSet<&'a str> {
     program
         .body
         .iter()
@@ -498,23 +498,23 @@ fn imported_names(program: &Program<'_>) -> FxHashSet<String> {
         .filter(|specifier| {
             !matches!(specifier, ImportDeclarationSpecifier::ImportSpecifier(specifier) if specifier.import_kind.is_type())
         })
-        .map(|specifier| specifier.local().name.to_string())
+        .map(|specifier| specifier.local().name.as_str())
         .collect()
 }
 
 /// The names written, exported by name or naming an element, which a read
 /// renamed could not keep meaning the same
 #[derive(Default)]
-struct Uses {
-    written: FxHashSet<String>,
-    exported: FxHashSet<String>,
-    elements: FxHashSet<String>,
+struct Uses<'a> {
+    written: FxHashSet<&'a str>,
+    exported: FxHashSet<&'a str>,
+    elements: FxHashSet<&'a str>,
 }
 
-impl<'a> Visit<'a> for Uses {
+impl<'a> Visit<'a> for Uses<'a> {
     fn visit_simple_assignment_target(&mut self, it: &SimpleAssignmentTarget<'a>) {
         if let SimpleAssignmentTarget::AssignmentTargetIdentifier(id) = it {
-            self.written.insert(id.name.to_string());
+            self.written.insert(id.name.as_str());
         }
         walk::walk_simple_assignment_target(self, it);
     }
@@ -523,18 +523,18 @@ impl<'a> Visit<'a> for Uses {
         &mut self,
         it: &AssignmentTargetPropertyIdentifier<'a>,
     ) {
-        self.written.insert(it.binding.name.to_string());
+        self.written.insert(it.binding.name.as_str());
         walk::walk_assignment_target_property_identifier(self, it);
     }
 
     fn visit_export_specifier(&mut self, it: &ExportSpecifier<'a>) {
-        self.exported.insert(it.local.name().to_string());
+        self.exported.insert(it.local.name().as_str());
         walk::walk_export_specifier(self, it);
     }
 
     fn visit_jsx_element_name(&mut self, it: &JSXElementName<'a>) {
         if let JSXElementName::IdentifierReference(id) = it {
-            self.elements.insert(id.name.to_string());
+            self.elements.insert(id.name.as_str());
         }
         walk::walk_jsx_element_name(self, it);
     }
@@ -590,8 +590,8 @@ fn generated_const<'s, 'a>(statement: &'s Statement<'a>) -> Option<(&'s str, &'s
 /// instead; whether one was
 fn tidy<'a>(
     statements: &mut Vec<'a, Statement<'a>>,
-    parameters: &FxHashSet<String>,
-    imports: &FxHashSet<String>,
+    parameters: &FxHashSet<&'a str>,
+    imports: &FxHashSet<&'a str>,
 ) -> bool {
     // Only a generated declaration can go: without one, nothing here changes.
     if !statements

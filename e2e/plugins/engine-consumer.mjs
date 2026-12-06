@@ -13,6 +13,22 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { inspect } from 'node:util'
 
+/** The directory whose package.json names `name`, above the file `file` */
+function packageRootOf(file, name) {
+  for (let directory = dirname(file); ; directory = dirname(directory)) {
+    try {
+      const manifest = JSON.parse(
+        readFileSync(join(directory, 'package.json'), 'utf8'),
+      )
+      if (manifest.name === name) return directory
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error
+    }
+    if (dirname(directory) === directory)
+      throw new Error(`No ${name} package above ${file}`)
+  }
+}
+
 export function viteRealpath(filename) {
   try {
     return realpathSync.native(filename)
@@ -2296,8 +2312,9 @@ export async function consume({
     adapter === 'vite' ? physical(entry) : entry,
   )
   const utils = utilsRequire('@devup-ui/plugin-utils')
-  const utilsRoot = dirname(
-    dirname(utilsRequire.resolve('@devup-ui/plugin-utils')),
+  const utilsRoot = packageRootOf(
+    utilsRequire.resolve('@devup-ui/plugin-utils'),
+    '@devup-ui/plugin-utils',
   )
   const utilsManifest = JSON.parse(
     readFileSync(join(utilsRoot, 'package.json'), 'utf8'),

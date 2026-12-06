@@ -6,6 +6,7 @@ use rstest::rstest;
 
 use super::*;
 use crate::extractor::styled_record_evaluation::bind_render;
+use crate::utils::readable_code;
 
 #[test]
 fn callback_preparation_when_a_responsive_spread_refuses_capture_keeps_the_authored_schedule() {

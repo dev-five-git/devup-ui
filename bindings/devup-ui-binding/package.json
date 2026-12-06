@@ -10,7 +10,7 @@
   "engines": {
     "node": ">=20"
   },
-  "main": "./pkg/index.cjs",
+  "main": "./pkg/index.js",
   "module": "./index.mjs",
   "types": "./index.d.cts",
   "exports": {
@@ -21,13 +21,13 @@
       },
       "require": {
         "types": "./index.d.cts",
-        "default": "./pkg/index.cjs"
+        "default": "./pkg/index.js"
       }
     }
   },
   "files": [
-    "pkg/index.cjs",
-    "loader.cjs",
+    "pkg/index.js",
+    "loader.js",
     "index.mjs",
     "index.d.cts",
     "index.d.mts"

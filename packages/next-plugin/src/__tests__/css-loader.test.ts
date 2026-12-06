@@ -211,7 +211,9 @@ describe('devupUICssLoader', () => {
 
     expect(result).toBe('.a{color:red}')
     // A theme edit re-fetches the sheet with its new variables.
+    // The CSS of another coordinator session is never reused.
     expect(addDependency.mock.calls).toEqual([
+      [portFile],
       [path.resolve('devup.json')],
       [path.resolve('app.css')],
     ])
@@ -250,6 +252,7 @@ describe('devupUICssLoader', () => {
       devupUICssLoader.bind({
         async: () => asyncCallback,
         addContextDependency: mock(),
+        addDependency: mock(),
         getOptions: () => ({
           ...defaultOptions,
           watch: false,
@@ -292,6 +295,7 @@ describe('devupUICssLoader', () => {
       devupUICssLoader.bind({
         async: () => asyncCallback,
         addContextDependency: mock(),
+        addDependency: mock(),
         getOptions: () => ({
           ...defaultOptions,
           watch: true,
@@ -337,6 +341,7 @@ describe('devupUICssLoader', () => {
       devupUICssLoader.bind({
         async: () => asyncCallback,
         addContextDependency: mock(),
+        addDependency: mock(),
         getOptions: () => ({
           ...defaultOptions,
           watch: false,
@@ -364,6 +369,7 @@ describe('devupUICssLoader', () => {
       devupUICssLoader.bind({
         async: () => asyncCallback,
         addContextDependency: mock(),
+        addDependency: mock(),
         getOptions: () => ({
           ...defaultOptions,
           coordinatorPortFile: 'nonexistent.port',
@@ -399,6 +405,7 @@ describe('devupUICssLoader', () => {
       devupUICssLoader.bind({
         async: () => asyncCallback,
         addContextDependency: mock(),
+        addDependency: mock(),
         getOptions: () => ({
           ...defaultOptions,
           coordinatorPortFile: portFile,
@@ -434,6 +441,7 @@ describe('devupUICssLoader', () => {
       devupUICssLoader.bind({
         async: () => asyncCallback,
         addContextDependency: mock(),
+        addDependency: mock(),
         getOptions: () => ({
           ...defaultOptions,
           coordinatorPortFile: portFile,
@@ -462,6 +470,7 @@ describe('devupUICssLoader', () => {
       devupUICssLoader.bind({
         async: () => asyncCallback,
         addContextDependency: mock(),
+        addDependency: mock(),
         getOptions: () => ({
           ...defaultOptions,
           coordinatorPortFile: portFile,
@@ -489,6 +498,7 @@ describe('devupUICssLoader', () => {
       devupUICssLoader.bind({
         async: () => asyncCallback,
         addContextDependency: mock(),
+        addDependency: mock(),
         getOptions: () => ({
           ...defaultOptions,
           coordinatorPortFile: portFile,

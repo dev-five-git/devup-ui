@@ -1,8 +1,8 @@
 //! Remove intermediate calls from compiler-owned styled renderers. Assignments
 //! stay in their original expressions; tail calls retain their lexical blocks.
 
-use super::styled_record_evaluation::Evaluations;
-use crate::utils::{readable_code, rewrite_expression, unwrap_syntax_only, unwrap_syntax_only_mut};
+use super::styled_record_evaluation::{Evaluations, record_source};
+use crate::utils::{rewrite_expression, unwrap_syntax_only, unwrap_syntax_only_mut};
 use oxc_allocator::{CloneIn, FromIn, GetAllocator, TakeIn, Vec};
 use oxc_ast::{
     ast::{
@@ -88,9 +88,7 @@ pub(super) fn body<'a>(
     component: Expression<'a>,
     props: Expression<'a>,
 ) -> ArrowFunctionBody<'a> {
-    let mut source = readable_code(&component);
-    source.push(';');
-    source.push_str(&readable_code(&props));
+    let source = record_source(&[&component, &props]);
     let mut render = Render {
         ast,
         slots: std::vec::Vec::new(),

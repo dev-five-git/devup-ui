@@ -55,10 +55,7 @@ const ownRequire = createRequire(
 )
 const authoredLoader = compilerRealpath(
   fileURLToPath(
-    new URL(
-      '../../../../bindings/devup-ui-binding/loader.cjs',
-      import.meta.url,
-    ),
+    new URL('../../../../bindings/devup-ui-binding/loader.js', import.meta.url),
   ),
 )
 const hostPackage = nativePlatformPackage({

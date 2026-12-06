@@ -5,6 +5,18 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const require = createRequire(import.meta.url)
+
+/** The directory whose package.json names `name`, above the file `file` */
+async function packageRootOf(file, name) {
+  for (let directory = dirname(file); ; directory = dirname(directory)) {
+    const manifest = await readFile(join(directory, 'package.json'), 'utf8')
+      .then(JSON.parse)
+      .catch(() => undefined)
+    if (manifest?.name === name) return directory
+    if (dirname(directory) === directory)
+      throw new Error(`No ${name} package above ${file}`)
+  }
+}
 const format = process.argv[2]
 const mode = process.argv[3] ?? 'default'
 assert(['default', 'native', 'wasm'].includes(mode))
@@ -42,7 +54,7 @@ const expectedLoaders = await Promise.all(
 const utilsPath = createRequire(entry).resolve('@devup-ui/plugin-utils')
 const utils = createRequire(entry)('@devup-ui/plugin-utils')
 const selected = utils.loadCompiler(options.engine)
-const utilsRoot = dirname(dirname(utilsPath))
+const utilsRoot = await packageRootOf(utilsPath, '@devup-ui/plugin-utils')
 const utilsManifest = JSON.parse(
   await readFile(join(utilsRoot, 'package.json'), 'utf8'),
 )
@@ -114,6 +126,12 @@ try {
   )
   assert(reservation)
   reservation.fn(compiler)
+  // A one-shot build reserves when it first builds a module the plugin loads
+  const compilation = compiler.newCompilation(compiler.newCompilationParams())
+  compilation.hooks.buildModule.call({
+    resource: join(process.cwd(), 'src/Fixture.jsx'),
+  })
+  assert.deepEqual(compilation.errors, [])
   const sourceModule =
     format === 'import'
       ? (await import('@devup-ui/webpack-plugin/loader')).default

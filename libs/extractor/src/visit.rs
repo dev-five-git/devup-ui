@@ -46,7 +46,7 @@ use crate::extractor::{
     styled_capability::StyledCapability,
     styled_css_slot::StyledContext,
     styled_jsx::StyledJsx,
-    styled_record_evaluation::Evaluations,
+    styled_record_evaluation::{Evaluations, record_source},
     styled_rule_arrays::refused_controllers,
 };
 use crate::gen_class_name::{gen_class_names, merge_expression_for_class_name};
@@ -555,7 +555,7 @@ impl<'a> DevupVisitor<'a> {
                 ),
                 &self.ast,
             );
-            let mut reads = Evaluations::new(&self.ast, readable_code(&source));
+            let mut reads = Evaluations::new(&self.ast, record_source(&[&source]));
             if let Some(prepared) = rule_array_evaluation::prepare(&mut reads, &source, |value| {
                 self.style_values.styles(value).is_some()
             }) {

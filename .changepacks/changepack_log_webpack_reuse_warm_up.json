@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/webpack-plugin/package.json": "Patch"
+  },
+  "note": "In a one-shot webpack build, the loader of a file the stylesheet warm-up already extracted, with the same source and inputs, passes that output on instead of extracting the file again; the engine already holds its styles, and its stylesheet is written as the engine holds it. While another build shares the engine, the loader still extracts. A loader webpack asks for no source map (no `devtool`, as in a Next.js production build) makes none. Generated CSS and JavaScript are unchanged.",
+  "date": "2026-12-04T00:00:00.000Z"
+}

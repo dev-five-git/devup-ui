@@ -24,7 +24,7 @@ export interface DevupUICoordinatorLoaderOptions {
   coordinatorPortFile: string
   /** Every file the theme is read from, relative to the project root or absolute */
   themeFiles?: string[]
-  /** Changes with the setup state, so Turbopack re-runs the loader then */
+  /** Changes with the settings and theme, so Turbopack re-runs the loader then */
   stateKey?: string
 }
 
