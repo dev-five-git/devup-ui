@@ -24,10 +24,11 @@ async function main() {
     // When: the exact full transform id and whole input repeat without changes.
     const repeated = await transform()
     // Then: no second real extraction, while the real sheet remains available.
+    // A one-shot build reuses it across environments, the dev server in flight.
     assert.equal(
       telemetry.extractions.length,
-      mode === 'build' ? count + 1 : count,
-      'exact input reuse must be serve-only',
+      count,
+      'an exact repeat reuses the first extraction',
     )
     assert(repeated)
     assert.match(wasm.getCss(null, false), /color:red/)

@@ -29,7 +29,7 @@ function fixture(root, options = {}) {
     ...options,
   })
   assert(Array.isArray(plugins))
-  const plugin = plugins[0]
+  const plugin = require('./hook-handlers.cjs').withHookHandlers(plugins[0])
   assert(cacheHooks(plugin))
   const id = resolve(root, 'src/A.tsx').replaceAll('\\', '/')
   /** @type {string[]} */

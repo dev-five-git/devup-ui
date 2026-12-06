@@ -43,6 +43,10 @@ import type {
 } from 'vite'
 
 import { assetNames, hashSheetAssetNames } from './asset-names'
+import {
+  type BuildTransformKey,
+  createBuildTransforms,
+} from './build-transforms'
 import { createCompiledDependencies } from './compiled-dependencies'
 import { createEnvironmentSheets } from './environment-sheets'
 import { createViteReservation } from './reservation'
@@ -62,6 +66,15 @@ const DEVUP_CSS_FILE_RE = /^devup-ui(-\d+)?\.css$/
  * MDX plugin such as `@mdx-js/rollup` compiled them to, never raw MDX
  */
 const MDX_FILE_RE = /\.mdx$/i
+
+/**
+ * Hook filters: the bundler skips a hook for every module id they reject
+ * without calling into JavaScript. A bundler without them calls every hook,
+ * which checks the id again itself. Ids may carry a query.
+ */
+const SOURCE_ID_FILTER = /\.(?:[mc]?[jt]s|[jt]sx)(?:\?.*)?$/i
+const MDX_ID_FILTER = /\.mdx(?:\?.*)?$/i
+const DEVUP_CSS_ID_FILTER = /devup-ui(?:-\d+)?\.css(?:\?.*)?$/
 
 type TransformContext = ThisParameterType<
   Extract<NonNullable<Plugin['transform']>, (...args: never[]) => unknown>
@@ -497,6 +510,31 @@ export function DevupUI({
   const configState = { generation: 0, refreshing: 0 }
   let extractionSession = createExtractionSession()
   const latestInputs = new Map<string, SourceInput>()
+  // One-shot builds only: in watch mode or on the dev server a file can
+  // change what another extracts to while its own code stays the same.
+  const buildTransforms = createBuildTransforms<ExtractionFlight['result']>()
+  let reusesBuildTransforms = false
+  function startBuildTransforms(config: ResolvedConfig | undefined) {
+    buildTransforms.clear()
+    reusesBuildTransforms = !isServe && !config?.build?.watch
+  }
+  /** Report the files a transform of `id` read, in the active environment. */
+  function reportDependencies(
+    context: TransformContext,
+    id: string,
+    dependencies: readonly string[],
+  ) {
+    compiledDependencies.update(
+      context.environment?.name ?? 'client',
+      id,
+      dependencies,
+    )
+    for (const dependency of dependencies) context.addWatchFile(dependency)
+  }
+  /** The build transform of `id` an earlier environment finished, if any. */
+  function reusedBuildTransform(id: string, key: BuildTransformKey) {
+    return reusesBuildTransforms ? buildTransforms.get(id, key) : undefined
+  }
   function rotateExtractionSession() {
     latestInputs.clear()
     return (extractionSession = createExtractionSession())
@@ -595,6 +633,17 @@ export function DevupUI({
     }
     await reservation.reserve()
 
+    const key: BuildTransformKey = {
+      code,
+      config: configState.generation,
+      reservation: reservation.revision,
+    }
+    const reused = reusedBuildTransform(id, key)
+    if (reused) {
+      reportDependencies(this, id, reused.dependencies)
+      return reused.result
+    }
+
     const file = resolve(fileName)
     let input = latestInputs.get(file)
     if (isServe && input?.code !== code) {
@@ -612,13 +661,7 @@ export function DevupUI({
     const eligible = capture && currentCapture(capture)
     const cached = eligible ? session.flights.get(id) : undefined
     if (cached && currentCapture(cached.capture)) {
-      compiledDependencies.update(
-        this.environment?.name ?? 'client',
-        id,
-        cached.dependencies,
-      )
-      for (const dependency of cached.dependencies)
-        this.addWatchFile(dependency)
+      reportDependencies(this, id, cached.dependencies)
       await cached.ready
       return cached.result
     }
@@ -659,12 +702,7 @@ export function DevupUI({
       }
     })()
     markers.record(fileName, code, { givenMarkers, selectedMarkers })
-    compiledDependencies.update(
-      this.environment?.name ?? 'client',
-      id,
-      dependencies,
-    )
-    for (const dependency of dependencies) this.addWatchFile(dependency)
+    reportDependencies(this, id, dependencies)
     const promises: Promise<void>[] = []
 
     if (updatedBaseStyle) {
@@ -682,6 +720,9 @@ export function DevupUI({
     const result = { code: extractedCode, map }
     if (!eligible) {
       await Promise.all(promises)
+      // Kept only once its sheets are written, so a failed write is not reused
+      if (reusesBuildTransforms)
+        buildTransforms.set(id, key, { result, dependencies })
       return result
     }
     const flight: ExtractionFlight = {
@@ -728,6 +769,7 @@ export function DevupUI({
       if (!ownsEngine) configureEngine()
       resolvedConfig = config
       isServe = config?.command === 'serve'
+      startBuildTransforms(config)
       dropsMarkers =
         !isServe && !config?.build?.watch && config?.isProduction === true
       markers.reset()
@@ -1067,17 +1109,28 @@ export function DevupUI({
     name: 'devup-ui:mdx',
     sharedDuringBuild: true,
     enforce: 'post',
-    transform: own(async function (this: TransformContext, code, id) {
-      if (!MDX_FILE_RE.test(id.split('?')[0])) return
-      return extractModule.call(this, code, id)
-    }),
+    transform: {
+      filter: { id: MDX_ID_FILTER },
+      handler: own(async function (this: TransformContext, code, id) {
+        if (!MDX_FILE_RE.test(id.split('?')[0])) return
+        return extractModule.call(this, code, id)
+      }),
+    },
   }
   return [
     {
       ...plugin,
       configResolved: own(plugin.configResolved, true),
       buildStart: own(plugin.buildStart),
-      transform: own(plugin.transform),
+      resolveId: {
+        filter: { id: DEVUP_CSS_ID_FILTER },
+        handler: plugin.resolveId,
+      },
+      load: { filter: { id: DEVUP_CSS_ID_FILTER }, handler: plugin.load },
+      transform: {
+        filter: { id: { include: SOURCE_ID_FILTER, exclude: excludeRegex } },
+        handler: own(plugin.transform),
+      },
     },
     restorePlugin,
     mdxPlugin,

@@ -4,6 +4,7 @@ const { pathToFileURL } = require('node:url')
 const { put } = require('./reservation-native-fixture.cjs')
 const { observe } = require('./reservation-native-observer.cjs')
 const { hooks } = require('./serve-coherence-async-fixture.cjs')
+const { withHookHandlers } = require('./hook-handlers.cjs')
 const wasm = require('@devup-ui/plugin-utils').loadCompiler('wasm')
 const root = process.argv[4]
 assert(root)
@@ -120,7 +121,7 @@ async function main() {
     assert.equal(after.fileMap, before.fileMap)
     assert.equal(configResolved, 1)
     assert(Array.isArray(other))
-    const otherPlugin = other[0]
+    const otherPlugin = withHookHandlers(other[0])
     assert(hooks(otherPlugin))
     await otherPlugin.closeBundle()
     other = undefined
@@ -131,7 +132,7 @@ async function main() {
     console.info(JSON.stringify({ first, second, code, css: after.css }))
   } finally {
     if (Array.isArray(other)) {
-      const otherPlugin = other[0]
+      const otherPlugin = withHookHandlers(other[0])
       assert(hooks(otherPlugin))
       await otherPlugin.closeBundle()
     }

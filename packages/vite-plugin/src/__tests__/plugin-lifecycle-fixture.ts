@@ -7,6 +7,7 @@ import { mock } from 'bun:test'
 import { fixture } from '../../../plugin-utils/src/__tests__/reservation-fixture'
 import { DevupUI } from '../plugin'
 import type { ReservationConfig } from '../reservation-inputs'
+import { withHookHandlers } from './hook-handlers'
 
 type Graph = ReturnType<typeof graph>
 type Environment = {
@@ -124,7 +125,7 @@ export async function lifecycle(options: Parameters<typeof DevupUI>[0] = {}) {
     ...options,
   })
   assert(Array.isArray(plugins))
-  const plugin: unknown = plugins[0]
+  const plugin: unknown = withHookHandlers(plugins[0])
   assert(isLifecyclePlugin(plugin))
   const config = { root: project.root, command: 'serve' as const }
   await plugin.configResolved(config)

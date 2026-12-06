@@ -17,12 +17,12 @@ await plugin.configResolved({ root, command: 'build', build: {
 } });
 const context = { addWatchFile() {} };
 const transform = async (file, code) => {
-  const result = await plugin.transform.call(context, code, join(root, file).replaceAll('\\\\', '/'));
+  const result = await plugin.transform.handler.call(context, code, join(root, file).replaceAll('\\\\', '/'));
   return result.code;
 };
 // A build names each sheet in the source it loads; generateBundle drops it.
 const loadCss = name => {
-  const css = plugin.load(join(cssDir, name));
+  const css = plugin.load.handler(join(cssDir, name));
   assert.ok(css.startsWith('/*! ' + name + ' */'), 'loaded sheet must be named');
   return css.slice(name.length + 7);
 };

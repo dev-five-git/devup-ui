@@ -34,7 +34,7 @@ export async function openAdapter({ adapter, worktree, root, files }) {
       }
       return {
         transform: async (file, code) => {
-          const result = await plugin.transform.call(
+          const result = await plugin.transform.handler.call(
             { addWatchFile() {} },
             code,
             join(root, file).replaceAll('\\', '/'),
@@ -45,7 +45,7 @@ export async function openAdapter({ adapter, worktree, root, files }) {
         // A build names each sheet in the source it loads; generateBundle
         // drops it
         loadCss: (name) => {
-          const css = plugin.load(join(cssDir, name))
+          const css = plugin.load.handler(join(cssDir, name))
           assert.ok(css.startsWith(`/*! ${name} */`), 'loaded sheet is named')
           return css.slice(`/*! ${name} */`.length)
         },

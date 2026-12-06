@@ -47,7 +47,7 @@ function provenanceFixture(root, options = {}) {
     ...options,
   })
   assert(Array.isArray(plugins))
-  const plugin = plugins[0]
+  const plugin = require('./hook-handlers.cjs').withHookHandlers(plugins[0])
   assert(ProvenanceHooks(plugin))
   const id = resolve(root, 'src/A.tsx').replaceAll('\\', '/')
   const context = {

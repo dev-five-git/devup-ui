@@ -54,10 +54,11 @@ async function main() {
       await closing
       assert.equal(utils.getBuildOwnership().running, ended.running)
     }
+    // Another id: the same one would reuse the first environment's output.
     const output = await b.plugin.transform.call(
       context,
       b.source,
-      join(b.root, 'src/A.tsx'),
+      `${join(b.root, 'src/A.tsx')}?later`,
     )
     // Then: actual extraction happens under a renewed lease, without resetting history.
     assert(output, 'later build environment transform must not be rejected')
