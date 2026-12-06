@@ -135,6 +135,11 @@ export interface StaticImportGraph {
    * (for example `@devup-ui/reset-css`) before their first CSS snapshot.
    */
   externalImports?: Map<string, Set<string>>
+  /**
+   * file -> relative or absolute import specifiers that resolve to no file
+   * the graph lists: a missing file, an asset, or a module outside its roots.
+   */
+  unresolvedImports?: Map<string, Set<string>>
 }
 
 /**
@@ -172,12 +177,14 @@ export function buildStaticImportGraph(
   const dynamicImports = new Map<string, Set<string>>()
   const dynamicTargets = new Set<string>()
   const externalImports = new Map<string, Set<string>>()
+  const unresolvedImports = new Map<string, Set<string>>()
 
   for (const file of files) {
     staticImporters.set(file, new Set())
     staticImports.set(file, new Set())
     dynamicImports.set(file, new Set())
     externalImports.set(file, new Set())
+    unresolvedImports.set(file, new Set())
   }
 
   for (const file of files) {
@@ -191,6 +198,8 @@ export function buildStaticImportGraph(
           !isAbsolute(importRef.specifier)
         ) {
           externalImports.get(file)?.add(importRef.specifier)
+        } else {
+          unresolvedImports.get(file)?.add(importRef.specifier)
         }
         continue
       }
@@ -212,6 +221,7 @@ export function buildStaticImportGraph(
     dynamicTargets,
     dynamicImports,
     externalImports,
+    unresolvedImports,
   }
 }
 

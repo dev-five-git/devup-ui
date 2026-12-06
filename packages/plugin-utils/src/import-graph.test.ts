@@ -1077,6 +1077,29 @@ describe('buildStaticImportGraph sharing', () => {
       new Set(),
     )
   })
+
+  it('records relative and absolute imports that resolve to no graph file', () => {
+    writeFixture(
+      'src/app/page.tsx',
+      [
+        "import './globals.css'",
+        "import './local'",
+        "import { a } from '../../outside'",
+        "import '/abs/missing'",
+        "import 'react'",
+      ].join('\n'),
+    )
+    writeFixture('src/app/local.tsx', 'export const local = true\n')
+
+    const graph = buildStaticImportGraph(srcDir)
+
+    expect(graph.unresolvedImports?.get(join(srcDir, 'app/page.tsx'))).toEqual(
+      new Set(['./globals.css', '../../outside', '/abs/missing']),
+    )
+    expect(graph.unresolvedImports?.get(join(srcDir, 'app/local.tsx'))).toEqual(
+      new Set(),
+    )
+  })
 })
 
 describe('planAtomHoist', () => {

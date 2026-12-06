@@ -1025,6 +1025,8 @@ describe('DevupUINextPlugin', () => {
     })
     it('should apply turbo config with exists df and devup.json', async () => {
       process.env.TURBOPACK = '1'
+      // Every file keeps the loader (see `turbo-skip.test.ts`)
+      process.env.DEVUP_UI_TURBOPACK_SKIP = '0'
       existsSyncSpy.mockReturnValue(true)
       readFileSyncSpy.mockReturnValue(JSON.stringify({ theme: 'theme' }))
       mkdirSyncSpy.mockReturnValue('')
@@ -1635,8 +1637,9 @@ export const box = style({ color: 'red' })`
           join('df', 'theme.d.ts'),
           '',
         )
-        // but nothing the setup does has run.
-        expect(graphSpy).not.toHaveBeenCalled()
+        // and the import graph built that chooses the files the loader is
+        // left out for, but nothing the setup does has run.
+        expect(graphSpy).toHaveBeenCalledTimes(1)
         expect(importSheetSpy).not.toHaveBeenCalled()
         expect(getCssSpy).not.toHaveBeenCalled()
         expect(pending!).toEqual({
@@ -1648,7 +1651,8 @@ export const box = style({ color: 'red' })`
         // The loaders are keyed the same as once the setup ran
         startCoordinatorSpy.mockImplementation(fakeCoordinator)
         expect(keyOf(DevupUI({}))).toBe(keyOf(config))
-        expect(graphSpy).toHaveBeenCalledTimes(1)
+        // and the setup goes on with the graph its config built.
+        expect(graphSpy).toHaveBeenCalledTimes(2)
       } finally {
         graphSpy.mockRestore()
       }
@@ -2172,6 +2176,132 @@ export const box = style({ color: 'red' })`
         graphSpy.mockRestore()
         compiledSpy.mockRestore()
       }
+    })
+
+    describe('files extracting leaves unchanged', () => {
+      const ruleKey = '*.{tsx,ts,mts,cts,jsx,js,mjs,cjs}'
+      const conditionOf = (config: ReturnType<typeof DevupUI>) =>
+        (
+          config.turbopack?.rules?.[ruleKey] as {
+            condition: {
+              all?: { not: { path: RegExp } }[]
+              not?: { path: RegExp }
+            }
+          }
+        ).condition
+      let graphSpy: ReturnType<typeof spyOn>
+      let compiledSpy: ReturnType<typeof spyOn>
+      beforeEach(() => {
+        process.env.TURBOPACK = '1'
+        // Given a page and a component: only the component uses Devup UI
+        const [page, card] = ['src/app/page.tsx', 'src/card.tsx'].map((file) =>
+          resolve(file),
+        )
+        readFileSyncSpy.mockImplementation((path: fs.PathOrFileDescriptor) =>
+          String(path) === card
+            ? "import { Box } from '@devup-ui/react'\nexport function Card() { return <Box p={1} /> }"
+            : String(path) === page
+              ? "import { Card } from '../card'\nexport default function Page() { return <Card /> }"
+              : '{}',
+        )
+        const files = [page, card]
+        graphSpy = spyOn(
+          importGraphModule,
+          'buildStaticImportGraph',
+        ).mockImplementation(() => ({
+          files,
+          fileSet: new Set(files),
+          staticImports: new Map([
+            [page, new Set([card])],
+            [card, new Set<string>()],
+          ]),
+          staticImporters: new Map([
+            [page, new Set<string>()],
+            [card, new Set([page])],
+          ]),
+          dynamicTargets: new Set(),
+          dynamicImports: new Map(files.map((file) => [file, new Set()])),
+          externalImports: new Map([
+            [page, new Set<string>()],
+            [card, new Set(['@devup-ui/react'])],
+          ]),
+        }))
+        compiledSpy = spyOn(
+          importGraphModule,
+          'computeCompiledFiles',
+        ).mockReturnValue(['src/app/page.tsx', 'src/card.tsx'])
+      })
+      afterEach(() => {
+        graphSpy.mockRestore()
+        compiledSpy.mockRestore()
+      })
+
+      it('leaves the loader out for them in a production build, reusing the graph', () => {
+        setNodeEnv('production')
+        // When
+        const config = DevupUI({})
+        // Then the page keeps no loader, the component does
+        const condition = conditionOf(config)
+        const skip = condition.all![1].not.path
+        expect(condition.all![0]).toEqual({
+          not: { path: expect.any(RegExp) },
+        })
+        expect(skip.test('src/app/page.tsx')).toBe(true)
+        expect(skip.test('src/card.tsx')).toBe(false)
+        // The setup prewarmed both and went on with the config's graph
+        expect(graphSpy).toHaveBeenCalledTimes(1)
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            prewarmedFiles: ['src/app/page.tsx', 'src/card.tsx'],
+          }),
+        )
+      })
+
+      it('keeps the loader on every file under next dev', () => {
+        setNodeEnv('development')
+        const condition = conditionOf(DevupUI({}))
+        expect(condition.all).toBeUndefined()
+        expect(condition.not).toEqual({ path: expect.any(RegExp) })
+      })
+
+      it('keeps the loader on every file when the graph fails at config time', () => {
+        setNodeEnv('production')
+        const warn = spyOn(console, 'warn').mockImplementation(() => {})
+        graphSpy.mockImplementation(() => {
+          throw new Error('graph boom')
+        })
+        try {
+          expect(conditionOf(DevupUI({})).all).toBeUndefined()
+          // The setup tried again and reported it
+          expect(graphSpy).toHaveBeenCalledTimes(2)
+          expect(warn).toHaveBeenCalledWith(
+            expect.stringContaining('graph boom'),
+          )
+        } finally {
+          warn.mockRestore()
+        }
+      })
+
+      it('fails the setup, naming the file, when extracting one changes it', () => {
+        setNodeEnv('production')
+        // Given an extractor that, against the graph, rewrites the page
+        codeExtractWithoutSourceMapSpy.mockImplementation(
+          (filename: string, contents: string) =>
+            createCodeExtractResult(
+              filename === 'src/app/page.tsx' ? `${contents}\n// x` : contents,
+            ),
+        )
+        startCoordinatorSpy.mockImplementation((options) => {
+          // Then the setup the loaders wait for fails, naming the page
+          expect(() => (options as { setup: () => unknown }).setup()).toThrow(
+            '[devup-ui] Turbopack setup failed: src/app/page.tsx needs the Devup UI loader',
+          )
+          return { close: mock() as () => void, ready: Promise.resolve() }
+        })
+        // When
+        DevupUI({})
+        expect(startCoordinatorSpy).toHaveBeenCalledTimes(1)
+      })
     })
 
     it('prewarms the same complete file set in singleCss mode', () => {
