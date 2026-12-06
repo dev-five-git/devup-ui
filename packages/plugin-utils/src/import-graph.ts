@@ -19,6 +19,12 @@ import {
 
 import { PackageManifestShapeError } from './package-manifest'
 import {
+  activeSourceCache,
+  fileStamp,
+  readSource,
+  type SourceCache,
+} from './source-cache'
+import {
   SOURCE_EXTENSIONS,
   SOURCE_FILE_REGEX,
   sourceFileCandidates,
@@ -175,7 +181,7 @@ export function buildStaticImportGraph(
   }
 
   for (const file of files) {
-    const imports = parseImports(file, readFileSync(file, 'utf-8'))
+    const imports = parseImports(file, readSource(file))
     for (const importRef of imports) {
       const target = resolveImport(importRef.specifier, file, context)
       if (!target) {
@@ -1238,31 +1244,64 @@ export function createModuleResolver({
     }
     return path
   }
-  /** The file's code, read again only once its stamp changes. */
-  const readSource = (path: string) => {
+  /**
+   * The file's code, read again only once its stamp changes. A miss reads
+   * through the shared source cache, which holds what the prepasses read.
+   */
+  const readCode = (path: string) => {
     const stamp = fileStamp(path)
     const cached = sources.get(path)
     if (cached && cached.stamp === stamp) return cached.code
-    const code = readFileSync(path, 'utf-8')
+    const code = readSource(path)
     sources.set(path, { stamp, code })
     return code
   }
-  return (specifier, importer) => {
-    const from = resolve(cwd, importer)
-    const path = specifier.startsWith('.')
+  /** The project file `specifier` names from `from`, before packages. */
+  const resolveProjectFile = (specifier: string, from: string) =>
+    specifier.startsWith('.')
       ? resolveSourceFile(resolve(dirname(from), specifier))
       : isAbsolute(specifier)
         ? resolveSourceFile(specifier)
-        : (resolveAliasCandidates(specifier, {
+        : resolveAliasCandidates(specifier, {
             aliases,
             aliasBaseDir: baseDir,
           })
             .map(resolveSourceFile)
-            .find(Boolean) ??
-          ((allowPackage?.(specifier) ?? true)
-            ? resolveCachedPackage(specifier, from)
-            : undefined))
-    return path ? { path: toId(path), code: readSource(path) } : undefined
+            .find(Boolean)
+  /**
+   * The project files found inside each `withSourceCache` run, by importing
+   * directory and specifier: a run takes the files as they were when it
+   * started, so it looks each one up once, not again for every importer
+   * and every pass of an extraction.
+   */
+  const projectFiles = new WeakMap<
+    SourceCache,
+    Map<string, string | undefined>
+  >()
+  const findProjectFile = (specifier: string, from: string) => {
+    const cache = activeSourceCache()
+    if (cache === undefined) return resolveProjectFile(specifier, from)
+    let found = projectFiles.get(cache)
+    if (found === undefined) {
+      found = new Map()
+      projectFiles.set(cache, found)
+    }
+    const key = `${dirname(from)}\0${specifier}`
+    if (found.has(key)) return found.get(key)
+    const path = resolveProjectFile(specifier, from)
+    found.set(key, path)
+    return path
+  }
+  return (specifier, importer) => {
+    const from = resolve(cwd, importer)
+    const path =
+      findProjectFile(specifier, from) ??
+      (!specifier.startsWith('.') &&
+      !isAbsolute(specifier) &&
+      (allowPackage?.(specifier) ?? true)
+        ? resolveCachedPackage(specifier, from)
+        : undefined)
+    return path ? { path: toId(path), code: readCode(path) } : undefined
   }
 }
 
@@ -1275,16 +1314,6 @@ interface CachedPackage {
 interface CachedSource {
   stamp: string | undefined
   code: string
-}
-
-/** Changes whenever the file is written; `undefined` once it is gone. */
-function fileStamp(path: string): string | undefined {
-  try {
-    const { mtimeNs, ctimeNs, size } = statSync(path, { bigint: true })
-    return `${mtimeNs}:${ctimeNs}:${size}`
-  } catch {
-    return undefined
-  }
 }
 
 /** `resolveFile`, also completing a name like `theme.css` to `theme.css.ts`. */
