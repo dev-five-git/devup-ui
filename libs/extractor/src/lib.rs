@@ -489,6 +489,7 @@ fn extract_with_source_map(
     if let ExtractTarget::Native(target) = option.target {
         return native::extract(filename, code, &option.package, target, source_map);
     }
+    let _extracting = css::numbering_order::extracting();
     extract_source(filename, code, None, None, option, source_map, resolver)
 }
 
@@ -1093,6 +1094,10 @@ fn extract_source(
         message += &changed_notes(&message, filename, source, &edits, &inlined.changed);
         return Err(message.into());
     }
+    // Generating the code names nothing more
+    css::numbering_order::numbering_done(|| {
+        name_as_committed(visitor.styles.styles(), filename, option.single_css);
+    });
     let codegen_options = if source_map {
         CodegenOptions {
             source_map_path: Some(PathBuf::from(filename)),
@@ -1141,6 +1146,19 @@ fn extract_source(
         dependencies: dependencies.into_iter().collect(),
         component_markers: visitor.component_markers.into_inner(),
     })
+}
+
+/// Name the classes of `styles` as committing them to the stylesheet does:
+/// in their order, in the global bucket for a single or global stylesheet and
+/// in the file's bucket otherwise.
+fn name_as_committed(styles: &FxHashSet<ExtractStyleValue>, filename: &str, single_css: bool) {
+    let _atom_mode = css::atom_hoist::AtomModeGuard::new(single_css);
+    let scope = (!(single_css || is_global(filename))).then(|| canonical(filename));
+    let mut ordered: Vec<&ExtractStyleValue> = styles.iter().collect();
+    ordered.sort_unstable();
+    for style in ordered {
+        let _ = style.extract(scope.as_deref());
+    }
 }
 
 /// Build the shared `devup-ui.css` main-css path for a given css directory.

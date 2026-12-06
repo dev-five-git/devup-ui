@@ -45,6 +45,10 @@ pub fn reset() {
     with_state(|state| *state = State::default());
 }
 
+pub(crate) fn current_state() -> State {
+    with_state(|state| *state)
+}
+
 pub(crate) fn replace_state(replacement: State) -> State {
     with_state(|state| std::mem::replace(state, replacement))
 }

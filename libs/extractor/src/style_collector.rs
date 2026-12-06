@@ -74,6 +74,12 @@ impl StyleCollector {
         self.styles.is_empty() && self.layers.is_empty()
     }
 
+    /// The styles collected so far.
+    #[must_use]
+    pub const fn styles(&self) -> &FxHashSet<ExtractStyleValue> {
+        &self.styles
+    }
+
     /// The styles of `file`, with the order of its layers when it uses any
     #[must_use]
     pub fn into_styles(mut self, file: &str) -> FxHashSet<ExtractStyleValue> {
