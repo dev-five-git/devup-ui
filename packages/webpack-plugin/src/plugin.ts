@@ -50,6 +50,7 @@ import { type Compiler, type RuleSetRule } from 'webpack'
 import { MARKER_BUILD_INFO, stripComponentMarkers } from './component-markers'
 import { createWebpackReservation } from './reservation'
 import { servedCss } from './served-css'
+import { extractionKey, warmedOutputs } from './warmed'
 import { reconcileWatchCss, reconcileWatchCssAtFinishMake } from './watch-css'
 
 /** The graph of the files a reservation discovered */
@@ -360,15 +361,18 @@ export class DevupUIWebpackPlugin {
     discovered: DiscoveredGraph | undefined,
     { resolve: resolveOptions }: Compiler['options'],
   ) {
+    const warmed = warmedOutputs(this.compiler)
+    warmed.clear()
     try {
       const cwd = this.root
+      const conditions = esmImportConditions(resolveOptions)
       // The same resolver as the loader's, so imported constants and
       // stylesheets extract to the classes the loader emits
       this.compiler.setModuleResolver(
         createModuleResolver({
           cwd,
           toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-          conditions: esmImportConditions(resolveOptions),
+          conditions,
         }),
       )
       const files =
@@ -387,18 +391,37 @@ export class DevupUIWebpackPlugin {
         if (!relCssDir.startsWith('./')) relCssDir = `./${relCssDir}`
         const source = readFileSync(file, 'utf-8')
         try {
-          this.compiler
-            .codeExtract(
-              relativePath,
+          const output = this.compiler.codeExtract(
+            relativePath,
+            source,
+            this.options.package,
+            relCssDir,
+            this.options.singleCss,
+            false,
+            true,
+            this.importAliases,
+          )
+          try {
+            warmed.set(relativePath, {
               source,
-              this.options.package,
-              relCssDir,
-              this.options.singleCss,
-              false,
-              true,
-              this.importAliases,
-            )
-            .free()
+              key: extractionKey(
+                this.options.package,
+                relCssDir,
+                this.options.singleCss,
+                this.importAliases,
+                cwd,
+                conditions,
+              ),
+              code: output.code,
+              map: output.map,
+              cssFile: output.cssFile,
+              dependencies: output.dependencies,
+              givenMarkers: output.givenMarkers,
+              selectedMarkers: output.selectedMarkers,
+            })
+          } finally {
+            output.free()
+          }
         } catch (error) {
           // Next's set covers every source file, including ones no route
           // imports, so a file the warm-up cannot extract must not fail the
@@ -477,6 +500,9 @@ export class DevupUIWebpackPlugin {
     // A build starts from its own options, not from what an earlier build in
     // this process left in the engine
     const endBuild = beginBuild(this.compiler)
+    // The engine may have been reset: it no longer holds what an earlier
+    // warm-up extracted
+    warmedOutputs(this.compiler).clear()
     try {
       compiler.hooks.shutdown?.tap('DevupUIWebpackPlugin', endBuild)
       this.initialize(compiler)
