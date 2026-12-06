@@ -27,6 +27,7 @@ import {
   readJsxImportSource,
   readSource,
   seedFileNumbers,
+  type SourceCache,
   type StaticImportGraph,
   type WasmImportAliases,
   withSourceCache,
@@ -57,6 +58,12 @@ import { collectProductionPrewarmFiles, extractPrewarmSources } from './prewarm'
 import { elapsedMs, profileStart, reportProfile } from './profile'
 import { readSessionState, writeSessionStateSync } from './session-state'
 import { isSingleRouteApp } from './single-route'
+import {
+  assertSkippedFilesUnchanged,
+  collectUnchangedFiles,
+  createUnchangedFilesRegex,
+  type SkippedFileOutput,
+} from './turbo-skip'
 import { loadWasm, loadWebpackPlugin } from './wasm'
 
 /** Options accepted by the Next.js integration. */
@@ -357,6 +364,9 @@ export function DevupUI(
       readJsxImportSource(),
     )
     const watch = process.env.NODE_ENV === 'development'
+    // A production build leaves the loader out for files extracting leaves as
+    // they are (see `collectUnchangedFiles`)
+    const skipUnchanged = !watch && process.env.DEVUP_UI_TURBOPACK_SKIP !== '0'
     const sourceMap = watch || config.productionBrowserSourceMaps === true
     const coordinatorPortFile = resolveCoordinatorPortFile(distDir)
     // Another live `next dev`/`next build` on this distDir keeps its state;
@@ -390,6 +400,7 @@ export function DevupUI(
       prefix,
       shorthands: normalizedShorthands,
       singleCss: requestedSingleCss,
+      skipUnchanged,
       sourceMap,
       styleResolution,
     })
@@ -491,6 +502,41 @@ export function DevupUI(
     // disable turbo parallel
     const excludeRegex = createNodeModulesExcludeRegex(include)
 
+    // Next reads the rules before the deferred setup runs, so the files the
+    // loader is left out for are chosen now, from the import graph the setup
+    // then goes on with instead of building it again; the files it read stay
+    // cached for the setup as well.
+    const sourceCache: SourceCache = new Map()
+    let preparedGraph: StaticImportGraph | undefined
+    let skippedFiles: string[] = []
+    if (skipUnchanged) {
+      const skipStartedAt = profileStart()
+      try {
+        withSourceCache(() => {
+          const cwd = process.cwd()
+          const graph = buildStaticImportGraph(
+            sourceDir(cwd),
+            resolve(cwd, 'tsconfig.json'),
+          )
+          skippedFiles = collectUnchangedFiles({
+            cwd,
+            graph,
+            needles: extractedNeedles(libPackage, importAliases),
+            importAliases,
+          })
+          preparedGraph = graph
+        }, sourceCache)
+      } catch {
+        // The setup builds the graph again and reports what fails; every
+        // file keeps the loader.
+        skippedFiles = []
+      }
+      reportProfile('next.skipUnchanged', {
+        durationMs: elapsedMs(skipStartedAt),
+        files: skippedFiles.length,
+      })
+    }
+
     // Everything else the coordinator needs (the restored state, the import
     // graph, file numbers, the production prewarm) only matters once a loader
     // asks it for something. It runs after the config returns, while Next goes
@@ -554,8 +600,10 @@ export function DevupUI(
         const srcDir = sourceDir(process.cwd())
         const tsconfigPath = resolve(process.cwd(), 'tsconfig.json')
         const cwd = process.cwd()
-        // One scan+parse of the source tree, shared by all three consumers below.
-        const graph = buildStaticImportGraph(srcDir, tsconfigPath)
+        // One scan+parse of the source tree, shared by all three consumers
+        // below; a production build already made it for the rules.
+        const graph =
+          preparedGraph ?? buildStaticImportGraph(srcDir, tsconfigPath)
         staticGraph = graph
         singleRoute =
           !watch &&
@@ -738,6 +786,12 @@ export function DevupUI(
           >,
           sourceMap,
         })
+        // Every file the loader is left out for is a graph file, so the
+        // prewarm extracts each one: what it gives is checked below. One it
+        // fails on is warned about like any other: mentioning nothing the
+        // build extracts, it fails only to parse, which Turbopack reports.
+        const skipped = new Set(skippedFiles)
+        const skippedOutputs: SkippedFileOutput[] = []
         sources.forEach(({ filename, code }, index) => {
           const result = results[index]
           if ('error' in result) {
@@ -755,6 +809,8 @@ export function DevupUI(
             return
           }
           const output = takeExtractOutput(result.output, false)
+          if (skipped.has(filename))
+            skippedOutputs.push({ filename, source: code, code: output.code })
           prewarmedOutputs.set(filename, {
             code: output.code,
             cssFile: output.cssFile,
@@ -768,6 +824,9 @@ export function DevupUI(
         if (extractStartedAt !== undefined) {
           prewarmExtractMs = performance.now() - extractStartedAt
         }
+        // Turbopack compiles them as written: one extracting changes would
+        // ship without its classes, so the build fails instead.
+        assertSkippedFilesUnchanged(skippedOutputs)
         reportProfile('next.prewarm', {
           collectMs: collectDurationMs,
           durationMs: elapsedMs(prewarmStartedAt),
@@ -842,7 +901,9 @@ export function DevupUI(
       coordinatorPortFile,
       // The import graph, the file numbering, the prewarm and the module
       // resolver read the same sources: one cache serves them all
-      setup: deferredSetup(() => withSourceCache(setupCoordinator, new Map())),
+      setup: deferredSetup(() =>
+        withSourceCache(setupCoordinator, sourceCache),
+      ),
     })
     watchSetup(coordinator.ready)
 
@@ -909,11 +970,22 @@ export function DevupUI(
             },
           },
         ],
-        condition: {
-          not: {
-            path: excludeRegex,
-          },
-        },
+        condition:
+          skippedFiles.length === 0
+            ? { not: { path: excludeRegex } }
+            : {
+                all: [
+                  { not: { path: excludeRegex } },
+                  {
+                    not: {
+                      path: createUnchangedFilesRegex(
+                        process.cwd(),
+                        skippedFiles,
+                      ),
+                    },
+                  },
+                ],
+              },
       },
     }
     Object.assign(config.turbopack.rules, rules)

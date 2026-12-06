@@ -1,0 +1,8 @@
+{
+  "changes": {
+    "packages/next-plugin/package.json": "Patch",
+    "packages/plugin-utils/package.json": "Patch"
+  },
+  "note": "Under Turbopack production builds, leave the source loader out for files the import graph shows extraction cannot change (no Devup UI or aliased package import, no css prop or JSX pragma, and no import of a module that can hand Devup UI on), so Turbopack compiles them without a Node.js loader round trip. The setup reuses that graph instead of building it again, and fails the build naming the file if the prewarm ever changes one of them; DEVUP_UI_TURBOPACK_SKIP=0 keeps the loader on every file. next dev and webpack are unchanged. The import graph now also records the relative imports that resolve to none of its files.",
+  "date": "2026-12-07T00:00:00.000Z"
+}
