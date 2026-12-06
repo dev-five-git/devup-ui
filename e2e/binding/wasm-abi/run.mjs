@@ -25,7 +25,7 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 const root = resolve(here, '../../..')
 const [
   wasm = join(root, 'bindings/devup-ui-wasm/pkg/index.js'),
-  native = join(root, 'bindings/devup-ui-binding/pkg/index.cjs'),
+  native = join(root, 'bindings/devup-ui-binding/pkg/index.js'),
 ] = process.argv.slice(2)
 const evidence = mkdtempSync(join(tmpdir(), 'devup-wasm-abi-'))
 
