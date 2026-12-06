@@ -2,13 +2,28 @@
 
 Each comparison fixture renders the same page, so build time and CSS size are
 measured for the same styling. The devup-ui-only stress apps
-(`next-devup-ui-collapse`, `next-devup-ui-large*`, and the extra
-`vinext-devup-ui` routes) are not part of this comparison.
+(`next-devup-ui-collapse` and the extra `vinext-devup-ui` routes) are not part
+of this comparison.
 
-The `next-devup-ui-large*` apps are written by `large-app.mjs`.
+The `next-devup-ui-large*` apps are written by `large-app.mjs`: 30 routes, each
+rendering 10 of 300 components through one barrel.
 `next-devup-ui-large-styled-turbo` runs it with `--styled`, which adds one
 `styled(Link)` (`next/link`) to each of the 300 components, so the gate tracks
 how `styled(Component)` compiles without changing the other large apps.
+
+`next-tailwind-large` (Webpack) and `next-tailwind-large-turbo` (Turbopack) run
+it with `--tailwind`, which writes the same routes, components and styles with
+Tailwind utility classes. They are the controls of the large Devup UI rows
+(`control` in `benchmark-manifest.json`): `devup-ui-large` and
+`devup-ui-large-wasm` are compared with `tailwind-large`, and the Turbopack
+large rows with `tailwind-large-turbo`. The shared tokens become `@theme`
+colors; a Devup UI number is 4px per unit, as in the Tailwind spacing scale, so
+padding and gap use `p-*` and `gap-*`, while the radius and font size use
+arbitrary pixel values and the 480px breakpoint is `min-[480px]:`. Tailwind
+wraps `hover:` in `@media (hover: hover)`. The generated sources are
+gitignored, which Tailwind's source detection skips, so `global.css` names them
+with `@source`. The styled variant also renders one
+link per component, which the Tailwind app does not.
 
 ## Page spec
 

@@ -1,3 +1,7 @@
+// Loaded before `readFileSync` is mocked below: the loader imports it on
+// first use, and the test runtime reads its source through `readFileSync`.
+import '../standalone-loader'
+
 import * as fs from 'node:fs'
 import * as fsPromises from 'node:fs/promises'
 import * as http from 'node:http'
@@ -15,11 +19,8 @@ import {
 } from 'bun:test'
 
 import type { DevupUILoaderOptions } from '../loader'
-import devupUILoader, {
-  resetInit,
-  setWasmForTesting,
-  sourceFilePath,
-} from '../loader'
+import devupUILoader, { resetInit, sourceFilePath } from '../loader'
+import { setWasmForTesting } from '../wasm'
 
 type LoaderThis = ThisParameterType<typeof devupUILoader>
 
@@ -293,6 +294,8 @@ describe('devupUILoader', () => {
       [Symbol.dispose]: mock(),
     })
     devupUILoader.bind(asLoaderContext(t))(Buffer.from('code'), 'index.tsx')
+    // The standalone path loads on first use
+    await waitFor(() => expect(codeExtractSpy).toHaveBeenCalled())
 
     expect(codeExtractSpy).toHaveBeenCalledWith(
       'index.tsx',
@@ -361,6 +364,8 @@ describe('devupUILoader', () => {
       [Symbol.dispose]: mock(),
     })
     devupUILoader.bind(asLoaderContext(t))(Buffer.from('code'), 'page.mdx')
+    // The standalone path loads on first use
+    await waitFor(() => expect(codeExtractSpy).toHaveBeenCalled())
 
     expect(codeExtractSpy).toHaveBeenCalledWith(
       'src/page.mdx',
@@ -441,6 +446,8 @@ export const a = <Box bg="red" />`
       [Symbol.dispose]: mock(),
     })
     devupUILoader.bind(asLoaderContext(t))(Buffer.from(source), 'index.tsx')
+    // The standalone path loads on first use
+    await waitFor(() => expect(codeExtractSpy).toHaveBeenCalled())
 
     expect(codeExtractSpy.mock.calls.at(-1)?.[1]).toBe(source)
     await waitFor(() => {
@@ -480,6 +487,8 @@ export const a = <div css={{ color: 'red' }} />`
       [Symbol.dispose]: mock(),
     })
     devupUILoader.bind(asLoaderContext(t))(Buffer.from(source), 'index.tsx')
+    // The standalone path loads on first use
+    await waitFor(() => expect(codeExtractSpy).toHaveBeenCalled())
 
     expect(codeExtractSpy.mock.calls.at(-1)?.[1]).toBe(source)
     await waitFor(() => {

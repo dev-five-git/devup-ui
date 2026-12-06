@@ -112,10 +112,14 @@ const compiler = webpack({
     {
       apply(compiler) {
         setups += 1
-        put(
-          'src/0-Generated.js',
-          `import { css } from '@devup-ui/react'; export const generated = css({ outlineColor: 'lime' });`,
-        )
+        // A file another plugin writes as it is applied. The plugin discovers
+        // a one-shot build when it prepares, so the file would be a second
+        // route of the single-route (noop) project.
+        if (mode !== 'noop')
+          put(
+            'src/0-Generated.js',
+            `import { css } from '@devup-ui/react'; export const generated = css({ outlineColor: 'lime' });`,
+          )
         compiler.options.module.rules.push({
           test: /\.(js|ts)$/,
           enforce: 'pre',
