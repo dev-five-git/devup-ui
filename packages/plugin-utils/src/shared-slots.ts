@@ -27,6 +27,11 @@ export interface ReservationEngine {
 export type ReservationBatchOptions = {
   /** Synchronous metadata installation after memoization, before scratch extraction. */
   readonly beforeReserve?: (inventory: ReservationInventory) => void
+  /**
+   * What `collectReservationInputs` just returned for the same discovery
+   * options, so the reservation does not discover the files again
+   */
+  readonly inventory?: ReservationInventory
   readonly singleCss: boolean
   readonly importMainCssInCode: boolean
   readonly importMainCssInCss: boolean
@@ -134,7 +139,7 @@ export function createSharedSlotReservation(
       dirty = true
     },
     reserve(discovery, options) {
-      const inventory = collectReservationInputs(discovery)
+      const inventory = options.inventory ?? collectReservationInputs(discovery)
       const manifests = committed?.inventory.packageManifests ?? []
       const rows: readonly ReservationRow[] = inventory.inputs.map(
         (input) => [input.filename, input.code, options.cssDir(input)] as const,

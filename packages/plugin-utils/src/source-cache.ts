@@ -42,13 +42,18 @@ export function withSourceCache<T>(run: () => T, cache: SourceCache): T {
   }
 }
 
+/** The cache of the `withSourceCache` run in progress, if any. */
+export function activeSourceCache(): SourceCache | undefined {
+  return globalThis.__devupSourceCache
+}
+
 /**
  * The UTF-8 text of `path`. Inside `withSourceCache` it is read from disk
  * again only once the file changes: checking its stamp costs a fraction of
  * reading it.
  */
 export function readSource(path: string): string {
-  const cache = globalThis.__devupSourceCache
+  const cache = activeSourceCache()
   if (cache === undefined) return readFileSync(path, 'utf-8')
   const key = resolve(path)
   const stamp = fileStamp(key)

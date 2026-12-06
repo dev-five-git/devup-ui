@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { listSourceFiles } from './import-graph'
+import { readSource } from './source-cache'
 
 export interface CollectNumberedFilesOptions {
   /** Directories holding the project's own source files */
@@ -22,7 +23,7 @@ export interface CollectNumberedFilesOptions {
 
 /** Whether the text of the file contains one of the needles */
 function usesAny(file: string, needles: string[]): boolean {
-  const text = readFileSync(file, 'utf-8')
+  const text = readSource(file)
   return needles.some((needle) => text.includes(needle))
 }
 

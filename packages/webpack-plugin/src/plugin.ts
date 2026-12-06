@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 
 import {
+  type AtomHoistPlan,
   beginBuild,
   buildCanonicalMap,
   collectNumberedFiles,
@@ -31,6 +32,7 @@ import {
   readJsxImportSource,
   registerMarkerLedger,
   reservationGraph,
+  type ReservationInput,
   type ReservationInventory,
   reservationRoutes,
   resolveDevupFile,
@@ -47,6 +49,16 @@ import {
 } from '@devup-ui/plugin-utils'
 import { type Compiler, type RuleSetRule } from 'webpack'
 
+import {
+  dropCarry,
+  type EngineCarry,
+  keepCarry,
+  recordResolutions,
+  type ResolutionLog,
+  resolvesAlike,
+  sameInputs,
+  takeableCarry,
+} from './carry'
 import { MARKER_BUILD_INFO, stripComponentMarkers } from './component-markers'
 import { createWebpackReservation } from './reservation'
 import { servedCss } from './served-css'
@@ -60,6 +72,25 @@ interface DiscoveredGraph {
   readonly entries: string[]
   /** The routes atom hoisting counts, `computeFileReach` entries */
   readonly routes: string[]
+  /** The files the discovery read */
+  readonly inputs: readonly ReservationInput[]
+}
+
+/** A discovered graph and the plan the engine is set up with of it */
+interface PlannedGraph extends DiscoveredGraph {
+  readonly canonicalMap: Record<string, string>
+  /** The atom hoist plan; `undefined` when atom hoisting is off */
+  readonly hoist: AtomHoistPlan | null | undefined
+  /** `canonicalMap` and `hoist`, as one string */
+  readonly plan: string
+}
+
+/** What a build takes over of the engine and leaves in it (see `EngineCarry`) */
+interface BuildCarry {
+  /** What the build took over, until it checks it when it prepares */
+  taken: EngineCarry | undefined
+  /** What the next build may take over once this one ends */
+  leaves: EngineCarry | undefined
 }
 
 export interface DevupUIWebpackPluginOptions extends Pick<
@@ -242,9 +273,10 @@ export class DevupUIWebpackPlugin {
     const inputs = new Set<string>()
     try {
       const config = loadDevupConfigSync(this.options.devupFile, inputs)
-      const theme = config.theme ?? {}
+      const theme = withTailwindCss(config.theme ?? {}, config)
 
-      this.compiler.registerTheme(withTailwindCss(theme, config))
+      this.compiler.registerTheme(theme)
+      this.theme = JSON.stringify(theme)
       this.tailwindFiles = tailwindCssFiles(config)
       // Written even when empty, so tokens removed from the theme leave no
       // stale declarations behind.
@@ -278,6 +310,55 @@ export class DevupUIWebpackPlugin {
       )
   }
 
+  /** The atoms the routes of a graph share */
+  private planHoist(
+    graph: StaticImportGraph,
+    routes: string[],
+    canonicalMap: Record<string, string>,
+    atomHoist: number,
+  ): AtomHoistPlan | null {
+    const cwd = this.root
+    const reach = this.options.routeShells
+      ? withRouteShells(graph, routes, cwd)
+      : { graph, routes }
+    return planAtomHoist(
+      canonicalMap,
+      computeFileReach({
+        srcDir: cwd,
+        cwd,
+        keyBy: 'cwd-relative',
+        graph: reach.graph,
+        entries: reach.routes,
+      }),
+      atomHoist,
+    )
+  }
+
+  /** The canonical map and, with `atomHoist`, the atom hoist plan of a graph */
+  private planGraph(
+    discovered: DiscoveredGraph,
+    atomHoist: number | undefined,
+  ): PlannedGraph {
+    const { graph, routes } = discovered
+    const cwd = this.root
+    const canonicalMap = buildCanonicalMap({
+      srcDir: cwd,
+      cwd,
+      keyBy: 'cwd-relative',
+      graph,
+    })
+    const hoist =
+      atomHoist === undefined
+        ? undefined
+        : this.planHoist(graph, routes, canonicalMap, atomHoist)
+    return {
+      ...discovered,
+      canonicalMap,
+      hoist,
+      plan: JSON.stringify([canonicalMap, hoist ?? null]),
+    }
+  }
+
   /**
    * Merge the files only one module imports into its stylesheet (single-importer
    * collapse, always) and, with `atomHoist`, plan the atoms the routes share,
@@ -289,42 +370,19 @@ export class DevupUIWebpackPlugin {
   private installGraph(
     discover: () => DiscoveredGraph,
     atomHoist: number | undefined,
-  ): DiscoveredGraph | undefined {
+  ): PlannedGraph | undefined {
     try {
-      const discovered = discover()
-      const { graph, routes } = discovered
-      const cwd = this.root
-      const canonicalMap = buildCanonicalMap({
-        srcDir: cwd,
-        cwd,
-        keyBy: 'cwd-relative',
-        graph,
-      })
-      this.compiler.importCanonicalMap(canonicalMap)
-      if (atomHoist === undefined) return discovered
-      const reach = this.options.routeShells
-        ? withRouteShells(graph, routes, cwd)
-        : { graph, routes }
-      const plan = planAtomHoist(
-        canonicalMap,
-        computeFileReach({
-          srcDir: cwd,
-          cwd,
-          keyBy: 'cwd-relative',
-          graph: reach.graph,
-          entries: reach.routes,
-        }),
-        atomHoist,
-      )
-      if (plan) {
-        this.compiler.importFileRoutes(plan.reachByBucket)
-        this.compiler.setAtomHoist(plan.threshold)
-      } else {
+      const planned = this.planGraph(discover(), atomHoist)
+      this.compiler.importCanonicalMap(planned.canonicalMap)
+      if (planned.hoist) {
+        this.compiler.importFileRoutes(planned.hoist.reachByBucket)
+        this.compiler.setAtomHoist(planned.hoist.threshold)
+      } else if (planned.hoist === null) {
         console.info(
           '[devup-ui] fewer than 2 routes were detected; atom hoisting is a no-op (single-entry/SPA).',
         )
       }
-      return discovered
+      return planned
     } catch (error) {
       if (
         !this.options.watch &&
@@ -345,6 +403,64 @@ export class DevupUIWebpackPlugin {
     }
   }
 
+  /** Resolve imports as the loader does, to ids relative to the root */
+  private moduleResolver(conditions: readonly string[] | undefined) {
+    const cwd = this.root
+    return createModuleResolver({
+      cwd,
+      toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
+      conditions,
+    })
+  }
+
+  /** The CSS directory relative to the directory of `file`, as the loader passes it */
+  private relCssDir(file: string): string {
+    const relCssDir = relative(dirname(file), this.options.cssDir).replaceAll(
+      '\\',
+      '/',
+    )
+    return relCssDir.startsWith('./') ? relCssDir : `./${relCssDir}`
+  }
+
+  /** The `extractionKey` the loader looks a warmed output up with */
+  private warmKey(
+    relCssDir: string,
+    conditions: readonly string[] | undefined,
+  ): string {
+    return extractionKey(
+      this.options.package,
+      relCssDir,
+      this.options.singleCss,
+      this.importAliases,
+      this.root,
+      conditions,
+    )
+  }
+
+  /** Pass the warmed outputs on to loaders that resolve with `conditions` */
+  private rekeyWarmedOutputs(conditions: readonly string[] | undefined) {
+    const warmed = warmedOutputs(this.compiler)
+    for (const [id, output] of warmed)
+      warmed.set(id, {
+        ...output,
+        key: this.warmKey(this.relCssDir(resolve(this.root, id)), conditions),
+      })
+  }
+
+  /** The theme `writeDataFiles` registered last, as a string */
+  private theme = ''
+
+  /** What the engine is set up with: the options and the theme */
+  private settings(): string {
+    return JSON.stringify([
+      this.options,
+      this.importAliases,
+      this.normalizedShorthands,
+      this.styleResolution,
+      this.theme,
+    ])
+  }
+
   /**
    * Extract the source files the entries reach into
    * the shared compiler sheet, in path order, so that a stylesheet built on
@@ -360,6 +476,7 @@ export class DevupUIWebpackPlugin {
   private prewarmExtractor(
     discovered: DiscoveredGraph | undefined,
     { resolve: resolveOptions }: Compiler['options'],
+    resolutions: ResolutionLog,
   ) {
     const warmed = warmedOutputs(this.compiler)
     warmed.clear()
@@ -369,11 +486,7 @@ export class DevupUIWebpackPlugin {
       // The same resolver as the loader's, so imported constants and
       // stylesheets extract to the classes the loader emits
       this.compiler.setModuleResolver(
-        createModuleResolver({
-          cwd,
-          toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-          conditions,
-        }),
+        recordResolutions(this.moduleResolver(conditions), resolutions),
       )
       const files =
         this.options.productionPrewarmFiles?.map((file) =>
@@ -384,11 +497,7 @@ export class DevupUIWebpackPlugin {
       }
       for (const file of files) {
         const relativePath = relative(cwd, file).replaceAll('\\', '/')
-        let relCssDir = relative(dirname(file), this.options.cssDir).replaceAll(
-          '\\',
-          '/',
-        )
-        if (!relCssDir.startsWith('./')) relCssDir = `./${relCssDir}`
+        const relCssDir = this.relCssDir(file)
         const source = readFileSync(file, 'utf-8')
         try {
           const output = this.compiler.codeExtract(
@@ -404,14 +513,7 @@ export class DevupUIWebpackPlugin {
           try {
             warmed.set(relativePath, {
               source,
-              key: extractionKey(
-                this.options.package,
-                relCssDir,
-                this.options.singleCss,
-                this.importAliases,
-                cwd,
-                conditions,
-              ),
+              key: this.warmKey(relCssDir, conditions),
               code: output.code,
               map: output.map,
               cssFile: output.cssFile,
@@ -468,6 +570,43 @@ export class DevupUIWebpackPlugin {
     })
   }
 
+  /**
+   * Number every file the build can extract in path order, so class prefixes
+   * do not depend on which file a worker reaches first (debug builds). Numbers
+   * already handed out (a restored map in watch mode) stay.
+   */
+  private numberFiles() {
+    if (!this.options.debug) return
+    try {
+      const cwd = this.root
+      seedFileNumbers(
+        this.compiler,
+        collectNumberedFiles({
+          roots: [resolve(cwd, 'src')],
+          include: this.options.include,
+          cwd,
+          needles: extractedNeedles(this.options.package, this.importAliases),
+          importAliases: this.importAliases,
+          toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
+        }),
+      )
+    } catch (error) {
+      if (
+        !this.options.watch &&
+        this.options.productionPrewarmFiles !== undefined
+      )
+        throw error
+      // Best-effort; numbering falls back to arrival order.
+      console.warn(
+        setupWarning(
+          'webpack file numbering',
+          error,
+          'Stylesheet file numbers follow the order webpack compiles files in, so they can differ between builds of the same source.',
+        ),
+      )
+    }
+  }
+
   /** The files of the discovered graph webpack's entries reach, in path order */
   private reachableFiles(discovered: DiscoveredGraph | undefined): string[] {
     if (!discovered) return []
@@ -497,29 +636,69 @@ export class DevupUIWebpackPlugin {
   }
 
   apply(compiler: Compiler) {
-    // A build starts from its own options, not from what an earlier build in
-    // this process left in the engine
-    const endBuild = beginBuild(this.compiler)
-    // The engine may have been reset: it no longer holds what an earlier
-    // warm-up extracted
-    warmedOutputs(this.compiler).clear()
+    // A one-shot build of the adapter's complete set may take over what the
+    // one-shot build that ended last left in the engine (see `EngineCarry`)
+    const taken =
+      this.options.watch || this.paths.productionPrewarmFiles === undefined
+        ? undefined
+        : takeableCarry(this.compiler)
+    // Otherwise a build starts from its own options, not from what an earlier
+    // build in this process left in the engine
+    const endBuild = beginBuild(taken ? {} : this.compiler)
+    if (!taken) {
+      // The engine may have been reset: it no longer holds what an earlier
+      // warm-up extracted
+      warmedOutputs(this.compiler).clear()
+      dropCarry(this.compiler)
+    }
+    const carry: BuildCarry = { taken, leaves: taken }
+    const began = getBuildOwnership().generation
+    let ended = false
+    const end = () => {
+      if (ended) return
+      ended = true
+      // Left as it was set up when no other build began or ended meanwhile
+      const leaves =
+        getBuildOwnership().generation === began &&
+        !carry.leaves?.spoiled &&
+        carry.leaves?.settings === this.settings()
+          ? carry.leaves
+          : undefined
+      endBuild()
+      if (leaves) leaves.generation = getBuildOwnership().generation
+      else dropCarry(this.compiler)
+    }
     try {
-      compiler.hooks.shutdown?.tap('DevupUIWebpackPlugin', endBuild)
-      this.initialize(compiler)
+      compiler.hooks.shutdown?.tap('DevupUIWebpackPlugin', end)
+      this.initialize(compiler, carry)
     } catch (error) {
       // Webpack cannot return the compiler when apply throws, so no caller can close it.
-      endBuild()
+      carry.leaves = undefined
+      end()
       throw error
     }
   }
 
-  private initialize(compiler: Compiler) {
-    this.locate(resolve(compiler.options.context ?? process.cwd()))
+  /** Start again from an engine set up with the options alone */
+  private restart() {
+    this.compiler.resetBuildState()
+    warmedOutputs(this.compiler).clear()
+    this.configure()
+    this.writeDataFiles()
+  }
+
+  /** Set the engine up with the options */
+  private configure() {
     this.compiler.setDebug(this.options.debug)
     this.compiler.setPrefix(this.options.prefix ?? null)
     this.compiler.setLicenseBanner(this.options.licenseBanner !== false)
     this.compiler.registerShorthands(this.normalizedShorthands)
     this.compiler.setStylexStyleResolution(this.styleResolution)
+  }
+
+  private initialize(compiler: Compiler, carry: BuildCarry) {
+    this.locate(resolve(compiler.options.context ?? process.cwd()))
+    this.configure()
     if (!existsSync(this.options.distDir))
       mkdirSync(this.options.distDir, { recursive: true })
     writeFileSync(join(this.options.distDir, '.gitignore'), '*', 'utf-8')
@@ -552,6 +731,11 @@ export class DevupUIWebpackPlugin {
       }
     }
     this.writeDataFiles()
+    // A build set up otherwise takes nothing over
+    if (carry.taken && carry.taken.settings !== this.settings()) {
+      carry.taken = undefined
+      this.restart()
+    }
 
     // Per-file atom hoisting defaults to 2; 0 disables it, singleCss ignores it.
     // Configured before loaders run codeExtract, so eligible atoms receive
@@ -564,70 +748,54 @@ export class DevupUIWebpackPlugin {
       atomHoist !== undefined &&
       Number.isFinite(atomHoist) &&
       atomHoist > 0
-    // One discovery serves the canonical map, the routes and the warm-up, as
-    // in the Vite plugin: the reservation's, over the `src` and `app`
-    // directories, the closures of webpack's entries and the included
-    // packages. It runs here, with a reservation that reserves nothing:
-    // compilers that share the engine in one process (Next's server and
-    // client) must all install their plan before any of them extracts.
+    // One discovery serves the canonical map, the routes, the warm-up and the
+    // first reservation, as in the Vite plugin: the reservation's, over the
+    // `src` and `app` directories, the closures of webpack's entries and the
+    // included packages, made with a reservation that reserves nothing.
+    // Compilers that share the engine in one process (Next's server and
+    // client) must all install their plan before any of them extracts, so it
+    // runs here, except in a one-shot build running alone, which makes it
+    // when it prepares: a compilation that builds no module the plugin loads
+    // (Next's edge compiler of an app without edge routes) skips it.
     const discoverOnly = createWebpackReservation(
       this.options,
       this.importAliases,
       { reserveClassSlots: () => [], setModuleResolver() {} },
     )
-    const discovered = this.installGraph(
-      () => {
-        let found: ReservationInventory | undefined
-        discoverOnly(compiler.options, (inventory) => {
-          found = inventory
-        })
-        if (!found) throw new Error('no files were discovered')
-        // The files the loader transforms: an entry webpack resolves into a
-        // package (Next's client runtime) adds no route, so every compiler of
-        // a project plans the same
-        const excluded = createNodeModulesExcludeRegex(this.options.include)
-        const graph = reservationGraph(found, (path) => !excluded.test(path))
-        return {
-          graph,
-          entries: found.resolutions.entries.map((entry) => resolve(entry)),
-          routes: reservationRoutes(graph, found),
-        }
-      },
-      atomMode ? atomHoist : undefined,
-    )
-
-    // Number every file the build can extract in path order, so class
-    // prefixes do not depend on which file a worker reaches first. Numbers
-    // already handed out (a restored map in watch mode) stay.
-    if (this.options.debug)
-      try {
-        const cwd = this.root
-        seedFileNumbers(
-          this.compiler,
-          collectNumberedFiles({
-            roots: [resolve(cwd, 'src')],
-            include: this.options.include,
-            cwd,
-            needles: extractedNeedles(this.options.package, this.importAliases),
-            importAliases: this.importAliases,
-            toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-          }),
-        )
-      } catch (error) {
-        if (
-          !this.options.watch &&
-          this.options.productionPrewarmFiles !== undefined
-        )
-          throw error
-        // Best-effort; numbering falls back to arrival order.
-        console.warn(
-          setupWarning(
-            'webpack file numbering',
-            error,
-            'Stylesheet file numbers follow the order webpack compiles files in, so they can differ between builds of the same source.',
-          ),
-        )
+    /** The discovery the next reservation takes instead of discovering again */
+    let unreserved: ReservationInventory | undefined
+    const excluded = createNodeModulesExcludeRegex(this.options.include)
+    const discover = (): DiscoveredGraph => {
+      let found: ReservationInventory | undefined
+      discoverOnly(compiler.options, (inventory) => {
+        found = inventory
+      })
+      if (!found) throw new Error('no files were discovered')
+      unreserved = found
+      // The files the loader transforms: an entry webpack resolves into a
+      // package (Next's client runtime) adds no route, so every compiler of
+      // a project plans the same
+      const graph = reservationGraph(found, (path) => !excluded.test(path))
+      return {
+        graph,
+        entries: found.resolutions.entries.map((entry) => resolve(entry)),
+        routes: reservationRoutes(graph, found),
+        inputs: found.inputs,
       }
+    }
+    const hoist = atomMode ? atomHoist : undefined
+    let discovered: PlannedGraph | undefined
+    let undiscovered = !this.options.watch && getBuildOwnership().running === 1
+    // What a one-shot build of the adapter's complete set running alone
+    // prepares, the next one may take over
+    const carriable =
+      undiscovered && this.options.productionPrewarmFiles !== undefined
+    const setUp = () => {
+      undiscovered = false
+      discovered = this.installGraph(discover, hoist)
+      this.numberFiles()
+    }
+    if (!undiscovered) setUp()
     // Pre-warm the extractor so the css-loader serves COMPLETE CSS.
     //
     // Webpack builds a stylesheet module ONCE, at its FIRST import: the shared
@@ -637,18 +805,47 @@ export class DevupUIWebpackPlugin {
     // (single shared compiler instance). Re-extraction by the per-file loader is
     // then idempotent (set-based atom dedup). Watch mode rebuilds stylesheets
     // through the files the loaders write instead.
-    const reserve = createWebpackReservation(
-      this.options,
-      this.importAliases,
-      this.compiler,
-    )
+    /** What the imports the preparation extracts through resolve to */
+    let resolutions: ResolutionLog = new Map()
+    const reserve = createWebpackReservation(this.options, this.importAliases, {
+      reserveClassSlots: (...args) => this.compiler.reserveClassSlots(...args),
+      setModuleResolver: (resolver) =>
+        this.compiler.setModuleResolver(
+          carriable && resolver
+            ? recordResolutions(resolver, resolutions)
+            : resolver,
+        ),
+    })
     registerMarkerLedger(compiler, this.markers)
     const reserveSlots = () => {
-      reserve(compiler.options)
+      const inventory = unreserved
+      unreserved = undefined
+      reserve(compiler.options, undefined, inventory)
       this.markers.scanned(
         reserve.slots.markerSelections,
         reserve.slots.reservedIds,
       )
+    }
+    /**
+     * Take the engine over as the build that ended last left it, when this
+     * one, set up the same, would reserve and warm it up the same: the same
+     * files, the same plan of them, and the same modules for every import the
+     * preparation resolved
+     */
+    const takeOver = (taken: EngineCarry): boolean => {
+      const planned = this.planGraph(discover(), hoist)
+      unreserved = undefined
+      const conditions = esmImportConditions(compiler.options.resolve)
+      if (
+        taken.spoiled ||
+        !sameInputs(planned.inputs, taken.inputs) ||
+        planned.plan !== taken.plan ||
+        !resolvesAlike(this.moduleResolver(conditions), taken.resolutions)
+      )
+        return false
+      this.markers.scanned(taken.selections, taken.reservedIds)
+      this.rekeyWarmedOutputs(conditions)
+      return true
     }
     // A one-shot build reserves and warms up when it first builds a module
     // the rules below may load, which is still before any of them extracts:
@@ -656,11 +853,33 @@ export class DevupUIWebpackPlugin {
     // edge routes) does neither. Another build running alongside shares the
     // engine and may extract any time, so then both happen at the start.
     let pending = false
-    const excluded = createNodeModulesExcludeRegex(this.options.include)
     const prepare = () => {
       pending = false
+      const { taken } = carry
+      carry.taken = undefined
+      carry.leaves = undefined
+      if (taken) {
+        if (takeOver(taken)) {
+          carry.leaves = taken
+          return
+        }
+        this.restart()
+      }
+      if (undiscovered) setUp()
+      resolutions = new Map()
       reserveSlots()
-      this.prewarmExtractor(discovered, compiler.options)
+      this.prewarmExtractor(discovered, compiler.options, resolutions)
+      if (!carriable || !discovered) return
+      carry.leaves = {
+        settings: this.settings(),
+        inputs: discovered.inputs,
+        plan: discovered.plan,
+        resolutions,
+        selections: reserve.slots.markerSelections,
+        reservedIds: reserve.slots.reservedIds,
+      }
+      // Where the loaders tell it an extraction changed the engine
+      keepCarry(this.compiler, carry.leaves)
     }
     const reserveBeforeCompile = () => {
       this.markers.clear()

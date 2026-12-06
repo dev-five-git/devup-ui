@@ -20,6 +20,7 @@ import {
 } from '@devup-ui/plugin-utils'
 import type { LoaderContext, RawLoaderDefinitionFunction } from 'webpack'
 
+import { spoilCarry } from './carry'
 import { MARKER_BUILD_INFO } from './component-markers'
 import { extractionKey, type WarmedOutput, warmedOutputs } from './warmed'
 
@@ -205,6 +206,9 @@ function extract(
   try {
     reportMarkers(context, relativePath, input, output)
     const cssFile = output.cssFile
+    // The engine no longer holds what the build prepared alone: the next
+    // build cannot take it over
+    if (!watch && (cssFile || output.updatedBaseStyle)) spoilCarry(compiler)
     return {
       code: output.code,
       // The engine serializes the CSS only when it is read; watch mode

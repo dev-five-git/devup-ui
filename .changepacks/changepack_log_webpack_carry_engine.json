@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/webpack-plugin/package.json": "Patch"
+  },
+  "note": "A one-shot build of an adapter's complete file set (Next's client compiler) takes the engine over as the one-shot build that ended just before it in the process (Next's server compiler) left it, instead of resetting it and reserving and warming it up again, when it would set it up and prepare it the same: the same options and theme, the same discovered files and plan, and the same modules for every import the preparation resolved under its own `exports` conditions. Otherwise it starts again from a reset engine, as before.",
+  "date": "2026-12-04T00:00:00.000Z"
+}
