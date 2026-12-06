@@ -35,3 +35,30 @@ fn the_default_workers_are_the_cores_at_most_eight() {
 
     assert!((1..=MAX_DEFAULT_THREADS).contains(&threads));
 }
+
+#[rstest::rstest]
+#[case(Some(1.0), 1)]
+#[case(Some(2.0), 2)]
+#[case(Some(8.0), 8)]
+#[case(Some(9.0), 8)]
+#[case(Some(4_294_967_295.0), 8)]
+fn a_whole_count_from_one_is_kept_up_to_eight(
+    #[case] requested: Option<f64>,
+    #[case] threads: usize,
+) {
+    assert_eq!(batch_threads(requested), threads);
+}
+
+#[rstest::rstest]
+#[case(None)]
+#[case(Some(0.0))]
+#[case(Some(-0.0))]
+#[case(Some(-1.0))]
+#[case(Some(0.5))]
+#[case(Some(2.5))]
+#[case(Some(f64::NAN))]
+#[case(Some(f64::INFINITY))]
+#[case(Some(f64::NEG_INFINITY))]
+fn any_other_count_gets_the_default(#[case] requested: Option<f64>) {
+    assert_eq!(batch_threads(requested), default_threads());
+}

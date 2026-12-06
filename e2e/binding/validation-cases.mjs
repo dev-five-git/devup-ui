@@ -26,6 +26,11 @@ export const positions = [
     () => ['src/new.tsx', code, pkg, 'ios', true, true],
   ],
   ['dropSession', 'id:session', () => [1]],
+  [
+    'extractBatch',
+    'rows:rows _package:s single_css:b import_main_css_in_code:b import_main_css_in_css:b import_aliases:aliases source_map:b threads:n',
+    () => [[row], pkg, false, false, false, {}, false, 1],
+  ],
   ['getCss', 'file_num:n import_main_css:b', () => [null, false]],
   [
     'getThemeInterface',
@@ -169,6 +174,6 @@ export const cases = positions.flatMap((position) =>
         .map((good, index) => (index === position.index ? value : good)),
   })),
 )
-assert.equal(positions.length, 56)
-assert.equal(new Set(positions.map((p) => p.fn)).size, 24)
+assert.equal(positions.length, 64)
+assert.equal(new Set(positions.map((p) => p.fn)).size, 25)
 assert.equal(new Set(cases.map((c) => c.id)).size, cases.length)

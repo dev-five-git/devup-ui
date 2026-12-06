@@ -10,7 +10,7 @@ use crate::with_style_sheet_mut;
 pub use devup_ui_binding_core::{
     ReservationInput, reserve_class_slots_internal, reserve_class_slots_selecting,
 };
-mod rows;
+pub(crate) mod rows;
 #[cfg(not(tarpaulin_include))]
 use crate::{
     MODULE_RESOLVER, boundary, call_module_resolver, import_aliases_from_js,

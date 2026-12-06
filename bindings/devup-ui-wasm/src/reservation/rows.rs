@@ -3,7 +3,7 @@ use std::fmt;
 use super::ReservationInput;
 
 #[derive(Debug, PartialEq, Eq)]
-pub(super) struct RowArityError {
+pub(crate) struct RowArityError {
     row: usize,
     fields: usize,
 }
@@ -20,7 +20,7 @@ impl fmt::Display for RowArityError {
 
 impl std::error::Error for RowArityError {}
 
-pub(super) fn parse_rows(rows: Vec<Vec<String>>) -> Result<Vec<ReservationInput>, RowArityError> {
+pub(crate) fn parse_rows(rows: Vec<Vec<String>>) -> Result<Vec<ReservationInput>, RowArityError> {
     rows.into_iter()
         .enumerate()
         .map(|(index, row)| {
