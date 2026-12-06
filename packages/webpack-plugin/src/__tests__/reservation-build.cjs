@@ -124,9 +124,13 @@ const compiler = webpack({
         compiler.hooks.watchRun.tap({ name: 'custody', stage: -10000 }, () => {
           compiling = false
         })
-        compiler.hooks.thisCompilation.tap('custody', () => {
-          compiling = true
+        // A compilation compiles from its first module build on: the
+        // plugin prepares the engine in that build's hook, ahead of this one
+        compiler.hooks.thisCompilation.tap('custody', (compilation) => {
           compilations += 1
+          compilation.hooks.buildModule.tap('custody', () => {
+            compiling = true
+          })
         })
         compiler.hooks.done.tap('custody', () => {
           compiling = false

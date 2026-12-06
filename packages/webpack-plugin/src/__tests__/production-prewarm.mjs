@@ -48,6 +48,11 @@ async function prepare(compiler) {
   )
   assert.equal(taps.length, 1)
   await taps[0].fn(compiler)
+  // A one-shot build prepares when it first builds a module Devup UI may load
+  const compilation = compiler.newCompilation(compiler.newCompilationParams())
+  compilation.hooks.buildModule.call({ resource: join(root, 'src/page.tsx') })
+  // which fails the compilation, not the hook, when it cannot prepare
+  if (compilation.errors.length) throw compilation.errors[0]
 }
 async function close(compiler) {
   try {

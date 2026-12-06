@@ -126,6 +126,12 @@ try {
   )
   assert(reservation)
   reservation.fn(compiler)
+  // A one-shot build reserves when it first builds a module the plugin loads
+  const compilation = compiler.newCompilation(compiler.newCompilationParams())
+  compilation.hooks.buildModule.call({
+    resource: join(process.cwd(), 'src/Fixture.jsx'),
+  })
+  assert.deepEqual(compilation.errors, [])
   const sourceModule =
     format === 'import'
       ? (await import('@devup-ui/webpack-plugin/loader')).default

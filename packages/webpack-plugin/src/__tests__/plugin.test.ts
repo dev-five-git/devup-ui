@@ -1979,7 +1979,10 @@ describe('devupUIWebpackPlugin', () => {
       const compilation = {
         assets: { 'main.js': {}, 'main.css': {} },
         deleteAsset: mock(),
+        errors: [] as Error[],
+        modules: [] as object[],
         hooks: {
+          buildModule: { tap: tap('buildModule') },
           finishModules: { tap: tap('finishModules') },
           processAssets: { tap: tap('processAssets') },
           needAdditionalPass: { tap: tap('needAdditionalPass') },
@@ -2074,15 +2077,26 @@ describe('devupUIWebpackPlugin', () => {
       const ledger = pluginUtils.markerLedgerOf(compiler)
       assert(ledger)
       const scanned = spyOn(ledger, 'scanned')
+      // No other build shares the engine
+      const ownership = spyOn(pluginUtils, 'getBuildOwnership').mockReturnValue(
+        { running: 1, generation: 1 },
+      )
       run()
-      expect(scanned).toHaveBeenCalledTimes(1)
+      ownership.mockRestore()
+      expect(scanned).not.toHaveBeenCalled()
       const plan = spyOn(ledger, 'plan')
       const stages: Record<string, [number, () => void]> = {}
+      let build: ((module: object) => void) | undefined
       const compilation = {
         modules: [],
         warnings: [],
         getAssets: () => [],
         hooks: {
+          buildModule: {
+            tap: (_: string, fn: (module: object) => void) => {
+              build = fn
+            },
+          },
           finishModules: { tap: mock() },
           needAdditionalPass: { tap: mock() },
           processAssets: {
@@ -2100,6 +2114,9 @@ describe('devupUIWebpackPlugin', () => {
           compilation: object,
         ) => void
       )(compilation)
+      // The scan is made when the compilation first builds a source module
+      build!({ resource: join(process.cwd(), 'src', 'App.tsx') })
+      expect(scanned).toHaveBeenCalledTimes(1)
       const [stage, strip] = stages['DevupUIWebpackPluginComponentMarkers']!
       expect(stage).toBe(700)
       compiler.watchMode = true
@@ -2164,6 +2181,118 @@ describe('devupUIWebpackPlugin', () => {
       start()
       taps.finishModules!()
       expect(taps.needAdditionalPass!()).toBeUndefined()
+    })
+
+    describe('preparing a one-shot build', () => {
+      function prepared(running: number) {
+        const ownership = spyOn(
+          pluginUtils,
+          'getBuildOwnership',
+        ).mockReturnValue({ running, generation: 1 })
+        const built = compile()
+        ownership.mockRestore()
+        const ledger = pluginUtils.markerLedgerOf(built.compiler)
+        assert(ledger)
+        const scanned = spyOn(ledger, 'scanned')
+        const reserveRun = built.compiler.hooks.run.tap.mock.calls.find(
+          ([name]) => name === 'DevupUIWebpackPluginReservation',
+        )![1] as () => void
+        const runReservation = () => {
+          const ownership = spyOn(
+            pluginUtils,
+            'getBuildOwnership',
+          ).mockReturnValue({ running, generation: 1 })
+          try {
+            reserveRun()
+          } finally {
+            ownership.mockRestore()
+          }
+        }
+        return { ...built, scanned, runReservation }
+      }
+
+      it('waits for the first module a rule may load', () => {
+        const { plugin, taps, start, scanned, runReservation } = prepared(1)
+        runReservation()
+        start()
+        expect(scanned).not.toHaveBeenCalled()
+        // Modules no rule of the plugin loads
+        taps.buildModule!({})
+        taps.buildModule!({ resource: 42 })
+        taps.buildModule!({
+          resource: join(process.cwd(), 'node_modules', 'react', 'index.js'),
+        })
+        taps.buildModule!({ resource: join(process.cwd(), 'src', 'a.css') })
+        expect(scanned).not.toHaveBeenCalled()
+        // The resource its rules match stands in for its own
+        taps.buildModule!({
+          resource: join(process.cwd(), 'src', 'a.css'),
+          matchResource: join(process.cwd(), 'src', 'A.tsx?query#hash'),
+        })
+        expect(scanned).toHaveBeenCalledTimes(1)
+        taps.buildModule!({ resource: join(process.cwd(), 'src', 'B.tsx') })
+        expect(scanned).toHaveBeenCalledTimes(1)
+        // Each run prepares again; a stylesheet or MDX document starts it too
+        for (const resource of [
+          join(plugin.options.cssDir, 'devup-ui-1.css'),
+          join(process.cwd(), 'src', 'page.mdx'),
+        ]) {
+          runReservation()
+          start()
+          taps.buildModule!({ resource })
+          expect(scanned).toHaveBeenCalledTimes(
+            resource.endsWith('.css') ? 2 : 3,
+          )
+        }
+      })
+
+      it('prepares at the start while another build shares the engine', () => {
+        const { taps, start, scanned, runReservation } = prepared(2)
+        runReservation()
+        expect(scanned).toHaveBeenCalledTimes(1)
+        start()
+        taps.buildModule!({ resource: join(process.cwd(), 'src', 'A.tsx') })
+        expect(scanned).toHaveBeenCalledTimes(1)
+      })
+
+      it('prepares for markers when every transformed module came from the cache', () => {
+        const { compilation, taps, start, scanned, runReservation } =
+          prepared(1)
+        runReservation()
+        start()
+        compilation.modules.push({}, { buildInfo: {} })
+        taps.finishModules!()
+        expect(scanned).not.toHaveBeenCalled()
+        compilation.modules.push({
+          buildInfo: { devupComponentMarkers: { id: 'src/A.tsx' } },
+        })
+        taps.finishModules!()
+        expect(scanned).toHaveBeenCalledTimes(1)
+      })
+
+      it('fails the compilation, not the hook, when it cannot prepare', () => {
+        // The plugin's own discovery warns of the same failure when it applies
+        const warn = spyOn(console, 'warn').mockReturnValue(undefined)
+        for (const thrown of [new Error('no slots'), 'no slots']) {
+          reservationSpy.mockReturnValue({
+            invalidate: mock(),
+            reserve: mock(() => {
+              throw thrown
+            }),
+          })
+          const { compilation, taps, start, runReservation } = prepared(1)
+          runReservation()
+          start()
+          taps.buildModule!({ resource: join(process.cwd(), 'src', 'A.tsx') })
+          expect(compilation.errors.map(({ message }) => message)).toEqual([
+            '[devup-ui] no slots',
+          ])
+          // It does not try again for every module
+          taps.buildModule!({ resource: join(process.cwd(), 'src', 'B.tsx') })
+          expect(compilation.errors).toHaveLength(1)
+        }
+        warn.mockRestore()
+      })
     })
 
     it('keeps the pass when every stylesheet is current', () => {
