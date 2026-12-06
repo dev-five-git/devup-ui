@@ -5,7 +5,10 @@ import { dirname, join } from 'node:path'
 import type { StaticImportGraph } from '@devup-ui/plugin-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 
-import { collectProductionPrewarmFiles } from '../prewarm'
+import {
+  collectProductionPrewarmFiles,
+  extractPrewarmSources,
+} from '../prewarm'
 
 describe('collectProductionPrewarmFiles', () => {
   let cwd: string
@@ -196,4 +199,101 @@ describe('collectProductionPrewarmFiles', () => {
       }),
     ).toThrow()
   })
+})
+
+describe('extractPrewarmSources', () => {
+  const sources = [
+    { filename: 'src/a.tsx', code: 'a', cssDir: './df' },
+    { filename: 'src/b.tsx', code: 'b', cssDir: '../df' },
+  ]
+  const options = {
+    libPackage: '@devup-ui/react',
+    singleCss: true,
+    importAliases: { '@emotion/styled': 'styled' },
+    sourceMap: false,
+  }
+  const output = (code: string) =>
+    ({ code }) as unknown as ReturnType<
+      Parameters<typeof extractPrewarmSources>[0]['codeExtract']
+    >
+
+  it('extracts the sources as one batch when the engine can', () => {
+    const failure = new Error('cannot parse')
+    const calls: unknown[][] = []
+    const results = extractPrewarmSources(
+      {
+        codeExtract: () => {
+          throw new Error('not one by one')
+        },
+        codeExtractWithoutSourceMap: () => {
+          throw new Error('not one by one')
+        },
+        extractBatch: (...args) => {
+          calls.push(args)
+          return [output('a!'), failure]
+        },
+      },
+      sources,
+      options,
+    )
+
+    expect(calls).toEqual([
+      [
+        [
+          ['src/a.tsx', 'a', './df'],
+          ['src/b.tsx', 'b', '../df'],
+        ],
+        '@devup-ui/react',
+        true,
+        false,
+        true,
+        { '@emotion/styled': 'styled' },
+        false,
+      ],
+    ])
+    expect(results).toEqual([{ output: output('a!') }, { error: failure }])
+  })
+
+  it.each([
+    [false, 'codeExtractWithoutSourceMap'],
+    [true, 'codeExtract'],
+  ] as const)(
+    'extracts the sources one by one on an engine without batches (source maps %p)',
+    (sourceMap, method) => {
+      const failure = new Error('cannot parse')
+      const calls: [string, unknown[]][] = []
+      const extract =
+        (name: string) =>
+        (...args: unknown[]) => {
+          calls.push([name, args])
+          if (args[0] === 'src/b.tsx') throw failure
+          return output(`${String(args[1])}!`)
+        }
+      const results = extractPrewarmSources(
+        {
+          codeExtract: extract('codeExtract'),
+          codeExtractWithoutSourceMap: extract('codeExtractWithoutSourceMap'),
+        },
+        sources,
+        { ...options, sourceMap },
+      )
+
+      expect(calls).toEqual(
+        sources.map(({ filename, code, cssDir }) => [
+          method,
+          [
+            filename,
+            code,
+            '@devup-ui/react',
+            cssDir,
+            true,
+            false,
+            true,
+            { '@emotion/styled': 'styled' },
+          ],
+        ]),
+      )
+      expect(results).toEqual([{ output: output('a!') }, { error: failure }])
+    },
+  )
 })
