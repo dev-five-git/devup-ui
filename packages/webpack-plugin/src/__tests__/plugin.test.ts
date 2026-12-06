@@ -17,8 +17,13 @@ import {
 } from 'bun:test'
 import type { Compiler } from 'webpack'
 
-import { DevupUIWebpackPlugin } from '../plugin'
+import { dropCarry, spoilCarry } from '../carry'
+import {
+  DevupUIWebpackPlugin,
+  type DevupUIWebpackPluginOptions,
+} from '../plugin'
 import { servedCss } from '../served-css'
+import { warmedOutputs } from '../warmed'
 
 const realExistsSync = fs.existsSync
 const native = pluginUtils.loadCompiler('native')
@@ -2246,6 +2251,31 @@ describe('devupUIWebpackPlugin', () => {
         }
       })
 
+      it('discovers when it prepares and reserves what it discovered', () => {
+        const { taps, start, runReservation } = prepared(1)
+        const { reserve } = reservationSpy.mock.results[0]!.value as {
+          reserve: ReturnType<typeof mock>
+        }
+        const inventories = () =>
+          reserve.mock.calls.map(
+            ([, options]) =>
+              (options as pluginUtils.ReservationBatchOptions).inventory,
+          )
+        runReservation()
+        start()
+        // Nothing is discovered for a compilation that builds no module the
+        // plugin loads
+        taps.buildModule!({})
+        expect(reserve).not.toHaveBeenCalled()
+        taps.buildModule!({ resource: join(process.cwd(), 'src', 'A.tsx') })
+        expect(inventories()).toEqual([undefined, inventory])
+        // A later run reserves what it discovers then
+        runReservation()
+        start()
+        taps.buildModule!({ resource: join(process.cwd(), 'src', 'B.tsx') })
+        expect(inventories()).toEqual([undefined, inventory, undefined])
+      })
+
       it('prepares at the start while another build shares the engine', () => {
         const { taps, start, scanned, runReservation } = prepared(2)
         runReservation()
@@ -2271,7 +2301,7 @@ describe('devupUIWebpackPlugin', () => {
       })
 
       it('fails the compilation, not the hook, when it cannot prepare', () => {
-        // The plugin's own discovery warns of the same failure when it applies
+        // The plugin's own discovery warns of the same failure first
         const warn = spyOn(console, 'warn').mockReturnValue(undefined)
         for (const thrown of [new Error('no slots'), 'no slots']) {
           reservationSpy.mockReturnValue({
@@ -2305,5 +2335,209 @@ describe('devupUIWebpackPlugin', () => {
       expect(compilation.deleteAsset).not.toHaveBeenCalled()
       expect(taps.needAdditionalPass!()).toBeUndefined()
     })
+  })
+})
+
+describe('taking the engine over from the build before', () => {
+  /** The builds of the process, as `beginBuild` and `getBuildOwnership` see them */
+  let builds: { running: number; generation: number }
+  let begun: object[]
+  let ownershipSpy: ReturnType<typeof spyOn>
+  let beginBuildSpy: ReturnType<typeof spyOn>
+  let resetSpy: ReturnType<typeof spyOn>
+  let reserveClassSlotsSpy: ReturnType<typeof spyOn>
+
+  beforeEach(() => {
+    builds = { running: 0, generation: 0 }
+    begun = []
+    ownershipSpy = spyOn(pluginUtils, 'getBuildOwnership').mockImplementation(
+      () => ({ ...builds }),
+    )
+    beginBuildSpy = spyOn(pluginUtils, 'beginBuild').mockImplementation(
+      (engine: object) => {
+        begun.push(engine)
+        builds.running += 1
+        builds.generation += 1
+        let ended = false
+        return () => {
+          if (ended) return
+          ended = true
+          builds.running -= 1
+          builds.generation += 1
+        }
+      },
+    )
+    resetSpy = spyOn(wasm, 'resetBuildState').mockReturnValue(undefined)
+    reserveClassSlotsSpy = spyOn(wasm, 'reserveClassSlots').mockReturnValue([])
+    // A reservation of its own for each discovery and each reservation
+    reservationSpy.mockImplementation(() => ({
+      invalidate: mock(),
+      reserve: mock(
+        (
+          _discovery: pluginUtils.ReservationDiscoveryOptions,
+          options: pluginUtils.ReservationBatchOptions,
+        ) => {
+          options.beforeReserve?.(inventory)
+          return true
+        },
+      ),
+    }))
+  })
+
+  afterEach(() => {
+    ownershipSpy.mockRestore()
+    beginBuildSpy.mockRestore()
+    resetSpy.mockRestore()
+    reserveClassSlotsSpy.mockRestore()
+    dropCarry(wasm)
+    warmedOutputs(wasm).clear()
+  })
+
+  /** A one-shot build of `src/A.tsx`, as Next's adapter runs one */
+  function build(
+    options: Partial<DevupUIWebpackPluginOptions> = {},
+    conditionNames?: string[],
+  ) {
+    const compiler = createCompiler()
+    Object.assign(compiler.options, { resolve: { conditionNames } })
+    const calls = reservationSpy.mock.calls.length
+    new DevupUIWebpackPlugin({
+      engine: 'wasm',
+      productionPrewarmFiles: ['src/A.tsx'],
+      ...options,
+    }).apply(asCompiler(compiler))
+    // The reservation that reserves, after the one that only discovers
+    const reservation = reservationSpy.mock.results[calls + 1]!.value as {
+      reserve: ReturnType<typeof mock>
+    }
+    const engine = reservationSpy.mock.calls[calls + 1]![0] as Pick<
+      pluginUtils.DevupCompiler,
+      'reserveClassSlots'
+    >
+    const ledger = pluginUtils.markerLedgerOf(compiler)
+    assert(ledger)
+    const scanned = spyOn(ledger, 'scanned')
+    let buildModule: ((module: object) => void) | undefined
+    const compilation = {
+      errors: [] as Error[],
+      hooks: {
+        buildModule: {
+          tap: (_: string, fn: (module: object) => void) => {
+            buildModule = fn
+          },
+        },
+        finishModules: { tap: mock() },
+        processAssets: { tap: mock() },
+        needAdditionalPass: { tap: mock() },
+      },
+    }
+    const prepare = () => {
+      ;(
+        compiler.hooks.run.tap.mock.calls.find(
+          ([name]) => name === 'DevupUIWebpackPluginReservation',
+        )![1] as () => void
+      )()
+      ;(
+        compiler.hooks.thisCompilation.tap.mock.calls[0]![1] as (
+          compilation: object,
+        ) => void
+      )(compilation)
+      buildModule!({ resource: join(process.cwd(), 'src', 'A.tsx') })
+      expect(compilation.errors).toEqual([])
+    }
+    const end = compiler.hooks.shutdown.tap.mock.calls[0]![1] as () => void
+    return { reservation, engine, scanned, prepare, end }
+  }
+
+  it('takes over what the build before prepared when it would prepare the same', () => {
+    // Given: Next's server compiler prepares and ends
+    const server = build({}, ['node'])
+    server.prepare()
+    expect(server.reservation.reserve).toHaveBeenCalledTimes(1)
+    server.engine.reserveClassSlots(
+      [],
+      '@devup-ui/react',
+      false,
+      false,
+      true,
+      {},
+    )
+    expect(reserveClassSlotsSpy).toHaveBeenCalledTimes(1)
+    expect(codeExtractSpy).toHaveBeenCalledTimes(1)
+    const warmed = warmedOutputs(wasm).get('src/A.tsx')!.key
+    server.end()
+    server.end()
+    // When: the edge compiler builds nothing the plugin loads
+    build({}, ['edge-light']).end()
+    // and the client compiler prepares
+    const client = build({}, ['browser'])
+    client.prepare()
+    // Then: the engine stays as the server compiler left it
+    expect(begun).toEqual([wasm, {}, {}])
+    expect(resetSpy).not.toHaveBeenCalled()
+    expect(client.reservation.reserve).not.toHaveBeenCalled()
+    expect(codeExtractSpy).toHaveBeenCalledTimes(1)
+    expect(client.scanned).toHaveBeenCalledTimes(1)
+    // and the loaders of the client compiler take the warm-up's output
+    const conditions = (conditionNames: string[]) =>
+      JSON.stringify(pluginUtils.esmImportConditions({ conditionNames }))
+    expect(warmedOutputs(wasm).get('src/A.tsx')?.key).toBe(
+      warmed.replace(conditions(['node']), conditions(['browser'])),
+    )
+    expect(warmed).not.toContain(conditions(['browser']))
+    // A build that changed the engine past its preparation leaves nothing
+    spoilCarry(wasm)
+    client.end()
+    build().end()
+    expect(begun.at(-1)).toBe(wasm)
+  })
+
+  it('prepares again when it would prepare otherwise', () => {
+    // Given
+    const server = build()
+    server.prepare()
+    server.end()
+    // When: the client compiler discovers another file
+    inventory = {
+      ...createInventory(),
+      inputs: [{ physicalPath: 'src/B.tsx', filename: 'src/B.tsx', code: '' }],
+    }
+    const client = build()
+    client.prepare()
+    // Then
+    expect(begun).toEqual([wasm, {}])
+    expect(resetSpy).toHaveBeenCalledTimes(1)
+    expect(client.reservation.reserve).toHaveBeenCalledTimes(1)
+    expect(codeExtractSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('starts again at once when it is set up otherwise', () => {
+    // Given
+    const server = build()
+    server.prepare()
+    server.end()
+    // When
+    const client = build({ singleCss: true })
+    // Then
+    expect(resetSpy).toHaveBeenCalledTimes(1)
+    client.prepare()
+    expect(client.reservation.reserve).toHaveBeenCalledTimes(1)
+    client.end()
+    // and leaves what it prepared itself
+    build({ singleCss: true }).end()
+    expect(begun).toEqual([wasm, {}, {}])
+  })
+
+  it('leaves nothing when another build began meanwhile', () => {
+    // Given
+    const server = build()
+    server.prepare()
+    // When
+    const other = pluginUtils.beginBuild(wasm)
+    other()
+    server.end()
+    // Then
+    build().end()
+    expect(begun).toEqual([wasm, wasm, wasm])
   })
 })
