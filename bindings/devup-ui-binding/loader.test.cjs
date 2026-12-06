@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { test } = require('node:test')
 const { runInNewContext } = require('node:vm')
-const source = readFileSync(join(__dirname, 'loader.cjs'), 'utf8')
+const source = readFileSync(join(__dirname, 'loader.js'), 'utf8')
 
 // Foreign host simulation proves dispatch only, never native execution.
 function fixture(platform, arch, behavior = {}) {
@@ -44,7 +44,7 @@ function fixture(platform, arch, behavior = {}) {
       runInNewContext(
         source,
         { module, require, process },
-        { filename: join(__dirname, 'loader.cjs') },
+        { filename: join(__dirname, 'loader.js') },
       )
       return module.exports
     },

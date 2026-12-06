@@ -146,7 +146,7 @@ jobs:
             mv "$RUNNER_TEMP/native-inputs/native-build-$suffix-$GITHUB_RUN_ID/payload" "$RUNNER_TEMP/native-artifacts/$suffix"
           done
           mkdir -p bindings/devup-ui-binding/pkg
-          node bindings/devup-ui-binding/script.cjs --public "$PWD/bindings/devup-ui-binding/pkg/index.cjs"
+          node bindings/devup-ui-binding/script.cjs --public "$PWD/bindings/devup-ui-binding/pkg/index.js"
           node e2e/binding/package/collect.mjs "$RUNNER_TEMP/native-artifacts" "$RUNNER_TEMP/native-bundle" "$GITHUB_RUN_ID/1"
           mkdir "$RUNNER_TEMP/native-controls"
           cp -R "$RUNNER_TEMP/native-artifacts/linux-x64-gnu" "$RUNNER_TEMP/native-controls/linux-x64-gnu"
@@ -398,7 +398,7 @@ jobs:
           tar --null -T "$RUNNER_TEMP/build-files" -czf "$RUNNER_TEMP/package-build.tgz"
           du -h "$RUNNER_TEMP/package-build.tgz"
           test -s bindings/devup-ui-wasm/pkg/index_bg.wasm
-          test -s bindings/devup-ui-binding/pkg/index.cjs
+          test -s bindings/devup-ui-binding/pkg/index.js
           test -s bindings/devup-ui-binding-linux-x64-gnu/binding.linux-x64-gnu.node
       - uses: actions/upload-artifact@v7
         with:

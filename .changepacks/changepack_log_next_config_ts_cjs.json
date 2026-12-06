@@ -1,0 +1,8 @@
+{
+  "changes": {
+    "packages/next-plugin/package.json": "Patch",
+    "packages/plugin-utils/package.json": "Patch"
+  },
+  "note": "The CommonJS builds of `@devup-ui/next-plugin` and `@devup-ui/plugin-utils` now ship as `dist/cjs/index.js` in a `\"type\": \"commonjs\"` scope instead of `dist/index.cjs`. While Next.js evaluates a `next.config.ts`, it hooks `require` for `.cjs`, `.mjs` and `.ts` files and compiles each one again with SWC; a `.js` file is loaded as it is. The plugin's whole require chain therefore no longer goes through that second compile, which roughly halves the time to require it from a `next.config.ts`. `require` and `import` resolve the same exports as before.",
+  "date": "2026-12-04T00:00:00.000Z"
+}

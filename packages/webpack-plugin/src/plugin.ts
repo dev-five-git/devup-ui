@@ -19,6 +19,7 @@ import {
   type DevupUIBasePluginOptions,
   esmImportConditions,
   extractedNeedles,
+  getBuildOwnership,
   getFileNumByFilename,
   type ImportAliases,
   loadCompiler,
@@ -46,9 +47,10 @@ import {
 } from '@devup-ui/plugin-utils'
 import { type Compiler, type RuleSetRule } from 'webpack'
 
-import { stripComponentMarkers } from './component-markers'
+import { MARKER_BUILD_INFO, stripComponentMarkers } from './component-markers'
 import { createWebpackReservation } from './reservation'
 import { servedCss } from './served-css'
+import { extractionKey, warmedOutputs } from './warmed'
 import { reconcileWatchCss, reconcileWatchCssAtFinishMake } from './watch-css'
 
 /** The graph of the files a reservation discovered */
@@ -359,15 +361,18 @@ export class DevupUIWebpackPlugin {
     discovered: DiscoveredGraph | undefined,
     { resolve: resolveOptions }: Compiler['options'],
   ) {
+    const warmed = warmedOutputs(this.compiler)
+    warmed.clear()
     try {
       const cwd = this.root
+      const conditions = esmImportConditions(resolveOptions)
       // The same resolver as the loader's, so imported constants and
       // stylesheets extract to the classes the loader emits
       this.compiler.setModuleResolver(
         createModuleResolver({
           cwd,
           toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-          conditions: esmImportConditions(resolveOptions),
+          conditions,
         }),
       )
       const files =
@@ -386,18 +391,37 @@ export class DevupUIWebpackPlugin {
         if (!relCssDir.startsWith('./')) relCssDir = `./${relCssDir}`
         const source = readFileSync(file, 'utf-8')
         try {
-          this.compiler
-            .codeExtract(
-              relativePath,
+          const output = this.compiler.codeExtract(
+            relativePath,
+            source,
+            this.options.package,
+            relCssDir,
+            this.options.singleCss,
+            false,
+            true,
+            this.importAliases,
+          )
+          try {
+            warmed.set(relativePath, {
               source,
-              this.options.package,
-              relCssDir,
-              this.options.singleCss,
-              false,
-              true,
-              this.importAliases,
-            )
-            .free()
+              key: extractionKey(
+                this.options.package,
+                relCssDir,
+                this.options.singleCss,
+                this.importAliases,
+                cwd,
+                conditions,
+              ),
+              code: output.code,
+              map: output.map,
+              cssFile: output.cssFile,
+              dependencies: output.dependencies,
+              givenMarkers: output.givenMarkers,
+              selectedMarkers: output.selectedMarkers,
+            })
+          } finally {
+            output.free()
+          }
         } catch (error) {
           // Next's set covers every source file, including ones no route
           // imports, so a file the warm-up cannot extract must not fail the
@@ -424,6 +448,24 @@ export class DevupUIWebpackPlugin {
         ),
       )
     }
+  }
+
+  /**
+   * Whether a rule this plugin adds may load `module`: a source file outside
+   * the excluded packages, an MDX document or a stylesheet of the CSS
+   * directory, by its resource or by the resource its rules match instead
+   */
+  private mayLoad(module: object, excluded: RegExp): boolean {
+    return ['resource', 'matchResource'].some((key) => {
+      const resource: unknown = Reflect.get(module, key)
+      if (typeof resource !== 'string') return false
+      const path = resource.replace(/[?#].*$/s, '')
+      return (
+        path.startsWith(this.options.cssDir) ||
+        (!excluded.test(path) &&
+          (SOURCE_FILE_REGEX.test(path) || /\.mdx$/i.test(path)))
+      )
+    })
   }
 
   /** The files of the discovered graph webpack's entries reach, in path order */
@@ -458,6 +500,9 @@ export class DevupUIWebpackPlugin {
     // A build starts from its own options, not from what an earlier build in
     // this process left in the engine
     const endBuild = beginBuild(this.compiler)
+    // The engine may have been reset: it no longer holds what an earlier
+    // warm-up extracted
+    warmedOutputs(this.compiler).clear()
     try {
       compiler.hooks.shutdown?.tap('DevupUIWebpackPlugin', endBuild)
       this.initialize(compiler)
@@ -598,15 +643,30 @@ export class DevupUIWebpackPlugin {
       this.compiler,
     )
     registerMarkerLedger(compiler, this.markers)
-    const reserveBeforeCompile = () => {
-      this.markers.clear()
+    const reserveSlots = () => {
       reserve(compiler.options)
       this.markers.scanned(
         reserve.slots.markerSelections,
         reserve.slots.reservedIds,
       )
-      if (this.options.watch) return
+    }
+    // A one-shot build reserves and warms up when it first builds a module
+    // the rules below may load, which is still before any of them extracts:
+    // a compilation that builds none (Next's edge compiler of an app without
+    // edge routes) does neither. Another build running alongside shares the
+    // engine and may extract any time, so then both happen at the start.
+    let pending = false
+    const excluded = createNodeModulesExcludeRegex(this.options.include)
+    const prepare = () => {
+      pending = false
+      reserveSlots()
       this.prewarmExtractor(discovered, compiler.options)
+    }
+    const reserveBeforeCompile = () => {
+      this.markers.clear()
+      if (this.options.watch) reserveSlots()
+      else if (getBuildOwnership().running > 1) prepare()
+      else pending = true
     }
     compiler.hooks.run.tap(
       'DevupUIWebpackPluginReservation',
@@ -684,12 +744,37 @@ export class DevupUIWebpackPlugin {
         'DevupUIWebpackPlugin',
         (compilation) => {
           const basePath = join(this.options.cssDir, 'devup-ui.css')
-          const base = this.compiler.getCss(null, true)
           // A file's stylesheet `@import`s the shared base, which the CSS
           // loaders read from disk without passing through this plugin, so it
           // must hold every style extracted so far
-          if (!existsSync(basePath) || readFileSync(basePath, 'utf-8') !== base)
-            writeFileSync(basePath, base, 'utf-8')
+          const writeBase = () => {
+            const css = this.compiler.getCss(null, true)
+            if (
+              !existsSync(basePath) ||
+              readFileSync(basePath, 'utf-8') !== css
+            )
+              writeFileSync(basePath, css, 'utf-8')
+            return css
+          }
+          let base = writeBase()
+          const prepareNow = () => {
+            try {
+              prepare()
+            } catch (error) {
+              compilation.errors.push(
+                new compiler.webpack.WebpackError(
+                  `[devup-ui] ${error instanceof Error ? error.message : String(error)}`,
+                ),
+              )
+            }
+            base = writeBase()
+          }
+          compilation.hooks.buildModule.tap(
+            'DevupUIWebpackPluginPrepare',
+            (module) => {
+              if (pending && this.mayLoad(module, excluded)) prepareNow()
+            },
+          )
           // A one-shot production build drops the markers no module selects
           if (compiler.options.mode === 'production')
             compilation.hooks.processAssets.tap(
@@ -712,6 +797,15 @@ export class DevupUIWebpackPlugin {
           let stale: string[] = []
           compilation.hooks.finishModules.tap('DevupUIWebpackPlugin', () => {
             if (compiler.watchMode) return
+            // Every module it transforms came from webpack's cache: their
+            // markers are dropped against the scan the reservation makes
+            if (
+              pending &&
+              [...compilation.modules].some(
+                (module) => module.buildInfo?.[MARKER_BUILD_INFO],
+              )
+            )
+              prepareNow()
             const changed = new Set(
               [...servedCss(compilation)]
                 .filter(

@@ -1,4 +1,5 @@
 use super::*;
+use crate::utils::readable_code;
 use boa_engine::{Context, Source};
 use oxc_allocator::Allocator;
 use rstest::rstest;

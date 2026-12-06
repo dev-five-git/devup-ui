@@ -10,11 +10,12 @@ use oxc_span::SPAN;
 use super::{ExtractResult, StyledBindings, props, records, rule_parts};
 use crate::{
     extractor::{
-        rule_array_evaluation, styled_record_evaluation::Evaluations,
+        rule_array_evaluation,
+        styled_record_evaluation::{Evaluations, record_source},
         styled_rule_arrays::distribute_conditions,
     },
     styled_reads::Reads,
-    utils::{StyleArguments, readable_code, reads_directly, style_arguments, uncomposable_error},
+    utils::{StyleArguments, reads_directly, style_arguments, uncomposable_error},
 };
 
 pub(super) struct Context<'s, 'a> {
@@ -70,7 +71,7 @@ pub(super) fn prepare_with_bindings<'a>(
         bindings: Vec::new(),
         errors: Vec::new(),
     };
-    let mut evaluations = Evaluations::new(builder, readable_code(scope));
+    let mut evaluations = Evaluations::new(builder, record_source(&[scope]));
     let mut plans = Vec::with_capacity(arguments.len());
     for argument in &mut *arguments {
         let plan = if let Some(rules) = argument.as_expression_mut() {

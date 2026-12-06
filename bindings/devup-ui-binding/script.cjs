@@ -26,7 +26,7 @@ const source = [
   'return exports',
   '})()',
   ...(publicMode
-    ? ["module.exports = adapter.createBinding(require('../loader.cjs'))"]
+    ? ["module.exports = adapter.createBinding(require('../loader.js'))"]
     : [
         'const native = { exports: {} }',
         `process.dlopen(native, ${JSON.stringify(addon)})`,

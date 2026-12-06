@@ -571,6 +571,10 @@ fn call_module_resolver(
     request: resolver_state::ResolverRequest,
     state: &RefCell<ResolverState>,
 ) -> Option<ResolvedModule> {
+    let reused = state.borrow_mut().reuse(&request);
+    if let Some(reused) = reused {
+        return reused;
+    }
     let specifier = request.specifier();
     let importer = request.importer();
     let message = |error: JsValue| {
@@ -612,7 +616,7 @@ fn call_module_resolver(
             state.borrow_mut().cache(&module, &request);
             Some(module)
         }
-        Ok(None) => None,
+        Ok(None) => state.borrow_mut().unresolved(&request),
         Err(cause) => {
             state.borrow_mut().record(&request, &cause);
             None
