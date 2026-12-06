@@ -649,6 +649,42 @@
         "typescript": "^7.0.2",
       },
     },
+    "benchmark/next-tailwind-large": {
+      "name": "next-tailwind-large-benchmark",
+      "version": "0.1.0",
+      "dependencies": {
+        "next": "^16.4.6",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+      },
+      "devDependencies": {
+        "@tailwindcss/postcss": "^4.3.5",
+        "@types/node": "^26.6.11",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "postcss": "^8.5.34",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^7.0.2",
+      },
+    },
+    "benchmark/next-tailwind-large-turbo": {
+      "name": "next-tailwind-large-turbo-benchmark",
+      "version": "0.1.0",
+      "dependencies": {
+        "next": "^16.4.6",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+      },
+      "devDependencies": {
+        "@tailwindcss/postcss": "^4.3.5",
+        "@types/node": "^26.6.11",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "postcss": "^8.5.34",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^7.0.2",
+      },
+    },
     "benchmark/next-tailwind-turbo": {
       "name": "next-tailwind-turbo-benchmark",
       "version": "0.1.0",
@@ -3719,6 +3755,10 @@
     "next-stylex-turbo-devup-ui-benchmark": ["next-stylex-turbo-devup-ui-benchmark@workspace:benchmark/next-stylex-turbo-devup-ui"],
 
     "next-tailwind-benchmark": ["next-tailwind-benchmark@workspace:benchmark/next-tailwind"],
+
+    "next-tailwind-large-benchmark": ["next-tailwind-large-benchmark@workspace:benchmark/next-tailwind-large"],
+
+    "next-tailwind-large-turbo-benchmark": ["next-tailwind-large-turbo-benchmark@workspace:benchmark/next-tailwind-large-turbo"],
 
     "next-tailwind-turbo-benchmark": ["next-tailwind-turbo-benchmark@workspace:benchmark/next-tailwind-turbo"],
 

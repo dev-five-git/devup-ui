@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test'
 
 import {
   BYTES_TOLERANCE,
+  controlOf,
   CSS_MIN_SLACK,
   evaluate,
   KEPT_CALIBRATION_RUNS,
@@ -263,6 +264,42 @@ describe('benchmark baseline', () => {
     expect(widened.rows['devup-ui'].timeTolerance).toBeGreaterThan(
       MIN_TIME_TOLERANCE,
     )
+  })
+
+  it('compares a target with its own control and restarts the calibration when the control changes', () => {
+    const large = {
+      ...manifest,
+      targets: [
+        ...manifest.targets,
+        { name: 'tailwind-large', group: 'webpack' },
+        {
+          name: 'devup-ui-large',
+          group: 'webpack',
+          control: 'tailwind-large',
+          gate: true,
+        },
+      ],
+    }
+    expect(controlOf(large, large.targets[6])).toBe('tailwind-large')
+    expect(controlOf(large, large.targets[2])).toBe('tailwind')
+
+    const run = normalRun()
+    run.rows['tailwind-large'] = row(40, 70_000_000, 9_000)
+    run.rows['devup-ui-large'] = row(30, 71_000_000, 2_000)
+    // A baseline that measured the large row against the small Tailwind app
+    const previous = nextBaseline(run, manifest, undefined)
+    previous.rows['devup-ui-large'] = {
+      ...previous.rows['devup-ui'],
+      control: 'tailwind',
+      calibration: [1.9, 2.0, 2.1],
+    }
+    const restarted = nextBaseline(run, large, previous)
+    expect(restarted.rows['devup-ui-large'].control).toBe('tailwind-large')
+    expect(restarted.rows['devup-ui-large'].calibration).toEqual([0.75])
+    expect(restarted.rows['devup-ui'].calibration).toHaveLength(2)
+    expect(
+      nextBaseline(run, large, restarted).rows['devup-ui-large'].calibration,
+    ).toEqual([0.75, 0.75])
   })
 })
 
