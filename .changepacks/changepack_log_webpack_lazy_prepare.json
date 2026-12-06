@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/webpack-plugin/package.json": "Patch"
+  },
+  "note": "A one-shot webpack build reserves the shared class slots and warms up the stylesheet when it first builds a module the plugin's rules may load, not when it starts: a compilation that builds none, such as Next.js's edge compiler of an app without edge routes, no longer extracts every source file twice. While another build shares the engine, both still happen at the start. A preparation that fails now fails the compilation with its message. Generated CSS and JavaScript are unchanged.",
+  "date": "2026-12-04T00:00:00.000Z"
+}

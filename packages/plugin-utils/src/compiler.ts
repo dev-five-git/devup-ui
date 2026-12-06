@@ -34,15 +34,23 @@ export class NativeCompilerLoadError extends Error {
   }
 }
 
-/** @internal Concrete load boundary for source tests; not exported by the barrel. */
+/**
+ * @internal Concrete load boundary for source tests; not exported by the barrel.
+ *
+ * The native package is named once: the webpack loaders select the engine for
+ * every module they transform, and naming it reads the process report on
+ * Linux (`process.report.getReport()`), which takes milliseconds each time. A
+ * probe that fails is not kept, so the next selection probes again.
+ */
 export function createCompilerSelector(loaders: CompilerLoaders) {
+  let platformPackage: string | undefined
   return (engine: unknown = undefined): DevupCompiler => {
     switch (engine) {
       case 'wasm':
         return loaders.wasm()
       case undefined:
       case 'native': {
-        const platformPackage = loaders.platform()
+        platformPackage ??= loaders.platform()
         try {
           return loaders.native()
         } catch (cause) {

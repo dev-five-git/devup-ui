@@ -342,6 +342,6 @@ fn sole_imports_are_the_value_imports_bound_once(#[case] source: &str, #[case] e
     let mut imports = sole_imports(&program)
         .into_iter()
         .collect::<std::vec::Vec<_>>();
-    imports.sort();
+    imports.sort_unstable();
     assert_eq!(imports, expected);
 }

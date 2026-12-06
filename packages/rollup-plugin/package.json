@@ -62,8 +62,8 @@
     }
   },
   "devDependencies": {
-    "rolldown": "^1.2.19",
-    "rollup": "^4.68.7",
+    "rolldown": "^1.4.0",
+    "rollup": "^4.69.3",
     "typescript": "^7.0.2"
   }
 }

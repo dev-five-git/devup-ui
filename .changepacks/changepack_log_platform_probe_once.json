@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/plugin-utils/package.json": "Patch"
+  },
+  "note": "Selecting the native engine names its platform package once per process instead of on every selection. The webpack loaders select the engine for every module they transform, and on Linux naming the package reads `process.report.getReport()`, which took milliseconds per module. A probe that fails is not kept.",
+  "date": "2026-12-04T00:00:00.000Z"
+}

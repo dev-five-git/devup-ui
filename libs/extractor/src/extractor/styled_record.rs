@@ -6,8 +6,8 @@ use oxc_ast::{
 use oxc_span::GetSpan;
 use oxc_syntax::operator::LogicalOperator;
 
-use super::styled_record_evaluation::Evaluations;
-use crate::utils::{get_str_by_property_key, readable_code, unwrap_syntax_only};
+use super::styled_record_evaluation::{Evaluations, record_source};
+use crate::utils::{get_str_by_property_key, unwrap_syntax_only};
 
 #[path = "styled_record_value.rs"]
 mod value;
@@ -59,7 +59,7 @@ fn prepare_with_origin<'a>(
     scope: &Expression<'a>,
     origin: Origin,
 ) -> Option<PreparedRecord<'a>> {
-    let mut reads = Evaluations::new(builder, readable_code(scope));
+    let mut reads = Evaluations::new(builder, record_source(&[scope]));
     let mut preparation = Preparation {
         reads: &mut reads,
         affected: false,
