@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/react/package.json": "Patch"
+  },
+  "note": "Type-check faster: `Box`, `Flex`, `Text` and the other components take the props of their default element as one interface per element (`DevupDefaultDivProps`, `DevupDefaultSpanProps`, ...) instead of an intersection, so the checker reads their members once instead of combining the members of the intersection for each use, which each of its parallel checkers did again. The interfaces describe the same props as the intersection: the same keys, modifiers, types and index signatures, also with `@devup-ui/react/native/types`, where a React Native prop such as `pointerEvents` keeps the type it had in the intersection. Errors name the interface instead of the intersection. On the large benchmark app `tsc` checks in 67 ms instead of 73 ms (medians of 30 alternating runs) and uses 81 MB instead of 87 MB.",
+  "date": "2026-12-08T00:00:00.000Z"
+}

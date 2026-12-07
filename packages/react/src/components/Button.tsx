@@ -1,17 +1,13 @@
 import type {
-  DevupDefaultComponentMergedProps,
+  DevupDefaultButtonProps,
   DevupPolymorphicComponentMergedProps,
 } from '../types/props'
 
-export function Button(
-  props: DevupDefaultComponentMergedProps<'button'>,
-): React.ReactElement
+export function Button(props: DevupDefaultButtonProps): React.ReactElement
 export function Button<T extends React.ElementType>(
   props: DevupPolymorphicComponentMergedProps<T>,
 ): React.ReactElement
-export function Button(
-  props: DevupDefaultComponentMergedProps<'button'>,
-): React.ReactElement
+export function Button(props: DevupDefaultButtonProps): React.ReactElement
 export function Button(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   props: unknown,

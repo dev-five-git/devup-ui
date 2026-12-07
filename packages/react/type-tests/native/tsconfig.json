@@ -6,6 +6,10 @@
       "@devup-ui/react/*": ["../../src/*"]
     }
   },
-  "files": ["../../src/native/types.d.ts", "app.tsx"],
+  "files": [
+    "../../src/native/types.d.ts",
+    "app.tsx",
+    "../default-props-interface.tsx"
+  ],
   "include": []
 }

@@ -1,17 +1,13 @@
 import type {
-  DevupDefaultComponentMergedProps,
+  DevupDefaultSpanProps,
   DevupPolymorphicComponentMergedProps,
 } from '../types/props'
 
-export function Text(
-  props: DevupDefaultComponentMergedProps<'span'>,
-): React.ReactElement
+export function Text(props: DevupDefaultSpanProps): React.ReactElement
 export function Text<T extends React.ElementType>(
   props: DevupPolymorphicComponentMergedProps<T>,
 ): React.ReactElement
-export function Text(
-  props: DevupDefaultComponentMergedProps<'span'>,
-): React.ReactElement
+export function Text(props: DevupDefaultSpanProps): React.ReactElement
 export function Text(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   props: unknown,
