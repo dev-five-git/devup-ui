@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/next-plugin/package.json": "Patch"
+  },
+  "note": "Under Turbopack, number every MDX document that mentions Devup UI or an aliased package anywhere before the loaders run, not only those whose imports do. A document that names the package only in prose or a code block keeps that text as a string once compiled, so the loader numbered it in compile order, and its stylesheet file numbers (fileMap.json, stateManifest.json and some devup-ui-N.css names) changed between builds of the same source.",
+  "date": "2026-12-07T00:00:00.000Z"
+}
