@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import { type SourceCache, withSourceCache } from '@devup-ui/plugin-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 
 import {
@@ -148,6 +149,28 @@ describe('collectCompiledMdxFiles', () => {
       }),
     ).toEqual(['src/app/Intro.mdx', 'src/content/Part.mdx'])
   })
+
+  // The prewarm and the file numbering read the same compiled files: inside
+  // the build's source cache they are read from disk once
+  it('reads the compiled files and documents through the source cache', () => {
+    const page = write('src/app/page.tsx', "import Intro from './Intro.mdx'")
+    const plain = write('src/app/plain.tsx', 'export const a = 1')
+    const intro = write('src/app/Intro.mdx', '# Intro')
+    const cache: SourceCache = new Map()
+    expect(
+      withSourceCache(
+        () =>
+          collectCompiledMdxFiles({
+            cwd: root,
+            srcDir: join(root, 'src'),
+            pageExtensions: ['tsx'],
+            compiledFiles: ['src/app/page.tsx', 'src/app/plain.tsx'],
+          }),
+        cache,
+      ),
+    ).toEqual(['src/app/Intro.mdx'])
+    expect([...cache.keys()].sort()).toEqual([intro, page, plain].sort())
+  })
 })
 
 describe('collectNumberedMdxFiles', () => {
@@ -176,5 +199,20 @@ describe('collectNumberedMdxFiles', () => {
     expect(
       collectNumberedMdxFiles([join(root, 'src')], root, ['@devup-ui/react']),
     ).toEqual(['src/app/docs/box/page.mdx'])
+  })
+
+  it('reads the documents through the source cache', () => {
+    const doc = write('src/a.mdx', "import { Box } from '@devup-ui/react'")
+    const cache: SourceCache = new Map()
+    expect(
+      withSourceCache(
+        () =>
+          collectNumberedMdxFiles([join(root, 'src')], root, [
+            '@devup-ui/react',
+          ]),
+        cache,
+      ),
+    ).toEqual(['src/a.mdx'])
+    expect([...cache.keys()]).toEqual([doc])
   })
 })
