@@ -101,17 +101,140 @@ type DevupDefaultChildrenProps<P> = {
     : P[K]
 }
 
-// Component declarations put this overload first for fast resolution and last
-// so Parameters<typeof Component> keeps describing the default element.
+/** The props of the element `T` a component keeps: all but those it takes in their place and `children` */
+type DevupDefaultElementProps<T extends keyof React.JSX.IntrinsicElements> =
+  Omit<DevupIntrinsicProps<T>, DevupDefaultIntrinsicPropConflicts | 'children'>
+
+/** The `props` prop, which passes the props of the element `T` through */
+type DevupDefaultPropsProp<T extends keyof React.JSX.IntrinsicElements> = {
+  props?: FilterChildren<DevupIntrinsicProps<T>>
+}
+
+/** The props a component rendering its default element `T` takes */
 export type DevupDefaultComponentMergedProps<
   T extends keyof React.JSX.IntrinsicElements,
-> = Omit<
-  DevupIntrinsicProps<T>,
-  DevupDefaultIntrinsicPropConflicts | 'children'
-> &
-  DevupDefaultChildrenProps<DevupIntrinsicProps<T>> & {
-    props?: FilterChildren<DevupIntrinsicProps<T>>
-  } & DevupComponentProps<T>
+> = DevupDefaultElementProps<T> &
+  DevupDefaultChildrenProps<DevupIntrinsicProps<T>> &
+  DevupDefaultPropsProp<T> &
+  DevupComponentProps<T>
+
+/**
+ * Every key of `DevupComponentProps` that is not a selector or an at-rule, as
+ * a union of literals: the checker finds a key in such a union by a lookup,
+ * where a union with patterns in it makes it compare the key with every
+ * member. The keys of the selectors and at-rules, patterns among them, all
+ * start with `_` or `@`.
+ */
+export type DevupComponentPropLiteralKeys =
+  keyof DevupCommonProps | 'selectors' | 'styleOrder' | 'as' | 'styleVars'
+
+/**
+ * The keys more than one part of `DevupDefaultComponentMergedProps<T>` has, or
+ * more: the keys of the element that a component also takes, and `children`
+ * or `props` if a component took them as a style prop. Empty on the web.
+ */
+export type DevupDefaultSharedKeys<
+  T extends keyof React.JSX.IntrinsicElements,
+> =
+  | Extract<
+      keyof DevupDefaultElementProps<T>,
+      DevupComponentPropLiteralKeys | 'props'
+    >
+  | Extract<keyof DevupDefaultElementProps<T>, `_${string}` | `@${string}`>
+  | Extract<'children' | 'props', DevupComponentPropLiteralKeys>
+
+/** `P` without the keys `K`, or `P` itself when there are none */
+type DevupDefaultPart<P, K extends PropertyKey> = [K] extends [never]
+  ? P
+  : Omit<P, K>
+
+/** The props of the element `T` a component keeps, but the shared keys */
+type DevupDefaultOwnElementProps<T extends keyof React.JSX.IntrinsicElements> =
+  DevupDefaultPart<DevupDefaultElementProps<T>, DevupDefaultSharedKeys<T>>
+
+/** The `children` of the element `T`, unless shared */
+type DevupDefaultOwnChildrenProps<T extends keyof React.JSX.IntrinsicElements> =
+  DevupDefaultPart<
+    DevupDefaultChildrenProps<DevupIntrinsicProps<T>>,
+    DevupDefaultSharedKeys<T>
+  >
+
+/** The `props` prop, unless shared */
+type DevupDefaultOwnPropsProp<T extends keyof React.JSX.IntrinsicElements> =
+  DevupDefaultPart<DevupDefaultPropsProp<T>, DevupDefaultSharedKeys<T>>
+
+/** The style props, but the shared keys */
+type DevupDefaultOwnStyleProps<T extends keyof React.JSX.IntrinsicElements> =
+  DevupDefaultPart<DevupComponentProps<T>, DevupDefaultSharedKeys<T>>
+
+/** The shared keys, each typed by all the parts that have it */
+type DevupDefaultSharedProps<T extends keyof React.JSX.IntrinsicElements> = [
+  DevupDefaultSharedKeys<T>,
+] extends [never]
+  ? object
+  : Pick<
+      DevupDefaultComponentMergedProps<T>,
+      Extract<
+        DevupDefaultSharedKeys<T>,
+        keyof DevupDefaultComponentMergedProps<T>
+      >
+    >
+
+/*
+ * `DevupDefaultComponentMergedProps<T>` of each element a component renders by
+ * default, written as an interface: the same props, which the checker reads
+ * from the parts once instead of combining the members of an intersection for
+ * each use. Each part leaves out the keys another part has, and those come
+ * from the intersection itself, so every prop is typed as in the
+ * intersection. Component declarations put this overload first for fast
+ * resolution and last so Parameters<typeof Component> keeps describing the
+ * default element.
+ */
+
+/** The props of `Box`, `Flex`, `Grid`, `VStack` and `Center` */
+export interface DevupDefaultDivProps
+  extends
+    DevupDefaultOwnElementProps<'div'>,
+    DevupDefaultOwnChildrenProps<'div'>,
+    DevupDefaultOwnPropsProp<'div'>,
+    DevupDefaultOwnStyleProps<'div'>,
+    DevupDefaultSharedProps<'div'> {}
+
+/** The props of `Text` */
+export interface DevupDefaultSpanProps
+  extends
+    DevupDefaultOwnElementProps<'span'>,
+    DevupDefaultOwnChildrenProps<'span'>,
+    DevupDefaultOwnPropsProp<'span'>,
+    DevupDefaultOwnStyleProps<'span'>,
+    DevupDefaultSharedProps<'span'> {}
+
+/** The props of `Image` */
+export interface DevupDefaultImgProps
+  extends
+    DevupDefaultOwnElementProps<'img'>,
+    DevupDefaultOwnChildrenProps<'img'>,
+    DevupDefaultOwnPropsProp<'img'>,
+    DevupDefaultOwnStyleProps<'img'>,
+    DevupDefaultSharedProps<'img'> {}
+
+/** The props of `Input` */
+export interface DevupDefaultInputProps
+  extends
+    DevupDefaultOwnElementProps<'input'>,
+    DevupDefaultOwnChildrenProps<'input'>,
+    DevupDefaultOwnPropsProp<'input'>,
+    DevupDefaultOwnStyleProps<'input'>,
+    DevupDefaultSharedProps<'input'> {}
+
+/** The props of `Button` */
+export interface DevupDefaultButtonProps
+  extends
+    DevupDefaultOwnElementProps<'button'>,
+    DevupDefaultOwnChildrenProps<'button'>,
+    DevupDefaultOwnPropsProp<'button'>,
+    DevupDefaultOwnStyleProps<'button'>,
+    DevupDefaultSharedProps<'button'> {}
 
 export type DevupComponentBaseProps<T extends React.ElementType> =
   NoInfer<T> extends string

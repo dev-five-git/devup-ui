@@ -1,17 +1,13 @@
 import type {
-  DevupDefaultComponentMergedProps,
+  DevupDefaultDivProps,
   DevupPolymorphicComponentMergedProps,
 } from '../types/props'
 
-export function Flex(
-  props: DevupDefaultComponentMergedProps<'div'>,
-): React.ReactElement
+export function Flex(props: DevupDefaultDivProps): React.ReactElement
 export function Flex<T extends React.ElementType>(
   props: DevupPolymorphicComponentMergedProps<T>,
 ): React.ReactElement
-export function Flex(
-  props: DevupDefaultComponentMergedProps<'div'>,
-): React.ReactElement
+export function Flex(props: DevupDefaultDivProps): React.ReactElement
 export function Flex(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   props: unknown,
