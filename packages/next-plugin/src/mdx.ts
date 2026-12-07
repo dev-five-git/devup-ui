@@ -1,7 +1,7 @@
-import { type Dirent, existsSync, readdirSync, readFileSync } from 'node:fs'
+import { type Dirent, existsSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 
-import { parseImports } from '@devup-ui/plugin-utils'
+import { parseImports, readSource } from '@devup-ui/plugin-utils'
 
 const mdxFileRegex = /\.mdx$/i
 // The App Router segment files and Pages Router modules Next compiles as
@@ -122,7 +122,7 @@ export function collectCompiledMdxFiles({
   }
   for (const filename of compiledFiles) {
     const file = resolve(cwd, filename)
-    const source = readFileSync(file, 'utf-8')
+    const source = readSource(file)
     if (!source.includes('.mdx')) continue
     queue.push(...importedMdx(file, source))
   }
@@ -130,7 +130,7 @@ export function collectCompiledMdxFiles({
   for (const file of queue) {
     if (compiled.has(file)) continue
     compiled.add(file)
-    const esm = mdxEsm(readFileSync(file, 'utf-8'))
+    const esm = mdxEsm(readSource(file))
     queue.push(...importedMdx(`${file}.mjs`, esm))
   }
   return [...compiled].map((file) => toPosixRelative(cwd, file)).sort()
@@ -152,7 +152,7 @@ export function collectNumberedMdxFiles(
   return roots
     .flatMap(listMdxFiles)
     .filter((file) => {
-      const source = readFileSync(file, 'utf-8')
+      const source = readSource(file)
       return needles.some((needle) => source.includes(needle))
     })
     .map((file) => toPosixRelative(cwd, file))

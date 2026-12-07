@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/next-plugin/package.json": "Patch"
+  },
+  "note": "The Turbopack setup's MDX scans read sources through the setup's source cache. Finding the MDX documents a production build compiles read every compiled source file from disk again, after the import graph had already read them, and the numbering scan read every MDX document directly; both now use the stamp-checked `readSource`, so each file is read once per setup. On the large Turbopack benchmark app the MDX scan drops from about 8.5ms to about 2.9ms. Generated CSS, JavaScript and HTML are unchanged.",
+  "date": "2026-12-07T00:00:00.000Z"
+}
