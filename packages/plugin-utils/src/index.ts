@@ -90,6 +90,7 @@ export {
   setupWarning,
 } from './shared'
 export {
+  type CommittedRows,
   createSharedSlotReservation,
   type ReservationBatchOptions,
   type ReservationEngine,
