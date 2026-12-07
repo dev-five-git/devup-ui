@@ -151,15 +151,30 @@ describe('collectCompiledMdxFiles', () => {
 })
 
 describe('collectNumberedMdxFiles', () => {
-  it('numbers the documents whose module code mentions a needle', () => {
+  it('numbers the documents that mention a needle anywhere', () => {
     write('src/a.mdx', "import { Box } from '@devup-ui/react'\n\n<Box />")
     write('src/b.mdx', "```tsx\nimport { Box } from '@devup-ui/react'\n```")
-    write('app/c.mdx', "import { css } from 'custom-ui'")
+    write('src/c.mdx', '# Guide\n\nInstall `@devup-ui/react` first.')
+    write('src/d.mdx', '# Plain\n\nNothing to extract.')
+    write('app/e.mdx', "import { css } from 'custom-ui'")
     expect(
       collectNumberedMdxFiles([join(root, 'src'), join(root, 'app')], root, [
         '@devup-ui/react',
         'custom-ui',
       ]),
-    ).toEqual(['src/a.mdx', 'app/c.mdx'])
+    ).toEqual(['src/a.mdx', 'src/b.mdx', 'src/c.mdx', 'app/e.mdx'])
+  })
+
+  // The compiled document keeps a code block's text as a string, and the
+  // extractor numbers any module whose text mentions a needle: the seed must
+  // number the document too, or it is numbered in compile order.
+  it('numbers a document whose only mention is in a code block', () => {
+    write(
+      'src/app/docs/box/page.mdx',
+      "export const metadata = { title: 'Box' }\n\n# Box\n\n```tsx\nimport { Box } from '@devup-ui/react'\n```\n",
+    )
+    expect(
+      collectNumberedMdxFiles([join(root, 'src')], root, ['@devup-ui/react']),
+    ).toEqual(['src/app/docs/box/page.mdx'])
   })
 })

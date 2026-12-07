@@ -137,9 +137,12 @@ export function collectCompiledMdxFiles({
 }
 
 /**
- * The `.mdx` files under `roots` whose ESM mentions one of `needles`,
- * cwd-relative POSIX: the documents that extract classes, numbered with the
- * sources. A needle only in prose or a code block does not count.
+ * The `.mdx` files under `roots` that mention one of `needles` anywhere,
+ * cwd-relative POSIX: the documents the loader numbers, numbered with the
+ * sources. The extractor numbers every module whose text mentions a needle,
+ * and the compiled document keeps prose and code blocks as strings, so a
+ * needle there counts like one in the module code. A document left out here
+ * would be numbered in the order Turbopack compiles it.
  */
 export function collectNumberedMdxFiles(
   roots: readonly string[],
@@ -149,8 +152,8 @@ export function collectNumberedMdxFiles(
   return roots
     .flatMap(listMdxFiles)
     .filter((file) => {
-      const esm = mdxEsm(readFileSync(file, 'utf-8'))
-      return needles.some((needle) => esm.includes(needle))
+      const source = readFileSync(file, 'utf-8')
+      return needles.some((needle) => source.includes(needle))
     })
     .map((file) => toPosixRelative(cwd, file))
 }
