@@ -2400,3 +2400,129 @@ describe('coordinator deleted sources', () => {
     coordinator.close()
   })
 })
+
+describe('coordinator state writes', () => {
+  /** Start a coordinator whose extractions all add `devup-ui-1.css` styles */
+  async function start() {
+    codeExtractSpy.mockImplementation(() => ({
+      code: 'code',
+      map: undefined,
+      cssFile: 'devup-ui-1.css',
+      updatedBaseStyle: false,
+      free: mock(),
+      [Symbol.dispose]: mock(),
+    }))
+    getCssSpy.mockReturnValue('per-file-css')
+    exportClassMapSpy.mockReturnValue('classmap-json')
+    exportFileMapSpy.mockReturnValue('filemap-json')
+    const options = makeOptions()
+    const coordinator = startCoordinator(options)
+    await new Promise((r) => setTimeout(r, 100))
+    const port = parseInt(
+      (writeFileSyncSpy.mock.calls[0] as [string, string])[1],
+    )
+    const extract = (filename: string) =>
+      httpRequest(
+        port,
+        'POST',
+        '/extract',
+        JSON.stringify({
+          filename,
+          code: `const x = <Box bg="red" /> // ${filename}`,
+          resourcePath: join(process.cwd(), filename),
+        }),
+      )
+    const sheetWrites = () =>
+      writeFileSpy.mock.calls
+        .filter(([path]) => finalPath(path) === options.sheetFile)
+        .map(([, data]) => data)
+    return { coordinator, extract, sheetWrites }
+  }
+
+  it('writes a state no extraction changed once', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const { coordinator, extract, sheetWrites } = await start()
+
+    expect((await extract('src/A.tsx')).status).toBe(200)
+    expect((await extract('src/B.tsx')).status).toBe(200)
+    expect((await extract('src/C.tsx')).status).toBe(200)
+
+    expect(sheetWrites()).toEqual(['sheet-json'])
+    coordinator.close()
+  })
+
+  it('writes every state that changed, also back to an earlier one', async () => {
+    const sheets = ['sheet-1', 'sheet-2', 'sheet-1']
+    exportSheetSpy.mockImplementation(() => sheets.shift())
+    const { coordinator, extract, sheetWrites } = await start()
+
+    for (const file of ['src/A.tsx', 'src/B.tsx', 'src/C.tsx'])
+      expect((await extract(file)).status).toBe(200)
+
+    expect(sheetWrites()).toEqual(['sheet-1', 'sheet-2', 'sheet-1'])
+    coordinator.close()
+  })
+
+  it('writes the same state again once its write failed', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    let failures = 1
+    writeFileSpy.mockImplementation(
+      (path: unknown, _data: unknown, encOrCb: unknown, maybeCb?: unknown) => {
+        const cb = (typeof encOrCb === 'function' ? encOrCb : maybeCb) as (
+          error: Error | null,
+        ) => void
+        if (finalPath(path) === join(tmpDir, 'sheet.json') && failures-- > 0)
+          cb(new Error('disk full'))
+        else cb(null)
+      },
+    )
+    const { coordinator, extract, sheetWrites } = await start()
+
+    // The extraction whose state is not written fails,
+    expect((await extract('src/A.tsx')).status).toBe(500)
+    // and the next one writes the same state again.
+    expect((await extract('src/B.tsx')).status).toBe(200)
+    expect((await extract('src/C.tsx')).status).toBe(200)
+
+    expect(sheetWrites()).toEqual(['sheet-json', 'sheet-json'])
+    coordinator.close()
+  })
+
+  it('answers the same state only once its running write is done', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const held: (() => void)[] = []
+    writeFileSpy.mockImplementation(
+      (path: unknown, _data: unknown, encOrCb: unknown, maybeCb?: unknown) => {
+        const cb = (typeof encOrCb === 'function' ? encOrCb : maybeCb) as (
+          error: Error | null,
+        ) => void
+        if (finalPath(path) === join(tmpDir, 'sheet.json'))
+          held.push(() => cb(null))
+        else cb(null)
+      },
+    )
+    const { coordinator, extract, sheetWrites } = await start()
+
+    let answered = 0
+    const first = extract('src/A.tsx').then((res) => {
+      answered++
+      return res
+    })
+    for (let tick = 0; tick < 200 && held.length === 0; tick++)
+      await new Promise((r) => setTimeout(r, 5))
+    const second = extract('src/B.tsx').then((res) => {
+      answered++
+      return res
+    })
+    await new Promise((r) => setTimeout(r, 50))
+    // Neither answers before the state is on disk,
+    expect(answered).toBe(0)
+
+    for (const release of held.splice(0)) release()
+    expect((await first).status).toBe(200)
+    expect((await second).status).toBe(200)
+    // which one write put there.
+    expect(sheetWrites()).toEqual(['sheet-json'])
+    coordinator.close()
+  })
+})

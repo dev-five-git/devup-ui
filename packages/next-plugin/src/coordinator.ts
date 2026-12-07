@@ -226,6 +226,34 @@ function persistState(
   })
 }
 
+function sameState(a: SessionStateContents, b: SessionStateContents): boolean {
+  return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]
+}
+
+/**
+ * `persistState` for one coordinator, leaving out a snapshot equal to the last
+ * one it asked to write: the caller waits for the write that holds it instead.
+ * Most extractions of a first compile change no state (the shared slots are
+ * reserved before it), and every state write replaces four files in the
+ * project directory, which Next watches. A write that fails is forgotten, so
+ * the next snapshot is written again.
+ */
+function createStatePersister(
+  files: SessionStateFiles,
+): (contents: SessionStateContents) => Promise<void> {
+  let last:
+    { contents: SessionStateContents; written: Promise<void> } | undefined
+  return (contents) => {
+    if (last && sameState(last.contents, contents)) return last.written
+    const entry = { contents, written: persistState(files, contents) }
+    last = entry
+    entry.written.catch(() => {
+      if (last === entry) last = undefined
+    })
+    return entry.written
+  }
+}
+
 /** Wait for every pending serialized write to settle. */
 function flushPendingWrites(): Promise<void> {
   return Promise.allSettled([...writeChain.values()]).then(() => undefined)
@@ -764,7 +792,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
   const extract =
     options.sourceMap === false ? codeExtractWithoutSourceMap : codeExtract
 
-  const stateFiles: SessionStateFiles = [sheetFile, classMapFile, fileMapFile]
+  const persist = createStatePersister([sheetFile, classMapFile, fileMapFile])
   const state = createState(options)
   const { extractedFiles, extractedSources, fileNumToBucket, transformCache } =
     state
@@ -787,11 +815,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         join(cssDir, 'devup-ui.css'),
         `${getCss(null, false)}\n/* ${Date.now()} */`,
       ),
-      persistState(stateFiles, [
-        exportSheet(),
-        exportClassMap(),
-        exportFileMap(),
-      ]),
+      persist([exportSheet(), exportClassMap(), exportFileMap()]),
     ])
   }
 
@@ -1019,7 +1043,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
           }
           promises.push(
             safeWrite(join(cssDir, basename(result.cssFile)), css),
-            persistState(stateFiles, [sheet, classMap, fileMap]),
+            persist([sheet, classMap, fileMap]),
           )
 
           // In non-singleCss mode, imports are rewritten from devup-ui-N.css to
