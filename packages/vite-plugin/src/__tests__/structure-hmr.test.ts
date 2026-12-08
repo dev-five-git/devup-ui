@@ -327,7 +327,12 @@ async function devServer(
   // The page tells which modules it evaluated, as the page module does
   const listeners = new Map<string, (data: unknown, page: unknown) => void>()
   const reloadModule = mock(async (_node: { id: string }) => {})
-  const hotSend = mock()
+  // A page that tells what it runs applies the updates
+  let ready: object | undefined
+  const hotSend = mock((payload: { event: string }) => {
+    if (payload.event === 'devup-ui:structure-done')
+      listeners.get('devup-ui:applied')?.(undefined, ready)
+  })
   plugin.configureServer({
     config,
     watcher,
@@ -358,7 +363,10 @@ async function devServer(
   /** Connect a page, which tells what it runs unless `silent` */
   const connect = (page: object, silent = false) => {
     listeners.get('vite:client:connect')?.(undefined, page)
-    if (!silent) listeners.get('devup-ui:hello')?.(undefined, page)
+    if (!silent) {
+      ready = page
+      listeners.get('devup-ui:hello')?.(undefined, page)
+    }
     return () => listeners.get('vite:client:disconnect')?.(undefined, page)
   }
   connect({})

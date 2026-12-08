@@ -55,6 +55,8 @@ import {
 import { createCompiledDependencies } from './compiled-dependencies'
 import { createEnvironmentSheets } from './environment-sheets'
 import {
+  HMR_APPLIED,
+  HMR_APPLY_TIMEOUT,
   HMR_CLIENT_ID,
   HMR_HELLO,
   HMR_STRUCTURE,
@@ -521,7 +523,12 @@ export function DevupUI({
    * client environment cannot tell
    */
   let hmr:
-    | { readonly connected: Set<unknown>; readonly ready: Set<unknown> }
+    | {
+        readonly connected: Set<unknown>
+        readonly ready: Set<unknown>
+        /** What waits for each page to apply updates, or to leave */
+        readonly waits: Set<(page: unknown) => void>
+      }
     | undefined
   /** The version of what each module served to the page extracted to */
   const versions = new Map<string, readonly [output: string, version: number]>()
@@ -573,22 +580,37 @@ export function DevupUI({
       // The transform that extracts the module again reports the error
       changed = undefined
     }
-    // Written before the page updates: a module it loads again imports the
-    // revision of each sheet that holds its styles
-    const written = Promise.all(
-      [...new Set([...sheets, ...loadedCss.keys()])].map((fileName) => {
+    const nodes = changed?.length ? updatable(server, changed) : undefined
+    // A new revision of each changed sheet, before the page updates: a module
+    // it loads again imports the sheet as it is now
+    const writes = [...new Set([...sheets, ...loadedCss.keys()])].flatMap(
+      (fileName) => {
         const css = compiler.getCss(getFileNumByFilename(fileName), false)
         // Written even when the disk holds it: the page holds another
         if (loadedCss.has(fileName) && loadedCss.get(fileName) !== css)
           writtenCss.delete(fileName)
-        return writeCssFile(fileName, css)
-      }),
+        return stageCssFile(fileName, css) ?? []
+      },
     )
+    const write = () => Promise.all(writes.map((write) => write()))
+    if (changed && nodes) {
+      // The sheets the page holds are written once it runs the modules
+      // again, so no element shows a class its sheets no longer hold
+      for (const flight of flights) startFlight(...flight, Promise.resolve())
+      update(server, changed, nodes)
+        .then(write)
+        .catch((error: unknown) => {
+          console.error(error)
+          reload(server)
+        })
+      return
+    }
+    const written = write()
     // The transforms of the page take what was extracted here
     for (const flight of flights)
       // A transform that takes it reports a failed write
       startFlight(...flight, written).ready.catch(() => {})
-    let kept = !!changed && (!changed.length || update(server, changed))
+    let kept = !!changed && !changed.length
     try {
       await written
     } catch (error) {
@@ -659,17 +681,43 @@ export function DevupUI({
    * page that still loads a changed module, or does not run what the updates
    * send, loads again (`installHmrClient`).
    */
-  function update(server: ViteDevServer, changed: ChangedModule[]): boolean {
+  function updatable(
+    server: ViteDevServer,
+    changed: ChangedModule[],
+  ): EnvironmentModuleNode[] | undefined {
     const client = server.environments.client
-    if (!hmr || [...hmr.connected].some((page) => !hmr?.ready.has(page)))
-      return false
+    if (!hmr || [...hmr.connected].some((page) => !hmr?.ready.has(page))) return
     const nodes: EnvironmentModuleNode[] = []
     for (const [id, before] of changed) {
       const node = client.moduleGraph.getModuleById(id)
       // A module served before the pages could tell what they run
-      if (!node?.file || before.version === undefined) return false
+      if (!node?.file || before.version === undefined) return
       nodes.push(node)
     }
+    return nodes
+  }
+  /**
+   * Update the `changed` modules (their module `nodes`) on every page.
+   * Resolves once every page that tells what it runs applied the updates,
+   * left, or took too long.
+   */
+  function update(
+    server: ViteDevServer,
+    changed: ChangedModule[],
+    nodes: readonly EnvironmentModuleNode[],
+  ): Promise<void> {
+    const client = server.environments.client
+    const pages = hmr!
+    const waiting = new Set(pages.ready)
+    const applied = Promise.withResolvers<void>()
+    const timer = setTimeout(applied.resolve, HMR_APPLY_TIMEOUT)
+    const wait = (page: unknown) => {
+      waiting.delete(page)
+      if (waiting.size) return
+      clearTimeout(timer)
+      applied.resolve()
+    }
+    pages.waits.add(wait)
     const data = {
       modules: changed.map(
         ([id, , after]) => [id, after.version ?? 0] as const,
@@ -678,7 +726,8 @@ export function DevupUI({
     client.hot.send({ type: 'custom', event: HMR_STRUCTURE, data })
     for (const node of nodes) void client.reloadModule(node)
     client.hot.send({ type: 'custom', event: HMR_STRUCTURE_DONE, data })
-    return true
+    if (!waiting.size) wait(undefined)
+    return applied.promise.finally(() => pages.waits.delete(wait))
   }
   /** Have the page load again, every module transformed again on request */
   function reload(server: ViteDevServer) {
@@ -878,10 +927,20 @@ export function DevupUI({
       : compiler.getCss(getFileNumByFilename(cssName), false)
   }
   function writeCssFile(fileName: string, css: string): Promise<void> {
-    if (writtenCss.get(fileName) === css) return Promise.resolve()
+    return stageCssFile(fileName, css)?.() ?? Promise.resolve()
+  }
+  /**
+   * Serve `css` as the sheet `fileName` from now on, under a new revision;
+   * returns the write to the disk, or nothing when the sheet holds it
+   */
+  function stageCssFile(
+    fileName: string,
+    css: string,
+  ): (() => Promise<void>) | undefined {
+    if (writtenCss.get(fileName) === css) return
     writtenCss.set(fileName, css)
     sheetRevisions.set(fileName, (sheetRevisions.get(fileName) ?? 0) + 1)
-    return stateWriter.write(join(cssDir, fileName), css, 'utf-8')
+    return () => stateWriter.write(join(cssDir, fileName), css, 'utf-8')
   }
   /** Extract the module `id` the transform hook accepted */
   async function extractModule(
@@ -1180,7 +1239,11 @@ export function DevupUI({
       devServer = server
       // Which pages are connected, and which of them tell what they run
       const hot = server.environments?.client?.hot
-      const pages = { connected: new Set<unknown>(), ready: new Set<unknown>() }
+      const pages = {
+        connected: new Set<unknown>(),
+        ready: new Set<unknown>(),
+        waits: new Set<(page: unknown) => void>(),
+      }
       if (hot) {
         hot.on('vite:client:connect', (_data: unknown, page: unknown) => {
           pages.connected.add(page)
@@ -1188,6 +1251,10 @@ export function DevupUI({
         hot.on('vite:client:disconnect', (_data: unknown, page: unknown) => {
           pages.connected.delete(page)
           pages.ready.delete(page)
+          for (const wait of pages.waits) wait(page)
+        })
+        hot.on(HMR_APPLIED, (_data: unknown, page: unknown) => {
+          for (const wait of pages.waits) wait(page)
         })
         hot.on(HMR_HELLO, (_data: unknown, page: unknown) => {
           pages.ready.add(page)

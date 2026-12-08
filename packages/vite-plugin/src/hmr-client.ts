@@ -8,6 +8,13 @@ export const HMR_HELLO = 'devup-ui:hello'
 export const HMR_STRUCTURE = 'devup-ui:structure'
 /** Sent after them */
 export const HMR_STRUCTURE_DONE = 'devup-ui:structure-done'
+/** The page's answer, once it ran the updates and rendered */
+export const HMR_APPLIED = 'devup-ui:applied'
+/**
+ * How long the dev server waits for a page to apply updates before it writes
+ * the sheets the page holds
+ */
+export const HMR_APPLY_TIMEOUT = 3000
 
 /** The modules a restart changed, each with the version the page must run */
 export interface StructureUpdate {
@@ -29,7 +36,9 @@ export interface HmrClientChannel {
  * came), or one the page ran that did not run the version the restart sent
  * once its updates were applied (an update the page dropped, or one a module
  * could not accept). Vite applies the updates between the two events, in the
- * order the dev server sent them.
+ * order the dev server sent them. Once they ran it answers, a moment later,
+ * so that the dev server writes the sheets the page held before only once
+ * the page renders the updated modules.
  *
  * Self-contained: the dev server serves its source.
  */
@@ -55,7 +64,9 @@ export function installHmrClient(
   })
   hot.on('devup-ui:structure-done', ({ modules }) => {
     for (const [id, version] of modules)
-      if ((evaluated.get(id) ?? version) < version) stale()
+      if ((evaluated.get(id) ?? version) < version) return stale()
+    // Once the updated modules rendered, the dev server writes the sheets
+    setTimeout(() => hot.send('devup-ui:applied'), 100)
   })
   hot.send('devup-ui:hello')
 }

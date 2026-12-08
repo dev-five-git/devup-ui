@@ -159,9 +159,18 @@ async function pageServer(
   const watching = watcher()
   const invalidateAll = mock()
   const send = mock()
-  const hotSend = mock()
-  const reloadModule = mock()
   const listeners = new Map<string, (data: unknown, page: unknown) => void>()
+  /** What the page does once the updates are sent */
+  const answer = { then: 'apply' as 'apply' | 'leave' | 'never' }
+  let connected: object | undefined
+  const hotSend = mock((payload: { event: string }) => {
+    if (payload.event !== 'devup-ui:structure-done') return
+    if (answer.then === 'apply')
+      listeners.get('devup-ui:applied')!(undefined, connected)
+    if (answer.then === 'leave')
+      listeners.get('vite:client:disconnect')!(undefined, connected)
+  })
+  const reloadModule = mock()
   /** The ids the client module graph has no module of */
   const missing = new Set<string>()
   const configure = (hot: boolean) =>
@@ -198,6 +207,7 @@ async function pageServer(
     })
   const connect = () => {
     const page = {}
+    connected = page
     listeners.get('vite:client:connect')!(undefined, page)
     if (pages !== 'silent') listeners.get('devup-ui:hello')!(undefined, page)
   }
@@ -228,6 +238,7 @@ async function pageServer(
     send,
     hotSend,
     reloadModule,
+    answer,
     missing,
     id,
     invalidateAll,
@@ -434,7 +445,7 @@ it('serves the page module, added to every page, on the dev server only', () => 
   }
   expect(Reflect.get(plugin, 'apply')).toBe('serve')
   const resolved = hook('resolveId', 'virtual:devup-ui-hmr')
-  expect(resolved).toBe(' virtual:devup-ui-hmr')
+  expect(resolved).toBe('\0virtual:devup-ui-hmr')
   expect(hook('resolveId', 'other')).toBeUndefined()
   expect(hook('load', resolved)).toContain('devup-ui:hello')
   expect(hook('load', 'other')).toBeUndefined()
@@ -445,4 +456,52 @@ it('serves the page module, added to every page, on the dev server only', () => 
       injectTo: 'head-prepend',
     },
   ])
+})
+
+/** What each sheet on disk holds */
+function sheets(root: string) {
+  const cssDir = join(root, 'df/css')
+  return Object.fromEntries(
+    readdirSync(cssDir).map((name) => [
+      name,
+      readFileSync(join(cssDir, name), 'utf8'),
+    ]),
+  )
+}
+
+for (const [then, wait] of [
+  ['apply', 50],
+  ['leave', 50],
+  ['never', 3200],
+] as const)
+  it(`writes the sheets once every page applied the updates, left or took too long (${then})`, async () => {
+    // Given
+    const dev = await pageServer(undefined, 'tell')
+    using state = dev.state
+    dev.answer.then = then
+    const before = sheets(state.project.root)
+    // When
+    await shift(dev)
+    // Then: the page still holds the sheets it had while it updates
+    if (then === 'never') expect(sheets(state.project.root)).toEqual(before)
+    await Bun.sleep(wait)
+    expect(sheets(state.project.root)).not.toEqual(before)
+    expect(dev.send).not.toHaveBeenCalled()
+  }, 10_000)
+
+it('loads the page again when the sheets it updated cannot be written', async () => {
+  // Given: the stylesheet directory is a file
+  const dev = await pageServer(undefined, 'tell')
+  using state = dev.state
+  using error = spyOn(console, 'error').mockImplementation(() => {})
+  const cssDir = join(state.project.root, 'df/css')
+  rmSync(cssDir, { recursive: true, force: true })
+  writeFileSync(cssDir, '')
+  // When
+  await shift(dev)
+  await Bun.sleep(50)
+  // Then
+  expect(dev.reloadModule).toHaveBeenCalled()
+  expect(error).toHaveBeenCalled()
+  expect(dev.send).toHaveBeenCalledWith({ type: 'full-reload' })
 })

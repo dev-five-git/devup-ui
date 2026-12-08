@@ -43,7 +43,7 @@ describe('installHmrClient', () => {
     expect(page().sent).toEqual(['devup-ui:hello'])
   })
 
-  it('keeps the page when every module it ran runs what the update sent', () => {
+  it('keeps the page when every module it ran runs what the update sent', async () => {
     const tab = page()
     tab.evaluate('A', 1)
     tab.evaluate('B', 2)
@@ -58,6 +58,10 @@ describe('installHmrClient', () => {
     tab.evaluate('C', 4)
     tab.evaluate('A', 5)
     expect(tab.reload).not.toHaveBeenCalled()
+    // It tells the dev server it applied them, once they rendered
+    expect(tab.sent).toEqual(['devup-ui:hello'])
+    await Bun.sleep(150)
+    expect(tab.sent).toEqual(['devup-ui:hello', 'devup-ui:applied'])
   })
 
   it('loads the page again when a module it ran did not take the update', () => {
@@ -65,6 +69,7 @@ describe('installHmrClient', () => {
     tab.evaluate('A', 1)
     tab.update([['A', 3]], () => {})
     expect(tab.reload).toHaveBeenCalledTimes(1)
+    expect(tab.sent).toEqual(['devup-ui:hello'])
   })
 
   it('loads the page again, once, when a module that was loading evaluates its old version', () => {
