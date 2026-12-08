@@ -80,16 +80,20 @@ pub fn get_file_map() -> FileMap {
 #[inline]
 #[must_use]
 pub fn get_file_num_by_filename(filename: &str) -> usize {
+    crate::numbering_order::file_number(filename).unwrap_or_else(|| live_file_number(filename))
+}
+
+/// The number of `filename`, handed out now when it has none, as numbering
+/// one by one hands it out.
+pub(crate) fn live_file_number(filename: &str) -> usize {
     // Hot path: a file is inserted once but read on every one of its many styles,
     // so the overwhelmingly common case is a repeat lookup of an already-registered
     // file. Probe under the shared read guard first (no exclusive lock / no
     // RefCell::borrow_mut contention); only fall back to the write guard on a
     // genuine miss.
     if let Some(file_num) = with_file_map(|map| map.get_by_left(filename).copied()) {
-        crate::numbering_order::observe();
         return file_num;
     }
-    crate::numbering_order::before_numbering();
     with_file_map_mut(|map| {
         // Re-check under the write lock in case another registration slipped in
         // during the brief unlocked window between the two guards.

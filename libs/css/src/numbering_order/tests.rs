@@ -8,113 +8,206 @@ use crate::file_map::get_file_num_by_filename;
 use crate::keyframes_to_keyframes_name;
 use crate::test_state::TestStateGuard;
 
-/// A turn that records when it waits and passes.
-fn recorded_turn() -> (Turn, Rc<RefCell<Vec<&'static str>>>) {
-    let events = Rc::new(RefCell::new(Vec::new()));
-    let (waits, passes) = (Rc::clone(&events), Rc::clone(&events));
-    let turn = Turn::begin(
-        move || waits.borrow_mut().push("wait"),
-        move || passes.borrow_mut().push("pass"),
-    );
-    (turn, events)
+/// The class numbers handed out in the global bucket, by key.
+fn handed_out() -> FxHashMap<String, usize> {
+    get_class_map().remove("").unwrap_or_default()
 }
 
 #[test]
 #[serial]
-fn the_first_number_waits_for_the_turn_and_the_outermost_extraction_passes_it() {
+fn a_speculation_reads_numbers_handed_out_and_hands_out_none() {
     let _state = TestStateGuard::new();
-    let (turn, events) = recorded_turn();
-    let outer = extracting();
-    assert!(events.borrow().is_empty());
-
-    let _ = keyframes_to_keyframes_name("x", None);
-    let _ = keyframes_to_keyframes_name("y", None);
-    assert_eq!(*events.borrow(), ["wait"]);
-    let inner = extracting();
-    numbering_done(|| {});
-    assert_eq!(
-        *events.borrow(),
-        ["wait"],
-        "a nested extraction keeps the turn"
-    );
-    drop(inner);
-    numbering_done(|| {});
-    assert_eq!(*events.borrow(), ["wait", "pass"]);
-    drop(outer);
-
-    assert!(turn.finish());
-    assert_eq!(*events.borrow(), ["wait", "pass"]);
-}
-
-#[test]
-#[serial]
-fn a_file_number_handed_out_waits_for_the_turn_but_one_read_does_not() {
-    let _state = TestStateGuard::new();
+    let _ = keyframes_to_keyframes_name("a", None);
     let _ = get_file_num_by_filename("a.tsx");
-    let (turn, events) = recorded_turn();
+    let before = (get_class_map(), get_file_map());
 
-    assert_eq!(get_file_num_by_filename("a.tsx"), 0);
-    assert!(events.borrow().is_empty());
+    let speculation = Speculation::begin();
+    let names = [
+        keyframes_to_keyframes_name("b", None),
+        keyframes_to_keyframes_name("a", None),
+        keyframes_to_keyframes_name("c", None),
+        keyframes_to_keyframes_name("b", None),
+    ];
+    let files = [
+        get_file_num_by_filename("a.tsx"),
+        get_file_num_by_filename("b.tsx"),
+        get_file_num_by_filename("b.tsx"),
+    ];
+    let taken = speculation.end();
+
+    assert_eq!(names, ["b", "a", "c", "b"]);
+    assert_eq!(files, [0, 1, 1]);
+    assert_eq!((get_class_map(), get_file_map()), before);
+    let taken = taken.unwrap_or_else(|| panic!("in order"));
+    assert_eq!(taken.0.len(), 5, "each number once");
+    assert!(taken.replay());
+    let mut speculated = before.0;
+    let _ = keyframes_to_keyframes_name("b", None);
+    let _ = keyframes_to_keyframes_name("c", None);
+    assert_eq!(handed_out().len(), 3);
+    let _ = speculated.insert(String::new(), handed_out());
+    assert_eq!(get_class_map(), speculated);
     assert_eq!(get_file_num_by_filename("b.tsx"), 1);
-    assert_eq!(*events.borrow(), ["wait"]);
-
-    assert!(turn.finish());
-    assert_eq!(*events.borrow(), ["wait", "pass"]);
 }
 
 #[test]
 #[serial]
-fn numbering_after_passing_the_turn_is_out_of_order() {
+fn a_replay_hands_out_as_numbering_one_by_one_would() {
     let _state = TestStateGuard::new();
-    let (turn, _) = recorded_turn();
-    let _extracting = extracting();
-    numbering_done(|| {});
-    let _ = keyframes_to_keyframes_name("x", None);
+    crate::slot_reservation::ScratchSlots::default().commit();
+    let speculation = Speculation::begin();
+    let _ = keyframes_to_keyframes_name("x", Some("a.tsx"));
+    let _ = keyframes_to_keyframes_name("y", Some("a.tsx"));
+    let taken = speculation.end().unwrap_or_else(|| panic!("in order"));
+    let one_by_one = {
+        let _inner = TestStateGuard::new();
+        crate::slot_reservation::ScratchSlots::default().commit();
+        let _ = keyframes_to_keyframes_name("x", Some("a.tsx"));
+        let _ = keyframes_to_keyframes_name("y", Some("a.tsx"));
+        (
+            get_class_map(),
+            get_file_map(),
+            crate::slot_reservation::unreserved_slot_count(),
+        )
+    };
+
+    assert!(taken.replay());
+
+    assert_eq!(
+        (
+            get_class_map(),
+            get_file_map(),
+            crate::slot_reservation::unreserved_slot_count()
+        ),
+        one_by_one
+    );
+}
+
+#[test]
+#[serial]
+fn a_replay_after_another_numbered_first_hands_out_nothing() {
+    let _state = TestStateGuard::new();
+    let speculation = Speculation::begin();
+    assert_eq!(keyframes_to_keyframes_name("x", None), "a");
+    let taken = speculation.end().unwrap_or_else(|| panic!("in order"));
     let _ = keyframes_to_keyframes_name("y", None);
+    let numbered = get_class_map();
 
-    assert!(!turn.finish());
+    assert!(!taken.replay());
+
+    assert_eq!(get_class_map(), numbered);
 }
 
 #[test]
 #[serial]
-fn reading_a_file_number_after_passing_the_turn_is_out_of_order() {
+fn a_replay_after_another_numbered_a_file_first_hands_out_nothing() {
     let _state = TestStateGuard::new();
+    let speculation = Speculation::begin();
+    assert_eq!(get_file_num_by_filename("b.tsx"), 0);
+    let taken = speculation.end().unwrap_or_else(|| panic!("in order"));
     let _ = get_file_num_by_filename("a.tsx");
-    let (turn, events) = recorded_turn();
-    let _extracting = extracting();
+
+    assert!(!taken.replay());
+
+    assert_eq!(get_file_map().len(), 1);
+}
+
+#[test]
+#[serial]
+fn a_replay_reads_what_another_handed_out_as_the_speculation_did() {
+    let _state = TestStateGuard::new();
+    let speculation = Speculation::begin();
+    let _ = keyframes_to_keyframes_name("x", None);
+    let taken = speculation.end().unwrap_or_else(|| panic!("in order"));
+    let _ = keyframes_to_keyframes_name("x", None);
+
+    assert!(taken.replay());
+
+    assert_eq!(handed_out().len(), 1);
+}
+
+#[test]
+#[serial]
+fn numbering_after_naming_what_is_committed_is_out_of_order() {
+    let _state = TestStateGuard::new();
+    let speculation = Speculation::begin();
+    let extracting = extracting();
+    numbering_done(|| {
+        let _ = keyframes_to_keyframes_name("committed", None);
+    });
+    assert!(speculation.end().is_some(), "naming the commit is in order");
+
+    let speculation = Speculation::begin();
     numbering_done(|| {});
-    let _ = get_file_num_by_filename("a.tsx");
+    let _ = keyframes_to_keyframes_name("late", None);
+    assert!(speculation.end().is_none());
 
+    let turn = InTurn::begin();
+    numbering_done(|| {});
+    let _ = get_file_num_by_filename("late.tsx");
     assert!(!turn.finish());
-    assert_eq!(*events.borrow(), ["pass"]);
+
+    let turn = InTurn::begin();
+    let _ = keyframes_to_keyframes_name("x", None);
+    numbering_done(|| {});
+    assert!(turn.finish());
+    drop(extracting);
 }
 
 #[test]
 #[serial]
-fn a_turn_that_never_numbers_passes_once_it_ends() {
+fn a_turn_hands_numbers_out_at_once() {
     let _state = TestStateGuard::new();
-    let (turn, events) = recorded_turn();
+    let turn = InTurn::begin();
+    let _ = keyframes_to_keyframes_name("x", None);
+    let _ = get_file_num_by_filename("a.tsx");
     drop(turn);
 
-    assert_eq!(*events.borrow(), ["pass"]);
-    let _ = keyframes_to_keyframes_name("x", None);
+    assert_eq!(handed_out().len(), 1);
+    assert_eq!(get_file_map().len(), 1);
+    let speculation = Speculation::begin();
+    drop(speculation);
+    let _ = keyframes_to_keyframes_name("y", None);
     assert_eq!(
-        *events.borrow(),
-        ["pass"],
-        "numbers outside a turn wait for none"
+        handed_out().len(),
+        2,
+        "one by one after a speculation drops"
     );
 }
 
 #[test]
 #[serial]
-fn a_turn_ended_by_a_later_one_numbered_in_order() {
+fn the_outermost_extraction_names_what_it_commits_in_a_turn_or_a_speculation_only() {
     let _state = TestStateGuard::new();
-    let (outer, _) = recorded_turn();
-    let (inner, events) = recorded_turn();
-    drop(inner);
+    let named = Rc::new(RefCell::new(0));
+    let name = || {
+        let named = Rc::clone(&named);
+        move || *named.borrow_mut() += 1
+    };
+    let outer = extracting();
+    numbering_done(name());
+    assert_eq!(*named.borrow(), 0, "one by one");
 
-    assert!(outer.finish());
-    assert_eq!(*events.borrow(), ["pass"]);
+    for begin in [
+        || Box::new(InTurn::begin()) as Box<dyn std::any::Any>,
+        || Box::new(Speculation::begin()) as Box<dyn std::any::Any>,
+    ] {
+        let numbering = begin();
+        let inner = extracting();
+        numbering_done(name());
+        assert_eq!(*named.borrow(), 0, "a nested extraction");
+        drop(inner);
+        numbering_done(name());
+        assert_eq!(*named.borrow(), 1);
+        numbering_done(name());
+        assert_eq!(*named.borrow(), 1, "named already");
+        drop(numbering);
+        *named.borrow_mut() = 0;
+    }
+    drop(outer);
+    let _numbering = (InTurn::begin(), extracting());
+    numbering_done(name());
+    assert_eq!(*named.borrow(), 1, "a fresh outermost extraction");
 }
 
 #[test]
@@ -139,34 +232,4 @@ fn a_snapshot_restores_the_numbering_it_was_taken_of() {
     assert_eq!(get_class_map(), classes);
     assert_eq!(get_file_map(), files);
     assert_eq!(crate::slot_reservation::unreserved_slot_count(), misses);
-}
-
-#[test]
-#[serial]
-fn the_outermost_extraction_names_what_it_commits_in_its_turn_only() {
-    let _state = TestStateGuard::new();
-    let named = Rc::new(RefCell::new(0));
-    let name = || {
-        let named = Rc::clone(&named);
-        move || *named.borrow_mut() += 1
-    };
-    numbering_done(name());
-    assert_eq!(*named.borrow(), 0, "no turn");
-
-    let (turn, events) = recorded_turn();
-    let outer = extracting();
-    let inner = extracting();
-    numbering_done(name());
-    assert_eq!(*named.borrow(), 0, "a nested extraction");
-    drop(inner);
-    numbering_done(|| {
-        *named.borrow_mut() += 1;
-        let _ = keyframes_to_keyframes_name("committed", None);
-    });
-    assert_eq!(*named.borrow(), 1);
-    assert_eq!(*events.borrow(), ["wait", "pass"]);
-    numbering_done(name());
-    assert_eq!(*named.borrow(), 1, "a turn passed on");
-    drop(outer);
-    assert!(turn.finish());
 }

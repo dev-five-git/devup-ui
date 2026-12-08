@@ -1,7 +1,7 @@
 //! A batch extracts its sources as extracting them one by one in order does,
 //! however many threads it runs on.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::fmt::Write as _;
 use std::rc::Rc;
 
@@ -135,9 +135,15 @@ fn module(app: &[(String, String)], specifier: &str, importer: &str) -> Option<(
         })
 }
 
+thread_local! {
+    /// Whether the app is extracted into one stylesheet
+    static SINGLE_CSS: Cell<bool> = const { Cell::new(false) };
+}
+
 fn option() -> ExtractOption {
     ExtractOption {
         package: "@devup-ui/react".to_string(),
+        single_css: SINGLE_CSS.get(),
         ..ExtractOption::default()
     }
 }
@@ -307,6 +313,22 @@ fn a_batch_extracts_as_one_by_one_on_any_number_of_threads() {
             let (outcome, parallel) = batch(&app, threads, false);
             assert_eq!(parallel, threads > 1);
             assert_eq!(outcome, expected, "{threads} threads");
+        }
+    }
+}
+
+/// Into one stylesheet every source names its classes in one bucket, so a
+/// source often takes a number an earlier one hands out first.
+#[test]
+#[serial]
+fn a_batch_into_one_stylesheet_extracts_as_one_by_one() {
+    SINGLE_CSS.set(true);
+    let app = app();
+    let expected = one_by_one(&app, false);
+
+    for threads in [2, 4, 8] {
+        for _ in 0..2 {
+            assert_eq!(batch(&app, threads, false).0, expected, "{threads} threads");
         }
     }
 }

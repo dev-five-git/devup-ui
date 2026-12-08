@@ -2,22 +2,26 @@
 //! would, but on several threads.
 //!
 //! Worker threads take the sources in order and extract them at once, each
-//! numbering classes and files only in its turn (see
-//! [`css::numbering_order`]), so every number comes out as one by one. The
-//! calling thread, the only one that may run the host's module resolver,
-//! answers the workers' resolver requests, then commits the outputs to the
-//! stylesheet in source order. An extraction that numbered out of its turn
-//! sends the whole batch back to extracting one by one.
+//! speculating on the class and file numbers extracting one by one would
+//! hand out (see [`css::numbering_order`]). In its turn, once every source
+//! before it has numbered, a source hands out the numbers it took if numbering
+//! one by one takes them too, and otherwise extracts again, so every number
+//! comes out as one by one. The calling thread, the only one that may run the
+//! host's module resolver, answers the workers' resolver requests, then
+//! commits the outputs to the stylesheet in source order. An extraction that
+//! numbered out of order in its turn sends the whole batch back to extracting
+//! one by one.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, Sender, SyncSender, channel, sync_channel};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
-use std::thread::{Builder, Scope, ScopedJoinHandle};
+use std::thread::{Builder, Scope};
 
-use css::numbering_order::{Snapshot, Turn};
+use css::numbering_order::{InTurn, Snapshot, Speculation, Taken};
 use extractor::{
     ExtractOption, ExtractOutput, ResolvedModule, extract, extract_with_modules,
     extract_without_source_map,
@@ -265,35 +269,79 @@ impl Turns {
         drop(passed);
         self.changed.notify_all();
     }
+}
 
-    /// The turn of source `index`, for the thread that extracts it.
-    fn turn(self: &Arc<Self>, index: usize) -> Turn {
-        let (waiting, passing) = (Arc::clone(self), Arc::clone(self));
-        Turn::begin(move || waiting.wait(index), move || passing.pass(index))
+/// The turn of source `index`, passed on when dropped: by the end of its
+/// extraction at the latest, so no later source waits for one that panicked.
+struct Turn<'a> {
+    turns: &'a Turns,
+    index: usize,
+}
+
+impl Drop for Turn<'_> {
+    fn drop(&mut self) {
+        self.turns.pass(self.index);
     }
 }
 
-/// Extract the sources a worker takes, in order, until none are left.
-fn work(
-    sources: &[BatchSource],
+/// What every worker of a batch shares.
+struct Shared<'a> {
+    sources: &'a [BatchSource],
+    options: &'a BatchOptions,
+    /// The next source a worker takes.
+    next: AtomicUsize,
+    turns: Turns,
+    answers: Arc<Answers>,
+    /// Whether the calling thread resolves imports.
+    resolves: bool,
+}
+
+/// Extract `source` speculating: its output and the numbers it took, or none
+/// when it took one out of order.
+fn speculate(
+    source: &BatchSource,
     options: &BatchOptions,
-    (next, turns, answers): (&AtomicUsize, &Arc<Turns>, &Arc<Answers>),
-    (events, resolves): (Sender<Event>, bool),
+    ask: Option<&Ask>,
+) -> (Result<ExtractOutput, String>, Option<Taken>) {
+    let speculation = Speculation::begin();
+    let result = extract_source(source, options, ask);
+    (result, speculation.end())
+}
+
+/// Extract `source` in its turn: its output and whether it numbered in order.
+fn in_turn(
+    source: &BatchSource,
+    options: &BatchOptions,
+    ask: Option<&Ask>,
+) -> (Result<ExtractOutput, String>, bool) {
+    let turn = InTurn::begin();
+    let result = extract_source(source, options, ask);
+    (result, turn.finish())
+}
+
+/// Extract sources on a worker, starting with the one whose turn `redo`
+/// holds, then taking them in order until none are left.
+///
+/// Each source speculates, then, in its turn, hands out the numbers it took
+/// when numbering one by one takes them too. Otherwise a fresh worker, whose
+/// caches hold no number this one took, extracts it again in its turn and
+/// goes on in its place.
+fn work<'scope, 'env>(
+    scope: &'scope Scope<'scope, 'env>,
+    shared: &'env Shared<'env>,
+    events: Sender<Event>,
+    redo: Option<Turn<'env>>,
 ) {
-    let ask = resolves.then(|| {
-        let (events, answers) = (events.clone(), Arc::clone(answers));
+    let ask = shared.resolves.then(|| {
+        let (events, answers) = (events.clone(), Arc::clone(&shared.answers));
         Rc::new(move |specifier: &str, importer: &str| {
             ask_once(&answers, &events, specifier, importer)
         }) as Ask
     });
-    loop {
-        let index = next.fetch_add(1, Ordering::Relaxed);
-        let Some(source) = sources.get(index) else {
-            break;
-        };
-        let turn = turns.turn(index);
-        let result = extract_source(source, options, ask.as_ref());
-        let in_order = turn.finish();
+    if let Some(turn) = redo {
+        let index = turn.index;
+        let (result, in_order) = in_turn(&shared.sources[index], shared.options, ask.as_ref());
+        drop(turn);
         // The calling thread receives until every worker is done
         let _ = events.send(Event::Extracted {
             index,
@@ -301,6 +349,44 @@ fn work(
             in_order,
         });
     }
+    loop {
+        let index = shared.next.fetch_add(1, Ordering::Relaxed);
+        let Some(source) = shared.sources.get(index) else {
+            break;
+        };
+        let turn = Turn {
+            turns: &shared.turns,
+            index,
+        };
+        let (result, taken) = speculate(source, shared.options, ask.as_ref());
+        shared.turns.wait(index);
+        if !taken.is_some_and(|taken| taken.replay()) {
+            spawn(scope, shared, events, Some(turn));
+            return;
+        }
+        drop(turn);
+        let _ = events.send(Event::Extracted {
+            index,
+            result,
+            in_order: true,
+        });
+    }
+}
+
+/// Start a worker. One that cannot start leaves the source whose turn `redo`
+/// holds unextracted.
+fn spawn<'scope, 'env>(
+    scope: &'scope Scope<'scope, 'env>,
+    shared: &'env Shared<'env>,
+    events: Sender<Event>,
+    redo: Option<Turn<'env>>,
+) {
+    let _ = Builder::new()
+        .stack_size(STACK_SIZE)
+        .spawn_scoped(scope, move || {
+            // A worker that panicked leaves its source unextracted
+            let _ = catch_unwind(AssertUnwindSafe(|| work(scope, shared, events, redo)));
+        });
 }
 
 /// Answer the workers' requests until every worker is done, returning what
@@ -337,54 +423,29 @@ fn serve(
     (extracted, in_order)
 }
 
-/// Start up to `threads` workers.
-fn spawn<'scope>(
-    scope: &'scope Scope<'scope, '_>,
-    threads: usize,
-    events: &Sender<Event>,
-    run: &'scope (dyn Fn(Sender<Event>) + Sync),
-) -> Vec<ScopedJoinHandle<'scope, ()>> {
-    (0..threads)
-        .filter_map(|_| {
-            let events = events.clone();
-            Builder::new()
-                .stack_size(STACK_SIZE)
-                .spawn_scoped(scope, move || run(events))
-                .ok()
-        })
-        .collect()
-}
-
 /// Every source extracted on worker threads, or `None` when one numbered out
-/// of its turn or no worker extracted it.
+/// of order or no worker extracted it.
 fn extract_parallel(
     sources: &[BatchSource],
     options: &BatchOptions,
     ask: Option<&Ask>,
 ) -> Option<Vec<Result<ExtractOutput, String>>> {
-    let next = AtomicUsize::new(0);
-    let turns = Arc::new(Turns::new(sources.len()));
-    let answers = Arc::new(Answers::default());
-    let resolves = ask.is_some();
-    let run = |events: Sender<Event>| {
-        work(
-            sources,
-            options,
-            (&next, &turns, &answers),
-            (events, resolves),
-        );
+    let shared = Shared {
+        sources,
+        options,
+        next: AtomicUsize::new(0),
+        turns: Turns::new(sources.len()),
+        answers: Arc::default(),
+        resolves: ask.is_some(),
     };
     let (extracted, in_order) = std::thread::scope(|scope| {
         // Dropped here should serving unwind, so no worker waits for an answer
         let (sender, events) = channel();
-        let workers = spawn(scope, options.threads.min(sources.len()), &sender, &run);
-        drop(sender);
-        let served = serve(&events, ask, sources.len());
-        for worker in workers {
-            // A worker that panicked left its source unextracted
-            let _ = worker.join();
+        for _ in 0..options.threads.min(sources.len()) {
+            spawn(scope, &shared, sender.clone(), None);
         }
-        served
+        drop(sender);
+        serve(&events, ask, sources.len())
     });
     in_order
         .then(|| extracted.into_iter().collect::<Option<Vec<_>>>())

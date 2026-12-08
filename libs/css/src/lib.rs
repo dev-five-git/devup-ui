@@ -427,40 +427,45 @@ thread_local! {
 /// Single home for the class naming algorithm shared by keyframes, classname
 /// and variable-name generation.
 fn class_num_for_key(filename_key: &str, build_key: impl FnOnce(&mut String)) -> usize {
-    numbering_order::before_numbering();
     KEY_BUF.with(|buf| {
         let mut key = buf.borrow_mut();
         key.clear();
         build_key(&mut key);
-        class_map::with_class_map_mut(|map| {
-            // Probe first so the owned filename key is only allocated on the
-            // first style for a file, not on every generated name.
-            if let Some(file_entry) = map.get_mut(filename_key) {
-                // Borrow-probe the common already-present-key path so the owned
-                // `String` is only materialized on a genuine insert, never on
-                // the hot repeat-property path.
-                if let Some(&num) = file_entry.get(key.as_str()) {
-                    num
-                } else {
-                    let len = file_entry.len();
-                    file_entry.insert(key.clone(), len);
-                    slot_reservation::record_insert();
-                    len
-                }
+        numbering_order::class_number(filename_key, &key)
+            .unwrap_or_else(|| live_class_number(filename_key, &key))
+    })
+}
+
+/// Get-or-insert `key` in the `filename_key` bucket of the class map and
+/// return its number, as numbering one by one hands it out.
+pub(crate) fn live_class_number(filename_key: &str, key: &str) -> usize {
+    class_map::with_class_map_mut(|map| {
+        // Probe first so the owned filename key is only allocated on the
+        // first style for a file, not on every generated name.
+        if let Some(file_entry) = map.get_mut(filename_key) {
+            // Borrow-probe the common already-present-key path so the owned
+            // `String` is only materialized on a genuine insert, never on
+            // the hot repeat-property path.
+            if let Some(&num) = file_entry.get(key) {
+                num
             } else {
-                // First style seen for this file: build the inner map presized to
-                // exactly the one entry we insert, so the initial insert never starts
-                // from a zero-capacity map (which would rehash/grow on the first few
-                // inserts). Output/behavior is byte-identical — same single entry,
-                // same `0` numbering — this only fixes the allocation shape.
-                let mut inner =
-                    rustc_hash::FxHashMap::with_capacity_and_hasher(1, Default::default());
-                inner.insert(key.clone(), 0);
-                map.insert(filename_key.to_string(), inner);
+                let len = file_entry.len();
+                file_entry.insert(key.to_string(), len);
                 slot_reservation::record_insert();
-                0
+                len
             }
-        })
+        } else {
+            // First style seen for this file: build the inner map presized to
+            // exactly the one entry we insert, so the initial insert never starts
+            // from a zero-capacity map (which would rehash/grow on the first few
+            // inserts). Output/behavior is byte-identical — same single entry,
+            // same `0` numbering — this only fixes the allocation shape.
+            let mut inner = rustc_hash::FxHashMap::with_capacity_and_hasher(1, Default::default());
+            inner.insert(key.to_string(), 0);
+            map.insert(filename_key.to_string(), inner);
+            slot_reservation::record_insert();
+            0
+        }
     })
 }
 
