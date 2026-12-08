@@ -365,60 +365,74 @@ function readSource(path: string): string {
   return utils.readSource(path)
 }
 
+/**
+ * Each test replays 12 seeds of 24 steps twice through the engine: about 4 s
+ * on a CI runner, too close to bun's 5 s default to pass on a slow one
+ */
+const REPLAY_TIMEOUT = 60_000
+
 describe('incremental reservation', () => {
   for (const singleCss of [true, false])
-    it(`numbers exactly as a full reservation over random edit sequences (singleCss=${singleCss})`, () => {
-      let partial = 0
-      let skipped = 0
-      for (let seed = 1; seed <= 12; seed++) {
-        const full = replay(seed, 24, false, singleCss)
-        const changed = replay(seed, 24, true, singleCss)
-        for (const [index, snapshot] of full.snapshots.entries())
-          expect({
-            seed,
-            step: index,
-            kind: changed.kinds[index - 1],
-            snapshot: changed.snapshots[index],
-          }).toEqual({
-            seed,
-            step: index,
-            kind: changed.kinds[index - 1],
-            snapshot,
-          })
-        const rows = full.counts.map((count) => count[0]!)
-        for (const [index, count] of changed.counts.entries()) {
-          if (count.length === 0) skipped++
-          else if (count[0]! < rows[index]!) partial++
+    it(
+      `numbers exactly as a full reservation over random edit sequences (singleCss=${singleCss})`,
+      () => {
+        let partial = 0
+        let skipped = 0
+        for (let seed = 1; seed <= 12; seed++) {
+          const full = replay(seed, 24, false, singleCss)
+          const changed = replay(seed, 24, true, singleCss)
+          for (const [index, snapshot] of full.snapshots.entries())
+            expect({
+              seed,
+              step: index,
+              kind: changed.kinds[index - 1],
+              snapshot: changed.snapshots[index],
+            }).toEqual({
+              seed,
+              step: index,
+              kind: changed.kinds[index - 1],
+              snapshot,
+            })
+          const rows = full.counts.map((count) => count[0]!)
+          for (const [index, count] of changed.counts.entries()) {
+            if (count.length === 0) skipped++
+            else if (count[0]! < rows[index]!) partial++
+          }
         }
-      }
-      // The sequences reserve only some rows, and nothing, often enough
-      expect(partial).toBeGreaterThan(20)
-      expect(skipped).toBeGreaterThan(5)
-    })
+        // The sequences reserve only some rows, and nothing, often enough
+        expect(partial).toBeGreaterThan(20)
+        expect(skipped).toBeGreaterThan(5)
+      },
+      REPLAY_TIMEOUT,
+    )
 
   for (const singleCss of [true, false])
-    it(`numbers exactly as a full reservation reading the sources webpack's watcher reports changed (singleCss=${singleCss})`, () => {
-      let reads = 0
-      let diskReads = 0
-      for (let seed = 1; seed <= 12; seed++) {
-        const full = replay(seed, 24, false, singleCss)
-        const watched = replay(seed, 24, true, singleCss, true)
-        for (const [index, snapshot] of full.snapshots.entries())
-          expect({
-            seed,
-            step: index,
-            kind: watched.kinds[index - 1],
-            snapshot: watched.snapshots[index],
-          }).toEqual({
-            seed,
-            step: index,
-            kind: watched.kinds[index - 1],
-            snapshot,
-          })
-        reads += watched.reads
-        diskReads += watched.diskReads
-      }
-      // Many reads take what was read before
-      expect(diskReads).toBeLessThan(reads * 0.75)
-    })
+    it(
+      `numbers exactly as a full reservation reading the sources webpack's watcher reports changed (singleCss=${singleCss})`,
+      () => {
+        let reads = 0
+        let diskReads = 0
+        for (let seed = 1; seed <= 12; seed++) {
+          const full = replay(seed, 24, false, singleCss)
+          const watched = replay(seed, 24, true, singleCss, true)
+          for (const [index, snapshot] of full.snapshots.entries())
+            expect({
+              seed,
+              step: index,
+              kind: watched.kinds[index - 1],
+              snapshot: watched.snapshots[index],
+            }).toEqual({
+              seed,
+              step: index,
+              kind: watched.kinds[index - 1],
+              snapshot,
+            })
+          reads += watched.reads
+          diskReads += watched.diskReads
+        }
+        // Many reads take what was read before
+        expect(diskReads).toBeLessThan(reads * 0.75)
+      },
+      REPLAY_TIMEOUT,
+    )
 })
