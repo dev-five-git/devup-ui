@@ -79,7 +79,7 @@ try {
       file,
       [
         ...artifacts.js[file].code.matchAll(
-          /["']([^"']*devup-ui(?:-\d+)?\.css(?:\?fileNum=\d+)?)["']/g,
+          /["']([^"']*devup-ui(?:-\d+)?\.css(?:\?fileNum=\d+(?:&v=[0-9a-f]+)?)?)["']/g,
         ),
       ].map((match) => match[1].split('/').pop()),
     ]),

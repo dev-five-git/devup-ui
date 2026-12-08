@@ -1114,6 +1114,7 @@ describe('DevupUINextPlugin', () => {
         prewarmedFiles: expect.any(Array),
         prewarmedOutputs: expect.any(Map),
         sourceMap: false,
+        versionCss: false,
       })
     })
     it('extracts vanilla-extract modules as written', () => {
@@ -1821,6 +1822,7 @@ export const box = style({ color: 'red' })`
           prewarmedFiles: [],
           prewarmedOutputs: expect.any(Map),
           sourceMap: true,
+          versionCss: true,
           theme: {
             files: [resolve('devup.json')],
             reload: expect.any(Function),

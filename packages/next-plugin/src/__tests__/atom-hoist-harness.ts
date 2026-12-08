@@ -74,7 +74,7 @@ ${setup}
   }
   for (const file of files) {
     const code = outputs[file];
-    const imports = [...code.matchAll(/["']([^"']*devup-ui(?:-\d+)?\.css(?:\?fileNum=\d+)?)["']/g)]
+    const imports = [...code.matchAll(/["']([^"']*devup-ui(?:-\d+)?\.css(?:\?fileNum=\d+(?:&v=[0-9a-f]+)?)?)["']/g)]
       .map(match => match[1].split('/').pop());
     assert.ok(imports.length > 0, 'transformed JSX must import its CSS');
     const loaded = [];
