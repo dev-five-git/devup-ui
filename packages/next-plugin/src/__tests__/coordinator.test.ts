@@ -1,7 +1,7 @@
 import * as fs from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 
 import * as wasm from '@devup-ui/wasm'
 import {
@@ -24,6 +24,7 @@ import {
   resetCoordinator,
   startCoordinator,
 } from '../coordinator'
+import { stampFile } from '../structure'
 
 let codeExtractSpy: ReturnType<typeof spyOn>
 let codeExtractWithoutSourceMapSpy: ReturnType<typeof spyOn>
@@ -2693,5 +2694,211 @@ describe('coordinator versioned per-file CSS', () => {
     const { coordinator, extract } = await start()
     expect(await extract('a')).not.toContain('&v=')
     coordinator.close()
+  })
+})
+
+describe('coordinator structure', () => {
+  function result() {
+    return {
+      code: 'import "./devup-ui-5.css";',
+      map: undefined,
+      cssFile: 'devup-ui-5.css',
+      updatedBaseStyle: false,
+      css: '.a{color:red}',
+      dependencies: ['src/dep.ts'],
+      free: mock(),
+      [Symbol.dispose]: mock(),
+    }
+  }
+
+  function makeRoot() {
+    const root = fs.mkdtempSync(join(process.cwd(), '.tmp-coordinator-'))
+    return root
+  }
+
+  async function start(
+    root: string,
+    structure: Partial<NonNullable<CoordinatorOptions['structure']>>,
+    overrides: Partial<CoordinatorOptions> = {},
+  ) {
+    exportSheetSpy.mockReturnValue('{}')
+    exportClassMapSpy.mockReturnValue('{}')
+    exportFileMapSpy.mockReturnValue('{}')
+    getCssSpy.mockReturnValue('css')
+    codeExtractSpy.mockImplementation(() => result())
+    const coordinator = startCoordinator(
+      makeOptions({
+        versionCss: true,
+        structure: {
+          root,
+          ignore: [],
+          stampDir: join(tmpDir, 'stamps'),
+          initial: {
+            canonicalMap: {},
+            sources: new Map(),
+            compiled: new Set(),
+            removed: [],
+          },
+          plan: () => ({
+            canonicalMap: {},
+            sources: new Map(),
+            compiled: new Set(),
+            removed: [],
+          }),
+          reserve: mock(),
+          signature: (_, code) => code,
+          ...structure,
+        },
+        ...overrides,
+      }),
+    )
+    await new Promise((r) => setTimeout(r, 100))
+    const port = parseInt(
+      (writeFileSyncSpy.mock.calls.at(-1) as [string, string])[1],
+    )
+    const extract = async (
+      filename: string,
+      code: string,
+      resourcePath: string = import.meta.path,
+    ) =>
+      JSON.parse(
+        (
+          await httpRequest(
+            port,
+            'POST',
+            '/extract',
+            JSON.stringify({ filename, code, resourcePath }),
+          )
+        ).body,
+      ) as { code: string; dependencies: string[] }
+    return { coordinator, extract }
+  }
+
+  const written = (path: string) =>
+    writeFileSpy.mock.calls.filter(([file]) => finalPath(file) === path).length
+  const rel = (path: string) =>
+    relative(process.cwd(), path).replaceAll('\\', '/')
+
+  it('plans again before a file whose imports changed extracts, and runs the loaders it moved again', async () => {
+    const root = makeRoot()
+    try {
+      const a = rel(join(root, 'a.tsx'))
+      const b = rel(join(root, 'b.tsx'))
+      const gone = rel(join(root, 'gone.tsx'))
+      const sources = new Map([
+        [a, 'a'],
+        [b, 'b'],
+        [gone, 'gone'],
+      ])
+      const plan = mock(() => ({
+        canonicalMap: { [b]: a },
+        sources: new Map([
+          [a, 'a2'],
+          [b, 'b'],
+        ]),
+        compiled: new Set<string>(),
+        removed: [gone],
+      }))
+      const { coordinator, extract } = await start(root, {
+        initial: {
+          canonicalMap: {},
+          sources,
+          compiled: new Set(),
+          removed: [],
+        },
+        plan,
+      })
+      const stampDir = join(tmpDir, 'stamps')
+      // Every answer depends on the file's stamp
+      const first = await extract(b, 'b')
+      expect(first.dependencies).toEqual(['src/dep.ts', stampFile(stampDir, b)])
+      await extract(gone, 'gone', join(root, 'gone.tsx'))
+      expect(plan).not.toHaveBeenCalled()
+      const bases = written(join(tmpDir, 'css', 'devup-ui.css'))
+
+      // a now imports b, its only importer: b joins a's stylesheet
+      await extract(a, 'a2')
+      expect(plan).toHaveBeenCalledTimes(1)
+      expect(written(stampFile(stampDir, b))).toBe(1)
+      // a extracts under the new plan already, and was never extracted
+      expect(written(stampFile(stampDir, a))).toBe(0)
+      expect(written(join(tmpDir, 'css', 'devup-ui.css'))).toBe(bases + 1)
+      // b extracts again, not from the cache
+      codeExtractSpy.mockClear()
+      const again = await extract(b, 'b')
+      expect(codeExtractSpy).toHaveBeenCalledTimes(1)
+      // Shares a's stylesheet now: unversioned
+      expect(again.code).not.toContain('&v=')
+      coordinator.close()
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  it('plans again when a file comes, and reports what fails', async () => {
+    const root = makeRoot()
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const x = rel(join(root, 'x.tsx'))
+      let calls = 0
+      const plan = mock(() => {
+        calls++
+        if (calls === 2) throw new Error('plan failed')
+        return {
+          canonicalMap: calls === 1 ? {} : { [x]: 'other.tsx' },
+          sources: new Map<string, string>(),
+          compiled: new Set<string>(),
+          removed: [],
+        }
+      })
+      const { coordinator, extract } = await start(root, { plan })
+      await extract(x, 'x')
+      expect(plan).toHaveBeenCalledTimes(1)
+      const waitFor = async (check: () => boolean) => {
+        const until = Date.now() + 5000
+        while (!check() && Date.now() < until)
+          await new Promise((r) => setTimeout(r, 20))
+      }
+      fs.appendFileSync(join(root, 'a.tsx'), '')
+      await waitFor(() => warn.mock.calls.length > 0)
+      expect(String(warn.mock.calls[0]?.[0])).toContain('plan failed')
+      // The stamp of the file it moved fails to write
+      writeFileSpy.mockImplementation(
+        (path: any, _data: any, _encOrCb: any, maybeCb?: any) => {
+          const cb = typeof _encOrCb === 'function' ? _encOrCb : maybeCb
+          cb?.(String(path).endsWith('.stamp') ? new Error('disk') : null)
+        },
+      )
+      fs.appendFileSync(join(root, 'b.tsx'), '')
+      await waitFor(() => warn.mock.calls.length > 1)
+      expect(plan).toHaveBeenCalledTimes(3)
+      expect(String(warn.mock.calls[1]?.[0])).toContain('disk')
+      coordinator.close()
+    } finally {
+      warn.mockRestore()
+      fs.rmSync(root, { recursive: true, force: true })
+    }
+  }, 20_000)
+
+  it('stops watching once closed or replaced', async () => {
+    const root = makeRoot()
+    try {
+      const plan = mock(() => ({
+        canonicalMap: {},
+        sources: new Map(),
+        compiled: new Set<string>(),
+        removed: [],
+      }))
+      const first = await start(root, { plan })
+      // Next evaluates the config again: the first coordinator stops
+      const second = await start(root, { plan })
+      second.coordinator.close()
+      first.coordinator.close()
+      fs.appendFileSync(join(root, 'a.tsx'), '')
+      await new Promise((r) => setTimeout(r, 200))
+      expect(plan).not.toHaveBeenCalled()
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
   })
 })

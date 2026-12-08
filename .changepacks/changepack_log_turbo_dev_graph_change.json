@@ -1,0 +1,8 @@
+{
+  "changes": {
+    "packages/next-plugin/package.json": "Patch",
+    "packages/plugin-utils/package.json": "Patch"
+  },
+  "note": "Under `next dev` with Turbopack, plan the single-importer collapse map, the file numbers and the shared class slots again whenever a file is added, deleted or renamed, or what a file imports changes, and run the loaders of the files whose stylesheet that moves again. A file added during a dev session now gets the class names, CSS and saved state a fresh `next dev` of the same sources gives it; plain content edits keep the fast path.",
+  "date": "2026-12-08T00:00:00.000Z"
+}

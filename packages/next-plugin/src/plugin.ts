@@ -53,11 +53,16 @@ import {
   resolveCoordinatorPortFile,
   resolveStateDir,
 } from './coordinator-port'
-import { collectCompiledMdxFiles, collectNumberedMdxFiles } from './mdx'
+import {
+  collectCompiledMdxFiles,
+  collectNumberedMdxFiles,
+  listMdxFiles,
+} from './mdx'
 import { collectProductionPrewarmFiles, extractPrewarmSources } from './prewarm'
 import { elapsedMs, profileStart, reportProfile } from './profile'
 import { readSessionState, writeSessionStateSync } from './session-state'
 import { isSingleRouteApp } from './single-route'
+import { sourceSignature, type StructurePlan } from './structure'
 import {
   assertSkippedFilesUnchanged,
   collectUnchangedFiles,
@@ -254,6 +259,23 @@ export function restoreSessionState(
 }
 
 /**
+ * Drop the styles of the source files deleted since: the files a restore
+ * drops (see `restoreSessionState`), dropped from the state the engine
+ * holds. Returns them.
+ */
+export function removeGoneSources(
+  wasm: Pick<DevupCompiler, 'exportSheet' | 'exportFileMap' | 'removeFile'>,
+  cwd: string = process.cwd(),
+): string[] {
+  const removed = restoredSources(
+    JSON.parse(wasm.exportSheet()),
+    JSON.parse(wasm.exportFileMap()),
+  ).filter((file) => !existsSync(resolve(cwd, file)))
+  for (const file of removed) wasm.removeFile(file)
+  return removed
+}
+
+/**
  * The source files a restored state holds styles of: those with a file number
  * of their own, and those that wrote global CSS.
  */
@@ -376,6 +398,9 @@ export function DevupUI(
     const classMapFile = join(stateDir, 'classMap.json')
     const fileMapFile = join(stateDir, 'fileMap.json')
     const canonicalMapFile = join(stateDir, 'canonicalMap.json')
+    // Under `next dev`, each loader depends on a file here, so the
+    // coordinator can run it again (see `stampFile`)
+    const stampDir = join(stateDir, 'stamps')
     const gitignoreFile = join(distDir, '.gitignore')
     const setupHandoffFile = join(stateDir, 'setup.bin')
     // Next loads next.config twice for a production Turbopack build in isolated
@@ -440,6 +465,7 @@ export function DevupUI(
     if (!existsSync(gitignoreFile)) writeFileSync(gitignoreFile, '*')
     removeStaleStateDirs(distDir)
     if (stateDir !== distDir) mkdirSync(stateDir, { recursive: true })
+    if (watch) mkdirSync(stampDir, { recursive: true })
 
     // The engine is shared by every Next app in this process; this app works
     // on an engine session of its own, so another app's setup or extraction
@@ -595,67 +621,76 @@ export function DevupUI(
       let staticGraph: StaticImportGraph | undefined
       // A one-route production build gets one stylesheet, unless asked otherwise
       let singleRoute = false
-      const graphStartedAt = profileStart()
-      try {
-        const srcDir = sourceDir(process.cwd())
-        const tsconfigPath = resolve(process.cwd(), 'tsconfig.json')
-        const cwd = process.cwd()
-        // One scan+parse of the source tree, shared by all three consumers
-        // below; a production build already made it for the rules.
-        const graph =
-          preparedGraph ?? buildStaticImportGraph(srcDir, tsconfigPath)
-        staticGraph = graph
-        singleRoute =
-          !watch &&
-          requestedSingleCss === undefined &&
-          isSingleRouteApp(srcDir, graph)
-        const hoistV = process.env.DEVUP_HOIST_V
-          ? Number(process.env.DEVUP_HOIST_V)
-          : undefined
-        canonicalMap = buildCanonicalMap({
-          srcDir,
-          tsconfigPath,
-          cwd,
-          hoistV,
-          graph,
-        })
-        importCanonicalMap(canonicalMap)
-        writeFileSync(canonicalMapFile, JSON.stringify(canonicalMap))
+      // Plan the canonical map from the import graph of the sources on disk:
+      // at the start, and under `next dev` again whenever it changes
+      const planGraph = (prepared?: StaticImportGraph) => {
+        canonicalMap = {}
+        expectedBaseFiles = []
+        staticGraph = undefined
+        const graphStartedAt = profileStart()
+        try {
+          const srcDir = sourceDir(process.cwd())
+          const tsconfigPath = resolve(process.cwd(), 'tsconfig.json')
+          const cwd = process.cwd()
+          // One scan+parse of the source tree, shared by all three consumers
+          // below; a production build already made it for the rules.
+          const graph = prepared ?? buildStaticImportGraph(srcDir, tsconfigPath)
+          staticGraph = graph
+          singleRoute =
+            !watch &&
+            requestedSingleCss === undefined &&
+            isSingleRouteApp(srcDir, graph)
+          const hoistV = process.env.DEVUP_HOIST_V
+            ? Number(process.env.DEVUP_HOIST_V)
+            : undefined
+          canonicalMap = buildCanonicalMap({
+            srcDir,
+            tsconfigPath,
+            cwd,
+            hoistV,
+            graph,
+          })
+          importCanonicalMap(canonicalMap)
+          writeFileSync(canonicalMapFile, JSON.stringify(canonicalMap))
 
-        // The base sheet must wait for every file the bundler compiles,
-        // INCLUDING the ones only a dynamic `import()` reaches.
-        // `computeFileRoutes` stops at static edges (correct for hoisting,
-        // where a lazy chunk is its own unit), so using its keys here resolved
-        // the wait before any `dynamic()` module had extracted and shipped a
-        // sheet missing all of their atoms.
-        expectedBaseFiles = computeCompiledFiles({
-          srcDir,
-          tsconfigPath,
-          cwd,
-          graph,
-        })
+          // The base sheet must wait for every file the bundler compiles,
+          // INCLUDING the ones only a dynamic `import()` reaches.
+          // `computeFileRoutes` stops at static edges (correct for hoisting,
+          // where a lazy chunk is its own unit), so using its keys here resolved
+          // the wait before any `dynamic()` module had extracted and shipped a
+          // sheet missing all of their atoms.
+          expectedBaseFiles = computeCompiledFiles({
+            srcDir,
+            tsconfigPath,
+            cwd,
+            graph,
+          })
 
-        reportProfile('next.graph', {
-          durationMs: elapsedMs(graphStartedAt),
-          files: staticGraph.files.length,
-          expectedBaseFiles: expectedBaseFiles.length,
-        })
-      } catch (error) {
-        // Pre-pass is best-effort; on failure canonical() is the identity (no
-        // merge) and atom hoisting stays off. Say so: the build still works,
-        // but its output differs from what the graph would have given.
-        console.warn(
-          setupWarning(
-            'import graph',
-            error,
-            'Classes are not merged across files only one module imports, and the production stylesheet waits for extraction to go quiet instead of for every compiled file.',
-          ),
-        )
-        reportProfile('next.graph', {
-          durationMs: elapsedMs(graphStartedAt),
-          failed: true,
-        })
+          reportProfile('next.graph', {
+            durationMs: elapsedMs(graphStartedAt),
+            files: staticGraph.files.length,
+            expectedBaseFiles: expectedBaseFiles.length,
+          })
+        } catch (error) {
+          // Pre-pass is best-effort; on failure canonical() is the identity (no
+          // merge) and atom hoisting stays off. Say so: the build still works,
+          // but its output differs from what the graph would have given.
+          console.warn(
+            setupWarning(
+              'import graph',
+              error,
+              'Classes are not merged across files only one module imports, and the production stylesheet waits for extraction to go quiet instead of for every compiled file.',
+            ),
+          )
+          reportProfile('next.graph', {
+            durationMs: elapsedMs(graphStartedAt),
+            failed: true,
+          })
+          // A map that failed to plan merges nothing, as at the start
+          importCanonicalMap(canonicalMap)
+        }
       }
+      planGraph(preparedGraph)
       const singleCss = requestedSingleCss ?? singleRoute
       // The MDX documents the build compiles. The graph cannot read MDX and
       // the prewarm cannot extract it before its compiler runs, so the
@@ -687,41 +722,71 @@ export function DevupUI(
       // prefixes do not depend on the order modules reach a loader. Numbers
       // restored above stay; files that appear later get the numbers after
       // them.
-      try {
+      const numberFiles = () => {
+        try {
+          const cwd = process.cwd()
+          const roots = ['src', 'app', 'pages'].map((dir) => resolve(cwd, dir))
+          const needles = extractedNeedles(libPackage, importAliases)
+          seedFileNumbers(
+            { seedFileMap: wasm.seedFileMap },
+            [
+              ...collectNumberedFiles({
+                roots,
+                include,
+                cwd,
+                needles,
+                importAliases,
+                toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
+              }),
+              // Compiled MDX reaches the loader under the document's own path.
+              ...collectNumberedMdxFiles(roots, cwd, needles),
+            ].sort(),
+          )
+        } catch (error) {
+          // Best-effort; numbering falls back to arrival order.
+          console.warn(
+            setupWarning(
+              'file numbering',
+              error,
+              'Stylesheet file numbers follow the order Turbopack compiles files in, so they can differ between builds of the same source.',
+            ),
+          )
+        }
+      }
+      numberFiles()
+      // What the plan read, for the coordinator to tell when it changes
+      const structurePlan = (removed: string[]): StructurePlan => {
         const cwd = process.cwd()
-        const roots = ['src', 'app', 'pages'].map((dir) => resolve(cwd, dir))
-        const needles = extractedNeedles(libPackage, importAliases)
-        seedFileNumbers(
-          { seedFileMap: wasm.seedFileMap },
-          [
-            ...collectNumberedFiles({
-              roots,
-              include,
-              cwd,
-              needles,
-              importAliases,
-              toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-            }),
-            // Compiled MDX reaches the loader under the document's own path.
-            ...collectNumberedMdxFiles(roots, cwd, needles),
-          ].sort(),
-        )
-      } catch (error) {
-        // Best-effort; numbering falls back to arrival order.
-        console.warn(
-          setupWarning(
-            'file numbering',
-            error,
-            'Stylesheet file numbers follow the order Turbopack compiles files in, so they can differ between builds of the same source.',
+        const sources = new Map<string, string>()
+        const files = [
+          ...(staticGraph?.files ?? []),
+          ...['src', 'app', 'pages'].flatMap((dir) =>
+            listMdxFiles(resolve(cwd, dir)),
           ),
-        )
+        ]
+        for (const file of files) {
+          try {
+            sources.set(
+              relative(cwd, file).replaceAll('\\', '/'),
+              readSource(file),
+            )
+          } catch {
+            // Gone since: the next change plans again
+          }
+        }
+        return {
+          canonicalMap,
+          sources,
+          compiled: new Set(expectedBaseFiles),
+          removed,
+        }
       }
       // A class shared by several files takes the next free slot of whichever
       // file extracts it first. `next dev` extracts in Turbopack's request
       // order, so reserve those slots in path order before any loader runs.
       // One-shot builds already extract in path order through the prewarm
       // below.
-      if (watch)
+      const reserve = () =>
         reserveSharedSlots(wasm, {
           libPackage,
           include,
@@ -729,6 +794,7 @@ export function DevupUI(
           cssDir,
           singleCss,
         })
+      if (watch) reserve()
       // Turbopack can request a CSS module before it has scheduled every
       // source loader. Waiting for a quiet window is not a
       // compilation-complete signal: a CSS request can itself hold up the next
@@ -887,6 +953,29 @@ export function DevupUI(
         theme: watch
           ? { files: themeFiles, reload: () => registerProjectTheme().files }
           : undefined,
+        structure:
+          watch && staticGraph
+            ? {
+                root: sourceDir(process.cwd()),
+                ignore: [distDir, cssDir],
+                stampDir,
+                initial: structurePlan([]),
+                plan: () =>
+                  withSourceCache(() => {
+                    // As the restore of a fresh start, which holds no map yet
+                    importCanonicalMap({})
+                    const removed = removeGoneSources(wasm)
+                    planGraph()
+                    numberFiles()
+                    reserve()
+                    return structurePlan(removed)
+                  }, new Map()),
+                reserve: () => withSourceCache(reserve, new Map()),
+                signature: sourceSignature(
+                  extractedNeedles(libPackage, importAliases),
+                ),
+              }
+            : undefined,
       }
     }
 
