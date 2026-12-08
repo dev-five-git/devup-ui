@@ -4,8 +4,9 @@
 use super::{rewrite_expression, unwrap_syntax_only, unwrap_syntax_only_mut};
 use oxc_allocator::{FromIn, GetAllocator, TakeIn};
 use oxc_ast::ast::{
-    ArrayExpressionElement, AssignmentTarget, ChainElement, Expression, JSXAttributeItem,
-    JSXAttributeValue, JSXChild, JSXElementName, ObjectPropertyKind, SimpleAssignmentTarget,
+    ArrayAssignmentTargetElement, ArrayExpressionElement, AssignmentTarget, ChainElement,
+    Expression, JSXAttributeItem, JSXAttributeValue, JSXChild, JSXElementName, ObjectPropertyKind,
+    SimpleAssignmentTarget,
 };
 use oxc_ast::builder::AstBuilder;
 use oxc_parser::Parser;
@@ -443,7 +444,11 @@ fn writes(target: &AssignmentTarget<'_>, name: &str) -> bool {
     match target {
         AssignmentTarget::AssignmentTargetIdentifier(id) => id.name == name,
         AssignmentTarget::ArrayAssignmentTarget(array) => {
-            array.elements.iter().flatten().any(element)
+            array
+                .elements
+                .iter()
+                .filter_map(ArrayAssignmentTargetElement::as_assignment_target_maybe_default)
+                .any(element)
                 || array
                     .rest
                     .as_ref()
