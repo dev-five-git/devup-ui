@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 import { expect, it } from 'bun:test'
@@ -247,4 +248,31 @@ it('ignores missing allowed packages and excluded relative test files', () => {
   ).toEqual([
     'src/A.tsx'.replaceAll('/', process.platform === 'win32' ? '\\' : '/'),
   ])
+})
+
+it('reads each file once, through the given read, and discovers as reading from disk', () => {
+  // Given: files read both as listed and as imported, in either order
+  using fs = fixture()
+  fs.write('src/a.tsx', `import { B } from './z/B'\n${STYLE}`)
+  fs.write('src/z/B.tsx', STYLE)
+  fs.write('src/z/index.ts', "export * from '../a'\nexport * from './B'")
+  const options = {
+    roots: ['src'],
+    cwd: fs.root,
+    package: '@devup-ui/react',
+    importAliases: {},
+    toId: (path: string) => relative(fs.root, path).replaceAll('\\', '/'),
+  }
+  const reads: string[] = []
+  // When
+  const read = collectReservationInputs({
+    ...options,
+    readSource: (path) => {
+      reads.push(relative(fs.root, path).replaceAll('\\', '/'))
+      return readFileSync(path, 'utf-8')
+    },
+  })
+  // Then
+  expect(reads.sort()).toEqual(['src/a.tsx', 'src/z/B.tsx', 'src/z/index.ts'])
+  expect(read).toEqual(collectReservationInputs(options))
 })
