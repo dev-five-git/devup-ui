@@ -66,6 +66,8 @@ function watch(rspack: boolean) {
         'afterCompile',
         'finishMake',
         'watchClose',
+        'afterDone',
+        'failed',
       ].map((name) => [name, hook(name)]),
     ),
     modifiedFiles: undefined as Set<string> | undefined,
