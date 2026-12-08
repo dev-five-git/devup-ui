@@ -7,6 +7,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { readdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import {
   dirname,
@@ -21,6 +22,7 @@ import { PackageManifestShapeError } from './package-manifest'
 import {
   activeSourceCache,
   fileStamp,
+  prefetchSources,
   readSource,
   type SourceCache,
 } from './source-cache'
@@ -157,14 +159,9 @@ export function buildStaticImportGraph(
   roots: readonly string[] = [srcDir],
 ): StaticImportGraph {
   const resolvedSrcDir = resolve(srcDir)
-  const files = [
+  const files = sortByPosixRelative(resolvedSrcDir, [
     ...new Set(roots.flatMap((root) => listSourceFiles(resolve(root)))),
-  ].sort((a, b) =>
-    compareCodePoints(
-      toPosixRelative(resolvedSrcDir, a),
-      toPosixRelative(resolvedSrcDir, b),
-    ),
-  )
+  ])
   const fileSet = new Set(files)
   const aliases = readPathAliases(tsconfigPath)
   const context: ResolveContext = {
@@ -319,11 +316,12 @@ export function computeFileRoutes(
   const { files, staticImports } =
     opts.graph ?? buildStaticImportGraph(srcDir, opts.tsconfigPath)
 
-  const leafRoutes = files
-    .filter((file) => leafRouteFileRegex.test(toPosixRelative(srcDir, file)))
-    .sort((a, b) =>
-      compareCodePoints(toPosixRelative(srcDir, a), toPosixRelative(srcDir, b)),
-    )
+  const leafRoutes = sortByPosixRelative(
+    srcDir,
+    files.filter((file) =>
+      leafRouteFileRegex.test(toPosixRelative(srcDir, file)),
+    ),
+  )
   const routeShellFilesByDir = getRouteShellFilesByDir(files, srcDir)
 
   const fileRoutes: Record<string, number[]> = {}
@@ -486,9 +484,7 @@ export function computeFileReach(
         dynamicTargets.has(file),
     )
   }
-  entries = [...new Set(entries)].sort((a, b) =>
-    compareCodePoints(toPosixRelative(srcDir, a), toPosixRelative(srcDir, b)),
-  )
+  entries = sortByPosixRelative(srcDir, [...new Set(entries)])
 
   const toKey = makeToKey(cwd, opts.keyBy ?? 'cwd-relative')
   const fileReach: Record<string, number[]> = {}
@@ -705,9 +701,48 @@ export function listSourceFiles(
   }
 
   visit(srcDir)
-  return files.sort((a, b) =>
-    compareCodePoints(toPosixRelative(srcDir, a), toPosixRelative(srcDir, b)),
+  return sortByPosixRelative(srcDir, files)
+}
+
+/**
+ * The files `listSourceFiles` lists under `dir`, listed without blocking and
+ * in no particular order. A directory it cannot list lists nothing.
+ */
+async function listSourceFilesAsync(dir: string): Promise<string[]> {
+  let entries: readonly Dirent[]
+  try {
+    entries = await readdir(dir, { withFileTypes: true })
+  } catch {
+    return []
+  }
+  const nested = await Promise.all(
+    entries.map((entry) => {
+      const entryPath = join(dir, entry.name)
+      if (entry.isDirectory())
+        return entry.name === 'node_modules' || entry.name.startsWith('.')
+          ? []
+          : listSourceFilesAsync(entryPath)
+      return entry.isFile() && isSourceFile(entry.name)
+        ? [resolve(entryPath)]
+        : []
+    }),
   )
+  return nested.flat()
+}
+
+/**
+ * Read the source files under `roots` into `cache` without blocking, as
+ * `prefetchSources` does: the passes later run on the cache read none of
+ * them again unless it changed. Never rejects.
+ */
+export async function prefetchSourceFiles(
+  roots: readonly string[],
+  cache: SourceCache,
+): Promise<void> {
+  const files = await Promise.all(
+    [...new Set(roots)].map((root) => listSourceFilesAsync(resolve(root))),
+  )
+  await prefetchSources([...new Set(files.flat())], cache)
 }
 
 export function isSourceFile(filename: string): boolean {
@@ -1595,6 +1630,18 @@ function findBucketRoot(
 
 function toPosixRelative(from: string, to: string): string {
   return relative(from, to).replaceAll('\\', '/')
+}
+
+/**
+ * `files` sorted by their POSIX paths relative to `base`, in
+ * `compareCodePoints` order. Each path is made relative once instead of at
+ * every comparison.
+ */
+function sortByPosixRelative(base: string, files: readonly string[]): string[] {
+  return files
+    .map((file) => ({ file, key: toPosixRelative(base, file) }))
+    .sort((a, b) => compareCodePoints(a.key, b.key))
+    .map(({ file }) => file)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

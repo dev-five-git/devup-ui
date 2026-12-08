@@ -1,4 +1,5 @@
 import { readFileSync, statSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 interface CachedSource {
@@ -67,4 +68,40 @@ export function readSource(path: string): string {
   const code = readFileSync(key, 'utf-8')
   cache.set(key, { stamp, code })
   return code
+}
+
+/** What `fileStamp` gives, read without blocking; `undefined` once it is gone. */
+async function fileStampAsync(path: string): Promise<string | undefined> {
+  try {
+    const { mtimeNs, ctimeNs, size } = await stat(path, { bigint: true })
+    return `${mtimeNs}:${ctimeNs}:${size}`
+  } catch {
+    return undefined
+  }
+}
+
+/** Put one file in `cache` as `readSource` would, without blocking. */
+async function prefetchSource(path: string, cache: SourceCache): Promise<void> {
+  const key = resolve(path)
+  const stamp = await fileStampAsync(key)
+  if (stamp === undefined) return
+  try {
+    cache.set(key, { stamp, code: await readFile(key, 'utf-8') })
+  } catch {
+    // `readSource` reads it again and reports why it cannot
+  }
+}
+
+/**
+ * Read `paths` into `cache` without blocking, several at once, so the passes
+ * that later run on it with `withSourceCache` find them there instead of
+ * reading them one after another. A file written after it was read here has
+ * another stamp, so `readSource` reads it again: what those passes see is
+ * what they would read without this.
+ */
+export async function prefetchSources(
+  paths: readonly string[],
+  cache: SourceCache,
+): Promise<void> {
+  await Promise.all(paths.map((path) => prefetchSource(path, cache)))
 }

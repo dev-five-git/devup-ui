@@ -1647,6 +1647,9 @@ export const box = style({ color: 'red' })`
           distDir: 'df',
           coordinatorPortFile: join('df', 'coordinator.port'),
           setup: expect.any(Function),
+          // Next builds once the config returns, not on this thread: the
+          // setup runs at once
+          whenQuiet: false,
         })
 
         // The loaders are keyed the same as once the setup ran
@@ -1770,6 +1773,37 @@ export const box = style({ color: 'red' })`
 
       // registerTheme should still be called with empty theme
       expect(registerThemeSpy).toHaveBeenCalledWith({})
+    })
+    it('reads the sources while Next starts up, before the setup runs', () => {
+      process.env.TURBOPACK = '1'
+      setNodeEnv('development')
+      const reading = Promise.resolve()
+      const prefetchSpy = spyOn(
+        importGraphModule,
+        'prefetchSourceFiles',
+      ).mockReturnValue(reading)
+      let prepared: Promise<unknown> | undefined
+      startCoordinatorSpy.mockImplementation((options) => {
+        prepared = 'prepared' in options ? options.prepared : undefined
+        return { close: mock() as () => void, ready: Promise.resolve() }
+      })
+      try {
+        DevupUI({})
+        expect(prepared).toBe(reading)
+        expect(startCoordinatorSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ whenQuiet: true }),
+        )
+        // Every directory the setup scans
+        const cwd = process.cwd()
+        expect(prefetchSpy).toHaveBeenCalledWith(
+          expect.arrayContaining(
+            ['src', 'app', 'pages'].map((dir) => resolve(cwd, dir)),
+          ),
+          expect.any(Map),
+        )
+      } finally {
+        prefetchSpy.mockRestore()
+      }
     })
     it('should start coordinator in development mode', async () => {
       process.env.TURBOPACK = '1'
@@ -1916,6 +1950,30 @@ export const box = style({ color: 'red' })`
         expect(structure.signature('src/a.tsx', "import './b'")).toBe(
           structure.signature('src/a.tsx', "import './b'; const a = 1"),
         )
+
+        // The compiled files come from the plan's graph the first time the
+        // watcher asks, and only then
+        const compiledSpy = spyOn(importGraphModule, 'computeCompiledFiles')
+        try {
+          const compiled = plan.compiled
+          expect(compiledSpy).toHaveBeenCalledTimes(1)
+          expect(plan.compiled).toBe(compiled)
+          expect(compiledSpy).toHaveBeenCalledTimes(1)
+        } finally {
+          compiledSpy.mockRestore()
+        }
+        // A plan whose graph failed compiles nothing it knows of
+        const graphSpy = spyOn(
+          importGraphModule,
+          'buildStaticImportGraph',
+        ).mockImplementation(() => {
+          throw new Error('graph')
+        })
+        try {
+          expect([...structure.plan().compiled]).toEqual([])
+        } finally {
+          graphSpy.mockRestore()
+        }
       } finally {
         removeFileSpy.mockRestore()
         importCanonicalMapSpy.mockRestore()
@@ -2127,6 +2185,32 @@ export const box = style({ color: 'red' })`
         } finally {
           warnSpy.mockRestore()
         }
+      } finally {
+        compiledSpy.mockRestore()
+        mdxSpy.mockRestore()
+      }
+    })
+
+    it('leaves the compiled files and MDX documents out under next dev', () => {
+      process.env.TURBOPACK = '1'
+      setNodeEnv('development')
+      // `next dev` never waits on `/css`, so nothing reads them
+      const compiledSpy = spyOn(
+        importGraphModule,
+        'computeCompiledFiles',
+      ).mockReturnValue(['src/app/page.tsx'])
+      const mdxSpy = spyOn(
+        mdxModule,
+        'collectCompiledMdxFiles',
+      ).mockReturnValue(['src/app/docs/page.mdx'])
+      try {
+        DevupUI({ pageExtensions: ['tsx', 'mdx'] }, {})
+
+        expect(compiledSpy).not.toHaveBeenCalled()
+        expect(mdxSpy).not.toHaveBeenCalled()
+        expect(coordinatorSetupSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ expectedBaseFiles: [] }),
+        )
       } finally {
         compiledSpy.mockRestore()
         mdxSpy.mockRestore()

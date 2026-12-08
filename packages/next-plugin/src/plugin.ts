@@ -24,6 +24,7 @@ import {
   mergeImportAliases,
   normalizeShorthands,
   normalizeStylexOptions,
+  prefetchSourceFiles,
   readJsxImportSource,
   readSource,
   seedFileNumbers,
@@ -206,6 +207,24 @@ function sourceDir(cwd: string): string {
   return ['app', 'pages'].some((dir) => existsSync(resolve(cwd, dir)))
     ? cwd
     : resolve(cwd, 'src')
+}
+
+/**
+ * Start reading the project's sources into `cache`, several at once and
+ * without blocking, so the deferred setup finds them there instead of reading
+ * them one by one on the thread Next starts up on. It covers the directories
+ * the import graph, the file numbering and the reservation list. Never fails:
+ * the setup reads what is missing itself, as without it.
+ */
+function prefetchSetupSources(cache: SourceCache): Promise<void> {
+  const cwd = process.cwd()
+  return prefetchSourceFiles(
+    [
+      sourceDir(cwd),
+      ...['src', 'app', 'pages'].map((dir) => resolve(cwd, dir)),
+    ],
+    cache,
+  )
 }
 
 /** A setup step that failed but leaves a working, less exact build. */
@@ -659,12 +678,16 @@ export function DevupUI(
           // where a lazy chunk is its own unit), so using its keys here resolved
           // the wait before any `dynamic()` module had extracted and shipped a
           // sheet missing all of their atoms.
-          expectedBaseFiles = computeCompiledFiles({
-            srcDir,
-            tsconfigPath,
-            cwd,
-            graph,
-          })
+          // Only a build waits for it: `next dev` serves `/css` without
+          // waiting (see the CSS loader), so it neither computes it nor the
+          // MDX documents below.
+          if (!watch)
+            expectedBaseFiles = computeCompiledFiles({
+              srcDir,
+              tsconfigPath,
+              cwd,
+              graph,
+            })
 
           reportProfile('next.graph', {
             durationMs: elapsedMs(graphStartedAt),
@@ -774,10 +797,26 @@ export function DevupUI(
             // Gone since: the next change plans again
           }
         }
+        // `next dev` skips the compiled set at the start; the watcher first
+        // asks for it when a file changes, from the graph this plan read
+        const graph = staticGraph
+        let compiled: Set<string> | undefined
         return {
           canonicalMap,
           sources,
-          compiled: new Set(expectedBaseFiles),
+          get compiled() {
+            compiled ??= new Set(
+              graph
+                ? computeCompiledFiles({
+                    srcDir: sourceDir(cwd),
+                    tsconfigPath: resolve(cwd, 'tsconfig.json'),
+                    cwd,
+                    graph,
+                  })
+                : [],
+            )
+            return compiled
+          },
           removed,
         }
       }
@@ -994,6 +1033,12 @@ export function DevupUI(
       setup: deferredSetup(() =>
         withSourceCache(setupCoordinator, sourceCache),
       ),
+      // `next dev` reads them while Next goes on starting up
+      prepared: watch ? prefetchSetupSources(sourceCache) : undefined,
+      // `next dev` creates its bundler on this thread after the config
+      // returns: the setup runs once that is done and the thread waits on
+      // the bundler, or at the first loader request
+      whenQuiet: watch,
     })
     watchSetup(coordinator.ready)
 
