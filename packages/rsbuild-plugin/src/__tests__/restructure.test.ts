@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import * as utils from '@devup-ui/plugin-utils'
-import { afterEach, beforeEach, expect, it, spyOn } from 'bun:test'
+import { afterEach, beforeEach, expect, it, mock, spyOn } from 'bun:test'
 
 import { DevupUI } from '../plugin'
 
@@ -24,6 +24,7 @@ interface FakeCompiler {
   hooks: Record<string, { tap: (name: unknown, fn: Tap) => void }>
   rspack: { Compilation: { PROCESS_ASSETS_STAGE_REPORT: number } }
   modifiedFiles?: Set<string>
+  watching?: { invalidate(): void }
   removedFiles?: Set<string>
 }
 
@@ -75,7 +76,14 @@ async function devServer(action: string) {
   const compiler: FakeCompiler = {
     options: { entry: { index: './src/index.tsx' }, context: root },
     hooks: Object.fromEntries(
-      ['run', 'invalid', 'watchRun', 'thisCompilation'].map((name) => [
+      [
+        'run',
+        'invalid',
+        'watchRun',
+        'thisCompilation',
+        'done',
+        'watchClose',
+      ].map((name) => [
         name,
         {
           tap: (_: unknown, fn: Tap) =>
@@ -100,10 +108,9 @@ async function devServer(action: string) {
       addDependency() {},
       addMissingDependency() {},
     })
-  /** A compilation that runs its finish taps, which adds watched directories */
+  /** A compilation that runs its finish taps */
   const compile = () => {
     const compilationTaps = new Map<string, Tap[]>()
-    const contextDependencies = new Set<string>()
     call('thisCompilation', {
       hooks: Object.fromEntries(
         ['finishModules', 'processAssets', 'needAdditionalPass'].map((name) => [
@@ -120,11 +127,10 @@ async function devServer(action: string) {
       assets: {},
       deleteAsset() {},
       errors: [],
-      contextDependencies,
     })
     for (const fn of compilationTaps.get('finishModules') ?? []) fn()
-    return contextDependencies
   }
+  compiler.watching = { invalidate: mock() }
   return { compiler, call, extract, compile }
 }
 
@@ -134,7 +140,7 @@ it('starts the engine again once the files change what it plans, and extracts ev
   dev.compiler.modifiedFiles = new Set()
   dev.call('watchRun')
   await dev.extract('src/A.tsx')
-  expect(dev.compile()).toEqual(new Set([join(root, 'src')]))
+  dev.compile()
   using reset = spyOn(wasm, 'resetBuildState')
   using theme = spyOn(wasm, 'registerTheme')
   // The dev server's build alone
@@ -189,7 +195,7 @@ it('leaves the engine of a build, or one another build shares, as it is', async 
   for (const shared of [false, true]) {
     const dev = await devServer(shared ? 'dev' : 'build')
     dev.call('watchRun')
-    expect(dev.compile()).toEqual(new Set(shared ? [join(root, 'src')] : []))
+    dev.compile()
     using reset = spyOn(wasm, 'resetBuildState')
     using _ = spyOn(utils, 'getBuildOwnership').mockReturnValue({
       running: shared ? 2 : 1,
@@ -199,4 +205,32 @@ it('leaves the engine of a build, or one another build shares, as it is', async 
     dev.call('watchRun')
     expect(reset).not.toHaveBeenCalled()
   }
+})
+
+it('compiles again when a source file no compilation depends on comes or goes', async () => {
+  const stop = mock()
+  let report: ((paths: ReadonlySet<string>) => void) | undefined
+  using watchSources = spyOn(utils, 'watchSourceFiles').mockImplementation(
+    (_roots, onChange) => {
+      report = onChange
+      return stop
+    },
+  )
+  const dev = await devServer('dev')
+  const done = () =>
+    dev.call('done', {
+      compilation: {
+        fileDependencies: new Set([join(root, 'src', 'A.tsx')]),
+      },
+    })
+  done()
+  done()
+  expect(watchSources).toHaveBeenCalledTimes(1)
+  report?.(new Set([join(root, 'src', 'A.tsx')]))
+  expect(dev.compiler.watching?.invalidate).not.toHaveBeenCalled()
+  report?.(new Set([join(root, 'src', 'Z.tsx')]))
+  expect(dev.compiler.watching?.invalidate).toHaveBeenCalledTimes(1)
+  dev.call('watchClose')
+  dev.call('watchClose')
+  expect(stop).toHaveBeenCalledTimes(1)
 })

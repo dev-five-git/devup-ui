@@ -1,51 +1,12 @@
-'use client'
+import { A } from './A'
+import { B } from './B'
+import { Box } from '@devup-ui/react'
 
-import { Box, Text } from '@devup-ui/react'
-import { useState } from 'react'
-
-export default function HomePage() {
-  const [color, setColor] = useState('yellow')
-  const [enabled, setEnabled] = useState(false)
-
+export default function Page() {
   return (
-    <div>
-      <p
-        style={{
-          backgroundColor: 'blue',
-        }}
-      >
-        Track & field champions:
-      </p>
-      <Box
-        _hover={{
-          bg: 'yellow',
-          cursor: 'cell',
-        }}
-        as="section"
-        bg="$text"
-        color={color}
-        cursor="pointer"
-        data-testid="box"
-        fontSize={8}
-        position="relative"
-        py="28px"
-      >
-        <Box>hello</Box>
-        <Box>hello</Box>
-      </Box>
-      <Text color="$text">text</Text>
-      <Box color={enabled ? 'green' : 'blue'} fontSize={8} pr="20px">
-        hello
-      </Box>
-      <Box fontSize={[3, 8]}>hello</Box>
-      <button
-        onClick={() => {
-          setColor('blue')
-          setEnabled((prev) => !prev)
-        }}
-      >
-        Change
-      </button>
-    </div>
+    <Box data-testid="root" m="2px">
+      <A />
+      <B />
+    </Box>
   )
 }
