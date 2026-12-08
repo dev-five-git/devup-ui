@@ -29,8 +29,10 @@ import {
   seedFileNumbers,
   setupWarning,
   SOURCE_FILE_REGEX,
+  type SourceCache,
   tailwindCssFiles,
   viteImportConditions,
+  withSourceCache,
   withTailwindCss,
 } from '@devup-ui/plugin-utils'
 import type {
@@ -475,6 +477,7 @@ export function DevupUI({
       isConfigFile(file) ||
       isTailwindFile(file) ||
       compiledDependencies.hasSupplier(file),
+    reading,
   })
   const cssMap = new Map()
   const environmentSheets = createEnvironmentSheets((fileNum) =>
@@ -514,9 +517,17 @@ export function DevupUI({
   // change what another extracts to while its own code stays the same.
   const buildTransforms = createBuildTransforms<ExtractionFlight['result']>()
   let reusesBuildTransforms = false
+  // One-shot builds only, like the transforms: the sources the numbering, the
+  // reservation and the transforms read, each read from disk once
+  let buildSources: SourceCache | undefined
   function startBuildTransforms(config: ResolvedConfig | undefined) {
     buildTransforms.clear()
     reusesBuildTransforms = !isServe && !config?.build?.watch
+    buildSources = reusesBuildTransforms ? new Map() : undefined
+  }
+  /** Run `scan`, reading through the build's source cache if it has one */
+  function reading<T>(scan: () => T): T {
+    return buildSources ? withSourceCache(scan, buildSources) : scan()
   }
   /** Report the files a transform of `id` read, in the active environment. */
   function reportDependencies(
@@ -680,15 +691,17 @@ export function DevupUI({
       selectedMarkers,
       // import main css in code
     } = (() => {
-      using output = compiler.codeExtract(
-        fileName,
-        code,
-        libPackage,
-        rel,
-        singleCss,
-        true,
-        false,
-        importAliases,
+      using output = reading(() =>
+        compiler.codeExtract(
+          fileName,
+          code,
+          libPackage,
+          rel,
+          singleCss,
+          true,
+          false,
+          importAliases,
+        ),
       )
       return {
         code: output.code,
@@ -801,13 +814,15 @@ export function DevupUI({
         // dev server only numbers new files after the existing ones.
         seedFileNumbers(
           compiler,
-          collectNumberedFiles({
-            roots: sourceDirs,
-            include,
-            cwd: projectRoot,
-            needles: extractedNeedles(libPackage, importAliases),
-            importAliases,
-          }),
+          reading(() =>
+            collectNumberedFiles({
+              roots: sourceDirs,
+              include,
+              cwd: projectRoot,
+              needles: extractedNeedles(libPackage, importAliases),
+              importAliases,
+            }),
+          ),
         )
       } catch (error) {
         // Best-effort; on failure numbering falls back to arrival order.
