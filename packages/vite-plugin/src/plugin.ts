@@ -505,7 +505,11 @@ export function DevupUI({
     numberFiles()
     // No extraction made before the reset is served again, and every sheet
     // is written again once its modules extract
-    rotateExtractionSession().ready = true
+    const watched = watcherSession === extractionSession
+    const session = rotateExtractionSession()
+    session.ready = true
+    // The dev server keeps watching in the session it started
+    if (watched) watcherSession = session
     writtenCss.clear()
     const environments = Object.values(server.environments ?? {})
     for (const { moduleGraph } of environments) moduleGraph.invalidateAll()
