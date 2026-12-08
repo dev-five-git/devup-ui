@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@devup-ui/rollup-plugin": "workspace:^",
-    "@rollup/plugin-html": "^2.0.0",
+    "@rollup/plugin-html": "^2.1.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "rolldown": "^1.4.0",

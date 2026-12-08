@@ -63,7 +63,7 @@
   },
   "devDependencies": {
     "rolldown": "^1.4.0",
-    "rollup": "^4.69.3",
+    "rollup": "^4.70.0",
     "typescript": "^7.0.2"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "changes": {
+    "bindings/devup-ui-binding/package.json": "Patch",
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "packages/eslint-plugin/package.json": "Patch"
+  },
+  "note": "Update dependencies to their latest releases: napi 3.17 and napi-derive 3.8 in the native binding; serde_json 1.0.157, rustc-hash 2.1.4 and getrandom 0.4.4 in the engine; typescript-eslint and @typescript-eslint/utils 8.75 in the ESLint plugin. Peer dependency ranges are unchanged.",
+  "date": "2026-12-08T00:00:00.000Z"
+}

@@ -1,4 +1,5 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import * as fs from 'node:fs'
+import { mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 
@@ -213,14 +214,17 @@ function themeOf(variant: number) {
 /**
  * Replay `steps` on the dev server's reservation, telling it each changed
  * file as the watcher does or, as before, invalidating every slot on every
- * step. Returns the engine's numbering after each step and how many rows
- * each reservation extracted.
+ * step. Returns the engine's numbering after each step, how many rows each
+ * reservation extracted and how many sources the reservations read from disk.
+ * With `settled`, every write moves the file's stamp and lies long before the
+ * reservation reads it, so the reservation serves the files it read before.
  */
 async function replay(
   seed: number,
   steps: number,
   incremental: boolean,
   singleCss: boolean,
+  settled = false,
 ) {
   const { files, steps: edits } = plan(seed, steps)
   // Ids are absolute: both replays of a sequence use the same directory
@@ -233,7 +237,15 @@ async function replay(
     if (code === null) return rmSync(file)
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, code)
+    if (!settled) return
+    const at = new Date(Date.UTC(2001, 0, 1) + ++written * 1000)
+    utimesSync(file, at, at)
   }
+  let written = 0
+  const start = Date.now()
+  using _clock = settled
+    ? spyOn(Date, 'now').mockImplementation(() => start + 3_600_000)
+    : undefined
   wasm.resetStateForTesting()
   wasm.registerTheme(themeOf(0))
   const extracted: number[] = []
@@ -254,6 +266,7 @@ async function replay(
   })
   const snapshots: string[] = []
   const counts: number[][] = []
+  let reads = 0
   try {
     for (const [path, code] of files) write(path, code)
     reservation.configure({ root, command: 'serve' })
@@ -276,7 +289,12 @@ async function replay(
       }
       if (!incremental) reservation.invalidate()
       extracted.length = 0
+      using read = spyOn(fs, 'readFileSync')
       await reservation.reserve()
+      reads += read.mock.calls.filter(([path]) =>
+        /[\\/]src[\\/].*\.tsx?$/.test(String(path)),
+      ).length
+      read.mockRestore()
       counts.push([...extracted])
       // The transforms extract what Vite requests, in request order, through
       // the module resolver the reservation left in the engine
@@ -308,7 +326,7 @@ async function replay(
     rmSync(root, { recursive: true, force: true })
     wasm.resetStateForTesting()
   }
-  return { snapshots, counts, kinds: edits.map(({ kind }) => kind) }
+  return { snapshots, counts, reads, kinds: edits.map(({ kind }) => kind) }
 }
 
 describe('incremental dev reservation', () => {
@@ -340,5 +358,26 @@ describe('incremental dev reservation', () => {
       // The sequences reserve only some rows, and nothing, often enough
       expect(partial).toBeGreaterThan(100)
       expect(skipped).toBeGreaterThan(10)
+    }, 60_000)
+
+  for (const singleCss of [true, false])
+    it(`numbers exactly as a full reservation while serving settled sources it read before (singleCss=${singleCss})`, async () => {
+      let fullReads = 0
+      let keptReads = 0
+      for (let seed = 1; seed <= 12; seed++) {
+        const full = await replay(seed, 24, false, singleCss, true)
+        const kept = await replay(seed, 24, true, singleCss, true)
+        for (const [index, snapshot] of full.snapshots.entries())
+          expect({
+            seed,
+            step: index,
+            snapshot: kept.snapshots[index],
+          }).toEqual({ seed, step: index, snapshot })
+        fullReads += full.reads
+        keptReads += kept.reads
+      }
+      // A full reservation forgets what it read; the edits read only the
+      // files they changed
+      expect(keptReads).toBeLessThan(fullReads / 3)
     }, 60_000)
 })

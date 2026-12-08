@@ -7,6 +7,7 @@ import {
   type CommittedRows,
   computeFileReach,
   computeReachableFiles,
+  createKeptSources,
   createModuleResolver,
   createSharedSlotReservation,
   type DevupCompiler,
@@ -81,9 +82,12 @@ export function createViteReservation(
   // A reservation reads each source once: the discovery reads every file and
   // the extraction then resolves imports into the same files. Without the
   // build's cache (the dev server, a watch build) each reservation starts
-  // from a fresh one: every reservation reads each file from disk again.
+  // from a fresh one, and the discovery reads through `kept`: a file whose
+  // stamp is unchanged since an earlier reservation read it is not read or
+  // parsed again.
   const reserveSlots = (...args: Parameters<typeof slots.reserve>) =>
     reading(() => withSourceCache(() => slots.reserve(...args), new Map()))
+  const kept = createKeptSources()
   const environments = new Map<
     string,
     { config: ReservationConfig; environment: ReservationEnvironment }
@@ -120,6 +124,9 @@ export function createViteReservation(
     let source = false
     if (file) {
       const path = resolve(file.split('?')[0] ?? file)
+      // The stamp tells a changed file; one the watcher reports is read
+      // again all the same
+      kept.forget(path)
       const generated = relative(resolve(options.distDir), path)
       const css = relative(resolve(options.cssDir), path)
       if (
@@ -140,7 +147,7 @@ export function createViteReservation(
         if (notifications.get(path) === timestamp) return
         notifications.set(path, timestamp)
       }
-    }
+    } else kept.forget()
     revision++
     // A changed source leaves the next reservation to extract again only the
     // files that read a changed source. Anything else (a configuration, an
@@ -184,6 +191,8 @@ export function createViteReservation(
         cwd: cwd ?? process.cwd(),
         toId,
         conditions,
+        // The modules it resolves to are read like the discovery's
+        readCode: kept.read,
       })
       const batch: ResolutionLog = new Map()
       compiler.setModuleResolver(
@@ -216,6 +225,8 @@ export function createViteReservation(
           importAliases: options.importAliases,
           toId,
           conditions,
+          readSource: kept.read,
+          importedSpecifiers: kept.importedSpecifiers,
         },
         {
           beforeReserve(inventory) {
@@ -272,6 +283,8 @@ export function createViteReservation(
           affected,
         },
       )
+      // What this reservation did not read is gone or no longer reached
+      kept.sweep()
       // The rows extracted again resolved their imports anew
       log = fresh ? new Map([...fresh, ...batch]) : batch
       reservedAt = now

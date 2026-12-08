@@ -68,6 +68,7 @@ export {
   touchEngine,
 } from './incremental-reservation'
 export { readJsxImportSource } from './jsx-import-source'
+export { createKeptSources } from './kept-sources'
 export { deepMerge, loadDevupConfig, loadDevupConfigSync } from './load-config'
 export {
   collectNumberedFiles,

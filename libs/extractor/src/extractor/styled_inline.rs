@@ -6,10 +6,10 @@ use crate::utils::{rewrite_expression, unwrap_syntax_only, unwrap_syntax_only_mu
 use oxc_allocator::{CloneIn, FromIn, GetAllocator, TakeIn, Vec};
 use oxc_ast::{
     ast::{
-        Argument, ArrayExpressionElement, ArrowFunctionBody, AssignmentTarget,
-        AssignmentTargetMaybeDefault, AssignmentTargetProperty, AssignmentTargetRest,
-        BindingPattern, Expression, Ident, JSXElement, JSXElementName, ObjectPropertyKind, Program,
-        Statement, Str, VariableDeclarationKind, VariableDeclarator,
+        Argument, ArrayAssignmentTargetElement, ArrayExpressionElement, ArrowFunctionBody,
+        AssignmentTarget, AssignmentTargetMaybeDefault, AssignmentTargetProperty,
+        AssignmentTargetRest, BindingPattern, Expression, Ident, JSXElement, JSXElementName,
+        ObjectPropertyKind, Program, Statement, Str, VariableDeclarationKind, VariableDeclarator,
     },
     builder::AstBuilder,
 };
@@ -488,11 +488,11 @@ impl<'a> Render<'_, 'a> {
             BindingPattern::ArrayPattern(array) => {
                 let mut elements = Vec::new_in(self.ast);
                 for element in &array.elements {
-                    elements.push(match element {
-                        Some(element) => Some(AssignmentTargetMaybeDefault::from(
-                            self.pattern(element, names)?,
-                        )),
-                        None => None,
+                    elements.push(match element.as_binding_pattern() {
+                        Some(element) => ArrayAssignmentTargetElement::from(
+                            AssignmentTargetMaybeDefault::from(self.pattern(element, names)?),
+                        ),
+                        None => ArrayAssignmentTargetElement::new_elision(SPAN, self.ast),
                     });
                 }
                 let rest = match &array.rest {

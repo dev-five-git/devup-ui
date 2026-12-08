@@ -80,6 +80,30 @@ assert.deepEqual(batch, sequential)
 assert.equal(cjs.getCss(null, false), batchCss)
 assert.match(batchCss, /red/)
 cjs.resetStateForTesting()
+// Output over 16 MiB that workers produce and the calling thread frees: such
+// blocks must stay out of mimalloc 2.x huge segments (microsoft/mimalloc#1510).
+const hugeRows = [
+  ['/huge.tsx', 'import { Box } from "@devup-ui/react"; export const text = "' + 'a'.repeat(17 * 1024 * 1024) + '"; export const H = () => <Box p={3} />', 'df'],
+  ['/small.tsx', 'import { Box } from "@devup-ui/react"; export const S = () => <Box m={2} />', 'df'],
+]
+const hugeBatch = cjs.extractBatch(hugeRows, '@devup-ui/react', true, false, false, {}, true, 4).map((result) => {
+  assert.ok(result instanceof cjs.Output, String(result))
+  const out = [result.code, result.map]
+  result.free()
+  return out
+})
+const hugeCss = cjs.getCss(null, false)
+cjs.resetStateForTesting()
+const hugeSequential = hugeRows.map(([filename, code, cssDir]) => {
+  const result = cjs.codeExtract(filename, code, '@devup-ui/react', cssDir, true, false, false, {})
+  const out = [result.code, result.map]
+  result.free()
+  return out
+})
+assert.ok(hugeBatch[0][0].length > 16 * 1024 * 1024)
+assert.deepEqual(hugeBatch, hugeSequential)
+assert.equal(cjs.getCss(null, false), hugeCss)
+cjs.resetStateForTesting()
 const image = require.resolve(expected.sibling)
 const entry = require.resolve('@devup-ui/binding')
 const sha256 = createHash('sha256').update(readFileSync(image)).digest('hex')

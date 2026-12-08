@@ -13,7 +13,7 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "next": "^16.5.0"
+    "next": "^16.5.1"
   },
   "devDependencies": {
     "@pandacss/dev": "^2.6.0",
