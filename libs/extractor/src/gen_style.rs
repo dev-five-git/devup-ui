@@ -1,4 +1,5 @@
 use crate::ExtractStyleProp;
+use crate::extract_style::extract_style_value::ExtractStyleValue;
 use crate::extract_style::style_property::StyleProperty;
 use crate::runtime_units::Unit;
 use oxc_allocator::{CloneIn, FromIn, GetAllocator};
@@ -18,12 +19,12 @@ fn extend_reversed_styles<'a>(
     ast_builder: &AstBuilder<'a>,
     properties: &mut Vec<ObjectPropertyKind<'a>>,
     styles: &[ExtractStyleProp<'a>],
-    filename: Option<&str>,
+    scope: Scope<'_>,
 ) {
     properties.extend(
         styles
             .iter()
-            .flat_map(|style| gen_style(ast_builder, style, filename))
+            .flat_map(|style| gen_style(ast_builder, style, scope))
             .rev(),
     );
 }
@@ -46,16 +47,68 @@ fn runtime_value<'a>(
     )
 }
 
+/// Where the variables of styles are named, and whether their static styles
+/// were already given their classes there
+#[derive(Clone, Copy)]
+struct Scope<'f> {
+    filename: Option<&'f str>,
+    classes_named: bool,
+}
+
+impl Scope<'_> {
+    /// The variable `style` sets, if any. Only a dynamic style sets one, so a
+    /// static style already named in this scope is not named again: naming
+    /// again finds the class it was given and changes nothing.
+    fn variable(self, style: &ExtractStyleValue) -> Option<StyleProperty> {
+        if self.classes_named && matches!(style, ExtractStyleValue::Static(_)) {
+            return None;
+        }
+        style.extract(self.filename)
+    }
+}
+
 pub fn gen_styles<'a>(
     ast_builder: &AstBuilder<'a>,
     style_props: &[ExtractStyleProp<'a>],
     filename: Option<&str>,
 ) -> Option<Expression<'a>> {
+    styles_in(
+        ast_builder,
+        style_props,
+        Scope {
+            filename,
+            classes_named: false,
+        },
+    )
+}
+
+/// [`gen_styles`] for styles whose classes were generated with `filename`
+/// just before, by [`crate::gen_class_name::gen_class_names`]
+pub fn gen_styles_of_named<'a>(
+    ast_builder: &AstBuilder<'a>,
+    style_props: &[ExtractStyleProp<'a>],
+    filename: Option<&str>,
+) -> Option<Expression<'a>> {
+    styles_in(
+        ast_builder,
+        style_props,
+        Scope {
+            filename,
+            classes_named: true,
+        },
+    )
+}
+
+fn styles_in<'a>(
+    ast_builder: &AstBuilder<'a>,
+    style_props: &[ExtractStyleProp<'a>],
+    scope: Scope<'_>,
+) -> Option<Expression<'a>> {
     if style_props.is_empty() {
         return None;
     }
     let mut properties: Vec<_> = Vec::with_capacity(style_props.len());
-    extend_reversed_styles(ast_builder, &mut properties, style_props, filename);
+    extend_reversed_styles(ast_builder, &mut properties, style_props, scope);
     if properties.is_empty() {
         return None;
     }
@@ -72,10 +125,10 @@ fn push_one_sided_conditional<'a>(
     properties: &mut Vec<ObjectPropertyKind<'a>>,
     condition: &Expression<'a>,
     styles: &ExtractStyleProp<'a>,
-    filename: Option<&str>,
+    scope: Scope<'_>,
     value_when_true: bool,
 ) {
-    for p in gen_style(ast_builder, styles, filename) {
+    for p in gen_style(ast_builder, styles, scope) {
         if let ObjectPropertyKind::ObjectProperty(p) = p {
             let value = p.value.clone_in(ast_builder.allocator());
             let undefined = Expression::new_unary_expression(
@@ -109,7 +162,7 @@ fn push_one_sided_conditional<'a>(
 fn gen_style<'a>(
     ast_builder: &AstBuilder<'a>,
     style: &ExtractStyleProp<'a>,
-    filename: Option<&str>,
+    scope: Scope<'_>,
 ) -> Vec<ObjectPropertyKind<'a>> {
     let mut properties = vec![];
     if let ExtractStyleProp::Static(st) = style {
@@ -118,7 +171,7 @@ fn gen_style<'a>(
             identifier,
             unit,
             ..
-        }) = st.extract(filename)
+        }) = scope.variable(st)
         {
             properties.push(ObjectPropertyKind::new_object_property(
                 SPAN,
@@ -134,7 +187,7 @@ fn gen_style<'a>(
             ));
         }
     } else if let ExtractStyleProp::StaticArray(res) = style {
-        extend_reversed_styles(ast_builder, &mut properties, res, filename);
+        extend_reversed_styles(ast_builder, &mut properties, res, scope);
     } else if let ExtractStyleProp::Conditional {
         condition,
         consequent,
@@ -143,12 +196,12 @@ fn gen_style<'a>(
     {
         let r = (consequent, alternate);
         if let (None, Some(c)) = r {
-            push_one_sided_conditional(ast_builder, &mut properties, condition, c, filename, false);
+            push_one_sided_conditional(ast_builder, &mut properties, condition, c, scope, false);
         } else if let (Some(c), None) = r {
-            push_one_sided_conditional(ast_builder, &mut properties, condition, c, filename, true);
+            push_one_sided_conditional(ast_builder, &mut properties, condition, c, scope, true);
         } else if let (Some(c), Some(a)) = r {
-            let collect_c = gen_style(ast_builder, c, filename);
-            let collect_a = gen_style(ast_builder, a, filename);
+            let collect_c = gen_style(ast_builder, c, scope);
+            let collect_a = gen_style(ast_builder, a, scope);
             if collect_c.is_empty() && collect_a.is_empty() {
                 return vec![];
             }
@@ -239,7 +292,7 @@ fn gen_style<'a>(
                     identifier,
                     unit,
                     ..
-                }) = style.extract(filename)
+                }) = scope.variable(&style)
                 {
                     tmp_map
                         .entry(variable_name)

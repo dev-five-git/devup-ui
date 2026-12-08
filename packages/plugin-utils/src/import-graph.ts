@@ -1204,6 +1204,11 @@ export interface CreateModuleResolverOptions {
    * every bundler.
    */
   readonly conditions?: readonly string[]
+  /**
+   * Read a resolved module this way instead of reading it again only once
+   * its stamp changes: a discovery hands over the code it already read.
+   */
+  readonly readCode?: (path: string) => string
 }
 
 /** The conditions of an import when the bundler does not say which */
@@ -1221,6 +1226,7 @@ export function createModuleResolver({
   allowPackage,
   onPackageManifest,
   conditions = DEFAULT_CONDITIONS,
+  readCode: readGiven,
 }: CreateModuleResolverOptions = {}): (
   specifier: string,
   importer: string,
@@ -1258,7 +1264,7 @@ export function createModuleResolver({
    * The file's code, read again only once its stamp changes. A miss reads
    * through the shared source cache, which holds what the prepasses read.
    */
-  const readCode = (path: string) => {
+  const readStamped = (path: string) => {
     const stamp = fileStamp(path)
     const cached = sources.get(path)
     if (cached && cached.stamp === stamp) return cached.code
@@ -1266,6 +1272,7 @@ export function createModuleResolver({
     sources.set(path, { stamp, code })
     return code
   }
+  const readCode = readGiven ?? readStamped
   /** The project file `specifier` names from `from`, before packages. */
   const resolveProjectFile = (specifier: string, from: string) =>
     specifier.startsWith('.')

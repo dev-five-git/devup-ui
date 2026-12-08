@@ -41,6 +41,11 @@ export type ReservationDiscoveryOptions = {
   readonly prepared?: readonly PreparedReservationInput[]
   /** The package `exports` conditions the bundler resolves imports with. */
   readonly conditions?: readonly string[]
+  /**
+   * Read a file's current code. A watch-mode adapter hands back what it read
+   * before of the files the bundler reports unchanged.
+   */
+  readonly readSource?: (path: string) => string
 }
 
 export type ReservationInventory = {
@@ -108,6 +113,8 @@ export function collectReservationInputs(
     listSourceFiles(root, isReservationReadFailure),
   )
   const packageManifests = new Set<string>()
+  const sources = new Map<string, string>()
+  const read = options.readSource ?? readSource
   const resolverOptions = {
     cwd,
     toId: (path: string) => path,
@@ -117,6 +124,8 @@ export function collectReservationInputs(
       ? {}
       : { tsconfigPath: resolve(cwd, options.tsconfigPath) }),
     conditions: options.conditions,
+    // What the discovery already read, so it reads each file once
+    readCode: (path: string) => sources.get(physicalKey(path)) ?? read(path),
   }
   const resolver = createModuleResolver({
     ...resolverOptions,
@@ -126,7 +135,6 @@ export function collectReservationInputs(
   // A dependency's files the loaders leave to the bundler, by the loaders' rule
   const leftToBundler = createNodeModulesExcludeRegex(include)
   const records = new Map<string, ReservationInput>()
-  const sources = new Map<string, string>()
   const entryTargets = new Set<string>()
   const imports = new Map<string, Map<string, string>>()
   const edges = new Map<string, Set<string>>()
@@ -152,7 +160,7 @@ export function collectReservationInputs(
     const code =
       overlay?.code ??
       sources.get(key) ??
-      reservationSource(() => readSource(physicalPath))
+      reservationSource(() => read(physicalPath))
     if (code === undefined) continue
     const filename = overlay?.filename ?? toId(physicalPath)
     sources.set(key, code)

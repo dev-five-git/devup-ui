@@ -1,4 +1,11 @@
-import type { createViteReservation } from './reservation'
+import type { createViteReservation, FileEvent } from './reservation'
+
+/** The file events chokidar names, as Vite's hooks name them */
+const FILE_EVENTS: ReadonlyMap<string, FileEvent> = new Map([
+  ['add', 'create'],
+  ['change', 'update'],
+  ['unlink', 'delete'],
+])
 
 interface Watcher {
   add(paths: string[]): unknown
@@ -24,6 +31,8 @@ export function createServerWatch(
   const changed = (event: string, file: string) => {
     reservation.invalidate(
       event === 'addDir' || event === 'unlinkDir' ? undefined : file,
+      undefined,
+      FILE_EVENTS.get(event),
     )
     if (event === 'unlink') unlink(file)
   }

@@ -66,6 +66,7 @@ import { createWebpackReservation } from './reservation'
 import { servedCss } from './served-css'
 import { extractionKey, warmedOutputs } from './warmed'
 import { reconcileWatchCss, reconcileWatchCssAtFinishMake } from './watch-css'
+import { createWatchedSources, watcherOptions } from './watched-sources'
 
 /** The graph of the files a reservation discovered */
 interface DiscoveredGraph {
@@ -931,7 +932,11 @@ export class DevupUIWebpackPlugin {
       )
       if (rspack) reconcileWatchCssAtFinishMake(compiler.hooks, this.compiler)
       let lastModifiedTime: string | null = null
+      // What the reservations read of the files webpack's own watcher
+      // reports unchanged is not read again; Rspack's watcher is not relied on
+      const sources = rspack ? undefined : createWatchedSources()
       compiler.hooks.watchRun.tapPromise('DevupUIWebpackPlugin', async () => {
+        sources?.changed(compiler.modifiedFiles, compiler.removedFiles)
         this.removeFiles(compiler.removedFiles)
         const stamps: number[] = []
         for (const file of [...this.configFiles, ...this.tailwindFiles]) {
@@ -943,11 +948,20 @@ export class DevupUIWebpackPlugin {
           )
         }
         const modifiedTime = stamps.join()
-        if (lastModifiedTime && lastModifiedTime !== modifiedTime)
+        if (lastModifiedTime && lastModifiedTime !== modifiedTime) {
+          sources?.forget()
           this.writeDataFiles()
+        }
         lastModifiedTime = modifiedTime
-        reserve.changed(compiler.options)
+        reserve.changed(compiler.options, sources?.read)
       })
+      if (sources)
+        compiler.hooks.done.tap('DevupUIWebpackPluginSources', (stats) =>
+          sources.watched(
+            stats.compilation.fileDependencies,
+            watcherOptions(compiler),
+          ),
+        )
     }
     compiler.hooks.afterCompile.tap('DevupUIWebpackPlugin', (compilation) => {
       // A config that does not exist yet is watched for being added

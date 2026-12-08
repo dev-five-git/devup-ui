@@ -32,6 +32,33 @@ import {
   type ReservationEnvironment,
 } from './reservation-inputs'
 
+/** What a file event did, as Vite's `hotUpdate` and `watchChange` name it */
+export type FileEvent = 'create' | 'update' | 'delete'
+
+/**
+ * How the read files are told apart: by absolute path, in one case, so a
+ * file an import names in another case on a case-insensitive file system is
+ * never taken for a file nothing read
+ */
+export function readKey(path: string): string {
+  return resolve(path).toLowerCase()
+}
+
+/**
+ * `resolver`, adding the key of every module it resolves to
+ * `read`: the files an extraction through it reads besides its own.
+ */
+export function recordReads<Module extends { readonly path: string }>(
+  resolver: (specifier: string, importer: string) => Module | undefined,
+  read: Set<string>,
+): (specifier: string, importer: string) => Module | undefined {
+  return (specifier, importer) => {
+    const module = resolver(specifier, importer)
+    if (module) read.add(readKey(module.path))
+    return module
+  }
+}
+
 export function createViteReservation(
   compiler: DevupCompiler,
   options: {
@@ -71,7 +98,23 @@ export function createViteReservation(
   let log: ResolutionLog = new Map()
   /** The engine's epoch (`engineEpoch`) at the last reservation */
   let reservedAt: number | undefined
-  function invalidate(file?: string, timestamp?: number) {
+  /**
+   * Every file the settled reservation read: the sources it found, the
+   * modules its extraction resolved to and the files it watches. Changing
+   * what another file holds cannot change it; creating or deleting one can.
+   */
+  let read: ReadonlySet<string> | undefined
+  /** Whether a change of `path`'s contents leaves the reservation as it is */
+  function unread(path: string): boolean {
+    return (
+      read !== undefined &&
+      prepared === revision &&
+      !read.has(readKey(path)) &&
+      !explicitInputs.has(path) &&
+      !options.relevant?.(path)
+    )
+  }
+  function invalidate(file?: string, timestamp?: number, event?: FileEvent) {
     let source = false
     if (file) {
       const path = resolve(file.split('?')[0] ?? file)
@@ -90,6 +133,7 @@ export function createViteReservation(
         !options.relevant?.(path)
       )
         return
+      if (event === 'update' && unread(path)) return
       if (timestamp !== undefined) {
         if (notifications.get(path) === timestamp) return
         notifications.set(path, timestamp)
@@ -131,6 +175,8 @@ export function createViteReservation(
       }
       // An event during the parser await supersedes this entire candidate batch.
       if (current !== revision) continue
+      // What an earlier reservation read stays: a resolver may remember modules
+      const reads = new Set<string>(read)
       const toId = (path: string) => path.replaceAll('\\', '/')
       const resolver = createModuleResolver({
         cwd: cwd ?? process.cwd(),
@@ -138,7 +184,9 @@ export function createViteReservation(
         conditions,
       })
       const batch: ResolutionLog = new Map()
-      compiler.setModuleResolver(recordResolutions(resolver, batch))
+      compiler.setModuleResolver(
+        recordReads(recordResolutions(resolver, batch), reads),
+      )
       const now = engineEpoch(compiler)
       // A reservation that throws leaves the next one to reserve every file
       const previousAt = reservedAt
@@ -239,6 +287,8 @@ export function createViteReservation(
       }
       dependencies = [...watched]
       watch?.(dependencies)
+      for (const path of dependencies) reads.add(readKey(path))
+      read = reads
       prepared = current
     }
   }

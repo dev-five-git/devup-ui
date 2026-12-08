@@ -26,12 +26,14 @@ pub(crate) fn counter_name(identity: &str, filename: Option<&str>) -> String {
     let slot = crate::class_num_for_key(filename.as_deref().unwrap_or_default(), |key| {
         key.push_str(identity);
     });
-    crate::with_prefix(|prefix| match filename {
-        Some(file) => format!(
-            "{prefix}{}-{slot}",
-            crate::num_to_nm_base::num_to_nm_base(crate::file_map::get_file_num_by_filename(&file))
-        ),
-        None => format!("{prefix}{slot}"),
+    crate::with_prefix(|prefix| {
+        crate::numbered_name(
+            prefix,
+            filename
+                .as_deref()
+                .map(crate::file_map::get_file_num_by_filename),
+            slot,
+        )
     })
 }
 

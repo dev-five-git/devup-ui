@@ -935,7 +935,7 @@ export function DevupUI({
       return drained.promise
     },
     async watchChange(id, change) {
-      reservation.invalidate(id)
+      reservation.invalidate(id, undefined, change?.event)
       if (change?.event === 'delete') await own(removeSource)(id)
       if (isConfigFile(id) || (isTailwindFile(id) && existsSync(id))) {
         try {
@@ -947,8 +947,8 @@ export function DevupUI({
     },
     // Runs once per environment. Vite 6+ ignores `handleHotUpdate` on a plugin
     // that defines this hook, so the devup.json reload lives here as well.
-    async hotUpdate({ file, modules, timestamp }) {
-      reservation.invalidate(file, timestamp)
+    async hotUpdate({ file, modules, timestamp, type }) {
+      reservation.invalidate(file, timestamp, type)
       const { environment } = this
       for (const id of compiledDependencies.consumers(environment.name, file)) {
         const consumer = environment.moduleGraph.getModuleById(id)
