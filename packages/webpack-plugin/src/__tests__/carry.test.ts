@@ -5,8 +5,6 @@ import {
   dropCarry,
   type EngineCarry,
   keepCarry,
-  recordResolutions,
-  type ResolutionLog,
   resolvesAlike,
   sameInputs,
   spoilCarry,
@@ -71,37 +69,14 @@ describe('engine carry', () => {
 describe('resolutions', () => {
   const module = (path: string, code = 'export const a = 1') => ({ path, code })
 
-  it('records what each import resolved to, an error included', () => {
-    // Given
-    const log: ResolutionLog = new Map()
-    const failure = new Error('unreadable')
-    const resolve = recordResolutions((specifier, importer) => {
-      if (specifier === './broken') throw failure
-      return specifier === 'missing'
-        ? undefined
-        : module(`${importer}:${specifier}`)
-    }, log)
-    // When
-    expect(resolve('./a', 'src/A.tsx')).toEqual(module('src/A.tsx:./a'))
-    expect(resolve('./a', 'src/A.tsx')).toEqual(module('src/A.tsx:./a'))
-    expect(resolve('missing', 'src/A.tsx')).toBeUndefined()
-    expect(() => resolve('./broken', 'src/A.tsx')).toThrow(failure)
-    // Then: once per import
-    expect([...log.values()]).toEqual([
-      ['./a', 'src/A.tsx', module('src/A.tsx:./a')],
-      ['missing', 'src/A.tsx', undefined],
-      ['./broken', 'src/A.tsx', false],
-    ])
-  })
-
   it('resolve alike only when every import resolves to the same module, none or an error', () => {
     // Given
-    const log: ResolutionLog = new Map()
+    const log: pluginUtils.ResolutionLog = new Map()
     const resolved = new Map<string, ReturnType<typeof module> | null>([
       ['./a', module('src/a.ts')],
       ['missing', null],
     ])
-    const record = recordResolutions((specifier) => {
+    const record = pluginUtils.recordResolutions((specifier) => {
       if (specifier === './broken') throw new Error('unreadable')
       return resolved.get(specifier)
     }, log)

@@ -1,6 +1,19 @@
-import type { CommittedRows } from '@devup-ui/plugin-utils'
+import type { ResolvedModule } from './import-graph'
+import type { CommittedRows } from './shared-slots'
 
-import type { ResolutionLog } from './carry'
+/** What a module resolver gives for one import */
+type Resolved = Readonly<ResolvedModule> | null | undefined
+
+/** What a module resolver gave for one import: a module, none, or `false` for an error */
+type Resolution = Resolved | false
+
+/** The imports a module resolver resolved, by specifier and importer */
+export type ResolutionLog = Map<
+  string,
+  readonly [specifier: string, importer: string, resolution: Resolution]
+>
+
+type ModuleResolver = (specifier: string, importer: string) => Resolved
 
 declare global {
   var __devupUiEngineEpochs: WeakMap<object, number> | undefined
@@ -25,15 +38,23 @@ export function touchEngine(engine: object): void {
   epochs().set(engine, engineEpoch(engine) + 1)
 }
 
-type Resolution =
-  ResolutionLog extends Map<string, readonly [string, string, infer R]>
-    ? R
-    : never
-
-type ModuleResolver = (
-  specifier: string,
-  importer: string,
-) => Exclude<Resolution, false>
+/** `resolver`, logging what it gives for each import into `log` */
+export function recordResolutions(
+  resolver: ModuleResolver,
+  log: ResolutionLog,
+): ModuleResolver {
+  return (specifier, importer) => {
+    const key = JSON.stringify([specifier, importer])
+    try {
+      const resolution = resolver(specifier, importer)
+      log.set(key, [specifier, importer, resolution])
+      return resolution
+    } catch (error) {
+      log.set(key, [specifier, importer, false])
+      throw error
+    }
+  }
+}
 
 function resolveAgain(
   resolver: ModuleResolver,

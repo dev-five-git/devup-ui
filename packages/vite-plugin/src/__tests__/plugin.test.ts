@@ -1853,8 +1853,12 @@ describe('devupUIVitePlugin', () => {
       fileNum === null ? 'base' : 'bucket',
     )
     // When: an edit is no removal, and a removal that changed nothing writes nothing
+    const epoch = pluginUtils.engineEpoch(wasm)
     await plugin.watchChange('removed.tsx', { event: 'update' })
+    expect(pluginUtils.engineEpoch(wasm)).toBe(epoch)
     await plugin.watchChange('removed.tsx', { event: 'delete' })
+    // Then: a removal leaves the next reservation to reserve every file
+    expect(pluginUtils.engineEpoch(wasm)).toBe(epoch + 1)
     expect(writeFileSpy).not.toHaveBeenCalledWith(
       expect.stringContaining('devup-ui-1.css'),
       'bucket',

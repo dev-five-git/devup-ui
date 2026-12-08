@@ -5,6 +5,7 @@ import {
   loadCompiler,
   type ReservationEngine,
   type ReservationRow,
+  SOURCE_FILE_REGEX,
 } from '@devup-ui/plugin-utils'
 import { expect, it, spyOn } from 'bun:test'
 
@@ -107,11 +108,17 @@ it.each([
       configFileDependencies: [path],
     })
     await slots.reserve()
+    const revision = slots.revision
     // When
     slots.invalidate(join(project.root, path), 3)
     await slots.reserve()
-    // Then
-    expect(reserve).toHaveBeenCalledTimes(2)
+    // Then: the event is kept. An unchanged source reserves no row again;
+    // anything else reserves every file
+    expect(slots.revision).toBe(revision + 1)
+    expect(slots.prepared).toBe(slots.revision)
+    expect(reserve).toHaveBeenCalledTimes(
+      SOURCE_FILE_REGEX.test(path.toLowerCase()) ? 1 : 2,
+    )
   },
 )
 

@@ -31,6 +31,7 @@ import {
   SOURCE_FILE_REGEX,
   type SourceCache,
   tailwindCssFiles,
+  touchEngine,
   viteImportConditions,
   withSourceCache,
   withTailwindCss,
@@ -313,6 +314,8 @@ async function writeDataFiles(
   watching: boolean,
 ): Promise<unknown> {
   let themeError: unknown
+  // The theme changes what a source extracts to
+  touchEngine(compiler)
   try {
     const config = await loadDevupConfig(options.devupFile, inputs)
     const theme = config.theme ?? {}
@@ -393,6 +396,8 @@ export function DevupUI({
   // styles) is gone unless another build is still running.
   const ownsEngine = getBuildOwnership().running === 0
   let endBuild: (() => void) | undefined = beginBuild(compiler)
+  // A reset takes every slot out of the engine
+  touchEngine(compiler)
   let closing = false
   let ownedWork = 0
   let drained: PromiseWithResolvers<void> | undefined
@@ -431,6 +436,7 @@ export function DevupUI({
     }
   }
   function configureEngine() {
+    touchEngine(compiler)
     compiler.registerShorthands(normalizedShorthands)
     compiler.setStylexStyleResolution(styleResolution)
     compiler.setDebug(debug)
@@ -761,6 +767,8 @@ export function DevupUI({
   // the sheet until the engine forgets the file. Every sheet written so far
   // is written again; only the ones that changed reach the disk.
   async function removeSource(id: string) {
+    // A removed file takes its slots out of the engine
+    touchEngine(compiler)
     if (!compiler.removeFile(id.split('?')[0])) return
     await Promise.all(
       [...new Set(['devup-ui.css', ...writtenCss.keys()])].map((fileName) =>
@@ -812,6 +820,7 @@ export function DevupUI({
         // extract (source and included packages), not from arrival order.
         // Files numbered before keep their numbers, so a later pass in the
         // dev server only numbers new files after the existing ones.
+        touchEngine(compiler)
         seedFileNumbers(
           compiler,
           reading(() =>
