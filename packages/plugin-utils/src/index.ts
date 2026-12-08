@@ -51,6 +51,7 @@ export {
   conventionalSourceRoots,
   createModuleResolver,
   type CreateModuleResolverOptions,
+  isSourceFile,
   listSourceFiles,
   parseImports,
   planAtomHoist,
