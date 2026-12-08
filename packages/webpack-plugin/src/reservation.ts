@@ -1,18 +1,21 @@
 import { dirname, relative, resolve } from 'node:path'
 
 import {
+  changedModules,
   type CommittedRows,
   createModuleResolver,
   createSharedSlotReservation,
   type DevupCompiler,
   esmImportConditions,
+  recordResolutions,
   type ReservationInventory,
+  type ResolutionLog,
+  rowsReading,
+  sameShape,
   type WasmImportAliases,
 } from '@devup-ui/plugin-utils'
 import type { Compiler } from 'webpack'
 
-import { recordResolutions, type ResolutionLog } from './carry'
-import { changedModules, rowsReading, sameShape } from './incremental'
 import type { DevupUIWebpackPluginOptions } from './plugin'
 
 type ReservedOptions = Pick<Compiler['options'], 'context' | 'entry'> &

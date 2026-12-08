@@ -57,6 +57,7 @@ it('submits no prior paths or empty batches when dirty preparation and config re
     await state.reservation.reserve()
     const initial = state.batches.flat()
     // When
+    project.write('supplier.js', 'export const tone=2')
     state.watcher.emit('all', 'change', join(project.root, 'supplier.js'))
     await state.reservation.reserve()
     watching.add([
@@ -146,6 +147,7 @@ it('replays committed inputs to a new server lifetime without retaining the old 
     state.watcher.emit('all', 'change', join(project.root, 'src/A.js'))
     await state.reservation.reserve()
     expect(reserve).toHaveBeenCalledTimes(1)
+    project.write('src/A.js', `${STYLE};`)
     next.emit('all', 'change', join(project.root, 'src/A.js'))
     await state.reservation.reserve()
     // Then

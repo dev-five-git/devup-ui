@@ -3,16 +3,24 @@ import { dirname, relative, resolve } from 'node:path'
 
 import {
   buildCanonicalMap,
+  changedModules,
+  type CommittedRows,
   computeFileReach,
   computeReachableFiles,
   createModuleResolver,
   createSharedSlotReservation,
   type DevupCompiler,
+  engineEpoch,
   planAtomHoist,
+  recordResolutions,
   reservationGraph,
+  type ResolutionLog,
+  rowsReading,
+  sameShape,
   SOURCE_FILE_REGEX,
   viteImportConditions,
   type WasmImportAliases,
+  withSourceCache,
 } from '@devup-ui/plugin-utils'
 
 import type { HtmlReservationEntry } from './html-reservation'
@@ -40,10 +48,12 @@ export function readKey(path: string): string {
  * `resolver`, adding the key of every module it resolves to
  * `read`: the files an extraction through it reads besides its own.
  */
-export function recordReads<Module extends { readonly path: string }>(
-  resolver: (specifier: string, importer: string) => Module | undefined,
+export function recordReads<
+  Module extends { readonly path: string } | null | undefined,
+>(
+  resolver: (specifier: string, importer: string) => Module,
   read: Set<string>,
-): (specifier: string, importer: string) => Module | undefined {
+): (specifier: string, importer: string) => Module {
   return (specifier, importer) => {
     const module = resolver(specifier, importer)
     if (module) read.add(readKey(module.path))
@@ -68,8 +78,12 @@ export function createViteReservation(
 ) {
   const slots = createSharedSlotReservation(compiler)
   const reading = options.reading ?? ((scan) => scan())
+  // A reservation reads each source once: the discovery reads every file and
+  // the extraction then resolves imports into the same files. Without the
+  // build's cache (the dev server, a watch build) each reservation starts
+  // from a fresh one: every reservation reads each file from disk again.
   const reserveSlots = (...args: Parameters<typeof slots.reserve>) =>
-    reading(() => slots.reserve(...args))
+    reading(() => withSourceCache(() => slots.reserve(...args), new Map()))
   const environments = new Map<
     string,
     { config: ReservationConfig; environment: ReservationEnvironment }
@@ -82,6 +96,10 @@ export function createViteReservation(
   const explicitInputs = new Set<string>()
   let watch: ((paths: readonly string[]) => void) | undefined
   let installed = false
+  /** What the imports the reservations extracted through resolved to */
+  let log: ResolutionLog = new Map()
+  /** The engine's epoch (`engineEpoch`) at the last reservation */
+  let reservedAt: number | undefined
   /**
    * Every file the settled reservation read: the sources it found, the
    * modules its extraction resolved to and the files it watches. Changing
@@ -99,6 +117,7 @@ export function createViteReservation(
     )
   }
   function invalidate(file?: string, timestamp?: number, event?: FileEvent) {
+    let source = false
     if (file) {
       const path = resolve(file.split('?')[0] ?? file)
       const generated = relative(resolve(options.distDir), path)
@@ -108,8 +127,9 @@ export function createViteReservation(
         /^devup-ui(?:-\d+)?\.css$/.test(css)
       )
         return
+      source = SOURCE_FILE_REGEX.test(path.toLowerCase())
       if (
-        !SOURCE_FILE_REGEX.test(path.toLowerCase()) &&
+        !source &&
         !explicitInputs.has(path) &&
         !dependencies.some((dependency) => resolve(dependency) === path) &&
         !options.relevant?.(path)
@@ -122,7 +142,10 @@ export function createViteReservation(
       }
     }
     revision++
-    slots.invalidate()
+    // A changed source leaves the next reservation to extract again only the
+    // files that read a changed source. Anything else (a configuration, an
+    // HTML entry, a manifest) reserves every file.
+    if (!source) slots.invalidate()
   }
   async function prepare() {
     while (prepared !== revision) {
@@ -156,16 +179,33 @@ export function createViteReservation(
       if (current !== revision) continue
       // What an earlier reservation read stays: a resolver may remember modules
       const reads = new Set<string>(read)
+      const toId = (path: string) => path.replaceAll('\\', '/')
+      const resolver = createModuleResolver({
+        cwd: cwd ?? process.cwd(),
+        toId,
+        conditions,
+      })
+      const batch: ResolutionLog = new Map()
       compiler.setModuleResolver(
-        recordReads(
-          createModuleResolver({
-            cwd: cwd ?? process.cwd(),
-            toId: (path) => path.replaceAll('\\', '/'),
-            conditions,
-          }),
-          reads,
-        ),
+        recordReads(recordResolutions(resolver, batch), reads),
       )
+      const now = engineEpoch(compiler)
+      // A reservation that throws leaves the next one to reserve every file
+      const previousAt = reservedAt
+      reservedAt = undefined
+      let fresh: ResolutionLog | undefined
+      // A file that reads no changed source extracts as it did at the last
+      // reservation, so it hands out no new slot: only the files that read
+      // one extract again, while nothing else changed the engine and the
+      // discovery found the same files and imports
+      const affected = (committed: CommittedRows, current: CommittedRows) => {
+        if (previousAt !== now || !sameShape(current, committed)) return
+        const answers: ResolutionLog = new Map()
+        const modules = changedModules(log, resolver, answers)
+        if (!modules) return
+        fresh = answers
+        return rowsReading(current, committed, modules, log, toId)
+      }
       reserveSlots(
         {
           roots: [...roots],
@@ -174,7 +214,7 @@ export function createViteReservation(
           cwd: cwd ?? process.cwd(),
           package: options.package,
           importAliases: options.importAliases,
-          toId: (path) => path.replaceAll('\\', '/'),
+          toId,
           conditions,
         },
         {
@@ -229,8 +269,12 @@ export function createViteReservation(
             ).replaceAll('\\', '/')
             return directory.startsWith('./') ? directory : `./${directory}`
           },
+          affected,
         },
       )
+      // The rows extracted again resolved their imports anew
+      log = fresh ? new Map([...fresh, ...batch]) : batch
+      reservedAt = now
       for (const path of slots.packageManifests) watched.add(path)
       const isBoundary = packageBoundary()
       for (const path of slots.dependencies) {

@@ -63,9 +63,10 @@ describe('a changed file the reservation did not read', () => {
   it('leaves the settled reservation as it is', async () => {
     // Given
     using files = project()
-    using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
       () => {},
     )
+    using passes = spyOn(wasm, 'setModuleResolver')
     const slots = reservation(files.root)
     await slots.reserve()
     const revision = slots.revision
@@ -76,42 +77,45 @@ describe('a changed file the reservation did not read', () => {
     await slots.reserve()
     // Then
     expect(slots.revision).toBe(revision)
-    expect(reserve).toHaveBeenCalledTimes(1)
+    expect(passes).toHaveBeenCalledTimes(1)
   })
 
   it.each(['create', 'delete', undefined] as const)(
     'reserves again once it is %s, which can change what imports resolve to',
     async (event) => {
       using files = project()
-      using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+      using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
         () => {},
       )
+      using passes = spyOn(wasm, 'setModuleResolver')
       const slots = reservation(files.root)
       await slots.reserve()
       slots.invalidate(join(files.root, '.next/types/routes.d.ts'), 1, event)
       await slots.reserve()
-      expect(reserve).toHaveBeenCalledTimes(2)
+      expect(passes).toHaveBeenCalledTimes(2)
     },
   )
 
   it('reserves again before the first reservation settles', async () => {
     using files = project()
-    using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
       () => {},
     )
+    using passes = spyOn(wasm, 'setModuleResolver')
     const slots = reservation(files.root)
     const revision = slots.revision
     slots.invalidate(join(files.root, '.next/types/routes.d.ts'), 1, 'update')
     expect(slots.revision).toBe(revision + 1)
     await slots.reserve()
-    expect(reserve).toHaveBeenCalledTimes(1)
+    expect(passes).toHaveBeenCalledTimes(1)
   })
 
   it('reserves again while a reservation is still to run', async () => {
     using files = project()
-    using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
       () => {},
     )
+    using passes = spyOn(wasm, 'setModuleResolver')
     const slots = reservation(files.root)
     await slots.reserve()
     slots.invalidate(join(files.root, 'src/A.tsx'), 1, 'update')
@@ -119,20 +123,21 @@ describe('a changed file the reservation did not read', () => {
     slots.invalidate(join(files.root, '.next/types/routes.d.ts'), 2, 'update')
     expect(slots.revision).toBe(revision + 1)
     await slots.reserve()
-    expect(reserve).toHaveBeenCalledTimes(2)
+    expect(passes).toHaveBeenCalledTimes(2)
   })
 
   it('reserves again once a file the plugin calls relevant changes', async () => {
     using files = project()
-    using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
       () => {},
     )
+    using passes = spyOn(wasm, 'setModuleResolver')
     const generated = join(files.root, '.next/types/routes.d.ts')
     const slots = reservation(files.root, (file) => file === generated)
     await slots.reserve()
     slots.invalidate(generated, 1, 'update')
     await slots.reserve()
-    expect(reserve).toHaveBeenCalledTimes(2)
+    expect(passes).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -141,27 +146,29 @@ describe('a changed file the reservation read', () => {
     'reserves %s again',
     async (file) => {
       using files = project()
-      using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+      using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
         () => {},
       )
+      using passes = spyOn(wasm, 'setModuleResolver')
       const slots = reservation(files.root)
       await slots.reserve()
       slots.invalidate(join(files.root, file), 1, 'update')
       await slots.reserve()
-      expect(reserve).toHaveBeenCalledTimes(2)
+      expect(passes).toHaveBeenCalledTimes(2)
     },
   )
 
   it('reserves a file again whatever case its change names it in', async () => {
     using files = project()
-    using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
       () => {},
     )
+    using passes = spyOn(wasm, 'setModuleResolver')
     const slots = reservation(files.root)
     await slots.reserve()
     slots.invalidate(join(files.root, 'OUTSIDE/Tone.ts'), 1, 'update')
     await slots.reserve()
-    expect(reserve).toHaveBeenCalledTimes(2)
+    expect(passes).toHaveBeenCalledTimes(2)
   })
 
   it('reserves a module only the extraction resolved again', async () => {
@@ -184,17 +191,18 @@ describe('a changed file the reservation read', () => {
     slots.invalidate(deep, 1, 'update')
     await slots.reserve()
     // Then
-    expect(setResolver).toHaveBeenCalled()
-    expect(reserve).toHaveBeenCalledTimes(2)
+    expect(setResolver).toHaveBeenCalledTimes(2)
+    expect(reserve).toHaveBeenCalled()
   })
 })
 
 describe('server watch events', () => {
   it('tells a change from a created or deleted file', async () => {
     using files = project()
-    using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
       () => {},
     )
+    using passes = spyOn(wasm, 'setModuleResolver')
     const slots = reservation(files.root)
     const watcher = Object.assign(new EventEmitter(), { add: mock() })
     const watching = createServerWatch(watcher, slots, () => {})
@@ -203,13 +211,13 @@ describe('server watch events', () => {
       const generated = join(files.root, '.next/types/routes.d.ts')
       watcher.emit('all', 'change', generated)
       await slots.reserve()
-      expect(reserve).toHaveBeenCalledTimes(1)
+      expect(passes).toHaveBeenCalledTimes(1)
       watcher.emit('all', 'add', generated)
       await slots.reserve()
-      expect(reserve).toHaveBeenCalledTimes(2)
+      expect(passes).toHaveBeenCalledTimes(2)
       watcher.emit('all', 'unlink', generated)
       await slots.reserve()
-      expect(reserve).toHaveBeenCalledTimes(3)
+      expect(passes).toHaveBeenCalledTimes(3)
     } finally {
       watching.close()
     }

@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/vite-plugin/package.json": "Patch"
+  },
+  "note": "Read each source once per class-slot reservation in the dev server and in watch builds. The discovery reads every project file and the extraction then resolves imports into the same files; both now read through one stamp-checked cache that lives only for that reservation, so every reservation still sees the files as they are on disk.",
+  "date": "2026-12-08T00:00:00.000Z"
+}
