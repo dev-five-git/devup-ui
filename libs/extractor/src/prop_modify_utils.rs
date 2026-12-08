@@ -2,7 +2,7 @@ use crate::extract_style::ExtractStyleProperty;
 use crate::extract_style::extract_css::ExtractCss;
 use crate::extract_style::style_property::StyleProperty;
 use crate::gen_class_name::gen_class_names;
-use crate::gen_style::gen_styles;
+use crate::gen_style::gen_styles_of_named;
 use crate::tailwind::{PROPERTY_RULES_FILE, merge_classes, parse_class};
 use crate::utils::{get_str_by_property_key, merge_object_expressions};
 use crate::{ExtractStyleProp, ExtractStyleValue};
@@ -1093,7 +1093,7 @@ pub fn get_style_expression<'a>(
     filename: Option<&str>,
 ) -> Option<Expression<'a>> {
     let mut style_expressions = Vec::with_capacity(3);
-    if let Some(style) = gen_styles(ast_builder, styles, filename) {
+    if let Some(style) = gen_styles_of_named(ast_builder, styles, filename) {
         style_expressions.push(style);
     }
     if let Some(style_vars) = style_vars

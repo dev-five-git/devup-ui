@@ -2,8 +2,16 @@ use crate::constant::{M_BASE_ARRAY, N_BASE_ARRAY};
 
 #[inline]
 pub fn num_to_nm_base(num: usize) -> String {
+    let mut result = String::new();
+    push_nm_base(&mut result, num);
+    result
+}
+
+/// Append the name of `num` to `result`, as [`num_to_nm_base`] writes it
+pub fn push_nm_base(result: &mut String, num: usize) {
     if num == 0 {
-        return String::from(N_BASE_ARRAY[0] as char);
+        result.push(char::from(N_BASE_ARRAY[0]));
+        return;
     }
 
     let first_base = N_BASE_ARRAY.len();
@@ -30,12 +38,12 @@ pub fn num_to_nm_base(num: usize) -> String {
             break;
         }
     }
-    // Reversed bytes are all ASCII; build directly into a pre-sized String.
+    // Reversed bytes are all ASCII; append them directly.
     // The class must never end in "ad" (avoids g-ad / google-ad blocking), so
     // when the final two chars would be "a","d" we splice a '-' between them.
-    // Exact capacity: `len` bytes, plus 1 for the possible "a-d" fixup.
+    // Reserve `len` bytes, plus 1 for the possible "a-d" fixup.
     let needs_fixup = len >= 2 && buf[0] == b'd' && buf[1] == b'a';
-    let mut result = String::with_capacity(len + usize::from(needs_fixup));
+    result.reserve(len + usize::from(needs_fixup));
     // buf is stored least-significant-first, so the reversed suffix "ad"
     // corresponds to buf[0]=='d' (last emitted char) preceded by buf[1]=='a'.
     // The '-' splice only ever lands immediately before that final char, so emit
@@ -48,7 +56,6 @@ pub fn num_to_nm_base(num: usize) -> String {
         result.push('-');
     }
     result.push(char::from(buf[0]));
-    result
 }
 
 #[cfg(test)]
@@ -153,5 +160,15 @@ mod tests {
     #[case(1026, "aaa")]
     fn test_num_to_nm_base_rstest(#[case] input: usize, #[case] expected: &str) {
         assert_eq!(num_to_nm_base(input), expected);
+    }
+
+    #[rstest]
+    #[case(0)]
+    #[case(30)]
+    #[case(1026)]
+    fn push_nm_base_appends_the_name(#[case] input: usize) {
+        let mut written = String::from("x-");
+        push_nm_base(&mut written, input);
+        assert_eq!(written, format!("x-{}", num_to_nm_base(input)));
     }
 }
