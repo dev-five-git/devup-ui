@@ -59,6 +59,27 @@ noMap.free()
 cjs.resetBuildState()
 assert.doesNotMatch(cjs.getCss(null, false), /background:red/)
 cjs.resetStateForTesting()
+// Worker threads allocate through the addon's allocator too: a batch on
+// several threads must extract exactly as the calling thread does alone.
+const rows = Array.from({ length: 64 }, (_, index) => ['/batch' + index + '.tsx', 'import { Box, css } from "@devup-ui/react"; export const A' + index + ' = () => <Box p={' + index + '} className={css({ m: ' + (index % 7) + ' })} _hover={{ bg: "red" }} />', 'df'])
+const batch = cjs.extractBatch(rows, '@devup-ui/react', true, false, false, {}, false, 4).map((result) => {
+  assert.ok(result instanceof cjs.Output, String(result))
+  const code = result.code
+  result.free()
+  return code
+})
+const batchCss = cjs.getCss(null, false)
+cjs.resetStateForTesting()
+const sequential = rows.map(([filename, code, cssDir]) => {
+  const result = cjs.codeExtractWithoutSourceMap(filename, code, '@devup-ui/react', cssDir, true, false, false, {})
+  const out = result.code
+  result.free()
+  return out
+})
+assert.deepEqual(batch, sequential)
+assert.equal(cjs.getCss(null, false), batchCss)
+assert.match(batchCss, /red/)
+cjs.resetStateForTesting()
 const image = require.resolve(expected.sibling)
 const entry = require.resolve('@devup-ui/binding')
 const sha256 = createHash('sha256').update(readFileSync(image)).digest('hex')

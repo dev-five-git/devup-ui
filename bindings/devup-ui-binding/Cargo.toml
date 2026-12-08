@@ -35,3 +35,14 @@ bimap = { version = "0.6.3", features = ["serde"] }
 
 [build-dependencies]
 napi-build = "2.7.0"
+
+# mimalloc (its long-proven 2.x line) replaces the system allocator, which
+# took a fifth of extraction time on Windows. Node loads this addon with
+# dlopen, so on Linux, glibc and musl alike, mimalloc's thread-locals use the
+# local-dynamic TLS model: the default initial-exec model can fail to load,
+# or crash, once dlopen'd on musl, and on glibc once static TLS runs out.
+[target.'cfg(target_os = "linux")'.dependencies]
+mimalloc = { version = "0.1.52", features = ["v2", "local_dynamic_tls"] }
+
+[target.'cfg(not(any(target_os = "linux", target_family = "wasm")))'.dependencies]
+mimalloc = { version = "0.1.52", features = ["v2"] }
