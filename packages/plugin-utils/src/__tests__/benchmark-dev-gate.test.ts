@@ -462,3 +462,14 @@ describe('benchmark dev check CLI', () => {
     expect(result.stderr).toContain('names no commit')
   })
 })
+
+describe('checked files', () => {
+  it('formats the dev baseline exactly as it writes it', async () => {
+    const { formatJson } = await import('../../../../benchmark-record.js')
+    const text = readFileSync(
+      resolve(import.meta.dir, '../../../../benchmark-dev-baseline.json'),
+      'utf8',
+    ).replaceAll('\r\n', '\n')
+    expect(formatJson(JSON.parse(text))).toBe(text)
+  })
+})
