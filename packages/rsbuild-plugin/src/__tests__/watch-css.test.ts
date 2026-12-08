@@ -2,6 +2,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -35,6 +36,7 @@ interface Compilation {
   ): void
 }
 type FinishMake = (compilation: Compilation) => Promise<void>
+type Tap = (...args: unknown[]) => unknown
 
 let root: string
 
@@ -79,6 +81,7 @@ async function server(action: string) {
       transforms.push({ css: typeof test === 'string', handler }),
   } as unknown as Setup)
   const finishMake: FinishMake[] = []
+  const thisCompilation: Tap[] = []
   const hook = { tap() {} }
   const compiler = {
     options: { entry: { index: './src/index.tsx' }, context: root },
@@ -86,7 +89,9 @@ async function server(action: string) {
       run: hook,
       invalid: hook,
       watchRun: hook,
-      thisCompilation: hook,
+      thisCompilation: {
+        tap: (_: unknown, fn: Tap) => thisCompilation.push(fn),
+      },
       done: hook,
       watchClose: hook,
       finishMake: {
@@ -108,8 +113,33 @@ async function server(action: string) {
   })
   const source = transforms.find(({ css }) => !css)!.handler
   const css = transforms.find(({ css }) => css)!.handler
+  /** Starts a compilation; its finish reports whether it asks for another pass */
+  const start = () => {
+    const taps = new Map<string, Tap>()
+    const tap = (name: string) => ({
+      tap: (_: unknown, fn: Tap) => taps.set(name, fn),
+    })
+    for (const fn of thisCompilation)
+      fn({
+        hooks: {
+          finishModules: tap('finishModules'),
+          processAssets: tap('processAssets'),
+          needAdditionalPass: tap('needAdditionalPass'),
+        },
+        assets: {},
+        deleteAsset() {},
+        errors: [],
+      })
+    return () => {
+      taps.get('finishModules')!()
+      return taps.get('needAdditionalPass')!()
+    }
+  }
   return {
     finishMake,
+    start,
+    extractCode: (code: string) =>
+      source(context(code, join(root, 'src', 'A.tsx'))),
     extract: (color: string) =>
       source(context(component(color), join(root, 'src', 'A.tsx'))),
     serve: (path: string) => css(context('', path)),
@@ -158,6 +188,37 @@ it('builds a stylesheet module again when an edit changed its styles', async () 
       rebuildModule: (_, callback) => callback(new Error('broken'), null),
     }),
   ).rejects.toThrow('broken')
+})
+
+it('builds the shared base again when an edit changed it', async () => {
+  // Given: a compilation started with the base of A
+  const dev = await server('dev')
+  await dev.extract('red')
+  const finish = dev.start()
+  const basePath = join(root, 'df', 'devup-ui', 'devup-ui.css')
+  const before = readFileSync(basePath, 'utf-8')
+  const module = { resource: basePath }
+  const rebuildModule = mock<Compilation['rebuildModule']>((built, callback) =>
+    callback(null, built),
+  )
+
+  // When: its edit adds a global style
+  await dev.extractCode(
+    `import { globalCss } from '@devup-ui/react'
+globalCss({ body: { margin: '3px' } })
+${component('red')}`,
+  )
+  await dev.finishMake[0]!({ modules: [module], rebuildModule })
+
+  // Then: the base, which stylesheets read from disk, is written and built
+  // again in this compilation, and no additional pass follows
+  expect(readFileSync(basePath, 'utf-8')).not.toBe(before)
+  expect(readFileSync(basePath, 'utf-8')).toContain('margin:3px')
+  expect(rebuildModule).toHaveBeenCalledTimes(1)
+  expect(finish()).toBe(false)
+  // The next compilation finds it unchanged
+  await dev.finishMake[0]!({ modules: [module], rebuildModule })
+  expect(rebuildModule).toHaveBeenCalledTimes(1)
 })
 
 it('leaves the stylesheets of a build to its additional pass', async () => {
