@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/vite-plugin/package.json": "Patch"
+  },
+  "note": "Keep the dev server's class-slot reservation when a file it never read changes. Vinext writes `.next/types/routes.d.ts` while it serves the first page, and every change to a source file anywhere made the dev server scan and reserve the whole project again. A changed file now reserves again only when the last reservation read it (a source it found, a module its extraction resolved or a file it watches), the plugin depends on it, or the file was created or deleted, which can change what an import resolves to.",
+  "date": "2026-12-08T00:00:00.000Z"
+}
