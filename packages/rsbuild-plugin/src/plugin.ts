@@ -35,6 +35,7 @@ import {
   SOURCE_FILE_REGEX,
   type StaticImportGraph,
   tailwindCssFiles,
+  watchSourceFiles,
   withTailwindCss,
 } from '@devup-ui/plugin-utils'
 import type { RsbuildPlugin, Rspack, TransformHandler } from '@rsbuild/core'
@@ -539,6 +540,24 @@ export const DevupUI = ({
             let passes = 0
             /** The engine set-up this compiler's modules were extracted in */
             let extractedIn = restructures
+            if (api.context.action === 'dev') {
+              // A source file no compilation depends on (one nothing imports
+              // yet) that comes or goes changes what the next start plans:
+              // the dev server compiles again
+              let compiled: { has(path: string): boolean } | undefined
+              let stopSources: (() => void) | undefined
+              compiler.hooks.done?.tap(PLUGIN_NAME, (stats) => {
+                compiled = stats.compilation.fileDependencies
+                stopSources ??= watchSourceFiles(sourceRoots(), (paths) => {
+                  if ([...paths].some((path) => !compiled?.has(path)))
+                    compiler.watching?.invalidate()
+                })
+              })
+              compiler.hooks.watchClose?.tap(PLUGIN_NAME, () => {
+                stopSources?.()
+                stopSources = undefined
+              })
+            }
             compiler.hooks.run.tap(PLUGIN_NAME, () => {
               passes = 0
               reservation.reserve()
@@ -578,11 +597,6 @@ export const DevupUI = ({
               writeChanged(basePath, base)
               let stale: string[] = []
               compilation.hooks.finishModules.tap(PLUGIN_NAME, () => {
-                // A file added or deleted anywhere in the sources changes
-                // what the next start plans, imported or not
-                if (api.context.action === 'dev')
-                  for (const directory of sourceRoots())
-                    compilation.contextDependencies.add(directory)
                 const changed = new Set(
                   [...served]
                     .filter(([path, css]) => stylesheet(path) !== css)

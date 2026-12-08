@@ -2091,8 +2091,11 @@ describe('devupUIWebpackPlugin', () => {
         new DevupUIWebpackPlugin({ engine: 'wasm', watch: true }).apply(
           asCompiler(target),
         )
-      // Then: only webpack's compilations tell which files its watcher watches
-      expect(rspack.hooks.done.tap).not.toHaveBeenCalled()
+      // Then: only webpack's compilations tell which files its watcher
+      // watches (both tell which sources a compilation depends on)
+      expect(rspack.hooks.done.tap.mock.calls.map(([name]) => name)).toEqual([
+        'DevupUIWebpackPluginStructure',
+      ])
       const [[name, done]] = compiler.hooks.done.tap.mock.calls
       expect(name).toBe('DevupUIWebpackPluginSources')
       expect(() =>

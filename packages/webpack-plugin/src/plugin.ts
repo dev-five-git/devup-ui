@@ -50,6 +50,7 @@ import {
   tailwindCssFiles,
   touchEngine,
   type WasmImportAliases,
+  watchSourceFiles,
   withRouteShells,
   withTailwindCss,
 } from '@devup-ui/plugin-utils'
@@ -1113,17 +1114,28 @@ export class DevupUIWebpackPlugin {
             watcherOptions(compiler),
           ),
         )
+      // A source file no compilation depends on (one nothing imports yet)
+      // that comes or goes changes what the next start plans: the watch
+      // runs again
+      let compiled: { has(path: string): boolean } | undefined
+      let stopSources: (() => void) | undefined
+      compiler.hooks.done.tap('DevupUIWebpackPluginStructure', (stats) => {
+        compiled = stats.compilation.fileDependencies
+        stopSources ??= watchSourceFiles(sourceRoots(this.root), (paths) => {
+          if ([...paths].some((path) => !compiled?.has(path)))
+            compiler.watching?.invalidate()
+        })
+      })
+      compiler.hooks.watchClose?.tap('DevupUIWebpackPluginStructure', () => {
+        stopSources?.()
+        stopSources = undefined
+      })
     }
     compiler.hooks.afterCompile.tap('DevupUIWebpackPlugin', (compilation) => {
       // A config that does not exist yet is watched for being added
       for (const file of this.configFiles)
         if (existsSync(file)) compilation.fileDependencies.add(file)
         else compilation.missingDependencies.add(file)
-      // A file added or deleted anywhere in the sources changes what the
-      // next start plans, imported or not
-      if (this.options.watch)
-        for (const directory of sourceRoots(this.root))
-          compilation.contextDependencies.add(directory)
       for (const file of this.tailwindFiles)
         compilation.fileDependencies.add(resolve(file))
     })

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import * as utils from '@devup-ui/plugin-utils'
-import { afterEach, beforeEach, expect, it, spyOn } from 'bun:test'
+import { afterEach, beforeEach, expect, it, mock, spyOn } from 'bun:test'
 import type { Compiler } from 'webpack'
 
 import { DevupUIWebpackPlugin } from '../plugin'
@@ -65,10 +65,12 @@ function watch(rspack: boolean) {
         'done',
         'afterCompile',
         'finishMake',
+        'watchClose',
       ].map((name) => [name, hook(name)]),
     ),
     modifiedFiles: undefined as Set<string> | undefined,
     removedFiles: undefined as Set<string> | undefined,
+    watching: { invalidate: mock() },
   }
   new DevupUIWebpackPlugin({ engine: 'wasm', watch: true }).apply(
     compiler as unknown as Compiler,
@@ -106,7 +108,19 @@ function watch(rspack: boolean) {
   const end = () => {
     for (const fn of taps.get('shutdown') ?? []) fn()
   }
-  return { compiler, run, compile, end }
+  /** A compilation ended, depending on `files` */
+  const done = (files: string[]) => {
+    for (const fn of taps.get('done') ?? [])
+      fn({
+        compilation: {
+          fileDependencies: new Set(files.map((path) => join(root, path))),
+        },
+      })
+  }
+  const close = () => {
+    for (const fn of taps.get('watchClose') ?? []) fn()
+  }
+  return { compiler, run, compile, end, done, close }
 }
 
 /** A project whose entry loads A, and B lazily: two routes, hoisting on */
@@ -182,5 +196,38 @@ it('merges nothing and hoists nothing when the graph fails to plan again', async
   expect(importCanonicalMap).toHaveBeenCalledWith({})
   expect(setAtomHoist).toHaveBeenCalledWith(null)
   expect(String(warn.mock.calls[0]?.[0])).toContain('graph failed')
+  webpack.end()
+})
+
+it('runs the watch again when a source file no compilation depends on comes or goes', async () => {
+  // Given
+  project()
+  const stop = mock()
+  let report: ((paths: ReadonlySet<string>) => void) | undefined
+  using watchSources = spyOn(utils, 'watchSourceFiles').mockImplementation(
+    (_roots, onChange) => {
+      report = onChange
+      return stop
+    },
+  )
+  const webpack = watch(false)
+  await webpack.run()
+  webpack.done(['src/main.tsx', 'src/A.tsx'])
+  webpack.done(['src/main.tsx', 'src/A.tsx'])
+  // Then: one watcher of the sources
+  expect(watchSources).toHaveBeenCalledTimes(1)
+  expect(watchSources.mock.calls[0]?.[0]).toEqual([join(root, 'src')])
+  // A file a compilation depends on is left to webpack's watcher
+  report?.(new Set([join(root, 'src/A.tsx')]))
+  expect(webpack.compiler.watching.invalidate).not.toHaveBeenCalled()
+  // One nothing imports runs the watch again
+  report?.(new Set([join(root, 'src/A.tsx'), join(root, 'src/Z.tsx')]))
+  expect(webpack.compiler.watching.invalidate).toHaveBeenCalledTimes(1)
+  // Closed, the watch stops watching; a new one watches again
+  webpack.close()
+  webpack.close()
+  expect(stop).toHaveBeenCalledTimes(1)
+  webpack.done([])
+  expect(watchSources).toHaveBeenCalledTimes(2)
   webpack.end()
 })
