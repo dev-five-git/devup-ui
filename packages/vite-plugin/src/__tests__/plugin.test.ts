@@ -2717,6 +2717,61 @@ describe('build transforms shared across environments', () => {
   })
 })
 
+describe('build source cache', () => {
+  /** The cache `readSource` reads through now, as plugin-utils keeps it */
+  const activeSourceCache = () =>
+    (globalThis as { __devupSourceCache?: pluginUtils.SourceCache })
+      .__devupSourceCache
+  /** The source cache active while each extraction and numbering ran */
+  function observeCaches() {
+    const caches: (pluginUtils.SourceCache | undefined)[] = []
+    codeExtractSpy.mockImplementation(() => {
+      caches.push(activeSourceCache())
+      return createCodeExtractResult()
+    })
+    const collect = spyOn(pluginUtils, 'collectNumberedFiles')
+    collect.mockImplementation(() => {
+      caches.push(activeSourceCache())
+      return []
+    })
+    return { caches, [Symbol.dispose]: () => collect.mockRestore() }
+  }
+
+  it('numbers and extracts a one-shot build through one cache', async () => {
+    using observed = observeCaches()
+    const plugin = createPlugin()
+    await plugin.configResolved({ command: 'build' })
+    await plugin.transform('a', '/app/src/a.tsx')
+    await plugin.transform('b', '/app/src/b.tsx')
+    const [cache] = observed.caches
+    expect(cache).toBeInstanceOf(Map)
+    expect(observed.caches).toEqual([cache, cache, cache])
+    expect(activeSourceCache()).toBeUndefined()
+  })
+
+  it('starts a new cache with every build', async () => {
+    using observed = observeCaches()
+    const plugin = createPlugin()
+    await plugin.configResolved({ command: 'build' })
+    await plugin.configResolved({ command: 'build' })
+    const [first, second] = observed.caches
+    expect(first).toBeInstanceOf(Map)
+    expect(second).toBeInstanceOf(Map)
+    expect(second).not.toBe(first)
+  })
+
+  it.each([
+    { command: 'serve' as const },
+    { command: 'build' as const, build: { watch: {} } },
+  ])('reads from disk on every pass of $command', async (config) => {
+    using observed = observeCaches()
+    const plugin = createPlugin()
+    await plugin.configResolved(config)
+    await plugin.transform('a', '/app/src/a.tsx')
+    expect(observed.caches).toEqual([undefined, undefined])
+  })
+})
+
 describe('hook filters', () => {
   type FilteredHook = {
     filter: { id: RegExp | { include: RegExp; exclude: RegExp } }

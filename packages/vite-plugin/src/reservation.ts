@@ -35,9 +35,14 @@ export function createViteReservation(
     readonly cssDir: string
     readonly distDir: string
     readonly relevant?: (file: string) => boolean
+    /** Runs a scan; a one-shot build reads its sources through one cache */
+    readonly reading?: <T>(scan: () => T) => T
   },
 ) {
   const slots = createSharedSlotReservation(compiler)
+  const reading = options.reading ?? ((scan) => scan())
+  const reserveSlots = (...args: Parameters<typeof slots.reserve>) =>
+    reading(() => slots.reserve(...args))
   const environments = new Map<
     string,
     { config: ReservationConfig; environment: ReservationEnvironment }
@@ -112,7 +117,7 @@ export function createViteReservation(
           conditions,
         }),
       )
-      slots.reserve(
+      reserveSlots(
         {
           roots: [...roots],
           entries,
