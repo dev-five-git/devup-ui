@@ -197,7 +197,10 @@ interface MockCompiler {
   hooks: {
     watchRun: { tapPromise: ReturnType<typeof mock> }
     beforeRun: { tapPromise: ReturnType<typeof mock> }
-    done: { tapPromise: ReturnType<typeof mock> }
+    done: {
+      tap: ReturnType<typeof mock>
+      tapPromise: ReturnType<typeof mock>
+    }
     afterCompile: { tap: ReturnType<typeof mock> }
     run: { tap: ReturnType<typeof mock> }
     thisCompilation: { tap: ReturnType<typeof mock> }
@@ -355,6 +358,7 @@ function createCompiler(): MockCompiler {
         tapPromise: mock(),
       },
       done: {
+        tap: mock(),
         tapPromise: mock(),
       },
       afterCompile: {
@@ -2071,6 +2075,29 @@ describe('devupUIWebpackPlugin', () => {
         expect.any(Function),
       )
       expect(finishModules).not.toHaveBeenCalled()
+    })
+
+    it("hands webpack's watched files, never Rspack's, to the sources the reservations read", () => {
+      // Given: a webpack compiler and an Rspack one in watch mode
+      const compiler = createCompiler()
+      const rspack = Object.assign(createCompiler(), {
+        webpack: { ...compiler.webpack, rspackVersion: '2.3.5' },
+        hooks: {
+          ...createCompiler().hooks,
+          finishMake: { tapPromise: mock() },
+        },
+      })
+      for (const target of [compiler, rspack])
+        new DevupUIWebpackPlugin({ engine: 'wasm', watch: true }).apply(
+          asCompiler(target),
+        )
+      // Then: only webpack's compilations tell which files its watcher watches
+      expect(rspack.hooks.done.tap).not.toHaveBeenCalled()
+      const [[name, done]] = compiler.hooks.done.tap.mock.calls
+      expect(name).toBe('DevupUIWebpackPluginSources')
+      expect(() =>
+        done({ compilation: { fileDependencies: [resolve('a.tsx')] } }),
+      ).not.toThrow()
     })
 
     it('uses same-compilation reconciliation instead of another pass in watch mode', async () => {

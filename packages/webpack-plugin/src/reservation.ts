@@ -48,16 +48,21 @@ export function createWebpackReservation(
    * Reserve what reserving every file webpack's options reach would, by
    * extracting again only the files that read a source changed since the
    * last reservation: every other file extracts as it did then, so it hands
-   * out no new slot. Anything else changing reserves every file.
+   * out no new slot. Anything else changing reserves every file. The
+   * discovery reads each file with `readSource`, when given.
    */
-  function changed(compilerOptions: ReservedOptions) {
-    run(compilerOptions, true)
+  function changed(
+    compilerOptions: ReservedOptions,
+    readSource?: (path: string) => string,
+  ) {
+    run(compilerOptions, true, undefined, undefined, readSource)
   }
   function run(
     { context, entry, resolve: resolveOptions }: ReservedOptions,
     incremental: boolean,
     beforeReserve?: (inventory: ReservationInventory) => void,
     inventory?: ReservationInventory,
+    readSource?: (path: string) => string,
   ) {
     const cwd = process.cwd()
     const root = resolve(context ?? cwd)
@@ -103,6 +108,7 @@ export function createWebpackReservation(
         importAliases,
         toId,
         conditions,
+        ...(readSource ? { readSource } : {}),
       },
       {
         beforeReserve,

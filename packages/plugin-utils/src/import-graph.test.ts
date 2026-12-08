@@ -1478,6 +1478,22 @@ describe('createModuleResolver', () => {
     expect(resolveModule('not-installed', 'src/App.tsx')).toBeUndefined()
   })
 
+  it('reads a resolved module the given way', () => {
+    const read: string[] = []
+    const resolveModule = createModuleResolver({
+      cwd: root,
+      readCode: (path) => {
+        read.push(path)
+        return 'given'
+      },
+    })
+    expect(resolveModule('./tokens', 'src/App.tsx')).toEqual({
+      path: join(root, 'src/tokens.ts'),
+      code: 'given',
+    })
+    expect(read).toEqual([join(root, 'src/tokens.ts')])
+  })
+
   it('finds each project file once per source cache run, reading changes', () => {
     // Given
     const resolveModule = createModuleResolver({ cwd: root })

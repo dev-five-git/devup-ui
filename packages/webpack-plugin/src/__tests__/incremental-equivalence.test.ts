@@ -7,6 +7,7 @@ import { describe, expect, it } from 'bun:test'
 
 import { DevupUIWebpackPlugin } from '../plugin'
 import { createWebpackReservation } from '../reservation'
+import { createWatchedSources } from '../watched-sources'
 
 const wasm = utils.loadCompiler('wasm')
 const PKG = '@devup-ui/react'
@@ -221,8 +222,24 @@ function replay(
   steps: number,
   incremental: boolean,
   singleCss: boolean,
+  /** Read the sources as watch mode does, through what webpack's watcher reports */
+  watched = false,
 ) {
+  const watcher = random(seed * 7 + 3)
+  let reads = 0
+  let diskReads = 0
+  const sources = createWatchedSources((path) => {
+    diskReads++
+    return readSource(path)
+  })
+  /** The files the last compilation depends on, which the watcher watches */
+  let dependencies: string[] = []
+  const watchedRead = (path: string) => {
+    reads++
+    return sources.read(path)
+  }
   const { files, steps: edits } = plan(seed, steps)
+  const present = new Set(files.keys())
   const root = mkdtempSync(join(tmpdir(), 'devup-incremental-'))
   const write = (path: string, code: string | null) => {
     const file = join(root, path)
@@ -260,6 +277,8 @@ function replay(
     for (const step of [undefined, ...edits]) {
       for (const [path, code] of step?.writes ?? []) {
         write(path, code)
+        if (code === null) present.delete(path)
+        else present.add(path)
         if (code === null) {
           // What the plugin does with webpack's removed files
           epoch++
@@ -270,10 +289,36 @@ function replay(
         epoch++
         wasm.registerTheme(themeOf(step.theme))
       }
+      if (watched) {
+        if (step === undefined || watcher.int(6) === 0)
+          sources.changed(undefined, undefined)
+        else {
+          const modified = new Set<string>()
+          const removed = new Set<string>()
+          // The watcher reports every write to a file the last compilation
+          // depends on, and may report others
+          for (const [path, code] of step.writes) {
+            const file = join(root, path)
+            if (dependencies.includes(file) || watcher.int(2))
+              (code === null ? removed : modified).add(file)
+          }
+          sources.changed(modified, removed)
+        }
+        // What the plugin does once the theme changes
+        if (step?.theme !== undefined) sources.forget()
+      }
       extracted.length = 0
-      if (incremental) reserve.changed(options)
+      if (incremental)
+        reserve.changed(options, watched ? watchedRead : undefined)
       else reserve(options)
       counts.push([...extracted])
+      if (watched) {
+        // The compilation depends on some of the files, as webpack's graph
+        dependencies = [...present]
+          .filter(() => watcher.int(4) > 0)
+          .map((path) => join(root, path))
+        sources.watched(dependencies, watcher.int(8) ? {} : undefined)
+      }
       // The loaders extract what webpack requests, in request order
       wasm.setModuleResolver(
         utils.createModuleResolver({
@@ -307,7 +352,13 @@ function replay(
     rmSync(root, { recursive: true, force: true })
     wasm.resetStateForTesting()
   }
-  return { snapshots, counts, kinds: edits.map(({ kind }) => kind) }
+  return {
+    snapshots,
+    counts,
+    kinds: edits.map(({ kind }) => kind),
+    reads,
+    diskReads,
+  }
 }
 
 function readSource(path: string): string {
@@ -343,5 +394,31 @@ describe('incremental reservation', () => {
       // The sequences reserve only some rows, and nothing, often enough
       expect(partial).toBeGreaterThan(20)
       expect(skipped).toBeGreaterThan(5)
+    })
+
+  for (const singleCss of [true, false])
+    it(`numbers exactly as a full reservation reading the sources webpack's watcher reports changed (singleCss=${singleCss})`, () => {
+      let reads = 0
+      let diskReads = 0
+      for (let seed = 1; seed <= 12; seed++) {
+        const full = replay(seed, 24, false, singleCss)
+        const watched = replay(seed, 24, true, singleCss, true)
+        for (const [index, snapshot] of full.snapshots.entries())
+          expect({
+            seed,
+            step: index,
+            kind: watched.kinds[index - 1],
+            snapshot: watched.snapshots[index],
+          }).toEqual({
+            seed,
+            step: index,
+            kind: watched.kinds[index - 1],
+            snapshot,
+          })
+        reads += watched.reads
+        diskReads += watched.diskReads
+      }
+      // Many reads take what was read before
+      expect(diskReads).toBeLessThan(reads * 0.75)
     })
 })
