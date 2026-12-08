@@ -4,7 +4,10 @@ import { dirname, join, relative } from 'node:path'
 import { expect, it } from 'bun:test'
 
 import type { ReservationDiscoveryOptions } from '../reservation-discovery'
-import { createSharedSlotReservation } from '../shared-slots'
+import {
+  type CommittedRows,
+  createSharedSlotReservation,
+} from '../shared-slots'
 import { fixture, flags, recorder, STYLE } from './reservation-fixture'
 
 function discovery(root: string): ReservationDiscoveryOptions {
@@ -306,4 +309,98 @@ it('keeps the marker selections and ids of the last reservation', () => {
   expect(before).toEqual([undefined, []])
   expect(reported).toEqual([['a--a'], ['src/A.tsx']])
   expect(manager.markerSelections).toBeUndefined()
+})
+
+it('reserves only the rows `affected` picks, or nothing, or every row', () => {
+  // Given
+  using fs = fixture()
+  fs.write('src/A.tsx', STYLE)
+  fs.write('src/B.tsx', STYLE)
+  const recorded = recorder()
+  const manager = createSharedSlotReservation({
+    reserveClassSlots(...args) {
+      recorded.engine.reserveClassSlots(...args)
+      return ['a--a']
+    },
+  })
+  const asked: [CommittedRows, CommittedRows][] = []
+  let pick: ReadonlySet<string> | undefined
+  const options = {
+    ...flags,
+    affected: (committed: CommittedRows, current: CommittedRows) => {
+      asked.push([committed, current])
+      return pick
+    },
+  }
+  // When: the first reservation has nothing to compare with
+  const first = manager.reserve(discovery(fs.root), options)
+  fs.write('src/B.tsx', STYLE.replace('red', 'blue'))
+  pick = new Set(['src/B.tsx'])
+  const partial = manager.reserve(discovery(fs.root), options)
+  const afterPartial = manager.markerSelections
+  pick = new Set()
+  const none = manager.reserve(discovery(fs.root), options)
+  pick = undefined
+  const full = manager.reserve(discovery(fs.root), options)
+  manager.invalidate()
+  const invalidated = manager.reserve(discovery(fs.root), options)
+  // Then
+  expect([first, partial, none, full, invalidated]).toEqual([
+    true,
+    true,
+    false,
+    true,
+    true,
+  ])
+  expect(asked).toHaveLength(3)
+  expect(asked[0]![0].rows).toEqual([
+    ['src/A.tsx', STYLE, '../df/devup-ui'],
+    ['src/B.tsx', STYLE, '../df/devup-ui'],
+  ])
+  expect(asked[0]![1].rows[1]).toEqual([
+    'src/B.tsx',
+    STYLE.replace('red', 'blue'),
+    '../df/devup-ui',
+  ])
+  // A partial reservation commits every row
+  expect(asked[1]![0].rows).toEqual(asked[0]![1].rows)
+  expect(asked[1]![0].inventory).toBe(asked[0]![1].inventory)
+  expect(afterPartial).toBeUndefined()
+  expect(manager.markerSelections).toEqual(['a--a'])
+  expect(manager.reservedIds).toEqual(['src/A.tsx', 'src/B.tsx'])
+  expect(recorded.packets.map(({ rows }) => rows.map(([id]) => id))).toEqual([
+    ['src/A.tsx', 'src/B.tsx'],
+    ['src/B.tsx'],
+    ['src/A.tsx', 'src/B.tsx'],
+    ['src/A.tsx', 'src/B.tsx'],
+  ])
+})
+
+it('keeps the committed reservation when a partial one throws', () => {
+  // Given
+  using fs = fixture()
+  fs.write('src/A.tsx', STYLE)
+  let fail = false
+  const manager = createSharedSlotReservation({
+    reserveClassSlots() {
+      if (fail) throw new Error('engine')
+    },
+  })
+  const options = { ...flags, affected: () => new Set(['src/A.tsx']) }
+  manager.reserve(discovery(fs.root), options)
+  const committed: CommittedRows[] = []
+  // When
+  fs.write('src/A.tsx', STYLE.replace('red', 'blue'))
+  fail = true
+  expect(() => manager.reserve(discovery(fs.root), options)).toThrow('engine')
+  fail = false
+  manager.reserve(discovery(fs.root), {
+    ...options,
+    affected: (previous) => {
+      committed.push(previous)
+      return new Set()
+    },
+  })
+  // Then
+  expect(committed[0]?.rows).toEqual([['src/A.tsx', STYLE, '../df/devup-ui']])
 })

@@ -108,3 +108,48 @@ it("resolves the imports of root-relative ids under webpack's context when start
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+it('reserves every file once more after a reservation that threw or a changed engine', () => {
+  // Given: two files, an engine that can fail, and an epoch that can move
+  const root = mkdtempSync(join(tmpdir(), 'devup-ui-reservation-changed-'))
+  const style = (color: string) =>
+    `import { Box } from '@devup-ui/react'; export const A = () => <Box color="${color}" />`
+  const reserved: number[] = []
+  let fail = false
+  let epoch = 0
+  try {
+    mkdirSync(join(root, 'src'), { recursive: true })
+    writeFileSync(join(root, 'src', 'A.tsx'), style('red'))
+    writeFileSync(join(root, 'src', 'B.tsx'), style('blue'))
+    const plugin = new DevupUIWebpackPlugin({ engine: 'wasm' })
+    const reserve = createWebpackReservation(
+      plugin.options,
+      {},
+      {
+        reserveClassSlots(rows) {
+          if (fail) throw new Error('engine')
+          reserved.push(rows.length)
+        },
+        setModuleResolver() {},
+      },
+      () => epoch,
+    )
+    const options = { context: root, entry: {} }
+    // When
+    reserve.changed(options)
+    writeFileSync(join(root, 'src', 'A.tsx'), style('green'))
+    fail = true
+    expect(() => reserve.changed(options)).toThrow('engine')
+    fail = false
+    reserve.changed(options)
+    writeFileSync(join(root, 'src', 'A.tsx'), style('teal'))
+    reserve.changed(options)
+    reserve.changed(options)
+    epoch++
+    reserve.changed(options)
+    // Then: every file, every file again, the changed file, nothing, every file
+    expect(reserved).toEqual([2, 2, 1, 2])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

@@ -18,6 +18,7 @@ import {
 import type { Compiler } from 'webpack'
 
 import { dropCarry, spoilCarry } from '../carry'
+import { engineEpoch } from '../incremental'
 import {
   DevupUIWebpackPlugin,
   type DevupUIWebpackPluginOptions,
@@ -701,6 +702,45 @@ describe('devupUIWebpackPlugin', () => {
     plugin.removeFiles(new Set([resolve('src', 'plain.tsx')]))
     expect(removeFile).toHaveBeenCalledTimes(1)
     expect(exportSheet).not.toHaveBeenCalled()
+  })
+
+  it('reserves only what changed at watchRun in watch mode', async () => {
+    const manager = {
+      invalidate: mock(),
+      reserve: mock().mockReturnValue(true),
+    }
+    reservationSpy.mockReturnValue(manager)
+    const compiler = createCompiler()
+    new DevupUIWebpackPlugin({ engine: 'wasm', watch: true }).apply(
+      asCompiler(compiler),
+    )
+    const calls = manager.reserve.mock.calls.length
+    const invalidations = manager.invalidate.mock.calls.length
+    await compiler.hooks.watchRun.tapPromise.mock.calls[0][1]()
+    expect(manager.reserve).toHaveBeenCalledTimes(calls + 1)
+    expect(manager.invalidate).toHaveBeenCalledTimes(invalidations)
+    const options = manager.reserve.mock.calls.at(-1)?.[1] as
+      pluginUtils.ReservationBatchOptions | undefined
+    expect(typeof options?.affected).toBe('function')
+  })
+
+  it('counts every change of the engine besides reservations', () => {
+    const before = engineEpoch(wasm)
+    const plugin = new DevupUIWebpackPlugin({ engine: 'wasm', watch: true })
+    const constructed = engineEpoch(wasm)
+    using _removeFile = spyOn(wasm, 'removeFile').mockReturnValue(false)
+    plugin.removeFiles(undefined)
+    plugin.removeFiles(new Set())
+    const unchanged = engineEpoch(wasm)
+    plugin.removeFiles(new Set([resolve('src', 'gone.tsx')]))
+    const removed = engineEpoch(wasm)
+    plugin.writeDataFiles()
+    expect([constructed, unchanged, removed, engineEpoch(wasm)]).toEqual([
+      before + 1,
+      before + 1,
+      before + 2,
+      before + 3,
+    ])
   })
 
   it('also reserves at native watchRun when watch persistence is disabled', async () => {

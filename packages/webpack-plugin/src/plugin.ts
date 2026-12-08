@@ -60,6 +60,7 @@ import {
   takeableCarry,
 } from './carry'
 import { MARKER_BUILD_INFO, stripComponentMarkers } from './component-markers'
+import { engineEpoch, touchEngine } from './incremental'
 import { createWebpackReservation } from './reservation'
 import { servedCss } from './served-css'
 import { extractionKey, warmedOutputs } from './warmed'
@@ -177,6 +178,7 @@ export class DevupUIWebpackPlugin {
     this.normalizedShorthands = normalizeShorthands(shorthands ?? {})
     this.styleResolution = normalizeStylexOptions(stylex)
     this.compiler = loadCompiler(engine)
+    touchEngine(this.compiler)
     this.compiler.registerShorthands(this.normalizedShorthands)
     this.compiler.setStylexStyleResolution(this.styleResolution)
     this.paths = {
@@ -270,6 +272,7 @@ export class DevupUIWebpackPlugin {
   themeError: unknown = undefined
 
   writeDataFiles() {
+    touchEngine(this.compiler)
     const inputs = new Set<string>()
     try {
       const config = loadDevupConfigSync(this.options.devupFile, inputs)
@@ -373,6 +376,7 @@ export class DevupUIWebpackPlugin {
   ): PlannedGraph | undefined {
     try {
       const planned = this.planGraph(discover(), atomHoist)
+      touchEngine(this.compiler)
       this.compiler.importCanonicalMap(planned.canonicalMap)
       if (planned.hoist) {
         this.compiler.importFileRoutes(planned.hoist.reachByBucket)
@@ -625,6 +629,7 @@ export class DevupUIWebpackPlugin {
   removeFiles(files: ReadonlySet<string> | undefined) {
     const cwd = this.root
     let removed = false
+    if (files?.size) touchEngine(this.compiler)
     for (const file of files ?? [])
       if (this.compiler.removeFile(relative(cwd, file).replaceAll('\\', '/')))
         removed = true
@@ -689,6 +694,7 @@ export class DevupUIWebpackPlugin {
 
   /** Set the engine up with the options */
   private configure() {
+    touchEngine(this.compiler)
     this.compiler.setDebug(this.options.debug)
     this.compiler.setPrefix(this.options.prefix ?? null)
     this.compiler.setLicenseBanner(this.options.licenseBanner !== false)
@@ -709,6 +715,7 @@ export class DevupUIWebpackPlugin {
     )
 
     if (this.options.watch) {
+      touchEngine(this.compiler)
       try {
         // load sheet
         if (existsSync(this.sheetFile))
@@ -807,15 +814,21 @@ export class DevupUIWebpackPlugin {
     // through the files the loaders write instead.
     /** What the imports the preparation extracts through resolve to */
     let resolutions: ResolutionLog = new Map()
-    const reserve = createWebpackReservation(this.options, this.importAliases, {
-      reserveClassSlots: (...args) => this.compiler.reserveClassSlots(...args),
-      setModuleResolver: (resolver) =>
-        this.compiler.setModuleResolver(
-          carriable && resolver
-            ? recordResolutions(resolver, resolutions)
-            : resolver,
-        ),
-    })
+    const reserve = createWebpackReservation(
+      this.options,
+      this.importAliases,
+      {
+        reserveClassSlots: (...args) =>
+          this.compiler.reserveClassSlots(...args),
+        setModuleResolver: (resolver) =>
+          this.compiler.setModuleResolver(
+            carriable && resolver
+              ? recordResolutions(resolver, resolutions)
+              : resolver,
+          ),
+      },
+      () => engineEpoch(this.compiler),
+    )
     registerMarkerLedger(compiler, this.markers)
     const reserveSlots = () => {
       const inventory = unreserved
@@ -932,7 +945,7 @@ export class DevupUIWebpackPlugin {
         if (lastModifiedTime && lastModifiedTime !== modifiedTime)
           this.writeDataFiles()
         lastModifiedTime = modifiedTime
-        reserve(compiler.options)
+        reserve.changed(compiler.options)
       })
     }
     compiler.hooks.afterCompile.tap('DevupUIWebpackPlugin', (compilation) => {

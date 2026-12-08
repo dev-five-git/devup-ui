@@ -36,6 +36,23 @@ export type ReservationBatchOptions = {
   readonly importMainCssInCode: boolean
   readonly importMainCssInCss: boolean
   readonly cssDir: (input: ReservationInput) => string
+  /**
+   * The filenames of the rows to extract again instead of every row, or
+   * `undefined` to reserve every row. Asked only while nothing invalidated the
+   * committed reservation and it was made with the same settings. The picked
+   * rows must reserve what every row would: every other row extracts as it
+   * last did, so it hands out no new slot. An empty set reserves nothing.
+   */
+  readonly affected?: (
+    committed: CommittedRows,
+    current: CommittedRows,
+  ) => ReadonlySet<string> | undefined
+}
+
+/** A discovery and the rows made of it */
+export type CommittedRows = {
+  readonly inventory: ReservationInventory
+  readonly rows: readonly ReservationRow[]
 }
 
 export interface SharedSlotReservation {
@@ -144,14 +161,40 @@ export function createSharedSlotReservation(
       const rows: readonly ReservationRow[] = inventory.inputs.map(
         (input) => [input.filename, input.code, options.cssDir(input)] as const,
       )
-      if (
+      const settled =
         !dirty &&
-        committed &&
+        committed !== undefined &&
         committed.packageName === discovery.package &&
         committed.singleCss === options.singleCss &&
         committed.importMainCssInCode === options.importMainCssInCode &&
         committed.importMainCssInCss === options.importMainCssInCss &&
-        sameAliases(discovery.importAliases, committed.aliases) &&
+        sameAliases(discovery.importAliases, committed.aliases)
+      const picked =
+        settled && committed && options.affected
+          ? options.affected(committed, { inventory, rows })
+          : undefined
+      if (committed && picked) {
+        if (picked.size === 0) {
+          committed = { ...committed, inventory, rows }
+          return false
+        }
+        options.beforeReserve?.(inventory)
+        engine.reserveClassSlots(
+          rows.filter(([filename]) => picked.has(filename)),
+          discovery.package,
+          options.singleCss,
+          options.importMainCssInCode,
+          options.importMainCssInCss,
+          discovery.importAliases,
+        )
+        // What the rows left out select is not known
+        committed = { ...committed, inventory, rows, selections: undefined }
+        return true
+      }
+      if (
+        settled &&
+        committed &&
+        !options.affected &&
         inventory.packageManifests.length === manifests.length &&
         inventory.packageManifests.every(
           (path, index) => path === manifests[index],
