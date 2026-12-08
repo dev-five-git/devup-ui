@@ -18,6 +18,7 @@ import {
 import {
   coordinatorKey,
   type CoordinatorOptions,
+  cssVersion,
   flushCoordinatorWrites,
   openCoordinatorCompiler,
   resetCoordinator,
@@ -2523,6 +2524,174 @@ describe('coordinator state writes', () => {
     expect((await second).status).toBe(200)
     // which one write put there.
     expect(sheetWrites()).toEqual(['sheet-json'])
+    coordinator.close()
+  })
+})
+
+describe('coordinator versioned per-file CSS', () => {
+  const baseCssWrites = () =>
+    writeFileSpy.mock.calls.filter((call: unknown[]) =>
+      String(call[0]).endsWith('devup-ui.css'),
+    ).length
+
+  function result(
+    overrides: Partial<{
+      cssFile: string
+      css: string | undefined
+      updatedBaseStyle: boolean
+    }> = {},
+  ) {
+    return {
+      code: 'import "./../../df/devup-ui/devup-ui-5.css";\nimport "./../../df/devup-ui/devup-ui-7.css";',
+      map: undefined,
+      cssFile: 'devup-ui-5.css',
+      updatedBaseStyle: false,
+      css: '.a{color:red}',
+      free: mock(),
+      [Symbol.dispose]: mock(),
+      ...overrides,
+    }
+  }
+
+  async function start(overrides: Partial<CoordinatorOptions> = {}) {
+    exportSheetSpy.mockReturnValue('{}')
+    exportClassMapSpy.mockReturnValue('{}')
+    exportFileMapSpy.mockReturnValue('{}')
+    const coordinator = startCoordinator(
+      makeOptions({ versionCss: true, ...overrides }),
+    )
+    await new Promise((r) => setTimeout(r, 100))
+    const port = parseInt(
+      (writeFileSyncSpy.mock.calls.at(-1) as [string, string])[1],
+    )
+    const extract = async (code: string, filename = 'src/A.tsx') => {
+      const res = await httpRequest(
+        port,
+        'POST',
+        '/extract',
+        JSON.stringify({
+          filename,
+          code,
+          // A file that exists, so it is never forgotten as deleted
+          resourcePath: import.meta.path,
+        }),
+      )
+      return JSON.parse(res.body).code as string
+    }
+    const css = (query: string) => httpRequest(port, 'GET', `/css?${query}`)
+    return { coordinator, extract, css }
+  }
+
+  it('names the stylesheet a file owns after its content, without rewriting devup-ui.css', async () => {
+    let fileCss = 'one'
+    getCssSpy.mockImplementation((fileNum: number | null) =>
+      fileNum === null ? 'base' : `${fileCss}-${fileNum}`,
+    )
+    codeExtractSpy.mockImplementation(() => result())
+    const { coordinator, extract, css } = await start()
+
+    const code = await extract('v1')
+    const version = cssVersion('one-5')
+    // Only its own stylesheet is versioned
+    expect(code).toBe(
+      `import "./../../df/devup-ui/devup-ui.css?fileNum=5&v=${version}";\nimport "./../../df/devup-ui/devup-ui.css?fileNum=7";`,
+    )
+    expect(baseCssWrites()).toBe(0)
+    // The extracted stylesheet is written once, from the same content
+    expect(getCssSpy.mock.calls.filter(([n]) => n === 5)).toHaveLength(1)
+
+    // New content, new name: Turbopack compiles it with the markup
+    fileCss = 'two'
+    expect(await extract('v2')).toContain(`v=${cssVersion('two-5')}`)
+    const served = await css(
+      `fileNum=5&v=${cssVersion('two-5')}&importMainCss=true`,
+    )
+    expect(served.body).toBe('two-5')
+    expect(baseCssWrites()).toBe(0)
+    coordinator.close()
+  })
+
+  it('rewrites devup-ui.css once a version served other content is named again', async () => {
+    let fileCss = 'one'
+    getCssSpy.mockImplementation((fileNum: number | null) =>
+      fileNum === null ? 'base' : fileCss,
+    )
+    codeExtractSpy.mockImplementation(() => result())
+    const { coordinator, extract, css } = await start()
+
+    await extract('v1')
+    // A newer extraction landed before Turbopack read the first version
+    fileCss = 'two'
+    await extract('v2')
+    const stale = await css(
+      `fileNum=5&v=${cssVersion('one')}&importMainCss=true`,
+    )
+    expect(stale.body).toBe('two')
+    // A version served its own content is not remembered
+    await css(`fileNum=5&v=${cssVersion('two')}&importMainCss=true`)
+    expect(baseCssWrites()).toBe(0)
+
+    // Back to the first content: what Turbopack kept for it is wrong
+    fileCss = 'one'
+    await extract('v1 again')
+    expect(baseCssWrites()).toBe(1)
+    // Only once: Turbopack reads it again after that rewrite
+    await extract('v1 once more')
+    expect(baseCssWrites()).toBe(1)
+
+    // Also when the extraction is answered from the cache
+    fileCss = 'two'
+    await css(`fileNum=5&v=${cssVersion('one')}&importMainCss=true`)
+    fileCss = 'one'
+    await extract('v1 once more')
+    expect(codeExtractSpy).toHaveBeenCalledTimes(4)
+    expect(baseCssWrites()).toBe(2)
+    coordinator.close()
+  })
+
+  it('rewrites devup-ui.css once when the base style changed as well', async () => {
+    let fileCss = 'one'
+    getCssSpy.mockImplementation((fileNum: number | null) =>
+      fileNum === null ? 'base' : fileCss,
+    )
+    codeExtractSpy.mockImplementation(() => result({ updatedBaseStyle: true }))
+    const { coordinator, extract, css } = await start()
+
+    fileCss = 'two'
+    await css(`fileNum=5&v=${cssVersion('one')}&importMainCss=true`)
+    fileCss = 'one'
+    await extract('v1')
+    expect(baseCssWrites()).toBe(1)
+    coordinator.close()
+  })
+
+  it('keeps unversioned imports for shared buckets and single CSS', async () => {
+    getCssSpy.mockReturnValue('css')
+    codeExtractSpy.mockImplementation(() => result())
+    // src/B.tsx is collapsed into the bucket of src/A.tsx
+    const collapsed = await start({
+      canonicalMap: { 'src/B.tsx': 'src/A.tsx' },
+    })
+    expect(await collapsed.extract('a')).not.toContain('&v=')
+    expect(await collapsed.extract('b', 'src/B.tsx')).not.toContain('&v=')
+    // Both still re-run every stylesheet through devup-ui.css
+    expect(baseCssWrites()).toBe(2)
+    collapsed.coordinator.close()
+    resetCoordinator()
+
+    codeExtractSpy.mockImplementation(() => result({ cssFile: 'devup-ui.css' }))
+    const single = await start({ singleCss: true })
+    expect(await single.extract('a')).not.toContain('?fileNum')
+    single.coordinator.close()
+  })
+
+  it('leaves a file without a numbered stylesheet unversioned', async () => {
+    getCssSpy.mockReturnValue('css')
+    codeExtractSpy.mockImplementation(() =>
+      result({ cssFile: undefined, css: undefined }),
+    )
+    const { coordinator, extract } = await start()
+    expect(await extract('a')).not.toContain('&v=')
     coordinator.close()
   })
 })

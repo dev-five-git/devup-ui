@@ -51,12 +51,14 @@ let initializedCompilers = new WeakSet<DevupCompiler>()
 function fetchCssFromCoordinator(
   portFile: string,
   fileNum: number | null,
+  version: string | undefined,
   importMainCss: boolean,
   waitForIdle: boolean,
   callback: (err: Error | null, css?: string) => void,
 ): void {
   const params = new URLSearchParams()
   if (fileNum != null) params.set('fileNum', String(fileNum))
+  if (version !== undefined) params.set('v', version)
   params.set('importMainCss', String(importMainCss))
   if (waitForIdle) params.set('waitForIdle', 'true')
   callCoordinator(
@@ -103,9 +105,12 @@ const devupUICssLoader: RawLoaderDefinitionFunction<DevupUICssLoaderOptions> =
       const pathWithQuery = this.resourcePath + resourceQuery
       const fileNum = getFileNumByFilename(pathWithQuery)
       const importMainCss = fileNum !== null
+      // The content a `next dev` per-file stylesheet was named after
+      const version = /[?&]v=([0-9a-f]+)/.exec(pathWithQuery)?.[1]
       fetchCssFromCoordinator(
         coordinatorPortFile,
         fileNum,
+        version,
         importMainCss,
         !watch,
         callback,

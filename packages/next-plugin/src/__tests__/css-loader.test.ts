@@ -320,6 +320,8 @@ describe('devupUICssLoader', () => {
     const server = http.createServer((req, res) => {
       const url = new URL(req.url ?? '/', `http://${req.headers.host}`)
       expect(url.searchParams.get('fileNum')).toBe('3')
+      // The content next dev named the stylesheet after
+      expect(url.searchParams.get('v')).toBe('0a1b2c')
       expect(url.searchParams.get('importMainCss')).toBe('true')
       res.writeHead(200, { 'Content-Type': 'text/css' })
       res.end('.file3{color:green}')
@@ -349,7 +351,7 @@ describe('devupUICssLoader', () => {
         }),
         // resourcePath without query, query in separate property
         resourcePath: '/path/to/df/devup-ui/devup-ui.css',
-        resourceQuery: '?fileNum=3',
+        resourceQuery: '?fileNum=3&v=0a1b2c',
       } as unknown as CssLoaderThis)(Buffer.from('stale'), '', '')
     })
 

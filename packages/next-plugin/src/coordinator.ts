@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, statSync, writeFile, writeFileSync } from 'node:fs'
 import {
   createServer,
@@ -100,6 +101,13 @@ export interface CoordinatorOptions {
     files: string[]
     reload: () => string[]
   }
+  /**
+   * Development only, per-file CSS: import the stylesheet of a file that has
+   * a bucket of its own under a name made of its content (see
+   * `cssVersion`), so an edit delivers its rules in the same Turbopack update
+   * as its markup instead of in a second one after a rewrite of the base CSS.
+   */
+  versionCss?: boolean
 }
 
 export interface PrewarmedOutput {
@@ -541,6 +549,43 @@ function buildBucketToMembers(
   return map
 }
 
+// Versioned per-file stylesheets (`next dev`, per-file CSS).
+//
+// Every file's stylesheet is the module `devup-ui.css?fileNum=N`, and those
+// modules re-run only when `devup-ui.css` itself changes. So an edit used to
+// rewrite that file after extracting, which re-ran the CSS loader of every
+// stylesheet in the app once Turbopack's file watcher saw it. With many
+// stylesheets the rules then reached the browser in a second update, after
+// the markup naming them: slower, and unstyled in between.
+//
+// A file whose stylesheet holds its styles alone imports it as
+// `devup-ui.css?fileNum=N&v=<version>` instead, where the version names the
+// stylesheet's content when the file was extracted. New content is a new
+// module, which Turbopack compiles in the same pass as the markup naming it.
+//
+// What a module's loader serves is always the live stylesheet, as before; the
+// version only decides when Turbopack asks again. That stays right because
+// the only things that change the stylesheet are: an extraction of that same
+// file (which imports the new version, a new module), and changes every
+// stylesheet shares (the theme, which the CSS loader depends on, and global
+// rules, imports or deleted files, which still rewrite `devup-ui.css` and so
+// re-run every module). The one gap is a module that read content other than
+// its version names (a newer extraction landed first, or a shared change):
+// Turbopack keeps that answer under the version's name. It is remembered, and
+// an extraction that names that version again rewrites `devup-ui.css`, so the
+// kept answer is read again before it is used.
+
+/** The name of one content of a stylesheet. */
+export function cssVersion(css: string): string {
+  return createHash('sha256').update(css).digest('hex').slice(0, 16)
+}
+
+/** Whether the stylesheet of `filename` holds the styles of no other file. */
+function ownsBucket(state: CoordinatorState, filename: string): boolean {
+  const bucket = state.canonicalMap[filename] ?? filename
+  return bucket === filename && !state.bucketToMembers.has(bucket)
+}
+
 /** Resolves with an error message when the bucket cannot be completed. */
 function waitForBucket(
   state: CoordinatorState,
@@ -796,6 +841,10 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
   const state = createState(options)
   const { extractedFiles, extractedSources, fileNumToBucket, transformCache } =
     state
+  const versionCss = options.versionCss === true && !singleCss
+  // `${fileNum}:${version}` of each versioned module that was served other
+  // content than its version names (see `cssVersion`)
+  const mismatchedVersions = new Set<string>()
 
   // A deleted file is never extracted again, so its styles would stay in the
   // sheet; its importers are, once they stop importing it. A repeated
@@ -868,8 +917,13 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         }
       }
 
+      const css = getCss(fileNum ?? null, importMainCss)
+      const version = url.searchParams.get('v')
+      if (version !== null && cssVersion(css) !== version) {
+        mismatchedVersions.add(`${fileNum}:${version}`)
+      }
       res.writeHead(200, { 'Content-Type': 'text/css' })
-      res.end(getCss(fileNum ?? null, importMainCss))
+      res.end(css)
       reportProfile('coordinator.css', {
         durationMs: elapsedMs(cssStartedAt),
         fileNum,
@@ -950,6 +1004,21 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         }
         const extractDurationMs = elapsedMs(extractStartedAt)
 
+        // A file owning its stylesheet imports it under the name of its
+        // content (see `cssVersion`).
+        const fileNum = result.cssFile
+          ? getFileNumByFilename(result.cssFile)
+          : null
+        const fileCss =
+          versionCss && fileNum != null && ownsBucket(state, filename)
+            ? getCss(fileNum, true)
+            : undefined
+        const version = fileCss === undefined ? undefined : cssVersion(fileCss)
+        // Turbopack keeps what a module of this version was served under its
+        // name; if that was other content, it must read the module again.
+        const servedOtherContent =
+          version !== undefined &&
+          mismatchedVersions.delete(`${fileNum}:${version}`)
         // When singleCss=false, rewrite per-file CSS imports so Turbopack can resolve them.
         // Instead of importing "devup-ui-79.css" (which doesn't exist as a resolvable module),
         // rewrite to "devup-ui.css?fileNum=79" — the placeholder file exists and the query
@@ -958,7 +1027,10 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         if (!singleCss && transformedCode) {
           transformedCode = transformedCode.replace(
             /devup-ui-(\d+)\.css/g,
-            'devup-ui.css?fileNum=$1',
+            (_, num: string) =>
+              version !== undefined && Number(num) === fileNum
+                ? `devup-ui.css?fileNum=${num}&v=${version}`
+                : `devup-ui.css?fileNum=${num}`,
           )
         }
 
@@ -974,7 +1046,9 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         const promises: Promise<void>[] = []
         if (repeated) promises.push(removeDeletedSources())
 
-        if (!cacheHit && result.updatedBaseStyle) {
+        // Rewriting devup-ui.css re-runs the CSS loader of every stylesheet
+        let baseWritten = false
+        const writeBaseCss = () => {
           const cssStartedAt =
             snapshotStartedAt === undefined ? undefined : performance.now()
           const css = `${getCss(null, false)}\n/* ${Date.now()} */`
@@ -985,25 +1059,21 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
             cssSnapshotBytes = (cssSnapshotBytes ?? 0) + Buffer.byteLength(css)
           }
           promises.push(safeWrite(join(cssDir, 'devup-ui.css'), css))
+          baseWritten = true
         }
 
-        if (result.cssFile) {
-          const fileNum = getFileNumByFilename(result.cssFile)
-          if (fileNum != null) {
-            // Record this bucket's fileNum -> canonical bucket path so /css can
-            // wait for the bucket's members before serving it.
-            fileNumToBucket.set(
-              fileNum,
-              state.canonicalMap[filename] ?? filename,
-            )
-          }
+        if (!cacheHit && result.updatedBaseStyle) writeBaseCss()
+
+        if (fileNum != null) {
+          // Record this bucket's fileNum -> canonical bucket path so /css can
+          // wait for the bucket's members before serving it.
+          fileNumToBucket.set(fileNum, state.canonicalMap[filename] ?? filename)
         }
 
         if (!cacheHit && result.cssFile) {
-          const fileNum = getFileNumByFilename(result.cssFile)
           const cssStartedAt =
             snapshotStartedAt === undefined ? undefined : performance.now()
-          const css = getCss(fileNum, true)
+          const css = fileCss ?? getCss(fileNum, true)
           const cssDurationMs =
             cssStartedAt === undefined ? undefined : elapsedMs(cssStartedAt)
           if (cssDurationMs !== undefined) {
@@ -1047,25 +1117,23 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
           )
 
           // In non-singleCss mode, imports are rewritten from devup-ui-N.css to
-          // devup-ui.css?fileNum=N (line 142). Turbopack watches devup-ui.css for
-          // all these modules, but above we only write devup-ui-N.css. Without
+          // devup-ui.css?fileNum=N. Turbopack watches devup-ui.css for all
+          // these modules, but above we only write devup-ui-N.css. Without
           // updating devup-ui.css, Turbopack never re-runs the css-loader and
-          // new CSS rules are invisible to the browser.
+          // new CSS rules are invisible to the browser. A versioned import
+          // names a new module instead, which Turbopack compiles anyway.
           // When updatedBaseStyle is true, devup-ui.css is already written above.
-          if (!singleCss && !result.updatedBaseStyle && result.css != null) {
-            const cssStartedAt =
-              snapshotStartedAt === undefined ? undefined : performance.now()
-            const baseCss = `${getCss(null, false)}\n/* ${Date.now()} */`
-            const cssDurationMs =
-              cssStartedAt === undefined ? undefined : elapsedMs(cssStartedAt)
-            if (cssDurationMs !== undefined) {
-              cssSnapshotMs = (cssSnapshotMs ?? 0) + cssDurationMs
-              cssSnapshotBytes =
-                (cssSnapshotBytes ?? 0) + Buffer.byteLength(baseCss)
-            }
-            promises.push(safeWrite(join(cssDir, 'devup-ui.css'), baseCss))
+          if (
+            !singleCss &&
+            !result.updatedBaseStyle &&
+            result.css != null &&
+            version === undefined
+          ) {
+            writeBaseCss()
           }
         }
+
+        if (servedOtherContent && !baseWritten) writeBaseCss()
 
         const snapshotDurationMs = elapsedMs(snapshotStartedAt)
         const writeStartedAt = profileStart()
