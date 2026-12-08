@@ -14,6 +14,7 @@ import {
   createCompatTypes,
   createModuleResolver,
   createNodeModulesExcludeRegex,
+  createStructureTracker,
   createThemeInterfaceArgs,
   type CustomShorthands,
   type DevupCompiler,
@@ -27,6 +28,7 @@ import {
   loadCompiler,
   loadDevupConfigSync,
   mergeImportAliases,
+  movedFiles,
   normalizeShorthands,
   normalizeStylexOptions,
   planAtomHoist,
@@ -67,6 +69,25 @@ import { servedCss } from './served-css'
 import { extractionKey, warmedOutputs } from './warmed'
 import { reconcileWatchCss, reconcileWatchCssAtFinishMake } from './watch-css'
 import { createWatchedSources, watcherOptions } from './watched-sources'
+
+/** The file a webpack module was built from, without its query */
+function moduleFile(module: object): string | undefined {
+  const resource: unknown = Reflect.get(module, 'resource')
+  return typeof resource === 'string'
+    ? resource.replace(/[?#].*$/s, '')
+    : undefined
+}
+
+/** The source directories a reservation finds files in, that exist */
+function sourceRoots(root: string): string[] {
+  return [
+    ...new Set(
+      [process.cwd(), root].flatMap((base) =>
+        ['src', 'app'].map((name) => resolve(base, name)),
+      ),
+    ),
+  ].filter((directory) => existsSync(directory))
+}
 
 /** The graph of the files a reservation discovered */
 interface DiscoveredGraph {
@@ -371,10 +392,13 @@ export class DevupUIWebpackPlugin {
    * webpack loader passes the id relative to the project root as the
    * extraction filename, so the graph maps use root-relative keys (keyBy:
    * 'cwd-relative', with the root as `cwd`). Mirrors next-plugin's pre-pass.
+   * Planned `again` during a watch, it also takes out what the plan before
+   * installed that this one does not, as an engine that starts without it.
    */
   private installGraph(
     discover: () => DiscoveredGraph,
     atomHoist: number | undefined,
+    again = false,
   ): PlannedGraph | undefined {
     try {
       const planned = this.planGraph(discover(), atomHoist)
@@ -384,12 +408,19 @@ export class DevupUIWebpackPlugin {
         this.compiler.importFileRoutes(planned.hoist.reachByBucket)
         this.compiler.setAtomHoist(planned.hoist.threshold)
       } else if (planned.hoist === null) {
-        console.info(
-          '[devup-ui] fewer than 2 routes were detected; atom hoisting is a no-op (single-entry/SPA).',
-        )
+        if (again) this.dropHoist()
+        else
+          console.info(
+            '[devup-ui] fewer than 2 routes were detected; atom hoisting is a no-op (single-entry/SPA).',
+          )
       }
       return planned
     } catch (error) {
+      if (again) {
+        // As a start whose graph fails: nothing merged, nothing hoisted
+        this.compiler.importCanonicalMap({})
+        if (atomHoist !== undefined) this.dropHoist()
+      }
       if (
         !this.options.watch &&
         this.options.productionPrewarmFiles !== undefined
@@ -407,6 +438,26 @@ export class DevupUIWebpackPlugin {
         ),
       )
     }
+  }
+
+  /** Stop hoisting atoms, as an engine whose graph plans no hoisting */
+  private dropHoist() {
+    this.compiler.importFileRoutes({})
+    this.compiler.setAtomHoist(null)
+  }
+
+  /**
+   * Write the compiler state files that differ from what the engine holds.
+   * Every module a watch compiles depends on them.
+   */
+  private writeState() {
+    for (const [file, content] of [
+      [this.sheetFile, this.compiler.exportSheet()],
+      [this.classMapFile, this.compiler.exportClassMap()],
+      [this.fileMapFile, this.compiler.exportFileMap()],
+    ] as const)
+      if (!existsSync(file) || readFileSync(file, 'utf-8') !== content)
+        writeFileSync(file, content)
   }
 
   /** Resolve imports as the loader does, to ids relative to the root */
@@ -774,13 +825,21 @@ export class DevupUIWebpackPlugin {
     /** The discovery the next reservation takes instead of discovering again */
     let unreserved: ReservationInventory | undefined
     const excluded = createNodeModulesExcludeRegex(this.options.include)
-    const discover = (): DiscoveredGraph => {
+    /** The files the discovery finds, reading each with `readSource` */
+    const discoverFiles = (readSource?: (path: string) => string) => {
       let found: ReservationInventory | undefined
-      discoverOnly(compiler.options, (inventory) => {
-        found = inventory
-      })
-      if (!found) throw new Error('no files were discovered')
-      unreserved = found
+      discoverOnly(
+        compiler.options,
+        (inventory) => {
+          found = inventory
+        },
+        undefined,
+        readSource,
+      )
+      return found
+    }
+    /** The graph of a discovery */
+    const graphOf = (found: ReservationInventory): DiscoveredGraph => {
       // The files the loader transforms: an entry webpack resolves into a
       // package (Next's client runtime) adds no route, so every compiler of
       // a project plans the same
@@ -792,6 +851,17 @@ export class DevupUIWebpackPlugin {
         inputs: found.inputs,
       }
     }
+    const discover = (): DiscoveredGraph => {
+      const found = discoverFiles()
+      if (!found) throw new Error('no files were discovered')
+      unreserved = found
+      structure.changed(found)
+      return graphOf(found)
+    }
+    /** Tells when a watch's files change what a fresh start plans */
+    const structure = createStructureTracker(() =>
+      extractedNeedles(this.options.package, this.importAliases),
+    )
     const hoist = atomMode ? atomHoist : undefined
     let discovered: PlannedGraph | undefined
     let undiscovered = !this.options.watch && getBuildOwnership().running === 1
@@ -918,6 +988,42 @@ export class DevupUIWebpackPlugin {
     if (this.options.watch) {
       // Rspack runs this plugin through @devup-ui/rspack-plugin
       const rspack = 'rspackVersion' in compiler.webpack
+      /**
+       * The modules whose extraction a new plan changed, by path, until they
+       * are built again under it
+       */
+      const unbuilt = new Set<string>()
+      /** How many times the watch planned again */
+      let replans = 0
+      /** The plan every module built before must build again after */
+      let everyAt = 0
+      /** The plan each module was built last under, by path */
+      const builtAt = new Map<string, number>()
+      /**
+       * What the watch's files plan changed: plan as a fresh start of the
+       * same sources and the same compiler state plans before any loader
+       * runs (the deleted files' styles are gone already): the canonical map
+       * and atom hoisting, the file numbers, then every file's slots. The
+       * modules that collapse into another stylesheet build again, and every
+       * module once atom hoisting turns on or off.
+       */
+      const replan = (found: ReservationInventory) => {
+        const before = discovered
+        discovered = this.installGraph(() => graphOf(found), hoist, true)
+        this.numberFiles()
+        reserve.slots.invalidate()
+        replans++
+        for (const id of movedFiles(
+          before?.canonicalMap ?? {},
+          discovered?.canonicalMap ?? {},
+        ))
+          unbuilt.add(resolve(this.root, id))
+        if (Boolean(before?.hoist) === Boolean(discovered?.hoist)) return
+        everyAt = replans
+        // Rspack builds again only the files it is told changed
+        if (rspack)
+          for (const path of found.sources.keys()) unbuilt.add(resolve(path))
+      }
       compiler.hooks.thisCompilation.tap(
         'DevupUIWebpackPluginWatchCss',
         (compilation) => {
@@ -931,6 +1037,37 @@ export class DevupUIWebpackPlugin {
         },
       )
       if (rspack) reconcileWatchCssAtFinishMake(compiler.hooks, this.compiler)
+      // Webpack builds a module whose plan moved it again
+      else
+        compiler.hooks.thisCompilation.tap(
+          'DevupUIWebpackPluginStructure',
+          (compilation) => {
+            compilation.hooks.buildModule.tap(
+              'DevupUIWebpackPluginStructure',
+              (module) => {
+                const path = moduleFile(module)
+                if (path === undefined) return
+                unbuilt.delete(path)
+                builtAt.set(path, replans)
+              },
+            )
+            compiler.webpack.NormalModule.getCompilationHooks(
+              compilation,
+            ).needBuild.tapAsync(
+              'DevupUIWebpackPluginStructure',
+              (module, _, callback) => {
+                const path = moduleFile(module)
+                // Left to the other checks unless a plan since changes it
+                if (
+                  path !== undefined &&
+                  (unbuilt.has(path) || (builtAt.get(path) ?? 0) < everyAt)
+                )
+                  callback(null, true)
+                else callback()
+              },
+            )
+          },
+        )
       let lastModifiedTime: string | null = null
       // What the reservations read of the files webpack's own watcher
       // reports unchanged is not read again; Rspack's watcher is not relied on
@@ -953,7 +1090,21 @@ export class DevupUIWebpackPlugin {
           this.writeDataFiles()
         }
         lastModifiedTime = modifiedTime
-        reserve.changed(compiler.options, sources?.read)
+        const found = discoverFiles(sources?.read)
+        const replanned = found !== undefined && structure.changed(found)
+        if (replanned) replan(found)
+        reserve.changed(compiler.options, sources?.read, found)
+        if (!replanned) return
+        // A fresh start writes the state its reservation holds
+        this.writeState()
+        // Rspack builds a module again only when told its file changed
+        if (rspack && unbuilt.size) {
+          compiler.modifiedFiles = new Set([
+            ...(compiler.modifiedFiles ?? []),
+            ...unbuilt,
+          ])
+          unbuilt.clear()
+        }
       })
       if (sources)
         compiler.hooks.done.tap('DevupUIWebpackPluginSources', (stats) =>
@@ -968,6 +1119,11 @@ export class DevupUIWebpackPlugin {
       for (const file of this.configFiles)
         if (existsSync(file)) compilation.fileDependencies.add(file)
         else compilation.missingDependencies.add(file)
+      // A file added or deleted anywhere in the sources changes what the
+      // next start plans, imported or not
+      if (this.options.watch)
+        for (const directory of sourceRoots(this.root))
+          compilation.contextDependencies.add(directory)
       for (const file of this.tailwindFiles)
         compilation.fileDependencies.add(resolve(file))
     })

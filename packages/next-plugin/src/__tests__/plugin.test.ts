@@ -1861,6 +1861,20 @@ export const box = style({ color: 'red' })`
             files: [resolve('devup.json')],
             reload: expect.any(Function),
           },
+          structure: {
+            root: resolve('src'),
+            ignore: ['df', resolve('df', 'devup-ui')],
+            stampDir: join('df', 'stamps'),
+            initial: {
+              canonicalMap: {},
+              sources: new Map(),
+              compiled: new Set(),
+              removed: [],
+            },
+            plan: expect.any(Function),
+            reserve: expect.any(Function),
+            signature: expect.any(Function),
+          },
         })
         // The coordinator registers an edited theme through the same path.
         const { theme } = coordinatorSetupSpy.mock.calls[0]![0] as {
@@ -1888,6 +1902,83 @@ export const box = style({ color: 'red' })`
         expect(process.env.NODE_OPTIONS ?? '').not.toContain('--inspect-brk')
       } finally {
         processOnSpy.mockRestore()
+      }
+    })
+
+    it('plans the structure again under next dev as a fresh start plans it', () => {
+      process.env.TURBOPACK = '1'
+      setNodeEnv('development')
+      const removeFileSpy = spyOn(wasm, 'removeFile').mockReturnValue(true)
+      const importCanonicalMapSpy = spyOn(wasm, 'importCanonicalMap')
+      const reserveSpy = spyOn(wasm, 'reserveClassSlots')
+      const mdxSpy = spyOn(mdxModule, 'listMdxFiles').mockImplementation(
+        (root: string) => [join(root, 'doc.mdx'), join(root, 'gone.mdx')],
+      )
+      readFileSyncSpy.mockImplementation((path: unknown) => {
+        if (String(path).endsWith('gone.mdx')) throw new Error('ENOENT')
+        return String(path).endsWith('.mdx') ? '# doc' : '{}'
+      })
+      try {
+        DevupUI({})
+        const { structure } = coordinatorSetupSpy.mock.calls[0]![0] as {
+          structure: NonNullable<
+            coordinatorModule.CoordinatorOptions['structure']
+          >
+        }
+        // What it read of each MDX document it can read
+        expect([...structure.initial.sources.values()]).toEqual([
+          '# doc',
+          '# doc',
+          '# doc',
+        ])
+        expect(mkdirSyncSpy).toHaveBeenCalledWith(join('df', 'stamps'), {
+          recursive: true,
+        })
+
+        // A source the state holds styles of is gone
+        exportFileMapSpy.mockReturnValue(JSON.stringify({ 'src/gone.tsx': 3 }))
+        importCanonicalMapSpy.mockClear()
+        reserveSpy.mockClear()
+        const plan = structure.plan()
+        expect(removeFileSpy).toHaveBeenCalledWith('src/gone.tsx')
+        expect(plan.removed).toEqual(['src/gone.tsx'])
+        // Dropped with no map, as a restore drops it, then the new map
+        expect(importCanonicalMapSpy.mock.calls).toEqual([[{}], [{}]])
+        expect(reserveSpy).toHaveBeenCalledTimes(1)
+        structure.reserve()
+        expect(reserveSpy).toHaveBeenCalledTimes(2)
+        expect(structure.signature('src/a.tsx', "import './b'")).toBe(
+          structure.signature('src/a.tsx', "import './b'; const a = 1"),
+        )
+
+        // The compiled files come from the plan's graph the first time the
+        // watcher asks, and only then
+        const compiledSpy = spyOn(importGraphModule, 'computeCompiledFiles')
+        try {
+          const compiled = plan.compiled
+          expect(compiledSpy).toHaveBeenCalledTimes(1)
+          expect(plan.compiled).toBe(compiled)
+          expect(compiledSpy).toHaveBeenCalledTimes(1)
+        } finally {
+          compiledSpy.mockRestore()
+        }
+        // A plan whose graph failed compiles nothing it knows of
+        const graphSpy = spyOn(
+          importGraphModule,
+          'buildStaticImportGraph',
+        ).mockImplementation(() => {
+          throw new Error('graph')
+        })
+        try {
+          expect([...structure.plan().compiled]).toEqual([])
+        } finally {
+          graphSpy.mockRestore()
+        }
+      } finally {
+        removeFileSpy.mockRestore()
+        importCanonicalMapSpy.mockRestore()
+        reserveSpy.mockRestore()
+        mdxSpy.mockRestore()
       }
     })
 

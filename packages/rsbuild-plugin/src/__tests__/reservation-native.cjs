@@ -12,6 +12,13 @@ process.chdir(root)
 const events = [],
   extractions = [],
   reservations = []
+// The dev server starts the engine again once the files change what it plans
+let resets = 0
+const originalReset = wasm.resetBuildState
+wasm.resetBuildState = (...args) => {
+  resets++
+  return originalReset(...args)
+}
 const originalReserve = wasm.reserveClassSlots
 wasm.reserveClassSlots = (...args) => {
   events.push('reserve')
@@ -24,6 +31,7 @@ wasm.reserveClassSlots = (...args) => {
     count: wasm.getUnreservedClassSlotCount(),
     classMap: wasm.exportClassMap(),
     fileMap: wasm.exportFileMap(),
+    resets,
   })
 }
 let release

@@ -24,6 +24,12 @@ import {
   writeSessionState,
   writeSessionStateSync,
 } from './session-state'
+import {
+  createStructureTracker,
+  stampFile,
+  type StructureOptions,
+  watchSources,
+} from './structure'
 import { type DevupWasm, withModuleResolver } from './wasm'
 
 export interface CoordinatorOptions {
@@ -109,6 +115,15 @@ export interface CoordinatorOptions {
    * as its markup instead of in a second one after a rewrite of the base CSS.
    */
   versionCss?: boolean
+  /**
+   * Development only: the import graph the canonical map, the file numbers
+   * and the shared class slots were planned from is planned again whenever a
+   * change reaches what it read (a file added, deleted or renamed, or what a
+   * file imports), and the loaders of the files whose extraction that changes
+   * run again. So the state the session settles in is the state a fresh
+   * start of the same sources makes.
+   */
+  structure?: StructureOptions
 }
 
 export interface PrewarmedOutput {
@@ -648,6 +663,8 @@ interface CoordinatorApp {
   /** The shared engine `session` lives in. */
   engine: DevupWasm | null
   server: Server | null
+  /** Stops what the handler of the listening coordinator watches */
+  stop: (() => void) | null
   refs: number
 }
 
@@ -663,7 +680,14 @@ function appFor(distDir: string): CoordinatorApp {
   const key = coordinatorKey(distDir)
   let app = apps.get(key)
   if (!app) {
-    app = { key, session: null, engine: null, server: null, refs: 0 }
+    app = {
+      key,
+      session: null,
+      engine: null,
+      server: null,
+      stop: null,
+      refs: 0,
+    }
     apps.set(key, app)
   }
   return app
@@ -722,10 +746,13 @@ export interface PendingCoordinatorOptions {
   whenQuiet?: boolean
 }
 
-type RequestHandler = (
+type RequestHandler = ((
   req: IncomingMessage,
   res: ServerResponse,
-) => Promise<void>
+) => Promise<void>) & {
+  /** Stop watching what the handler watches */
+  close?: () => void
+}
 
 /** Answer a request with the error its app's setup failed with. */
 function failRequest(
@@ -759,6 +786,7 @@ export function startCoordinator(
   // closure do not remain live for the rest of the build. Other apps' listeners
   // stay untouched.
   app.server?.close()
+  app.stop?.()
   const { coordinatorPortFile } = options
   let closed = false
 
@@ -821,7 +849,14 @@ export function startCoordinator(
   // caller of a pending setup through `ready`: neither goes unhandled.
   ready.catch(() => {})
 
+  const stop = () => {
+    void handler.then(
+      (handle) => handle.close?.(),
+      () => {},
+    )
+  }
   app.server = coordinatorServer
+  app.stop = stop
   app.refs++
 
   return {
@@ -830,8 +865,10 @@ export function startCoordinator(
       coordinatorServer.close()
       if (closed) return
       closed = true
+      stop()
       if (app.server === coordinatorServer) {
         app.server = null
+        app.stop = null
         removeOwnPortFile(coordinatorPortFile)
       }
       // The last CSS and state on disk must hold the final sheet, though
@@ -898,7 +935,61 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
     ])
   }
 
-  return async (req, res) => {
+  const structure =
+    options.structure && createStructureTracker(options.structure)
+  const stampDir = options.structure?.stampDir
+  let stamps = 0
+  /**
+   * After the structure was planned again: extract under the new plan the
+   * files whose extraction it changed (but `current`, extracting now), keep
+   * the state it changed and re-read every stylesheet.
+   */
+  const replanned = (affected: Set<string>, current?: string) => {
+    const canonicalMap = structure!.canonicalMap
+    state.canonicalMap = canonicalMap
+    state.bucketToMembers = buildBucketToMembers(canonicalMap)
+    const writes: Promise<void>[] = []
+    // The plan dropped the styles of the files deleted since
+    for (const [filename, resourcePath] of extractedSources)
+      if (!existsSync(resourcePath)) {
+        extractedSources.delete(filename)
+        transformCache.delete(filename)
+      }
+    for (const filename of affected) {
+      transformCache.delete(filename)
+      // Its loader depends on the stamp: Turbopack runs it again
+      if (filename !== current && extractedSources.has(filename))
+        writes.push(
+          safeWrite(
+            stampFile(stampDir!, filename),
+            `${Date.now()}-${++stamps}`,
+          ),
+        )
+    }
+    writes.push(
+      safeWrite(
+        join(cssDir, 'devup-ui.css'),
+        `${getCss(null, false)}\n/* ${Date.now()} */`,
+      ),
+      persist([exportSheet(), exportClassMap(), exportFileMap()]),
+    )
+    return writes
+  }
+  const stopWatching =
+    options.structure &&
+    watchSources(options.structure.root, options.structure.ignore, (paths) => {
+      try {
+        const affected = structure!.changed(paths)
+        if (affected)
+          void Promise.all(replanned(affected)).catch((error: unknown) =>
+            console.warn(error),
+          )
+      } catch (error) {
+        console.warn(error)
+      }
+    })
+
+  const handle: RequestHandler = async (req, res) => {
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`)
 
     if (req.method === 'GET' && url.pathname === '/health') {
@@ -986,6 +1077,11 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         }
         extractedFilename = filename
         refreshTheme(state)
+        // What the plan read of the file changed: plan again before it
+        // extracts, as a fresh start plans before any loader runs
+        const affected = structure?.check(filename, code)
+        const replanWrites = affected ? replanned(affected, filename) : []
+        structure?.extracted(filename)
         const repeated = extractedSources.has(filename)
         extractedSources.set(filename, resourcePath)
 
@@ -1073,7 +1169,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         let fileMapSnapshotMs: number | undefined
         let sheetSnapshotBytes: number | undefined
         let sheetSnapshotMs: number | undefined
-        const promises: Promise<void>[] = []
+        const promises: Promise<void>[] = replanWrites
         if (repeated) promises.push(removeDeletedSources())
 
         // Rewriting devup-ui.css re-runs the CSS loader of every stylesheet
@@ -1176,7 +1272,14 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
             map: result.map,
             cssFile: result.cssFile,
             updatedBaseStyle: result.updatedBaseStyle,
-            dependencies: result.dependencies,
+            // A new plan runs the loader again through its stamp
+            dependencies:
+              stampDir === undefined
+                ? result.dependencies
+                : [
+                    ...(result.dependencies ?? []),
+                    stampFile(stampDir, filename),
+                  ],
           }),
         )
         reportProfile('coordinator.extract', {
@@ -1228,6 +1331,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
     res.writeHead(404, { 'Content-Type': 'text/plain' })
     res.end('Not Found')
   }
+  return Object.assign(handle, { close: () => stopWatching?.() })
 }
 
 /** @internal Wait for every pending serialized write to settle. */

@@ -17,7 +17,7 @@ export function createServerWatch(
   watcher: Watcher,
   reservation: Pick<
     ReturnType<typeof createViteReservation>,
-    'watch' | 'invalidate'
+    'watch' | 'invalidate' | 'reserve'
   >,
   unlink: (file: string) => void,
 ) {
@@ -35,6 +35,11 @@ export function createServerWatch(
       FILE_EVENTS.get(event),
     )
     if (event === 'unlink') unlink(file)
+    // Reserve now rather than at the next transform: a change no module
+    // Vite serves again sees (a file added, or one nothing imports yet) may
+    // change what the session plans as well. A failure reaches the
+    // transform that waits for the reservation.
+    reservation.reserve().catch(() => {})
   }
   reservation.watch(add)
   watcher.on('all', changed)

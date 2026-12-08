@@ -36,6 +36,12 @@ export {
   type UnscannedModule,
 } from './component-markers'
 export {
+  createStructureTracker,
+  movedFiles,
+  structureSignature,
+  type StructureTracker,
+} from './dev-structure'
+export {
   type AtomHoistPlan,
   buildCanonicalMap,
   type BuildCanonicalMapOptions,
@@ -51,6 +57,7 @@ export {
   conventionalSourceRoots,
   createModuleResolver,
   type CreateModuleResolverOptions,
+  isSourceFile,
   listSourceFiles,
   parseImports,
   planAtomHoist,
