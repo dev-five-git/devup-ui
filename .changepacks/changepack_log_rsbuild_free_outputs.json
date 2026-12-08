@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/rsbuild-plugin/package.json": "Patch"
-  },
-  "note": "Release each extraction output as soon as its getters are read, in the transform and in the stylesheet warm-up. A live output made the next extraction serialize its CSS, so a `singleCss` build re-serialized the growing sheet on every file until garbage collection; output is unchanged.",
-  "date": "2026-11-29T00:00:00.000Z"
-}

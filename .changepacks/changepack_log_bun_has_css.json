@@ -1,9 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-wasm/package.json": "Patch",
-    "bindings/devup-ui-binding/package.json": "Patch",
-    "packages/bun-plugin/package.json": "Patch"
-  },
-  "note": "A `hasCss` getter on the extraction output of both engines tells whether the transform changed the CSS without serializing it, as reading `css` does. The Bun plugin uses it to decide whether to write the runtime sheet, so a `singleCss` runtime no longer serializes the whole sheet after every module; the sheet it writes is unchanged.",
-  "date": "2026-11-29T00:00:00.000Z"
-}

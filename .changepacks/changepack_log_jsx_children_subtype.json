@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/react/package.json": "Patch"
-  },
-  "note": "Type-check JSX faster: the props `Box`, `Flex`, `Text` and the other components take for their default element type `children` so JSX children match it as a subtype, so the checker no longer infers and checks the polymorphic `as` overload of every element with element children before taking the default one. The props accept and reject the same values. On the large benchmark app `tsc` checks in 82 ms instead of 107 ms, and Next's TypeScript phase takes 412 ms instead of 474 ms (medians of 20 alternating runs).",
-  "date": "2026-12-04T00:00:00.000Z"
-}

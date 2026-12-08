@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-wasm/package.json": "Patch",
-    "bindings/devup-ui-binding/package.json": "Patch"
-  },
-  "note": "Extract styled components faster: before naming the temporaries a styled record makes, the extractor now checks the parsed code for that name prefix and prints the code only when it is there, instead of printing it every time. No behaviour change: the generated code, source maps and CSS are byte-identical.",
-  "date": "2026-12-03T00:00:00.000Z"
-}

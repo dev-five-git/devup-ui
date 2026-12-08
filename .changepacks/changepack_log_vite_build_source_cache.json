@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/vite-plugin/package.json": "Patch"
-  },
-  "note": "In a one-shot build, read each source once: the file numbering, the class-slot reservation and the transforms' import resolution share one source cache, as the Next plugin's passes do, instead of reading every file from disk again in each pass. A cached file is read again once its size or times change. Watch builds and the dev server read as before.",
-  "date": "2026-12-08T00:00:00.000Z"
-}

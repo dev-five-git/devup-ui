@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/vite-plugin/package.json": "Patch"
-  },
-  "note": "In a one-shot build, extract each module once and reuse the output in every other environment that transforms it with the same code, config and class-slot reservation, as vinext and other frameworks building rsc, ssr and client do. Dependencies and watch files are still reported in every environment. Watch builds and the dev server extract as before. The transform, load and resolveId hooks also carry Rolldown hook filters, so the bundler skips them for modules they would ignore.",
-  "date": "2026-12-06T00:00:00.000Z"
-}

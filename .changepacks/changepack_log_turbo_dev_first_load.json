@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "packages/next-plugin/package.json": "Patch",
-    "packages/plugin-utils/package.json": "Patch"
-  },
-  "note": "`next dev` with Turbopack shows the first styled page sooner. The coordinator setup ran on the turn after the config returned, on the thread Next then starts Turbopack on, and read every source file one at a time there. Under `next dev` the plugin now starts reading the sources without blocking as the config returns, into the setup's stamp-checked source cache (a file written after it was read has another stamp and is read again), and runs the setup once those reads are done and the event loop goes quiet (Node's event-loop utilization below 30% over two 10ms checks), or at the first loader request if that comes first; every request still waits for the setup. `next dev` also no longer computes the compiled-file set and compiled MDX list that only a build's `/css` wait reads, and the import graph sorts paths by their relative path computed once per file instead of at each comparison. Production builds run as before. Class names, CSS, HTML and the `df/` state files are unchanged.",
-  "date": "2026-12-08T00:00:00.000Z"
-}

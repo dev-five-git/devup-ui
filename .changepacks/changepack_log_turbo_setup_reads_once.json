@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "packages/next-plugin/package.json": "Patch",
-    "packages/plugin-utils/package.json": "Patch"
-  },
-  "note": "The Turbopack coordinator setup reads each source file once. The import graph, file numbering, shared slot reservation, the production prewarm and the module resolver used to read the same files from disk again, one after another; they now read through one stamp-checked source cache for the setup (`readSource` inside `withSourceCache`, from #1033, which a later merge had disconnected). Inside such a run the module resolver also looks each project file up once per importing directory and specifier instead of again for every importer and every pass of an extraction, while still reading a file again once it changes. On the large Turbopack benchmark app the time between `next.config` returning and Turbopack starting to compile drops from about 0.55s to about 0.41s (median of 16 cold builds each). Generated CSS and JavaScript are unchanged.",
-  "date": "2026-12-05T00:00:00.000Z"
-}

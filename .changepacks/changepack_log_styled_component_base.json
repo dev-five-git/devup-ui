@@ -1,9 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-binding/package.json": "Patch",
-    "bindings/devup-ui-wasm/package.json": "Patch",
-    "packages/react/package.json": "Patch"
-  },
-  "note": "A `styled()` component extending another component with classes known at build time also compiles to one call of `__devupStyledComponent`, given a function returning the component it extends: `__devupStyledComponent(() => Link, \"a b\")`. The component calls that function only when a render has no `as`, as the wrapper it replaces read the component only then, so a component declared later or imported from a module that imports this one still works. It renders that component's `__devupBase` when it has one, as before. As with the tag form, update the build plugin and `@devup-ui/react` together: an `@devup-ui/react` whose `__devupStyledComponent` takes only a tag would render the function as an element type.",
-  "date": "2026-12-01T00:00:00.000Z"
-}
