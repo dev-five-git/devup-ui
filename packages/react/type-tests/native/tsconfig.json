@@ -9,7 +9,8 @@
   "files": [
     "../../src/native/types.d.ts",
     "app.tsx",
-    "../default-props-interface.tsx"
+    "../default-props-interface.tsx",
+    "../component-props-parts.tsx"
   ],
   "include": []
 }

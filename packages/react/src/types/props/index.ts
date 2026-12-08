@@ -40,9 +40,15 @@ export interface StyledTheme {
   [key: string]: StyledThemeValue | StyledTheme
 }
 
-export interface DevupComponentProps<
-  T extends React.ElementType,
-> extends DevupPropsWithTheme {
+/*
+ * `DevupComponentProps<T>` extends `DevupProps` and `DevupThemeSelectorProps`
+ * directly rather than `DevupPropsWithTheme`, which has the same members: the
+ * checker copies the members of every interface a type extends into a table
+ * of its own, so one interface less between the CSS props and a component
+ * saves each checker a table of about 1,400 members.
+ */
+export interface DevupComponentProps<T extends React.ElementType>
+  extends DevupProps, DevupThemeSelectorProps {
   as?: T
   styleVars?: Record<string, string | number | undefined>
 }
@@ -163,9 +169,19 @@ type DevupDefaultOwnChildrenProps<T extends keyof React.JSX.IntrinsicElements> =
 type DevupDefaultOwnPropsProp<T extends keyof React.JSX.IntrinsicElements> =
   DevupDefaultPart<DevupDefaultPropsProp<T>, DevupDefaultSharedKeys<T>>
 
-/** The style props, but the shared keys */
-type DevupDefaultOwnStyleProps<T extends keyof React.JSX.IntrinsicElements> =
-  DevupDefaultPart<DevupComponentProps<T>, DevupDefaultSharedKeys<T>>
+/**
+ * `as` and `styleVars`, the props `DevupComponentProps<T>` declares itself.
+ * The interfaces below take the style props as the parts of
+ * `DevupComponentProps<T>` (`DevupCommonProps`, `DevupSelectorProps`,
+ * `DevupThemeSelectorProps` and these), each without the shared keys, instead
+ * of `DevupComponentProps<T>` itself: the same props, but the checker does not
+ * build the members of `DevupComponentProps<T>` and `DevupProps` into tables
+ * of their own before it builds those of the interface.
+ */
+type DevupComponentOwnProps<T extends React.ElementType> = {
+  as?: T
+  styleVars?: Record<string, string | number | undefined>
+}
 
 /** The shared keys, each typed by all the parts that have it */
 type DevupDefaultSharedProps<T extends keyof React.JSX.IntrinsicElements> = [
@@ -197,7 +213,13 @@ export interface DevupDefaultDivProps
     DevupDefaultOwnElementProps<'div'>,
     DevupDefaultOwnChildrenProps<'div'>,
     DevupDefaultOwnPropsProp<'div'>,
-    DevupDefaultOwnStyleProps<'div'>,
+    DevupDefaultPart<DevupCommonProps, DevupDefaultSharedKeys<'div'>>,
+    DevupDefaultPart<DevupSelectorProps, DevupDefaultSharedKeys<'div'>>,
+    DevupDefaultPart<DevupThemeSelectorProps, DevupDefaultSharedKeys<'div'>>,
+    DevupDefaultPart<
+      DevupComponentOwnProps<'div'>,
+      DevupDefaultSharedKeys<'div'>
+    >,
     DevupDefaultSharedProps<'div'> {}
 
 /** The props of `Text` */
@@ -206,7 +228,13 @@ export interface DevupDefaultSpanProps
     DevupDefaultOwnElementProps<'span'>,
     DevupDefaultOwnChildrenProps<'span'>,
     DevupDefaultOwnPropsProp<'span'>,
-    DevupDefaultOwnStyleProps<'span'>,
+    DevupDefaultPart<DevupCommonProps, DevupDefaultSharedKeys<'span'>>,
+    DevupDefaultPart<DevupSelectorProps, DevupDefaultSharedKeys<'span'>>,
+    DevupDefaultPart<DevupThemeSelectorProps, DevupDefaultSharedKeys<'span'>>,
+    DevupDefaultPart<
+      DevupComponentOwnProps<'span'>,
+      DevupDefaultSharedKeys<'span'>
+    >,
     DevupDefaultSharedProps<'span'> {}
 
 /** The props of `Image` */
@@ -215,7 +243,13 @@ export interface DevupDefaultImgProps
     DevupDefaultOwnElementProps<'img'>,
     DevupDefaultOwnChildrenProps<'img'>,
     DevupDefaultOwnPropsProp<'img'>,
-    DevupDefaultOwnStyleProps<'img'>,
+    DevupDefaultPart<DevupCommonProps, DevupDefaultSharedKeys<'img'>>,
+    DevupDefaultPart<DevupSelectorProps, DevupDefaultSharedKeys<'img'>>,
+    DevupDefaultPart<DevupThemeSelectorProps, DevupDefaultSharedKeys<'img'>>,
+    DevupDefaultPart<
+      DevupComponentOwnProps<'img'>,
+      DevupDefaultSharedKeys<'img'>
+    >,
     DevupDefaultSharedProps<'img'> {}
 
 /** The props of `Input` */
@@ -224,7 +258,13 @@ export interface DevupDefaultInputProps
     DevupDefaultOwnElementProps<'input'>,
     DevupDefaultOwnChildrenProps<'input'>,
     DevupDefaultOwnPropsProp<'input'>,
-    DevupDefaultOwnStyleProps<'input'>,
+    DevupDefaultPart<DevupCommonProps, DevupDefaultSharedKeys<'input'>>,
+    DevupDefaultPart<DevupSelectorProps, DevupDefaultSharedKeys<'input'>>,
+    DevupDefaultPart<DevupThemeSelectorProps, DevupDefaultSharedKeys<'input'>>,
+    DevupDefaultPart<
+      DevupComponentOwnProps<'input'>,
+      DevupDefaultSharedKeys<'input'>
+    >,
     DevupDefaultSharedProps<'input'> {}
 
 /** The props of `Button` */
@@ -233,7 +273,13 @@ export interface DevupDefaultButtonProps
     DevupDefaultOwnElementProps<'button'>,
     DevupDefaultOwnChildrenProps<'button'>,
     DevupDefaultOwnPropsProp<'button'>,
-    DevupDefaultOwnStyleProps<'button'>,
+    DevupDefaultPart<DevupCommonProps, DevupDefaultSharedKeys<'button'>>,
+    DevupDefaultPart<DevupSelectorProps, DevupDefaultSharedKeys<'button'>>,
+    DevupDefaultPart<DevupThemeSelectorProps, DevupDefaultSharedKeys<'button'>>,
+    DevupDefaultPart<
+      DevupComponentOwnProps<'button'>,
+      DevupDefaultSharedKeys<'button'>
+    >,
     DevupDefaultSharedProps<'button'> {}
 
 export type DevupComponentBaseProps<T extends React.ElementType> =
