@@ -126,6 +126,8 @@ export function createViteReservation(
   /** What runs once the reservation that started the engine again settles */
   let restarted:
     ((inventory: ReservationInventory) => Promise<void>) | undefined
+  /** What a restart runs once the reservation settles, while it runs */
+  let settling: Promise<void> | undefined
   /** Whether a change of `path`'s contents leaves the reservation as it is */
   function unread(path: string): boolean {
     return (
@@ -347,7 +349,10 @@ export function createViteReservation(
       if (restarted && prepared === revision) {
         const settled = restarted
         restarted = undefined
-        await settled(inventory)
+        settling = settled(inventory).finally(() => {
+          settling = undefined
+        })
+        await settling
       }
     }
   }
@@ -407,6 +412,8 @@ export function createViteReservation(
       return slots.reservedIds
     },
     reserve(): Promise<void> {
+      // What a restart runs once the reservation settles finishes first
+      if (settling) return settling
       if (!environments.size || prepared === revision) return Promise.resolve()
       if (!pending)
         pending = prepare().finally(() => {

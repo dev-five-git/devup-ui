@@ -1,9 +1,10 @@
 import { join, resolve } from 'node:path'
 
-import { collectReservationInputs } from '@devup-ui/plugin-utils'
+import { collectReservationInputs, loadCompiler } from '@devup-ui/plugin-utils'
 import { describe, expect, it } from 'bun:test'
 
 import { fixture } from '../../../plugin-utils/src/__tests__/reservation-fixture'
+import { createViteReservation } from '../reservation'
 import { planStructureUpdate, type ServedModule } from '../structure-update'
 
 const STYLED = (name: string) =>
@@ -108,5 +109,43 @@ describe('planStructureUpdate', () => {
         exists,
       ),
     ).toBeUndefined()
+  })
+})
+
+describe('createViteReservation', () => {
+  it('is not settled until what a restart runs once it settles is done', async () => {
+    // Given: a reservation whose engine restarts once the files change
+    using files = project()
+    const wasm = loadCompiler('wasm')
+    const started = Promise.withResolvers<void>()
+    const done = Promise.withResolvers<void>()
+    let settled = 0
+    const reservation = createViteReservation(wasm, {
+      package: '@devup-ui/react',
+      include: [],
+      importAliases: {},
+      singleCss: true,
+      cssDir: join(files.root, 'df/css'),
+      distDir: join(files.root, 'df'),
+      restructure: () => async () => {
+        started.resolve()
+        await done.promise
+        settled++
+      },
+    })
+    reservation.configure({ root: files.root })
+    await reservation.reserve()
+    // When: a file comes, and the restart runs
+    files.write('src/E.tsx', STYLED('E'))
+    reservation.invalidate(join(files.root, 'src/E.tsx'), undefined, 'create')
+    const first = reservation.reserve()
+    await started.promise
+    // Then: the reservation found what it reserves, yet waits
+    expect(reservation.prepared).toBe(reservation.revision)
+    const second = reservation.reserve()
+    done.resolve()
+    await second
+    expect(settled).toBe(1)
+    await first
   })
 })
