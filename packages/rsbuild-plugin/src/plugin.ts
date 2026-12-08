@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdir, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
@@ -496,6 +496,42 @@ export const DevupUI = ({
       })
 
       const servedCss = new Map<string, Map<string, string>>()
+      /**
+       * The per-file stylesheets the dev server wrote, each with the count of
+       * writes up to its last one. A fresh start writes one only for a module
+       * that imports it, so once no compilation depends on one (its files
+       * were numbered again, or its module left the build), it goes.
+       */
+      const writtenSheets = new Map<string, number>()
+      let sheetWrites = 0
+      /**
+       * The latest compilation each environment finished: the files it
+       * depends on, and the count of stylesheet writes when it started
+       */
+      const finished = new Map<
+        string,
+        { files: { has(path: string): boolean }; since: number }
+      >()
+      const dropUnusedSheets = () => {
+        // Until every environment compiled, one may still import any of them
+        if (finished.size < servedCss.size) return
+        const latest = [...finished.values()]
+        const since = Math.min(
+          ...latest.map((compilation) => compilation.since),
+        )
+        for (const [path, written] of writtenSheets) {
+          // One written since a compilation started may be what it imports
+          if (
+            written > since ||
+            latest.some((compilation) => compilation.files.has(path))
+          )
+            continue
+          writtenSheets.delete(path)
+          rmSync(path, { force: true })
+          // Neither built again nor checked against the sheet
+          for (const served of servedCss.values()) served.delete(path)
+        }
+      }
       // Forget deleted source files, under the names the transform extracts
       // them under
       const removeFiles = (files: ReadonlySet<string> | undefined) => {
@@ -538,8 +574,16 @@ export const DevupUI = ({
             const served = new Map<string, string>()
             servedCss.set(environment.name, served)
             let passes = 0
+            const basePath = join(cssDir, 'devup-ui.css')
+            /**
+             * The shared base the running compilation started with, or what
+             * the dev server built it again with
+             */
+            let base = ''
             /** The engine set-up this compiler's modules were extracted in */
             let extractedIn = restructures
+            /** The count of stylesheet writes when the compilation started */
+            let started = 0
             if (api.context.action === 'dev') {
               // A source file no compilation depends on (one nothing imports
               // yet) that comes or goes changes what the next start plans:
@@ -548,6 +592,14 @@ export const DevupUI = ({
               let stopSources: (() => void) | undefined
               compiler.hooks.done?.tap(PLUGIN_NAME, (stats) => {
                 compiled = stats.compilation.fileDependencies
+                // A module that failed to build lost the imports it had
+                if (!stats.hasErrors()) {
+                  finished.set(environment.name, {
+                    files: compiled,
+                    since: started,
+                  })
+                  dropUnusedSheets()
+                }
                 stopSources ??= watchSourceFiles(sourceRoots(), (paths) => {
                   if ([...paths].some((path) => !compiled?.has(path)))
                     compiler.watching?.invalidate()
@@ -557,6 +609,41 @@ export const DevupUI = ({
                 stopSources?.()
                 stopSources = undefined
               })
+              // A stylesheet module kept from the last compilation was built
+              // before an edit extracted new styles into it, and the shared
+              // base, which a file's stylesheet `@import`s from disk, may have
+              // changed since the compilation started: build them again in
+              // this compilation, once every module is built (the only point
+              // where Rspack rebuilds a module), so the edit's update carries
+              // its styles. An additional pass would announce an update whose
+              // files it deleted, and the page would reload.
+              compiler.hooks.finishMake?.tapPromise(
+                PLUGIN_NAME,
+                async (compilation) => {
+                  const current = stylesheet(basePath)
+                  const baseChanged = current !== base
+                  if (baseChanged) writeChanged(basePath, current)
+                  await Promise.all(
+                    [...compilation.modules].map((module) => {
+                      const resource = (module as { resource?: unknown })
+                        .resource
+                      if (typeof resource !== 'string') return
+                      const css = served.get(resource)
+                      if (
+                        !(baseChanged && resource === basePath) &&
+                        (css === undefined || css === stylesheet(resource))
+                      )
+                        return
+                      return new Promise<void>((resolve, reject) =>
+                        compilation.rebuildModule(module, (error) =>
+                          error ? reject(error) : resolve(),
+                        ),
+                      )
+                    }),
+                  )
+                  base = current
+                },
+              )
             }
             compiler.hooks.run.tap(PLUGIN_NAME, () => {
               passes = 0
@@ -586,14 +673,14 @@ export const DevupUI = ({
               ])
             })
             compiler.hooks.thisCompilation.tap(PLUGIN_NAME, (compilation) => {
+              started = sheetWrites
               if (themeError !== undefined)
                 compilation.errors.push(
                   new compiler.rspack.WebpackError(
                     `[devup-ui] ${themeError instanceof Error ? themeError.message : String(themeError)}`,
                   ),
                 )
-              const basePath = join(cssDir, 'devup-ui.css')
-              const base = stylesheet(basePath)
+              base = stylesheet(basePath)
               writeChanged(basePath, base)
               let stale: string[] = []
               compilation.hooks.finishModules.tap(PLUGIN_NAME, () => {
@@ -765,6 +852,8 @@ export const DevupUI = ({
         }
 
         if (cssFile) {
+          if (api.context.action === 'dev')
+            writtenSheets.set(join(cssDir, basename(cssFile)), ++sheetWrites)
           promises.push(
             stateWriter.write(
               join(cssDir, basename(cssFile)),
