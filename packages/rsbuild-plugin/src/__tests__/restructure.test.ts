@@ -170,6 +170,19 @@ it('starts the engine again once the files change what it plans, and extracts ev
   dev.compiler.modifiedFiles = new Set([join(root, 'src', 'A.tsx')])
   dev.call('watchRun')
   expect(reset).toHaveBeenCalledTimes(2)
+  // A module that no longer extracts is left to its transform
+  write(
+    'src/A.tsx',
+    "import { Box } from '@devup-ui/react'\nexport const A = () => <Box",
+  )
+  write('src/E.tsx', component('E', 'blue'))
+  write(
+    'src/index.tsx',
+    "import { A } from './A'\nimport { E } from './E'\nexport const app = [A, E]",
+  )
+  dev.compiler.modifiedFiles = new Set()
+  expect(() => dev.call('watchRun')).not.toThrow()
+  expect(reset).toHaveBeenCalledTimes(3)
 })
 
 it('leaves the engine of a build, or one another build shares, as it is', async () => {

@@ -415,6 +415,54 @@ export const DevupUI = ({
       // built on its first import already holds the styles of every one.
       // Best-effort: a stylesheet still missing styles is rebuilt by another
       // pass.
+      /** Extract the source file at `file` as the transform does */
+      const warm = (file: string) => {
+        let extractCssDir = relative(dirname(file), cssDir).replaceAll(
+          '\\',
+          '/',
+        )
+        if (!extractCssDir.startsWith('./'))
+          extractCssDir = `./${extractCssDir}`
+        // Release the output at once: while it is alive, the next
+        // extraction serializes its stylesheet again
+        compiler
+          .codeExtract(
+            atomMode ? file.replaceAll('\\', '/') : file,
+            readFileSync(file, 'utf-8'),
+            libPackage,
+            extractCssDir,
+            singleCss,
+            atomMode,
+            !atomMode,
+            importAliases,
+          )
+          .free()
+      }
+      /**
+       * Extract the source files of `files` an environment extracted, in path
+       * order, as its transform does
+       */
+      const warmAgain = (files: Iterable<string>, environment: string) => {
+        // Only the ones the entries still reach: a module no compilation
+        // builds again extracts nothing at a fresh start either
+        // (the reservation that set the engine up again discovered them)
+        const reached = new Set<string>()
+        if (discovered)
+          for (const file of computeReachableFiles({
+            srcDir: api.context.rootPath,
+            entries: [...new Set([...entryFiles, ...discovered.entries])],
+            graph: discovered.graph,
+          }))
+            reached.add(file)
+        const resolver = environmentResolvers.get(environment)
+        if (resolver) compiler.setModuleResolver(resolver)
+        for (const file of [...files].sort())
+          try {
+            if (reached.has(resolve(file))) warm(file)
+          } catch {
+            // The transform reports the error of a file it cannot extract
+          }
+      }
       const prewarm = () => {
         try {
           const root = api.context.rootPath
@@ -424,28 +472,8 @@ export const DevupUI = ({
                 entries: [...new Set([...entryFiles, ...discovered.entries])],
                 graph: discovered.graph,
               })
-            : []) {
-            let extractCssDir = relative(dirname(file), cssDir).replaceAll(
-              '\\',
-              '/',
-            )
-            if (!extractCssDir.startsWith('./'))
-              extractCssDir = `./${extractCssDir}`
-            // Release the output at once: while it is alive, the next
-            // extraction serializes its stylesheet again
-            compiler
-              .codeExtract(
-                atomMode ? file.replaceAll('\\', '/') : file,
-                readFileSync(file, 'utf-8'),
-                libPackage,
-                extractCssDir,
-                singleCss,
-                atomMode,
-                !atomMode,
-                importAliases,
-              )
-              .free()
-          }
+            : [])
+            warm(file)
         } catch (error) {
           // The transform also reports the error of a file it cannot extract
           console.warn(
@@ -524,13 +552,18 @@ export const DevupUI = ({
               reservation.reserve()
               if (extractedIn === restructures) return
               extractedIn = restructures
-              // The engine starts again: every module extracts again in it
+              // The engine starts again: every module extracts again in it,
+              // and every stylesheet is built again. The modules extract
+              // first, in path order, so that a stylesheet Rspack builds
+              // before them already holds every style
               const files = extracted.get(environment.name) ?? new Set()
               for (const file of files)
                 if (!existsSync(file)) files.delete(file)
+              warmAgain(files, environment.name)
               compiler.modifiedFiles = new Set([
                 ...(compiler.modifiedFiles ?? []),
                 ...files,
+                ...served.keys(),
               ])
             })
             compiler.hooks.thisCompilation.tap(PLUGIN_NAME, (compilation) => {
