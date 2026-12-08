@@ -40,7 +40,7 @@ use std::sync::{LazyLock, RwLock};
 use crate::constant::{FUNCTIONAL_PSEUDOS, GLOBAL_ENUM_STYLE_PROPERTY, GLOBAL_STYLE_PROPERTY};
 use crate::debug::is_debug;
 use crate::file_map::get_file_num_by_filename;
-use crate::num_to_nm_base::num_to_nm_base;
+use crate::num_to_nm_base::{num_to_nm_base, push_nm_base};
 use crate::optimize_value::optimize_value;
 use crate::style_selector::StyleSelector;
 use crate::utils::to_kebab_case;
@@ -420,13 +420,13 @@ thread_local! {
     static KEY_BUF: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
 }
 
-/// Get-or-insert a key in the per-file class map and return its base-37 name.
+/// Get-or-insert a key in the per-file class map and return its number.
 /// `build_key` fills the supplied reusable buffer with the key bytes; the buffer
 /// is borrowed for the probe so the common already-present path allocates
 /// nothing, and only a real insert clones the key into an owned `String`.
 /// Single home for the class naming algorithm shared by keyframes, classname
 /// and variable-name generation.
-fn class_num_for_key(filename_key: &str, build_key: impl FnOnce(&mut String)) -> String {
+fn class_num_for_key(filename_key: &str, build_key: impl FnOnce(&mut String)) -> usize {
     numbering_order::before_numbering();
     KEY_BUF.with(|buf| {
         let mut key = buf.borrow_mut();
@@ -440,12 +440,12 @@ fn class_num_for_key(filename_key: &str, build_key: impl FnOnce(&mut String)) ->
                 // `String` is only materialized on a genuine insert, never on
                 // the hot repeat-property path.
                 if let Some(&num) = file_entry.get(key.as_str()) {
-                    num_to_nm_base(num)
+                    num
                 } else {
                     let len = file_entry.len();
                     file_entry.insert(key.clone(), len);
                     slot_reservation::record_insert();
-                    num_to_nm_base(len)
+                    len
                 }
             } else {
                 // First style seen for this file: build the inner map presized to
@@ -458,10 +458,23 @@ fn class_num_for_key(filename_key: &str, build_key: impl FnOnce(&mut String)) ->
                 inner.insert(key.clone(), 0);
                 map.insert(filename_key.to_string(), inner);
                 slot_reservation::record_insert();
-                num_to_nm_base(0)
+                0
             }
         })
     })
+}
+
+/// `prefix`, then the name of `file` and a dash when given, then the name of
+/// `class`: one string, written without the intermediate names
+pub(crate) fn numbered_name(prefix: &str, file: Option<usize>, class: usize) -> String {
+    let mut result = String::with_capacity(prefix.len() + 12);
+    result.push_str(prefix);
+    if let Some(file) = file {
+        push_nm_base(&mut result, file);
+        result.push('-');
+    }
+    push_nm_base(&mut result, class);
+    result
 }
 
 #[must_use]
@@ -484,21 +497,7 @@ pub fn keyframes_to_keyframes_name(keyframes: &str, filename: Option<&str>) -> S
             key.push_str("k-");
             key.push_str(keyframes);
         });
-        if let Some(fname) = filename {
-            let file_num = num_to_nm_base(get_file_num_by_filename(fname));
-            let mut result =
-                String::with_capacity(prefix.len() + file_num.len() + 1 + class_num.len());
-            result.push_str(prefix);
-            result.push_str(&file_num);
-            result.push('-');
-            result.push_str(&class_num);
-            result
-        } else {
-            let mut result = String::with_capacity(prefix.len() + class_num.len());
-            result.push_str(prefix);
-            result.push_str(&class_num);
-            result
-        }
+        numbered_name(prefix, filename.map(get_file_num_by_filename), class_num)
     })
 }
 
@@ -647,14 +646,14 @@ pub fn sheet_to_classname(
             write_u8(&mut result, order);
             if let Some(fnum) = file_suffix {
                 result.push('-');
-                result.push_str(&num_to_nm_base(fnum));
+                push_nm_base(&mut result, fnum);
             }
             result
         })
     } else {
         let trimmed_selector = quoted::trim_css(selector.unwrap_or_default());
         let order = style_order.unwrap_or(255);
-        let file_num_str = filename.map(|f| num_to_nm_base(get_file_num_by_filename(f)));
+        let file_num = filename.map(get_file_num_by_filename);
         let trimmed_prop = property.trim();
 
         let filename_key = filename.unwrap_or_default();
@@ -670,26 +669,12 @@ pub fn sheet_to_classname(
             key.push_str(trimmed_selector);
             key.push('-');
             write_u8(key, order);
-            if let Some(fstr) = &file_num_str {
+            if let Some(file_num) = file_num {
                 key.push('-');
-                key.push_str(fstr);
+                push_nm_base(key, file_num);
             }
         });
-        with_prefix(|prefix| {
-            if let Some(fstr) = &file_num_str {
-                let mut result = String::with_capacity(prefix.len() + 8 + clas_num.len());
-                result.push_str(prefix);
-                result.push_str(fstr);
-                result.push('-');
-                result.push_str(&clas_num);
-                result
-            } else {
-                let mut result = String::with_capacity(prefix.len() + clas_num.len());
-                result.push_str(prefix);
-                result.push_str(&clas_num);
-                result
-            }
-        })
+        with_prefix(|prefix| numbered_name(prefix, file_num, clas_num))
     }
 }
 
@@ -748,10 +733,10 @@ pub fn sheet_to_variable_name(property: &str, level: u8, selector: Option<&str>)
             key.push_str(trimmed_selector);
         });
         with_prefix(|prefix| {
-            let mut result = String::with_capacity(2 + prefix.len() + base_name.len());
+            let mut result = String::with_capacity(2 + prefix.len() + 4);
             result.push_str("--");
             result.push_str(prefix);
-            result.push_str(&base_name);
+            push_nm_base(&mut result, base_name);
             result
         })
     }
