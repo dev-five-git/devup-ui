@@ -67,6 +67,7 @@ import {
 import { MARKER_BUILD_INFO, stripComponentMarkers } from './component-markers'
 import { createWebpackReservation } from './reservation'
 import { servedCss } from './served-css'
+import { compileOnStaleCss } from './stale-css'
 import { extractionKey, warmedOutputs } from './warmed'
 import { reconcileWatchCss, reconcileWatchCssAtFinishMake } from './watch-css'
 import { createWatchedSources, watcherOptions } from './watched-sources'
@@ -449,7 +450,7 @@ export class DevupUIWebpackPlugin {
 
   /**
    * Write the compiler state files that differ from what the engine holds.
-   * Every module a watch compiles depends on them.
+   * Every module an Rspack watch compiles depends on them.
    */
   private writeState() {
     for (const [file, content] of [
@@ -986,9 +987,14 @@ export class DevupUIWebpackPlugin {
         },
       )
 
+    // Rspack runs this plugin through @devup-ui/rspack-plugin
+    const rspack = 'rspackVersion' in compiler.webpack
     if (this.options.watch) {
-      // Rspack runs this plugin through @devup-ui/rspack-plugin
-      const rspack = 'rspackVersion' in compiler.webpack
+      // The loaders leave the stylesheet files alone in a webpack watch
+      if (!rspack)
+        compileOnStaleCss(compiler.hooks, this.compiler, () =>
+          compiler.watching?.invalidate(),
+        )
       /**
        * The modules whose extraction a new plan changed, by path, until they
        * are built again under it
@@ -1308,6 +1314,7 @@ export class DevupUIWebpackPlugin {
             classMapFile: this.classMapFile,
             fileMapFile: this.fileMapFile,
             watch: this.options.watch,
+            rspack,
             singleCss: this.options.singleCss,
             importAliases: this.importAliases,
           },

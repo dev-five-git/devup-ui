@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/webpack-plugin/package.json": "Patch"
+  },
+  "note": "Show a style edit after one compile in a webpack watch (`next dev --webpack` included): the loader no longer rewrites the stylesheet file on every extraction, which made webpack's watcher compile every compiler once more, and writes it only when it is missing. A watch whose served stylesheet another compiler of the process changed since (Next's server and client compilers share the engine) compiles again on its own. Modules no longer depend on the compiler state files in a webpack watch, which webpack rejected as relative paths with an \"Invalid dependencies\" warning on every compile. Rspack keeps its behavior. One-shot builds are unchanged.",
+  "date": "2026-12-09T00:00:00.000Z"
+}

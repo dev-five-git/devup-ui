@@ -194,7 +194,13 @@ interface MockCompiler {
     }
   }
   hooks: {
-    watchRun: { tapPromise: ReturnType<typeof mock> }
+    watchRun: {
+      tap: ReturnType<typeof mock>
+      tapPromise: ReturnType<typeof mock>
+    }
+    afterDone: { tap: ReturnType<typeof mock> }
+    failed: { tap: ReturnType<typeof mock> }
+    watchClose: { tap: ReturnType<typeof mock> }
     beforeRun: { tapPromise: ReturnType<typeof mock> }
     done: {
       tap: ReturnType<typeof mock>
@@ -351,7 +357,17 @@ function createCompiler(): MockCompiler {
     },
     hooks: {
       watchRun: {
+        tap: mock(),
         tapPromise: mock(),
+      },
+      afterDone: {
+        tap: mock(),
+      },
+      failed: {
+        tap: mock(),
+      },
+      watchClose: {
+        tap: mock(),
       },
       beforeRun: {
         tapPromise: mock(),
@@ -2075,6 +2091,44 @@ describe('devupUIWebpackPlugin', () => {
         expect.any(Function),
       )
       expect(finishModules).not.toHaveBeenCalled()
+    })
+
+    it("compiles a webpack watch again on a stylesheet another compiler changed, and tells the loaders Rspack's", async () => {
+      // Given: a webpack compiler and an Rspack one in watch mode
+      const compiler = Object.assign(createCompiler(), {
+        watching: { invalidate: mock() },
+      })
+      const rspack = Object.assign(createCompiler(), {
+        webpack: { ...compiler.webpack, rspackVersion: '2.3.5' },
+        hooks: {
+          ...createCompiler().hooks,
+          finishMake: { tapPromise: mock() },
+        },
+      })
+      for (const target of [compiler, rspack])
+        new DevupUIWebpackPlugin({ engine: 'wasm', watch: true }).apply(
+          asCompiler(target),
+        )
+      const loaderOptions = (target: MockCompiler) =>
+        (
+          target.options.module.rules[0] as {
+            use: { options: { rspack: boolean } }[]
+          }
+        ).use[0]!.options
+      expect(loaderOptions(compiler).rspack).toBe(false)
+      expect(loaderOptions(rspack).rspack).toBe(true)
+      // Only webpack's watch checks what it served
+      expect(rspack.hooks.afterDone.tap).not.toHaveBeenCalled()
+      const [[, afterDone]] = compiler.hooks.afterDone.tap.mock.calls
+      // When: it served a stylesheet the engine no longer holds
+      getCssSpy.mockReturnValue('new')
+      const compilation = {}
+      servedCss(compilation).set(resolve('df/devup-ui/devup-ui-1.css'), 'old')
+      afterDone({ compilation })
+      await new Promise((settle) => setImmediate(settle))
+      // Then: it compiles again
+      expect(compiler.watching.invalidate).toHaveBeenCalledTimes(1)
+      compiler.hooks.watchClose.tap.mock.calls[0]![1]()
     })
 
     it("hands webpack's watched files, never Rspack's, to the sources the reservations read", () => {
