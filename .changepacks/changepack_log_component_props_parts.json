@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/react/package.json": "Patch"
+  },
+  "note": "Type-checking a component is cheaper: `DevupComponentProps` extends `DevupProps` and `DevupThemeSelectorProps` directly, and the default-element props interfaces extend the parts of the style props instead of `DevupComponentProps`, so each checker builds fewer member tables. The props, completions and errors are unchanged.",
+  "date": "2026-12-08T00:00:00.000Z"
+}
