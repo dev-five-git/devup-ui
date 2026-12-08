@@ -13,6 +13,7 @@ import {
   SOURCE_FILE_REGEX,
   viteImportConditions,
   type WasmImportAliases,
+  withSourceCache,
 } from '@devup-ui/plugin-utils'
 
 import type { HtmlReservationEntry } from './html-reservation'
@@ -41,8 +42,12 @@ export function createViteReservation(
 ) {
   const slots = createSharedSlotReservation(compiler)
   const reading = options.reading ?? ((scan) => scan())
+  // A reservation reads each source once: the discovery reads every file and
+  // the extraction then resolves imports into the same files. Without the
+  // build's cache (the dev server, a watch build) each reservation starts
+  // from a fresh one: every reservation reads each file from disk again.
   const reserveSlots = (...args: Parameters<typeof slots.reserve>) =>
-    reading(() => slots.reserve(...args))
+    reading(() => withSourceCache(() => slots.reserve(...args), new Map()))
   const environments = new Map<
     string,
     { config: ReservationConfig; environment: ReservationEnvironment }
