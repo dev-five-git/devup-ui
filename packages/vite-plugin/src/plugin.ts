@@ -24,6 +24,7 @@ import {
   normalizeShorthands,
   normalizeStylexOptions,
   readJsxImportSource,
+  type ReservationInventory,
   resolveDevupFile,
   resolveProjectPath,
   seedFileNumbers,
@@ -53,8 +54,19 @@ import {
 } from './build-transforms'
 import { createCompiledDependencies } from './compiled-dependencies'
 import { createEnvironmentSheets } from './environment-sheets'
+import {
+  HMR_APPLIED,
+  HMR_APPLY_TIMEOUT,
+  HMR_CLIENT_ID,
+  HMR_HELLO,
+  HMR_STRUCTURE,
+  HMR_STRUCTURE_DONE,
+  hmrClientSource,
+  hmrFooter,
+} from './hmr-client'
 import { createViteReservation } from './reservation'
 import { createServerWatch } from './server-watch'
+import { planStructureUpdate, type ServedModule } from './structure-update'
 
 /**
  * CSS entry files emitted by devup-ui: `devup-ui.css`, `devup-ui-3.css`, ...
@@ -99,12 +111,24 @@ type ExtractionFlight = {
   readonly capture: ExtractionCapture
   readonly result: { readonly code: string; readonly map: string | undefined }
   readonly dependencies: readonly string[]
+  /** What the dev server serves of the module */
+  readonly module: ServedModule
   readonly ready: Promise<void>
 }
 type ExtractionSession = {
   ready: boolean
   readonly flights: Map<string, ExtractionFlight>
 }
+/** An extraction the dev server made, kept once its sheets are written */
+/** A module a restart changed: its id, what the page ran, what it runs now */
+type ChangedModule = [id: string, before: ServedModule, after: ServedModule]
+type ServedFlight = [
+  id: string,
+  capture: ExtractionCapture,
+  result: ExtractionFlight['result'],
+  dependencies: readonly string[],
+  module: ServedModule,
+]
 function createExtractionSession(): ExtractionSession {
   return { ready: false, flights: new Map() }
 }
@@ -489,33 +513,228 @@ export function DevupUI({
   /** The dev server, whose modules a reset of the engine extracts again */
   let devServer: ViteDevServer | undefined
   /**
+   * What each environment of the dev server served of each module id it
+   * extracted, by environment name. Cleared when the page loads again.
+   */
+  const served = new Map<string, Map<string, ServedModule>>()
+  /**
+   * The pages connected to the client environment, and the ones of them that
+   * tell which modules they evaluated; `undefined` for a dev server whose
+   * client environment cannot tell
+   */
+  let hmr:
+    | {
+        readonly connected: Set<unknown>
+        readonly ready: Set<unknown>
+        /** What waits for each page to apply updates, or to leave */
+        readonly waits: Set<(page: unknown) => void>
+      }
+    | undefined
+  /** The version of what each module served to the page extracted to */
+  const versions = new Map<string, readonly [output: string, version: number]>()
+  let lastVersion = 0
+  /**
    * The files the dev session plans from changed: start the engine again as
    * a fresh start of the same sources does (reset, settings, theme, file
    * numbers; the reservation then installs the plan and reserves every
-   * file), and extract every module again. Only the dev server's sole build
-   * resets the engine: every module it serves is transformed on request.
+   * file). Once it settles, `restructured` extracts the modules again. Only
+   * the dev server's sole build resets the engine: every module it serves
+   * is transformed on request.
    */
-  function restructure(): boolean {
+  function restructure() {
     const server = devServer
-    if (!server || closing || getBuildOwnership().running !== 1) return false
+    if (!server || closing || getBuildOwnership().running !== 1) return
     compiler.resetBuildState()
     touchEngine(compiler)
     configureEngine()
     compiler.registerTheme(registeredTheme)
     numberFiles()
-    // No extraction made before the reset is served again, and every sheet
-    // is written again once its modules extract
+    // No extraction made before the reset is served again
     const watched = watcherSession === extractionSession
     const session = rotateExtractionSession()
     session.ready = true
     // The dev server keeps watching in the session it started
     if (watched) watcherSession = session
-    writtenCss.clear()
+    return (inventory: ReservationInventory) => restructured(server, inventory)
+  }
+  /**
+   * The engine started again and its reservation settled: extract again
+   * every module the page holds, as a fresh start that loaded them would.
+   * When each extracts to what the page already runs, the page keeps
+   * running, its state kept: only the sheets that changed are written
+   * again, which updates them in place (a sheet loads once the engine
+   * settled, so the page never holds one from in between). The dev server itself updates the modules whose
+   * files changed. Otherwise every module is transformed again on request,
+   * and the page loads again.
+   */
+  async function restructured(
+    server: ViteDevServer,
+    inventory: ReservationInventory,
+  ) {
+    const sheets = new Set(['devup-ui.css', ...writtenCss.keys()])
+    const flights: ServedFlight[] = []
+    let changed: ChangedModule[] | undefined
+    try {
+      changed = extractServed(server, inventory, flights, sheets)
+    } catch {
+      // The transform that extracts the module again reports the error
+      changed = undefined
+    }
+    const nodes = changed?.length ? updatable(server, changed) : undefined
+    // While the page updates, the sheets it holds stay as they are, so no
+    // element shows a class they no longer hold: every sheet gets a new
+    // revision at once (a module the page loads again imports the sheet as
+    // it is now), written to the disk once the page applied the updates
+    if (changed && nodes) hold()
+    const written = Promise.all(
+      [...new Set([...sheets, ...loadedCss.keys()])].map((fileName) => {
+        const css = compiler.getCss(getFileNumByFilename(fileName), false)
+        // Written even when the disk holds it: the page holds another
+        if (loadedCss.has(fileName) && loadedCss.get(fileName) !== css)
+          writtenCss.delete(fileName)
+        return writeCssFile(fileName, css)
+      }),
+    )
+    if (changed && nodes) {
+      for (const flight of flights) startFlight(...flight, written)
+      update(server, changed, nodes)
+        .then(release)
+        .catch((error: unknown) => {
+          console.error(error)
+          reload(server)
+        })
+      return
+    }
+    // The transforms of the page take what was extracted here
+    for (const flight of flights)
+      // A transform that takes it reports a failed write
+      startFlight(...flight, written).ready.catch(() => {})
+    let kept = !!changed && !changed.length
+    try {
+      await written
+    } catch (error) {
+      // The page holds sheets the dev server could not update
+      console.error(error)
+      kept = false
+    }
+    if (!kept) reload(server)
+  }
+  /**
+   * Extract again what the client environment served, as `restructured`
+   * does, adding each extraction to `flights` and the sheets it changed to
+   * `sheets`. Returns the modules that extract to something else than what
+   * the page runs, or `undefined` when what the page holds is not known.
+   */
+  function extractServed(
+    server: ViteDevServer,
+    inventory: ReservationInventory,
+    flights: ServedFlight[],
+    sheets: Set<string>,
+  ): ChangedModule[] | undefined {
+    const client = server.environments?.client
+    // A server environment runs modules no client update reaches
+    if (
+      !client ||
+      [...served].some(([name, modules]) => name !== 'client' && modules.size)
+    )
+      return
+    const modules = served.get('client') ?? new Map<string, ServedModule>()
+    const plan = planStructureUpdate(modules, inventory, existsSync)
+    if (!plan) return
+    const changed: ChangedModule[] = []
+    for (const [id, module] of plan) {
+      const output = extractSource(id, module.input, 'client')
+      if (output.cssFile) sheets.add(basename(output.cssFile))
+      const file = resolve(id.split('?')[0])
+      const input = { code: module.input }
+      latestInputs.set(file, input)
+      // Kept while current, as an extraction of the transform is
+      const capture: ExtractionCapture = {
+        session: extractionSession,
+        file,
+        input,
+        ownership: getBuildOwnership().generation,
+        reservation: reservation.revision,
+        config: configState.generation,
+      }
+      compiledDependencies.update('client', id, output.dependencies)
+      flights.push([
+        id,
+        capture,
+        { code: output.served, map: output.map },
+        output.dependencies,
+        output.module,
+      ])
+      if (output.code !== module.output)
+        changed.push([id, module, output.module])
+    }
+    // A deleted module is gone
+    for (const [id, { file }] of modules)
+      if (!existsSync(file)) modules.delete(id)
+    return changed
+  }
+  /**
+   * Have every page run the modules a restart `changed` again, through the
+   * dev server's updates, when every page tells which modules it evaluated
+   * and the dev server can update each module. Returns whether it did. A
+   * page that still loads a changed module, or does not run what the updates
+   * send, loads again (`installHmrClient`).
+   */
+  function updatable(
+    server: ViteDevServer,
+    changed: ChangedModule[],
+  ): EnvironmentModuleNode[] | undefined {
+    const client = server.environments.client
+    if (!hmr || [...hmr.connected].some((page) => !hmr?.ready.has(page))) return
+    const nodes: EnvironmentModuleNode[] = []
+    for (const [id, before] of changed) {
+      const node = client.moduleGraph.getModuleById(id)
+      // A module served before the pages could tell what they run
+      if (!node?.file || before.version === undefined) return
+      nodes.push(node)
+    }
+    return nodes
+  }
+  /**
+   * Update the `changed` modules (their module `nodes`) on every page.
+   * Resolves once every page that tells what it runs applied the updates,
+   * left, or took too long.
+   */
+  function update(
+    server: ViteDevServer,
+    changed: ChangedModule[],
+    nodes: readonly EnvironmentModuleNode[],
+  ): Promise<void> {
+    const client = server.environments.client
+    const pages = hmr!
+    const waiting = new Set(pages.ready)
+    const applied = Promise.withResolvers<void>()
+    const timer = setTimeout(applied.resolve, HMR_APPLY_TIMEOUT)
+    const wait = (page: unknown) => {
+      waiting.delete(page)
+      if (waiting.size) return
+      clearTimeout(timer)
+      applied.resolve()
+    }
+    pages.waits.add(wait)
+    const data = {
+      modules: changed.map(
+        ([id, , after]) => [id, after.version ?? 0] as const,
+      ),
+    }
+    client.hot.send({ type: 'custom', event: HMR_STRUCTURE, data })
+    for (const node of nodes) void client.reloadModule(node)
+    client.hot.send({ type: 'custom', event: HMR_STRUCTURE_DONE, data })
+    if (!waiting.size) wait(undefined)
+    return applied.promise.finally(() => pages.waits.delete(wait))
+  }
+  /** Have the page load again, every module transformed again on request */
+  function reload(server: ViteDevServer) {
     const environments = Object.values(server.environments ?? {})
     for (const { moduleGraph } of environments) moduleGraph.invalidateAll()
     if (!environments.length) server.moduleGraph.invalidateAll()
+    served.clear()
     server.ws.send({ type: 'full-reload' })
-    return true
   }
   // The relative options and the tsconfig belong to the project root, which
   // is known once the config resolves; until then the working directory
@@ -580,6 +799,8 @@ export function DevupUI({
   // module transformed again writes its sheet again, and the reload that
   // signal causes transforms it once more: signal only a changed sheet.
   const writtenCss = new Map<string, string>()
+  /** What the dev server last served of each sheet */
+  const loadedCss = new Map<string, string>()
   const sheetRevisions = new Map<string, number>()
   const stateWriter = createStateWriter((path, content, encoding) =>
     encoding ? writeFile(path, content, encoding) : writeFile(path, content),
@@ -708,7 +929,28 @@ export function DevupUI({
     if (writtenCss.get(fileName) === css) return Promise.resolve()
     writtenCss.set(fileName, css)
     sheetRevisions.set(fileName, (sheetRevisions.get(fileName) ?? 0) + 1)
-    return stateWriter.write(join(cssDir, fileName), css, 'utf-8')
+    const write = () => stateWriter.write(join(cssDir, fileName), css, 'utf-8')
+    // Served under the new revision now, written once the hold ends
+    if (held) {
+      held.set(fileName, write)
+      return Promise.resolve()
+    }
+    return write()
+  }
+  /** The disk writes of the sheets held while pages update, by sheet */
+  let held: Map<string, () => Promise<void>> | undefined
+  let holds = 0
+  /** Write no sheet to the disk until as many `release`s */
+  function hold() {
+    holds++
+    held ??= new Map()
+  }
+  /** End a `hold`; the last one writes the latest of each held sheet */
+  async function release() {
+    if (--holds) return
+    const writes = [...held!.values()]
+    held = undefined
+    await Promise.all(writes.map((write) => write()))
   }
   /** Extract the module `id` the transform hook accepted */
   async function extractModule(
@@ -754,24 +996,95 @@ export function DevupUI({
     const cached = eligible ? session.flights.get(id) : undefined
     if (cached && currentCapture(cached.capture)) {
       reportDependencies(this, id, cached.dependencies)
+      serve(this.environment?.name ?? 'client', id, cached.module)
       await cached.ready
       return cached.result
     }
 
-    let rel = relative(dirname(id), cssDir).replaceAll('\\', '/')
-    if (!rel.startsWith('./')) rel = `./${rel}`
-
     const {
-      code: extractedCode,
       css = '',
       map,
       cssFile,
       updatedBaseStyle,
       dependencies = [],
-      givenMarkers,
-      selectedMarkers,
-      // import main css in code
-    } = (() => {
+      module,
+      served: servedCode,
+    } = extractSource(id, code, this.environment?.name ?? 'client')
+    reportDependencies(this, id, dependencies)
+    const promises: Promise<void>[] = []
+
+    if (updatedBaseStyle) {
+      // update base style
+      promises.push(writeCssFile('devup-ui.css', compiler.getCss(null, false)))
+    }
+
+    if (cssFile) {
+      const fileNum = getFileNumByFilename(cssFile)
+      const prevCss = cssMap.get(fileNum)
+      if (prevCss && prevCss.length < css.length) cssMap.set(fileNum, css)
+      // `css` is only set when this transform added styles to the sheet.
+      if (css) promises.push(writeCssFile(basename(cssFile), css))
+    }
+    const result = { code: servedCode, map }
+    if (!eligible) {
+      await Promise.all(promises)
+      // Kept only once its sheets are written, so a failed write is not reused
+      if (reusesBuildTransforms)
+        buildTransforms.set(id, key, { result, dependencies })
+      return result
+    }
+    await startFlight(
+      id,
+      capture,
+      result,
+      dependencies,
+      module,
+      Promise.all(promises),
+    ).ready
+    return result
+  }
+  /**
+   * Keep the extraction `result` of `id` for the transforms of the same code
+   * in the same session, from the time its sheets are written (`written`)
+   * until the session moves on.
+   */
+  function startFlight(
+    id: string,
+    capture: ExtractionCapture,
+    result: ExtractionFlight['result'],
+    dependencies: readonly string[],
+    module: ServedModule,
+    written: Promise<unknown>,
+  ): ExtractionFlight {
+    const { session } = capture
+    const flight: ExtractionFlight = {
+      capture,
+      result,
+      dependencies: [...dependencies],
+      module,
+      ready: written.then(
+        () => {
+          if (session.flights.get(id) === flight && !currentCapture(capture))
+            session.flights.delete(id)
+        },
+        (error: unknown) => {
+          if (session.flights.get(id) === flight) session.flights.delete(id)
+          throw error
+        },
+      ),
+    }
+    session.flights.set(id, flight)
+    return flight
+  }
+  /**
+   * Extract `code`, what the module `id` holds, in `environment`. The dev
+   * server records what it served.
+   */
+  function extractSource(id: string, code: string, environment: string) {
+    const fileName = id.split('?')[0]
+    let rel = relative(dirname(id), cssDir).replaceAll('\\', '/')
+    if (!rel.startsWith('./')) rel = `./${rel}`
+    const output = (() => {
       using output = reading(() =>
         compiler.codeExtract(
           fileName,
@@ -795,48 +1108,54 @@ export function DevupUI({
         selectedMarkers: output.selectedMarkers,
       }
     })()
-    markers.record(fileName, code, { givenMarkers, selectedMarkers })
-    reportDependencies(this, id, dependencies)
-    const promises: Promise<void>[] = []
-
-    if (updatedBaseStyle) {
-      // update base style
-      promises.push(writeCssFile('devup-ui.css', compiler.getCss(null, false)))
+    markers.record(fileName, code, output)
+    // The page reports evaluating each module, in the version the dev
+    // server serves, for the updates of a restart
+    let version: number | undefined
+    if (hmr && environment === 'client') {
+      const known = versions.get(id)
+      version = known?.[0] === output.code ? known[1] : ++lastVersion
+      versions.set(id, [output.code, version])
     }
-
-    if (cssFile) {
-      const fileNum = getFileNumByFilename(cssFile)
-      const prevCss = cssMap.get(fileNum)
-      if (prevCss && prevCss.length < css.length) cssMap.set(fileNum, css)
-      // `css` is only set when this transform added styles to the sheet.
-      if (css) promises.push(writeCssFile(basename(cssFile), css))
+    const module: ServedModule = {
+      file: resolve(fileName),
+      input: code,
+      read: reservation.source(fileName) === code,
+      output: output.code,
+      inert:
+        output.code === code &&
+        !output.css &&
+        !output.cssFile &&
+        !output.updatedBaseStyle,
+      version,
     }
-    const result = { code: extractedCode, map }
-    if (!eligible) {
-      await Promise.all(promises)
-      // Kept only once its sheets are written, so a failed write is not reused
-      if (reusesBuildTransforms)
-        buildTransforms.set(id, key, { result, dependencies })
-      return result
+    if (isServe) serve(environment, id, module)
+    return {
+      ...output,
+      module,
+      served:
+        version === undefined
+          ? output.code
+          : output.code + hmrFooter(id, version),
     }
-    const flight: ExtractionFlight = {
-      capture,
-      result,
-      dependencies: [...dependencies],
-      ready: Promise.all(promises).then(
-        () => {
-          if (session.flights.get(id) === flight && !currentCapture(capture))
-            session.flights.delete(id)
-        },
-        (error: unknown) => {
-          if (session.flights.get(id) === flight) session.flights.delete(id)
-          throw error
-        },
-      ),
-    }
-    session.flights.set(id, flight)
-    await flight.ready
-    return result
+  }
+  /** Record that the dev server served `module` as `id` in `environment` */
+  function serve(environment: string, id: string, module: ServedModule) {
+    let modules = served.get(environment)
+    if (!modules) served.set(environment, (modules = new Map()))
+    modules.set(id, module)
+  }
+  /** The source of the sheet `fileName` the `load` hook gives */
+  function loadSheet(fileName: string) {
+    const fileNum = getFileNumByFilename(fileName)
+    const css = compiler.getCss(fileNum, false)
+    cssMap.set(fileNum, css)
+    if (isServe) loadedCss.set(fileName, css)
+    // The bundler emits two assets whose sources match as one file, so two
+    // sheets that are equal when loaded (empty ones, say) would share a file
+    // and `generateBundle` would give it one sheet. Name each sheet in its
+    // source to keep them apart; `generateBundle` replaces the source.
+    return isServe ? css : `/*! ${fileName} */${css}`
   }
   // A deleted source file is never transformed again, so its styles stay in
   // the sheet until the engine forgets the file. Every sheet written so far
@@ -928,10 +1247,35 @@ export function DevupUI({
         ])
       watchConfigInputs()
       devServer = server
+      // Which pages are connected, and which of them tell what they run
+      const hot = server.environments?.client?.hot
+      const pages = {
+        connected: new Set<unknown>(),
+        ready: new Set<unknown>(),
+        waits: new Set<(page: unknown) => void>(),
+      }
+      if (hot) {
+        hot.on('vite:client:connect', (_data: unknown, page: unknown) => {
+          pages.connected.add(page)
+        })
+        hot.on('vite:client:disconnect', (_data: unknown, page: unknown) => {
+          pages.connected.delete(page)
+          pages.ready.delete(page)
+          for (const wait of pages.waits) wait(page)
+        })
+        hot.on(HMR_APPLIED, (_data: unknown, page: unknown) => {
+          for (const wait of pages.waits) wait(page)
+        })
+        hot.on(HMR_HELLO, (_data: unknown, page: unknown) => {
+          pages.ready.add(page)
+        })
+        hmr = pages
+      }
       stopWatching = () => {
         watching.close()
         watchConfigInputs = undefined
         if (devServer === server) devServer = undefined
+        if (hmr === pages) hmr = undefined
       }
     },
     async buildStart() {
@@ -1105,16 +1449,14 @@ export function DevupUI({
     },
     load(id) {
       const fileName = basename(id).split('?')[0]
-      if (DEVUP_CSS_FILE_RE.test(fileName)) {
-        const fileNum = getFileNumByFilename(fileName)
-        const css = compiler.getCss(fileNum, false)
-        cssMap.set(fileNum, css)
-        // The bundler emits two assets whose sources match as one file, so two
-        // sheets that are equal when loaded (empty ones, say) would share a
-        // file and `generateBundle` would give it one sheet. Name each sheet in
-        // its source to keep them apart; `generateBundle` replaces the source.
-        return isServe ? css : `/*! ${fileName} */${css}`
+      if (!DEVUP_CSS_FILE_RE.test(fileName)) return
+      // The dev server serves the sheet of a settled engine, never one from
+      // a restart; the transforms report a reservation that fails
+      if (isServe && reservation.prepared !== reservation.revision) {
+        const sheet = () => loadSheet(fileName)
+        return reservation.reserve().then(sheet, sheet)
       }
+      return loadSheet(fileName)
     },
     enforce: 'pre',
     async transform(code, id) {
@@ -1176,6 +1518,33 @@ export function DevupUI({
       },
     },
   }
+  // The dev server only: the module every page runs first, which tells the
+  // dev server what the page evaluated
+  const hmrPlugin: Plugin = {
+    name: 'devup-ui:hmr',
+    apply: 'serve',
+    resolveId: {
+      filter: { id: /^virtual:devup-ui-hmr$/ },
+      handler(id) {
+        if (id === HMR_CLIENT_ID) return `\0${HMR_CLIENT_ID}`
+      },
+    },
+    load: {
+      filter: { id: /^\0virtual:devup-ui-hmr$/ },
+      handler(id) {
+        if (id === `\0${HMR_CLIENT_ID}`) return hmrClientSource()
+      },
+    },
+    transformIndexHtml() {
+      return [
+        {
+          tag: 'script',
+          attrs: { type: 'module', src: `/@id/__x00__${HMR_CLIENT_ID}` },
+          injectTo: 'head-prepend',
+        },
+      ]
+    },
+  }
   // An MDX plugin runs in the normal or `pre` phase; this one runs after it.
   const mdxPlugin: Plugin = {
     name: 'devup-ui:mdx',
@@ -1207,5 +1576,6 @@ export function DevupUI({
     restorePlugin,
     mdxPlugin,
     environmentSheets.plugin,
+    hmrPlugin,
   ]
 }

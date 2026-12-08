@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/vite-plugin/package.json": "Patch"
+  },
+  "note": "Under the Vite dev server, a change to what the session plans from (a file added or deleted, an import added or removed) no longer always reloads the page. Once the engine started again as a fresh start does, the dev server extracts again every module the page holds; when each extracts to what the page already runs (an import of a module without styles or of a package, say), the page keeps running and keeps its state, and only Vite's own updates of the changed files and the sheets that changed reach it. Otherwise the page reloads, as before. A sheet the dev server serves while the engine restarts waits for it to settle.",
+  "date": "2026-12-08T00:00:00.000Z"
+}
