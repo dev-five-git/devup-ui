@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/rsbuild-plugin/package.json": "Patch"
+  },
+  "note": "Under the Rsbuild dev server, an edit that changes the styles of a file no longer reloads the page: the stylesheet module the dev server kept is built again in the edit's own compilation, so its hot update carries the new styles. Before, the plugin compiled once more and deleted the first compilation's files, which the dev server had already announced, so the browser found no hot update and reloaded.",
+  "date": "2026-12-09T00:00:00.000Z"
+}

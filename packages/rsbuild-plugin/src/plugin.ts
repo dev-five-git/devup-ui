@@ -557,6 +557,32 @@ export const DevupUI = ({
                 stopSources?.()
                 stopSources = undefined
               })
+              // A stylesheet module kept from the last compilation was built
+              // before an edit extracted new styles into it: build it again
+              // in this compilation, once every module is built (the only
+              // point where Rspack rebuilds a module), so the edit's update
+              // carries its styles. An additional pass would announce an
+              // update whose files it deleted, and the page would reload.
+              compiler.hooks.finishMake?.tapPromise(
+                PLUGIN_NAME,
+                async (compilation) => {
+                  await Promise.all(
+                    [...compilation.modules].map((module) => {
+                      const resource = (module as { resource?: unknown })
+                        .resource
+                      if (typeof resource !== 'string') return
+                      const css = served.get(resource)
+                      if (css === undefined || css === stylesheet(resource))
+                        return
+                      return new Promise<void>((resolve, reject) =>
+                        compilation.rebuildModule(module, (error) =>
+                          error ? reject(error) : resolve(),
+                        ),
+                      )
+                    }),
+                  )
+                },
+              )
             }
             compiler.hooks.run.tap(PLUGIN_NAME, () => {
               passes = 0
