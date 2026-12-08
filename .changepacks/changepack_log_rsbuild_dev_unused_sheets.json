@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/rsbuild-plugin/package.json": "Patch"
+  },
+  "note": "The Rsbuild dev server no longer leaves per-file stylesheets in `df/` that a fresh start would not write. Once no compilation of any environment depends on a stylesheet it wrote (after the files are numbered again, or when its module leaves the build), the stylesheet is deleted. Builds are unchanged.",
+  "date": "2026-12-09T00:00:00.000Z"
+}
