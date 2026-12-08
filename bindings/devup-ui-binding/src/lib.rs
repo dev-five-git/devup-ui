@@ -19,6 +19,11 @@ use napi_derive::napi;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use value::{Access, AccessCallback, binding_error, decode, widen_index};
 
+/// Every allocation of the addon, extraction above all, goes through mimalloc.
+#[cfg(not(target_family = "wasm"))]
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 #[doc = "Restore a completely decoded sheet."]
 #[napi]
 pub fn import_sheet<'env>(
