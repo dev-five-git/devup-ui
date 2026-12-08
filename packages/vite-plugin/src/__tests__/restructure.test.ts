@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import * as utils from '@devup-ui/plugin-utils'
 import { expect, it, mock, spyOn } from 'bun:test'
 
+import { DevupUI } from '../plugin'
+import { withHookHandlers } from './hook-handlers'
 import { lifecycle, watcher } from './plugin-lifecycle-fixture'
 
 const wasm = utils.loadCompiler('wasm')
@@ -133,6 +135,12 @@ async function pageServer(
   environments: Record<string, { consumer: 'client' | 'server' }> = {
     client: { consumer: 'client' },
   },
+  /**
+   * A page connected to the client environment: one that tells what it
+   * runs, one that does not, or one that tells it only after the modules
+   * were served
+   */
+  pages?: 'tell' | 'silent' | 'late',
 ) {
   const state = await lifecycle({ singleCss: false })
   const { project, plugin } = state
@@ -151,21 +159,50 @@ async function pageServer(
   const watching = watcher()
   const invalidateAll = mock()
   const send = mock()
-  plugin.configureServer({
-    config: state.config,
-    watcher: watching,
-    environments: Object.fromEntries(
-      Object.entries(environments).map(([name, { consumer }]) => [
-        name,
-        {
+  const hotSend = mock()
+  const reloadModule = mock()
+  const listeners = new Map<string, (data: unknown, page: unknown) => void>()
+  /** The ids the client module graph has no module of */
+  const missing = new Set<string>()
+  const configure = (hot: boolean) =>
+    plugin.configureServer({
+      config: state.config,
+      watcher: watching,
+      environments: Object.fromEntries(
+        Object.entries(environments).map(([name, { consumer }]) => [
           name,
-          config: { ...state.config, consumer },
-          moduleGraph: { invalidateAll },
-        },
-      ]),
-    ),
-    ws: { send },
-  })
+          {
+            name,
+            config: { ...state.config, consumer },
+            moduleGraph: {
+              invalidateAll,
+              getModuleById: (id: string) =>
+                missing.has(id) ? undefined : { id, file: id },
+            },
+            ...(hot
+              ? {
+                  hot: {
+                    on: (
+                      event: string,
+                      listener: (data: unknown, page: unknown) => void,
+                    ) => listeners.set(event, listener),
+                    send: hotSend,
+                  },
+                  reloadModule,
+                }
+              : {}),
+          },
+        ]),
+      ),
+      ws: { send },
+    })
+  const connect = () => {
+    const page = {}
+    listeners.get('vite:client:connect')!(undefined, page)
+    if (pages !== 'silent') listeners.get('devup-ui:hello')!(undefined, page)
+  }
+  configure(pages === 'tell' || pages === 'silent')
+  if (pages && pages !== 'late') connect()
   const load: unknown = Reflect.get(plugin, 'load')
   assert(typeof load === 'function')
   const context = (name = 'client') => ({
@@ -182,9 +219,17 @@ async function pageServer(
   await plugin.buildStart.call(context())
   for (const path of ['src/main.tsx', 'src/A.tsx', 'src/B.tsx'])
     await transform(path)
+  if (pages === 'late') {
+    configure(true)
+    connect()
+  }
   return {
     state,
     send,
+    hotSend,
+    reloadModule,
+    missing,
+    id,
     invalidateAll,
     transform,
     load: (fileName: string): unknown =>
@@ -311,4 +356,93 @@ it('serves the sheets of the settled engine, and writes the ones the page holds'
   await changing
   expect(await loading).toContain('navy')
   for (const name of names) expect(sheet(name)).toBe(String(dev.load(name)))
+})
+
+/** A change after which B and main extract to other classes: a file numbered before them */
+async function shift(dev: Awaited<ReturnType<typeof pageServer>>) {
+  dev.state.project.write('src/0.tsx', STYLED('Z', 'teal'))
+  await dev.change(
+    'src/main.tsx',
+    'import {A} from "./A"; import {B} from "./B"; import {Z} from "./0"; export const app=[A,B,Z]',
+  )
+}
+
+it('updates the modules a restart changed when every page tells what it runs', async () => {
+  // Given
+  const dev = await pageServer(undefined, 'tell')
+  using _state = dev.state
+  const before = await dev.transform('src/B.tsx')
+  expect(String(Reflect.get(Object(before), 'code'))).toContain(
+    '__DEVUP_UI_HMR__',
+  )
+  // When
+  await shift(dev)
+  // Then: the page runs the changed modules again, between the two events
+  expect(dev.send).not.toHaveBeenCalled()
+  const events = dev.hotSend.mock.calls.map(([payload]) => payload.event)
+  expect(events).toEqual(['devup-ui:structure', 'devup-ui:structure-done'])
+  const updated = dev.reloadModule.mock.calls.map(([node]) => node.id)
+  expect(updated).toContain(dev.id('src/B.tsx'))
+  expect(
+    dev.hotSend.mock.calls[0]![0].data.modules.map(([id]: [string]) => id),
+  ).toEqual(updated)
+})
+
+for (const [label, pages, missing] of [
+  ['a page does not tell what it runs', 'silent', false],
+  [
+    'the pages told what they run only after the modules were served',
+    'late',
+    false,
+  ],
+  ['the dev server has no module to update', 'tell', true],
+] as const)
+  it(`loads the page again when ${label}`, async () => {
+    // Given
+    const dev = await pageServer(undefined, pages)
+    using _state = dev.state
+    if (missing) dev.missing.add(dev.id('src/B.tsx'))
+    // When
+    await shift(dev)
+    // Then
+    expect(dev.send).toHaveBeenCalledWith({ type: 'full-reload' })
+    expect(dev.reloadModule).not.toHaveBeenCalled()
+  })
+
+it('serves the page module, added to every page, on the dev server only', () => {
+  const plugins = DevupUI({})
+  assert(Array.isArray(plugins))
+  // The build the plugin started ends
+  const main: unknown = plugins[0]
+  assert(typeof main === 'object' && main !== null)
+  const closeBundle: unknown = Reflect.get(main, 'closeBundle')
+  assert(typeof closeBundle === 'function')
+  Reflect.apply(closeBundle, main, [])
+  const hmr = plugins.find(
+    (plugin) =>
+      typeof plugin === 'object' &&
+      plugin !== null &&
+      'name' in plugin &&
+      plugin.name === 'devup-ui:hmr',
+  )
+  assert(hmr && typeof hmr === 'object')
+  const plugin = withHookHandlers(hmr)
+  const hook = (name: string, ...args: unknown[]): unknown => {
+    const handler: unknown = Reflect.get(plugin, name)
+    assert(typeof handler === 'function')
+    return Reflect.apply(handler, plugin, args)
+  }
+  expect(Reflect.get(plugin, 'apply')).toBe('serve')
+  const resolved = hook('resolveId', 'virtual:devup-ui-hmr')
+  expect(resolved).toBe(' virtual:devup-ui-hmr')
+  expect(hook('resolveId', 'other')).toBeUndefined()
+  expect(hook('load', resolved)).toContain('devup-ui:hello')
+  expect(hook('load', 'other')).toBeUndefined()
+  expect(hook('transformIndexHtml')).toEqual([
+    {
+      tag: 'script',
+      attrs: { type: 'module', src: '/@id/__x00__virtual:devup-ui-hmr' },
+      injectTo: 'head-prepend',
+    },
+  ])
 })

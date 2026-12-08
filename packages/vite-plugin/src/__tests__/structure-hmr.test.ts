@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 
 import * as utils from '@devup-ui/plugin-utils'
 import { describe, expect, it, mock, spyOn } from 'bun:test'
@@ -302,6 +302,7 @@ async function devServer(
   root: string,
   singleCss: boolean,
   session: utils.CompilerSession,
+  pages = true,
 ) {
   const plugins = (() => {
     using _compiler = spyOn(utils, 'loadCompiler').mockReturnValue(
@@ -323,6 +324,10 @@ async function devServer(
   const watcher = Object.assign(new EventEmitter(), { add() {} })
   const send = mock()
   const invalidateAll = mock()
+  // The page tells which modules it evaluated, as the page module does
+  const listeners = new Map<string, (data: unknown, page: unknown) => void>()
+  const reloadModule = mock(async (_node: { id: string }) => {})
+  const hotSend = mock()
   plugin.configureServer({
     config,
     watcher,
@@ -330,17 +335,42 @@ async function devServer(
       client: {
         name: 'client',
         config: { ...config, consumer: 'client' },
-        moduleGraph: { invalidateAll },
+        moduleGraph: {
+          invalidateAll,
+          getModuleById: (id: string) => ({ id, file: id }),
+        },
+        ...(pages
+          ? {
+              hot: {
+                on: (
+                  event: string,
+                  listener: (data: unknown, page: unknown) => void,
+                ) => listeners.set(event, listener),
+                send: hotSend,
+              },
+              reloadModule,
+            }
+          : {}),
       },
     },
     ws: { send },
   })
+  /** Connect a page, which tells what it runs unless `silent` */
+  const connect = (page: object, silent = false) => {
+    listeners.get('vite:client:connect')?.(undefined, page)
+    if (!silent) listeners.get('devup-ui:hello')?.(undefined, page)
+    return () => listeners.get('vite:client:disconnect')?.(undefined, page)
+  }
+  connect({})
   const context = { environment: { name: 'client' }, addWatchFile() {} }
   const page = new Map<string, string>()
   return {
     plugin,
     page,
     send,
+    reloadModule,
+    hotSend,
+    connect,
     watcher,
     context,
     async load(paths: readonly string[]) {
@@ -363,7 +393,15 @@ async function devServer(
         css: [null, ...[...sheets].sort().map(Number)].map((sheet) =>
           session.compiler.getCss(sheet, false),
         ),
-        page: Object.fromEntries(paths.map((path) => [path, page.get(path)])),
+        // Without the report of each version, which differs between servers
+        page: Object.fromEntries(
+          paths.map((path) => [
+            path,
+            page
+              .get(path)!
+              .replace(/\n;globalThis\.__DEVUP_UI_HMR__[^\n]*\n$/, ''),
+          ]),
+        ),
       }
     },
   }
@@ -376,7 +414,12 @@ async function devServer(
  * do. After every edit that started the engine again, the page and the
  * engine hold what a fresh start that loads the same page holds.
  */
-async function replay(seed: number, steps: number, singleCss: boolean) {
+async function replay(
+  seed: number,
+  steps: number,
+  singleCss: boolean,
+  pages: boolean,
+) {
   const rand = random(seed)
   const root = join(tmpdir(), `devup-vite-structure-hmr-${process.pid}`)
   rmSync(root, { recursive: true, force: true })
@@ -414,7 +457,11 @@ async function replay(seed: number, steps: number, singleCss: boolean) {
     written = next
     return changed
   }
-  const outcomes = { kept: [] as string[], reloaded: [] as string[] }
+  const outcomes = {
+    kept: [] as string[],
+    updated: [] as string[],
+    reloaded: [] as string[],
+  }
   mkdirSync(root, { recursive: true })
   writeFileSync(
     join(root, 'devup.json'),
@@ -426,7 +473,7 @@ async function replay(seed: number, steps: number, singleCss: boolean) {
   )
   write()
   const session = utils.openCompilerSession(wasm)
-  const live = await devServer(root, singleCss, session)
+  const live = await devServer(root, singleCss, session, pages)
   try {
     await live.plugin.buildStart.call(live.context)
     await live.load(rand.shuffle(reached(root)))
@@ -434,6 +481,9 @@ async function replay(seed: number, steps: number, singleCss: boolean) {
       const kind = edit(rand, components, utilities, orphans, counter)
       using reset = spyOn(wasm, 'resetBuildState')
       live.send.mockClear()
+      live.reloadModule.mockClear()
+      // Now and then a second page that does not tell what it runs
+      const leave = rand.int(6) ? undefined : live.connect({}, true)
       const changed = write()
       // What the watcher and the hooks report of each file
       for (const [path, event] of changed) {
@@ -447,18 +497,35 @@ async function replay(seed: number, steps: number, singleCss: boolean) {
       const reloaded = live.send.mock.calls.some(
         ([payload]) => payload.type === 'full-reload',
       )
+      leave?.()
       if (reloaded) live.page.clear()
+      // The modules the dev server updates load again
+      const updated = live.reloadModule.mock.calls.map(([node]) =>
+        relative(root, node.id).replaceAll('\\', '/'),
+      )
       await live.load(
         rand.shuffle(
           paths.filter(
             (path) =>
               !live.page.has(path) ||
+              updated.includes(path) ||
               changed.some(([changedPath]) => changedPath === path),
           ),
         ),
       )
       if (!reset.mock.calls.length) continue
-      ;(reloaded ? outcomes.reloaded : outcomes.kept).push(kind)
+      if (leave)
+        expect({ seed, step: index, updated }).toEqual({
+          seed,
+          step: index,
+          updated: [],
+        })
+      ;(reloaded
+        ? outcomes.reloaded
+        : updated.length
+          ? outcomes.updated
+          : outcomes.kept
+      ).push(kind)
       const state = live.snapshot(paths)
       const freshSession = utils.openCompilerSession(wasm)
       const fresh = await devServer(root, singleCss, freshSession)
@@ -487,21 +554,28 @@ async function replay(seed: number, steps: number, singleCss: boolean) {
 
 describe('dev server after structural changes', () => {
   for (const singleCss of [false, true])
-    it(`keeps the page, or loads it again, as a fresh start holds it (singleCss=${singleCss})`, async () => {
-      const kept = new Map<string, number>()
-      let reloaded = 0
-      for (let seed = 1; seed <= 8; seed++) {
-        const outcomes = await replay(seed, 14, singleCss)
-        for (const kind of outcomes.kept)
-          kept.set(kind, (kept.get(kind) ?? 0) + 1)
-        reloaded += outcomes.reloaded.length
-      }
-      // The page was kept, and loaded again, often
-      expect(reloaded).toBeGreaterThan(5)
-      for (const kind of ['util', 'hook'])
-        expect({ kind, kept: (kept.get(kind) ?? 0) > 2 }).toEqual({
-          kind,
-          kept: true,
-        })
-    }, 120_000)
+    for (const pages of [true, false])
+      it(`keeps the page, updates it or loads it again, as a fresh start holds it (singleCss=${singleCss}, pages tell what they run=${pages})`, async () => {
+        const counts = { kept: 0, updated: 0, reloaded: 0 }
+        const updated = new Set<string>()
+        for (let seed = 1; seed <= 8; seed++) {
+          const outcomes = await replay(seed, 14, singleCss, pages)
+          counts.kept += outcomes.kept.length
+          counts.updated += outcomes.updated.length
+          counts.reloaded += outcomes.reloaded.length
+          for (const kind of outcomes.updated) updated.add(kind)
+        }
+        console.info(JSON.stringify({ singleCss, pages, ...counts }))
+        // Kept, updated and loaded again, often
+        expect(counts.kept).toBeGreaterThan(5)
+        expect(counts.reloaded).toBeGreaterThan(pages ? 0 : 5)
+        if (pages) {
+          expect(counts.updated).toBeGreaterThan(5)
+          for (const kind of ['add', 'rename', 'delete'])
+            expect({ kind, updated: updated.has(kind) }).toEqual({
+              kind,
+              updated: true,
+            })
+        } else expect(counts.updated).toBe(0)
+      }, 240_000)
 })

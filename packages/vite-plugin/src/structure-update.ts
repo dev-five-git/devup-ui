@@ -20,6 +20,11 @@ export interface ServedModule {
    * it: whether or not it runs leaves the sheets as they are
    */
   readonly inert: boolean
+  /**
+   * The version of `output` the page reports evaluating, for a module the
+   * client environment served with a report
+   */
+  readonly version?: number
 }
 
 /**
