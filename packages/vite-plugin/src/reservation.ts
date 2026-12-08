@@ -48,10 +48,12 @@ export function readKey(path: string): string {
  * `resolver`, adding the key of every module it resolves to
  * `read`: the files an extraction through it reads besides its own.
  */
-export function recordReads<Module extends { readonly path: string }>(
-  resolver: (specifier: string, importer: string) => Module | undefined,
+export function recordReads<
+  Module extends { readonly path: string } | null | undefined,
+>(
+  resolver: (specifier: string, importer: string) => Module,
   read: Set<string>,
-): (specifier: string, importer: string) => Module | undefined {
+): (specifier: string, importer: string) => Module {
   return (specifier, importer) => {
     const module = resolver(specifier, importer)
     if (module) read.add(readKey(module.path))
