@@ -192,7 +192,14 @@ async function devServer(root: string, singleCss: boolean) {
   const compiler = {
     options: { entry: { index: './src/main.tsx' }, context: root },
     hooks: Object.fromEntries(
-      ['run', 'invalid', 'watchRun', 'thisCompilation'].map((name) => [
+      [
+        'run',
+        'invalid',
+        'watchRun',
+        'thisCompilation',
+        'done',
+        'watchClose',
+      ].map((name) => [
         name,
         {
           tap: (_: unknown, fn: Tap) =>
