@@ -19,10 +19,14 @@ use napi_derive::napi;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use value::{Access, AccessCallback, binding_error, decode, widen_index};
 
-/// Every allocation of the addon, extraction above all, goes through mimalloc.
+/// Every allocation of the addon, extraction above all, goes through mimalloc,
+/// except blocks of 1 MiB or more and over-aligned ones, which the system
+/// allocator serves: see `devup_ui_binding_core::alloc_router` for the
+/// mimalloc 2.x huge-segment bug this avoids.
 #[cfg(not(target_family = "wasm"))]
 #[global_allocator]
-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+static GLOBAL: core::alloc_router::AllocRouter<mimalloc::MiMalloc, std::alloc::System> =
+    core::alloc_router::AllocRouter::new(mimalloc::MiMalloc, std::alloc::System);
 
 #[doc = "Restore a completely decoded sheet."]
 #[napi]

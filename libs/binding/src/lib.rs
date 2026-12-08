@@ -1,5 +1,6 @@
 //! Host-neutral binding orchestration; JavaScript values belong to the host adapter.
 
+pub mod alloc_router;
 mod batch;
 mod css_cache;
 mod lazy_css;
