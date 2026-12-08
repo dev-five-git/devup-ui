@@ -59,3 +59,31 @@ All Next.js fixtures use `next.config.ts`, except `next-devup-ui-single-turbo`
 and the mixed `*-devup-ui` fixtures, which keep `next.config.mjs`. A
 `next.config.ts` is part of the TypeScript program, so the extension changes
 the size of `.tsbuildinfo` (about 28 KB).
+
+## Dev-server benchmark
+
+`benchmark-dev.js` (the `benchmark-dev` CI job) runs the dev server of each
+target in `benchmark-dev-manifest.json` and measures, from a cold start (the
+bundler cache and `df/` removed):
+
+- **Ready**: spawn until the dev server prints that it is ready.
+- **First styled page**: spawn until headless Chromium computes the styled
+  `font-size: 32px` of `[data-testid=box]`.
+- **HMR**: the write of a plain style edit (the background of
+  `[data-testid=box]`, a new color each time) until the page computes it.
+
+Each Devup UI app is compared with the Tailwind app of the same bundler: the
+page spec above for Next.js with Turbopack (`next-devup-ui-turbo`,
+`next-tailwind-turbo`) and with Webpack (`next-devup-ui`, `next-tailwind`),
+and the same page as a client-rendered React app for Vite (`vite-devup-ui`,
+`vite-tailwind` with `@tailwindcss/vite`) and Rsbuild (`rsbuild-devup-ui`,
+`rsbuild-tailwind` with `@tailwindcss/postcss`, the integration Tailwind
+documents for Rsbuild). The Devup UI edit changes `bg="$text"`, the Tailwind
+edit changes `bg-(--text)` to an arbitrary `bg-[#…]`.
+
+Sessions run in rounds in a rotating order; the first round and the first
+edits of every session are warm-ups and dropped, and every metric is the
+median of the rest. `benchmark-dev-check.js` fails a Devup UI row whose
+ratio to its control grows beyond the noise measured over the calibration
+runs in `benchmark-dev-baseline.json` (the rule is in `benchmark-dev-gate.js`),
+and every run on main is recorded in `benchmark/dev-history.json`.
