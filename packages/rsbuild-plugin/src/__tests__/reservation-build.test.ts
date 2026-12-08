@@ -82,7 +82,13 @@ for (const mode of ['build', 'run', 'watch', 'dev']) {
         expect(result.css).toContain('@keyframes')
         const final = result.batches.at(-1)
         assert(final)
-        for (const batch of result.batches) {
+        // The build starts from a reset engine, and the dev server starts
+        // it again once files are added: the numbers since are a fresh
+        // start's, not those before
+        expect(final.resets).toBe(mode === 'dev' ? 2 : 1)
+        for (const batch of result.batches.filter(
+          ({ resets }) => resets === final.resets,
+        )) {
           assert(
             typeof batch.classMap === 'string' &&
               typeof batch.fileMap === 'string',

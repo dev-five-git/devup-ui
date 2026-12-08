@@ -1,8 +1,11 @@
 import { dirname, relative, resolve } from 'node:path'
 
 import {
+  collectReservationInputs,
   createSharedSlotReservation,
+  createStructureTracker,
   type DevupCompiler,
+  extractedNeedles,
   type ReservationInventory,
   type WasmImportAliases,
 } from '@devup-ui/plugin-utils'
@@ -39,10 +42,19 @@ export function createReservation(
     readonly importAliases: WasmImportAliases
     /** Handed the inventory of each reservation whose files changed, first */
     readonly beforeReserve?: (inventory: ReservationInventory) => void
+    /**
+     * Once the files the reservation finds, what they import or the packages
+     * they name change, set the engine up again as a fresh start does.
+     * Returns whether it did; the reservation then reserves every file.
+     */
+    readonly restructure?: () => boolean
   },
   compiler: Pick<DevupCompiler, 'reserveClassSlots'>,
 ) {
   const slots = createSharedSlotReservation(compiler)
+  const structure = createStructureTracker(() =>
+    extractedNeedles(options.package, options.importAliases),
+  )
   const roots = new Set(
     [process.cwd(), options.root].flatMap((root) =>
       ['src', 'app'].map((name) => resolve(root, name)),
@@ -55,37 +67,39 @@ export function createReservation(
     },
     invalidate: slots.invalidate,
     reserve() {
-      return slots.reserve(
-        {
-          roots: [...roots],
-          entries: [...compilers.values()].flatMap(({ options: config }) =>
-            staticEntries(config.entry).map((request) => ({
-              request,
-              context: config.context ?? options.root,
-            })),
-          ),
-          include: options.include,
-          cwd: options.root,
-          tsconfigPath: resolve(options.root, 'tsconfig.json'),
-          package: options.package,
-          importAliases: options.importAliases,
-          toId: (path) =>
-            options.atomMode ? path.replaceAll('\\', '/') : path,
+      const discovery = {
+        roots: [...roots],
+        entries: [...compilers.values()].flatMap(({ options: config }) =>
+          staticEntries(config.entry).map((request) => ({
+            request,
+            context: config.context ?? options.root,
+          })),
+        ),
+        include: options.include,
+        cwd: options.root,
+        tsconfigPath: resolve(options.root, 'tsconfig.json'),
+        package: options.package,
+        importAliases: options.importAliases,
+        toId: (path: string) =>
+          options.atomMode ? path.replaceAll('\\', '/') : path,
+      }
+      const inventory = collectReservationInputs(discovery)
+      if (structure.changed(inventory) && options.restructure?.())
+        slots.invalidate()
+      return slots.reserve(discovery, {
+        inventory,
+        beforeReserve: options.beforeReserve,
+        singleCss: options.singleCss,
+        importMainCssInCode: options.atomMode,
+        importMainCssInCss: !options.atomMode,
+        cssDir: ({ physicalPath }) => {
+          const directory = relative(
+            dirname(physicalPath),
+            options.cssDir,
+          ).replaceAll('\\', '/')
+          return directory.startsWith('./') ? directory : `./${directory}`
         },
-        {
-          beforeReserve: options.beforeReserve,
-          singleCss: options.singleCss,
-          importMainCssInCode: options.atomMode,
-          importMainCssInCss: !options.atomMode,
-          cssDir: ({ physicalPath }) => {
-            const directory = relative(
-              dirname(physicalPath),
-              options.cssDir,
-            ).replaceAll('\\', '/')
-            return directory.startsWith('./') ? directory : `./${directory}`
-          },
-        },
-      )
+      })
     },
   }
 }

@@ -51,6 +51,7 @@ export function parseReceipt(value: unknown) {
       count: batch.count,
       classMap: batch.classMap,
       fileMap: batch.fileMap,
+      resets: batch.resets,
     }
   })
   const outputs = extractions.map((output: unknown) => {
