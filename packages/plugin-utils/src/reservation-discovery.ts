@@ -46,6 +46,14 @@ export type ReservationDiscoveryOptions = {
    * before of the files the bundler reports unchanged.
    */
   readonly readSource?: (path: string) => string
+  /**
+   * The specifiers a file's code imports. A watch-mode adapter hands back
+   * what it parsed before of code that has not changed.
+   */
+  readonly importedSpecifiers?: (
+    filename: string,
+    code: string,
+  ) => readonly string[]
 }
 
 export type ReservationInventory = {
@@ -115,6 +123,7 @@ export function collectReservationInputs(
   const packageManifests = new Set<string>()
   const sources = new Map<string, string>()
   const read = options.readSource ?? readSource
+  const specifiersOf = options.importedSpecifiers ?? importedSpecifiers
   const resolverOptions = {
     cwd,
     toId: (path: string) => path,
@@ -182,7 +191,7 @@ export function collectReservationInputs(
     const resolutions = new Map<string, string>()
     imports.set(key, resolutions)
     edges.set(key, targets)
-    for (const specifier of importedSpecifiers(
+    for (const specifier of specifiersOf(
       overlay?.filename ?? physicalPath,
       code,
     )) {
