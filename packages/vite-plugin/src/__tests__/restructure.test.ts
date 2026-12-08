@@ -239,6 +239,8 @@ async function pageServer(
     hotSend,
     reloadModule,
     answer,
+    /** The page answers that it applied the updates */
+    apply: () => listeners.get('devup-ui:applied')!(undefined, connected),
     missing,
     id,
     invalidateAll,
@@ -504,4 +506,29 @@ it('loads the page again when the sheets it updated cannot be written', async ()
   expect(dev.reloadModule).toHaveBeenCalled()
   expect(error).toHaveBeenCalled()
   expect(dev.send).toHaveBeenCalledWith({ type: 'full-reload' })
+})
+
+it('writes the sheets once the pages applied the updates of every restart', async () => {
+  // Given: the page applies the updates of two restarts only after both
+  const dev = await pageServer(undefined, 'tell')
+  using state = dev.state
+  dev.answer.then = 'never'
+  const before = sheets(state.project.root)
+  await shift(dev)
+  state.project.write('src/1.tsx', STYLED('Y', 'gold'))
+  await dev.change(
+    'src/main.tsx',
+    'import {A} from "./A"; import {B} from "./B"; import {Z} from "./0"; import {Y} from "./1"; export const app=[A,B,Z,Y]',
+  )
+  // A module the page loads writes no sheet while it updates
+  await dev.change('src/A.tsx', STYLED('A', 'olive'))
+  await dev.transform('src/A.tsx')
+  expect(sheets(state.project.root)).toEqual(before)
+  // When
+  dev.apply()
+  await Bun.sleep(50)
+  // Then
+  expect(sheets(state.project.root)).not.toEqual(before)
+  expect(Object.values(sheets(state.project.root)).join('')).toContain('olive')
+  expect(dev.send).not.toHaveBeenCalled()
 })

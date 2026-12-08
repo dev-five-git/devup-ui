@@ -581,31 +581,30 @@ export function DevupUI({
       changed = undefined
     }
     const nodes = changed?.length ? updatable(server, changed) : undefined
-    // A new revision of each changed sheet, before the page updates: a module
-    // it loads again imports the sheet as it is now
-    const writes = [...new Set([...sheets, ...loadedCss.keys()])].flatMap(
-      (fileName) => {
+    // While the page updates, the sheets it holds stay as they are, so no
+    // element shows a class they no longer hold: every sheet gets a new
+    // revision at once (a module the page loads again imports the sheet as
+    // it is now), written to the disk once the page applied the updates
+    if (changed && nodes) hold()
+    const written = Promise.all(
+      [...new Set([...sheets, ...loadedCss.keys()])].map((fileName) => {
         const css = compiler.getCss(getFileNumByFilename(fileName), false)
         // Written even when the disk holds it: the page holds another
         if (loadedCss.has(fileName) && loadedCss.get(fileName) !== css)
           writtenCss.delete(fileName)
-        return stageCssFile(fileName, css) ?? []
-      },
+        return writeCssFile(fileName, css)
+      }),
     )
-    const write = () => Promise.all(writes.map((write) => write()))
     if (changed && nodes) {
-      // The sheets the page holds are written once it runs the modules
-      // again, so no element shows a class its sheets no longer hold
-      for (const flight of flights) startFlight(...flight, Promise.resolve())
+      for (const flight of flights) startFlight(...flight, written)
       update(server, changed, nodes)
-        .then(write)
+        .then(release)
         .catch((error: unknown) => {
           console.error(error)
           reload(server)
         })
       return
     }
-    const written = write()
     // The transforms of the page take what was extracted here
     for (const flight of flights)
       // A transform that takes it reports a failed write
@@ -927,20 +926,31 @@ export function DevupUI({
       : compiler.getCss(getFileNumByFilename(cssName), false)
   }
   function writeCssFile(fileName: string, css: string): Promise<void> {
-    return stageCssFile(fileName, css)?.() ?? Promise.resolve()
-  }
-  /**
-   * Serve `css` as the sheet `fileName` from now on, under a new revision;
-   * returns the write to the disk, or nothing when the sheet holds it
-   */
-  function stageCssFile(
-    fileName: string,
-    css: string,
-  ): (() => Promise<void>) | undefined {
-    if (writtenCss.get(fileName) === css) return
+    if (writtenCss.get(fileName) === css) return Promise.resolve()
     writtenCss.set(fileName, css)
     sheetRevisions.set(fileName, (sheetRevisions.get(fileName) ?? 0) + 1)
-    return () => stateWriter.write(join(cssDir, fileName), css, 'utf-8')
+    const write = () => stateWriter.write(join(cssDir, fileName), css, 'utf-8')
+    // Served under the new revision now, written once the hold ends
+    if (held) {
+      held.set(fileName, write)
+      return Promise.resolve()
+    }
+    return write()
+  }
+  /** The disk writes of the sheets held while pages update, by sheet */
+  let held: Map<string, () => Promise<void>> | undefined
+  let holds = 0
+  /** Write no sheet to the disk until as many `release`s */
+  function hold() {
+    holds++
+    held ??= new Map()
+  }
+  /** End a `hold`; the last one writes the latest of each held sheet */
+  async function release() {
+    if (--holds) return
+    const writes = [...held!.values()]
+    held = undefined
+    await Promise.all(writes.map((write) => write()))
   }
   /** Extract the module `id` the transform hook accepted */
   async function extractModule(
