@@ -21,6 +21,7 @@
     { "name": "devup-ui-collapse", "group": "turbopack", "gate": true },
     { "name": "tailwind-large", "group": "webpack" },
     { "name": "tailwind-large-turbo", "group": "turbopack" },
+    { "name": "tailwind-large-link-turbo", "group": "turbopack" },
     {
       "name": "devup-ui-large",
       "group": "webpack",
@@ -44,7 +45,7 @@
     {
       "name": "devup-ui-large-styled-turbo",
       "group": "turbopack",
-      "control": "tailwind-large-turbo",
+      "control": "tailwind-large-link-turbo",
       "gate": true
     }
   ],
@@ -74,6 +75,7 @@
     "devup-ui-collapse": "@devup-ui/react",
     "tailwind-large": "tailwindcss",
     "tailwind-large-turbo": "tailwindcss",
+    "tailwind-large-link-turbo": "tailwindcss",
     "devup-ui-large": "@devup-ui/react",
     "devup-ui-large-wasm": "@devup-ui/react",
     "devup-ui-large-turbo": "@devup-ui/react",

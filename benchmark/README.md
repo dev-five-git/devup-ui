@@ -15,15 +15,24 @@ how `styled(Component)` compiles without changing the other large apps.
 it with `--tailwind`, which writes the same routes, components and styles with
 Tailwind utility classes. They are the controls of the large Devup UI rows
 (`control` in `benchmark-manifest.json`): `devup-ui-large` and
-`devup-ui-large-wasm` are compared with `tailwind-large`, and the Turbopack
-large rows with `tailwind-large-turbo`. The shared tokens become `@theme`
+`devup-ui-large-wasm` are compared with `tailwind-large`, and the other
+Turbopack large rows with `tailwind-large-turbo`. The shared tokens become `@theme`
 colors; a Devup UI number is 4px per unit, as in the Tailwind spacing scale, so
 padding and gap use `p-*` and `gap-*`, while the radius and font size use
 arbitrary pixel values and the 480px breakpoint is `min-[480px]:`. Tailwind
 wraps `hover:` in `@media (hover: hover)`. The generated sources are
 gitignored, which Tailwind's source detection skips, so `global.css` names them
-with `@source`. The styled variant also renders one
-link per component, which the Tailwind app does not.
+with `@source`.
+
+The styled variant also renders one `next/link` per component, and those 300
+links cost a build time of their own: in Next.js each one is a client
+component a server component renders. `next-tailwind-large-link-turbo` runs
+`large-app.mjs` with `--tailwind --styled`, which renders the same link in each
+Tailwind component, colored and without the underline as `styled(Link)` gives
+it. It is the control of `devup-ui-large-styled-turbo`, so that row measures
+the styled app against an app that renders the same links.
+`bun benchmark-refresh.js --trend devup-ui-large-styled-turbo tailwind-large-turbo`
+still prints its history against the Tailwind app without links.
 
 ## Page spec
 

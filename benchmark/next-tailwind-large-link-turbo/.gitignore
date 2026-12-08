@@ -1,0 +1,10 @@
+/node_modules
+/.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# written by ../large-app.mjs --tailwind --styled
+/src/app/global.css
+/src/app/page.tsx
+/src/app/r*/
+/src/components/
