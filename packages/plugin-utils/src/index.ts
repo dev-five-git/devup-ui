@@ -54,6 +54,7 @@ export {
   listSourceFiles,
   parseImports,
   planAtomHoist,
+  prefetchSourceFiles,
   type ResolvedModule,
   type StaticImportGraph,
 } from './import-graph'

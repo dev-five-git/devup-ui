@@ -16,6 +16,7 @@ import {
 
 import { formatPortFile, removeOwnPortFile } from './coordinator-port'
 import { elapsedMs, profileStart, reportProfile } from './profile'
+import { nextTurn, whenQuiet } from './quiet'
 import {
   type SessionStateContents,
   type SessionStateFiles,
@@ -699,12 +700,26 @@ function releaseApp(app: CoordinatorApp): void {
 /**
  * A coordinator whose app is not set up yet: `setup` runs once the caller has
  * returned, right after the coordinator starts listening and publishes its
- * port. Every request waits for it, and answers with its error if it throws.
+ * port, or later as the options below say, but never after the first request
+ * arrives. Every request waits for it, and answers with its error if it
+ * throws.
  */
 export interface PendingCoordinatorOptions {
   distDir: string
   coordinatorPortFile: string
   setup: () => CoordinatorOptions
+  /**
+   * Settles once what the setup reads is at hand: the setup runs after it,
+   * whether it fulfils or rejects.
+   */
+  prepared?: Promise<unknown>
+  /**
+   * Run the setup once the event loop goes quiet (see `whenQuiet`) instead of
+   * on its next turn, or at the first request if that comes first: `next dev`
+   * starts its bundler on the same thread after the config returns, and the
+   * setup would hold that up.
+   */
+  whenQuiet?: boolean
 }
 
 type RequestHandler = (
@@ -748,7 +763,10 @@ export function startCoordinator(
   let closed = false
 
   let handler: Promise<RequestHandler>
+  // Starts a pending setup now, if it has not started
+  let startSetup = () => {}
   const coordinatorServer = createServer(async (req, res) => {
+    startSetup()
     let handle: RequestHandler
     try {
       handle = await handler
@@ -773,14 +791,26 @@ export function startCoordinator(
     setImmediate(() => {
       if (!closed && app.server === coordinatorServer) listen()
     })
+    const { prepared, setup, whenQuiet: quiet = false } = options
     handler = new Promise((resolve, reject) => {
-      setImmediate(() => {
+      let started = false
+      let stopWaiting = () => {}
+      startSetup = () => {
+        if (started) return
+        started = true
+        stopWaiting()
         try {
-          resolve(createRequestHandler(options.setup()))
+          resolve(createRequestHandler(setup()))
         } catch (error) {
           reject(error)
         }
-      })
+      }
+      const wait = () => {
+        if (started) return
+        stopWaiting = quiet ? whenQuiet(startSetup) : nextTurn(startSetup)
+      }
+      if (prepared) void prepared.then(wait, wait)
+      else wait()
     })
   } else {
     handler = Promise.resolve(createRequestHandler(options))

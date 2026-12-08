@@ -24,6 +24,7 @@ import {
   resetCoordinator,
   startCoordinator,
 } from '../coordinator'
+import * as quietModule from '../quiet'
 
 let codeExtractSpy: ReturnType<typeof spyOn>
 let codeExtractWithoutSourceMapSpy: ReturnType<typeof spyOn>
@@ -1476,6 +1477,118 @@ describe('coordinator with a pending setup', () => {
     expect(events).toEqual(['setup after port'])
     const res = await httpRequest(await portWritten(), 'GET', '/health')
     expect(res).toEqual({ status: 200, body: 'ok' })
+    coordinator.close()
+  })
+
+  it.each([
+    ['fulfils', Promise.resolve.bind(Promise)],
+    ['rejects', Promise.reject.bind(Promise)],
+  ] as const)(
+    'runs the setup only once what it reads is prepared, whether it %s',
+    async (_, settle) => {
+      let prepare: (value: unknown) => void = () => {}
+      const prepared = new Promise((resolve) => {
+        prepare = resolve
+      }).then(settle)
+      const setup = mock(makeOptions)
+      const coordinator = startCoordinator({
+        distDir: tmpDir,
+        coordinatorPortFile: portFile,
+        setup,
+        prepared,
+      })
+      // Listening does not wait for it
+      await portWritten()
+      await new Promise((r) => setImmediate(r))
+      expect(setup).not.toHaveBeenCalled()
+
+      prepare('read')
+      await coordinator.ready
+      expect(setup).toHaveBeenCalledTimes(1)
+      coordinator.close()
+    },
+  )
+
+  it('runs the setup once the loop goes quiet, when asked to', async () => {
+    let quiet = () => {}
+    const whenQuietSpy = spyOn(quietModule, 'whenQuiet').mockImplementation(
+      (run) => {
+        quiet = run
+        return () => {}
+      },
+    )
+    const setup = mock(makeOptions)
+    try {
+      const coordinator = startCoordinator({
+        distDir: tmpDir,
+        coordinatorPortFile: portFile,
+        setup,
+        whenQuiet: true,
+      })
+      await portWritten()
+      await new Promise((r) => setImmediate(r))
+      expect(setup).not.toHaveBeenCalled()
+
+      quiet()
+      await coordinator.ready
+      expect(setup).toHaveBeenCalledTimes(1)
+      // A request does not run it again
+      const res = await httpRequest(await portWritten(), 'GET', '/health')
+      expect(res).toEqual({ status: 200, body: 'ok' })
+      expect(setup).toHaveBeenCalledTimes(1)
+      coordinator.close()
+    } finally {
+      whenQuietSpy.mockRestore()
+    }
+  })
+
+  it('runs the setup at the first request when the loop is not quiet yet', async () => {
+    const stopWaiting = mock()
+    const whenQuietSpy = spyOn(quietModule, 'whenQuiet').mockReturnValue(
+      stopWaiting,
+    )
+    const setup = mock(makeOptions)
+    try {
+      const coordinator = startCoordinator({
+        distDir: tmpDir,
+        coordinatorPortFile: portFile,
+        setup,
+        whenQuiet: true,
+      })
+      const port = await portWritten()
+      expect(setup).not.toHaveBeenCalled()
+
+      const res = await httpRequest(port, 'GET', '/health')
+      expect(res).toEqual({ status: 200, body: 'ok' })
+      expect(setup).toHaveBeenCalledTimes(1)
+      expect(stopWaiting).toHaveBeenCalledTimes(1)
+      coordinator.close()
+    } finally {
+      whenQuietSpy.mockRestore()
+    }
+  })
+
+  it('runs the setup at the first request before what it reads is prepared', async () => {
+    let prepare: (value: unknown) => void = () => {}
+    const prepared = new Promise((resolve) => {
+      prepare = resolve
+    })
+    const setup = mock(makeOptions)
+    const coordinator = startCoordinator({
+      distDir: tmpDir,
+      coordinatorPortFile: portFile,
+      setup,
+      prepared,
+    })
+    const res = await httpRequest(await portWritten(), 'GET', '/health')
+    expect(res).toEqual({ status: 200, body: 'ok' })
+    expect(setup).toHaveBeenCalledTimes(1)
+
+    // Once prepared, it does not run again
+    prepare('read')
+    await prepared
+    await new Promise((r) => setImmediate(r))
+    expect(setup).toHaveBeenCalledTimes(1)
     coordinator.close()
   })
 

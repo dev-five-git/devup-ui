@@ -1,11 +1,13 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 
+import { listSourceFiles, prefetchSourceFiles } from '../import-graph'
 import {
   fileStamp,
+  prefetchSources,
   readSource,
   type SourceCache,
   withSourceCache,
@@ -99,5 +101,84 @@ describe('readSource', () => {
 
   it('stamps no missing file', () => {
     expect(fileStamp(join(dir, 'missing.tsx'))).toBeUndefined()
+  })
+})
+
+describe('prefetchSources', () => {
+  let dir: string
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'devup-ui-prefetch-'))
+  })
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true })
+  })
+
+  it('caches each file as readSource would, so it is not read again', async () => {
+    // Given
+    const a = join(dir, 'a.tsx')
+    const b = join(dir, 'b.tsx')
+    writeFileSync(a, 'a text')
+    writeFileSync(b, 'b text')
+    const cache: SourceCache = new Map()
+    // When
+    await prefetchSources([a, join(dir, '.', 'b.tsx')], cache)
+    // Then
+    expect(cache).toEqual(
+      new Map([
+        [resolve(a), { stamp: fileStamp(a) ?? '', code: 'a text' }],
+        [resolve(b), { stamp: fileStamp(b) ?? '', code: 'b text' }],
+      ]),
+    )
+    rmSync(a)
+    writeFileSync(b, 'b changed')
+    expect(() => withSourceCache(() => readSource(a), cache)).toThrow()
+    expect(withSourceCache(() => readSource(b), cache)).toBe('b changed')
+  })
+
+  it('caches nothing for a path it cannot read', async () => {
+    // Given
+    const directory = join(dir, 'dir.tsx')
+    mkdirSync(directory)
+    const cache: SourceCache = new Map()
+    // When
+    await prefetchSources([join(dir, 'missing.tsx'), directory], cache)
+    // Then
+    expect(cache.size).toBe(0)
+  })
+
+  it('reads the files listSourceFiles lists under each root, once', async () => {
+    // Given
+    const write = (path: string) => {
+      mkdirSync(join(dir, path, '..'), { recursive: true })
+      writeFileSync(join(dir, path), path)
+    }
+    for (const path of [
+      'src/a.tsx',
+      'src/nested/b.ts',
+      'src/a.test.tsx',
+      'src/notes.md',
+      'src/node_modules/pkg/c.ts',
+      'src/.cache/d.ts',
+      'app/e.jsx',
+    ])
+      write(path)
+    const roots = ['src', 'app'].map((root) => join(dir, root))
+    const cache: SourceCache = new Map()
+    // When
+    await prefetchSourceFiles(
+      [...roots, join(dir, 'src'), join(dir, 'missing')],
+      cache,
+    )
+    // Then
+    const listed = roots.flatMap((root) => listSourceFiles(root))
+    expect(listed).toHaveLength(3)
+    expect([...cache.keys()].sort()).toEqual(listed.sort())
+    for (const file of listed)
+      expect(cache.get(file)).toEqual({
+        stamp: fileStamp(file) ?? '',
+        code: readSource(file),
+      })
   })
 })
