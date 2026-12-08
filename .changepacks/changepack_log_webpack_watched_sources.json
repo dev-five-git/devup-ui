@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "packages/webpack-plugin/package.json": "Patch",
-    "packages/plugin-utils/package.json": "Patch"
-  },
-  "note": "The class-slot reservation reads each file once per discovery: a module it already read is no longer read again when an import resolves to it. In webpack watch mode (`next dev --webpack`), a rebuild also takes the code it read before of the files webpack's own watcher watches for the last compilation and does not report modified or removed, instead of reading every file from disk again. Every other file is read from disk, as is every file when webpack reports no change set, under another watcher (Rspack, `WatchIgnorePlugin`), with a glob `watchOptions.ignored`, or once the theme or the options change. Class names, CSS, HTML and the `df/` state files are unchanged.",
-  "date": "2026-12-08T00:00:00.000Z"
-}

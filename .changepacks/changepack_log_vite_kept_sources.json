@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "packages/vite-plugin/package.json": "Patch",
-    "packages/plugin-utils/package.json": "Patch"
-  },
-  "note": "On the Vite dev server and in `vite build --watch`, a class-slot reservation no longer reads and parses again the source files an earlier reservation read and that have not changed. A file is read again once its stamp (modification time, change time and size) differs, once the watcher reports it, and while it was written less than 3 seconds before it was read, because a file system's timestamps may not move on a write that soon. The stamp is checked on every reservation, so a write the watcher misses, an ignored path or a file outside the watched folders is still read again. The modules the extraction resolves imports to are read the same way. Class names, CSS, HTML and the `df/` state files are unchanged.",
-  "date": "2026-12-08T00:00:00.000Z"
-}

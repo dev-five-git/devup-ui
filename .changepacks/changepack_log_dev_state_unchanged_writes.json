@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/next-plugin/package.json": "Patch"
-  },
-  "note": "The Turbopack coordinator skips a session-state write when the sheet, class map and file map are unchanged since the last write it asked for. The extraction still answers only after a write holding that state has finished, and if a write fails, the next snapshot is written again. Under `next dev` the shared class slots are reserved before the first compile, so most extractions in it leave the state unchanged. Before this change, each of them still replaced the four state files in `df/`, inside the directory Next watches: 281 of 302 writes in the large benchmark app's first compile. That slows the dev server's first page.",
-  "date": "2026-12-08T00:00:00.000Z"
-}
