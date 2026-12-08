@@ -28,8 +28,8 @@ workspace = true
 devup-ui-binding-core = { path = "../../libs/binding" }
 extractor = { path = "../../libs/extractor" }
 sheet = { path = "../../libs/sheet" }
-napi = { version = "3.16.3", features = ["napi6"] }
-napi-derive = "3.7.2"
+napi = { version = "3.17.0", features = ["napi6"] }
+napi-derive = "3.8.0"
 serde = { version = "1.0.229", features = ["derive"] }
 bimap = { version = "0.6.3", features = ["serde"] }
 

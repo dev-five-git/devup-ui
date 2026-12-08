@@ -16,7 +16,7 @@ workspace = true
 extractor = { path = "../extractor" }
 sheet = { path = "../sheet" }
 css = { path = "../css" }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 bimap = { version = "0.6.3", features = ["serde"] }
 
 [dev-dependencies]
