@@ -117,13 +117,10 @@
       "cssBytes": 1182
     },
     "devup-ui-large-styled-turbo": {
-      "control": "tailwind-large-turbo",
-      "ratio": 1.277317097651146,
-      "calibration": [
-        1.2908172683249528, 1.2604283800323983, 1.2638169269773394,
-        1.3258142442393275
-      ],
-      "timeTolerance": 0.10238000309737808,
+      "control": "tailwind-large-link-turbo",
+      "ratio": 1.27087555096103,
+      "calibration": [1.27087555096103],
+      "timeTolerance": 0.1,
       "bytes": 2515720,
       "cssBytes": 1936
     }
