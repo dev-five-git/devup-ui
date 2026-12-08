@@ -6,8 +6,8 @@
 use oxc_allocator::{CloneIn, GetAllocator, TakeIn, Vec};
 use oxc_ast::{
     ast::{
-        Argument, ArrayExpressionElement, BindingPattern, CallExpression, Expression,
-        JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXExpressionContainer,
+        Argument, ArrayExpressionElement, ArrayPatternElement, BindingPattern, CallExpression,
+        Expression, JSXAttributeItem, JSXAttributeName, JSXAttributeValue, JSXExpressionContainer,
         JSXOpeningElement, LogicalOperator, ObjectPropertyKind, Program, TemplateElementValue,
         TemplateLiteral, UnaryOperator, VariableDeclarationKind,
     },
@@ -1422,7 +1422,7 @@ fn keeps(predicate: &Expression<'_>, key: &str) -> bool {
             .items
             .first()
             .map(|parameter| &parameter.pattern)
-        && let Some(Some(BindingPattern::BindingIdentifier(parameter))) = pattern.elements.first()
+        && let Some(ArrayPatternElement::BindingIdentifier(parameter)) = pattern.elements.first()
         && let Some(test) = arrow.body.as_expression()
     {
         holds(test, &parameter.name, key) == Some(true)

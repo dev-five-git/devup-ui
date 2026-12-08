@@ -1,8 +1,8 @@
 use oxc_allocator::{FromIn, GetAllocator, Vec};
 use oxc_ast::{
     ast::{
-        BindingPattern, Expression, FormalParameter, FormalParameterKind, FormalParameters,
-        IdentifierName, StaticMemberExpression, Str,
+        ArrayPatternElement, BindingPattern, Expression, FormalParameter, FormalParameterKind,
+        FormalParameters, IdentifierName, StaticMemberExpression, Str,
     },
     builder::AstBuilder,
 };
@@ -54,9 +54,9 @@ pub(super) fn filter<'a>(
     let pattern = BindingPattern::new_array_pattern(
         SPAN,
         Vec::from_array_in(
-            [Some(BindingPattern::new_binding_identifier(
-                SPAN, "k", builder,
-            ))],
+            [ArrayPatternElement::from(
+                BindingPattern::new_binding_identifier(SPAN, "k", builder),
+            )],
             builder,
         ),
         None,

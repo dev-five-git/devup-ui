@@ -6,11 +6,12 @@ use crate::utils::{rewrite_expression_outside_methods, unwrap_syntax_only};
 use oxc_allocator::{CloneIn, GetAllocator, TakeIn, Vec};
 use oxc_ast::{
     ast::{
-        ArrayExpressionElement, ArrowFunctionBody, ArrowFunctionExpression, AssignmentOperator,
-        AssignmentTarget, AssignmentTargetMaybeDefault, AssignmentTargetProperty,
-        AssignmentTargetPropertyIdentifier, BindingPattern, BindingProperty, BindingRestElement,
-        Expression, Ident, IdentifierReference, ObjectAssignmentTarget, PropertyKey,
-        SimpleAssignmentTarget, Statement, VariableDeclarationKind, VariableDeclarator,
+        ArrayExpressionElement, ArrayPatternElement, ArrowFunctionBody, ArrowFunctionExpression,
+        AssignmentOperator, AssignmentTarget, AssignmentTargetMaybeDefault,
+        AssignmentTargetProperty, AssignmentTargetPropertyIdentifier, BindingPattern,
+        BindingProperty, BindingRestElement, Expression, Ident, IdentifierReference,
+        ObjectAssignmentTarget, PropertyKey, SimpleAssignmentTarget, Statement,
+        VariableDeclarationKind, VariableDeclarator,
     },
     builder::AstBuilder,
 };
@@ -82,7 +83,11 @@ fn bound(pattern: &BindingPattern<'_>, names: &mut FxHashSet<String>) {
             }
         }
         BindingPattern::ArrayPattern(array) => {
-            for element in array.elements.iter().flatten() {
+            for element in array
+                .elements
+                .iter()
+                .filter_map(ArrayPatternElement::as_binding_pattern)
+            {
                 bound(element, names);
             }
             if let Some(rest) = &array.rest {
@@ -405,9 +410,13 @@ fn binding_of<'a>(
         AssignmentTarget::ArrayAssignmentTarget(array) => {
             let mut elements = Vec::new_in(ast);
             for element in &array.elements {
-                elements.push(match element {
-                    Some(element) => Some(binding_of(ast, element.as_assignment_target()?, names)?),
-                    None => None,
+                elements.push(match element.as_assignment_target_maybe_default() {
+                    Some(element) => ArrayPatternElement::from(binding_of(
+                        ast,
+                        element.as_assignment_target()?,
+                        names,
+                    )?),
+                    None => ArrayPatternElement::new_elision(SPAN, ast),
                 });
             }
             let rest = match &array.rest {

@@ -12,16 +12,16 @@ categories = ["development-tools", "wasm", "web-programming"]
 workspace = true
 
 [dependencies]
-oxc_parser = "0.161.0"
-oxc_syntax = "0.161.0"
-oxc_span = "0.161.0"
-oxc_allocator = "0.161.0"
-oxc_ast = "0.161.0"
-oxc_ast_visit = "0.161.0"
-oxc_codegen = "0.161.0"
-oxc_transformer = "0.161.0"
-oxc_semantic = "0.161.0"
-oxc_sourcemap = "10.0.1"
+oxc_parser = "0.162.0"
+oxc_syntax = "0.162.0"
+oxc_span = "0.162.0"
+oxc_allocator = "0.162.0"
+oxc_ast = "0.162.0"
+oxc_ast_visit = "0.162.0"
+oxc_codegen = "0.162.0"
+oxc_transformer = "0.162.0"
+oxc_semantic = "0.162.0"
+oxc_sourcemap = "11.0.0"
 css = { path = "../css" }
 phf = "0.14.0"
 strum = "0.28.0"

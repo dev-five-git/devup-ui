@@ -5,7 +5,10 @@
 
 use oxc_allocator::{CloneIn, GetAllocator, TakeIn, Vec};
 use oxc_ast::{
-    ast::{Argument, BindingPattern, CallExpression, Expression, Program, Statement},
+    ast::{
+        Argument, ArrayPatternElement, BindingPattern, CallExpression, Expression, Program,
+        Statement,
+    },
     builder::AstBuilder,
 };
 use oxc_ast_visit::{Visit, VisitMut, walk, walk_mut};
@@ -143,7 +146,7 @@ pub(super) fn filter<'s, 'a>(call: &'s CallExpression<'a>) -> Option<Filter<'s, 
     let BindingPattern::ArrayPattern(pattern) = &parameter.pattern else {
         return None;
     };
-    let [Some(BindingPattern::BindingIdentifier(key))] = pattern.elements.as_slice() else {
+    let [ArrayPatternElement::BindingIdentifier(key)] = pattern.elements.as_slice() else {
         return None;
     };
     if arrow.r#async
