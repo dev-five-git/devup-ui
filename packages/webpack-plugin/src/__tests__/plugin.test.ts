@@ -720,8 +720,9 @@ describe('devupUIWebpackPlugin', () => {
     const calls = manager.reserve.mock.calls.length
     const invalidations = manager.invalidate.mock.calls.length
     await compiler.hooks.watchRun.tapPromise.mock.calls[0][1]()
-    expect(manager.reserve).toHaveBeenCalledTimes(calls + 1)
-    expect(manager.invalidate).toHaveBeenCalledTimes(invalidations)
+    // The discovery the structure is checked with, then the reservation
+    expect(manager.reserve).toHaveBeenCalledTimes(calls + 2)
+    expect(manager.invalidate).toHaveBeenCalledTimes(invalidations + 1)
     const options = manager.reserve.mock.calls.at(-1)?.[1] as
       pluginUtils.ReservationBatchOptions | undefined
     expect(typeof options?.affected).toBe('function')
@@ -2106,7 +2107,10 @@ describe('devupUIWebpackPlugin', () => {
       ])
       expect(
         compiler.hooks.thisCompilation.tap.mock.calls.map(([name]) => name),
-      ).toEqual(['DevupUIWebpackPluginWatchCss'])
+      ).toEqual([
+        'DevupUIWebpackPluginWatchCss',
+        'DevupUIWebpackPluginStructure',
+      ])
       type Module = { readonly resource: string }
       type Finish = (modules: Iterable<Module>) => Promise<void>
       const completions: Finish[] = []

@@ -37,28 +37,32 @@ export function createWebpackReservation(
   /**
    * Reserve the slots of the files webpack's options reach, handing their
    * inventory to `beforeReserve` first whenever it changed. `inventory`, when
-   * given, is a discovery made with the same options just before.
+   * given, is a discovery made with the same options just before. The
+   * discovery reads each file with `readSource`, when given.
    */
   function reserve(
     compilerOptions: ReservedOptions,
     beforeReserve?: (inventory: ReservationInventory) => void,
     inventory?: ReservationInventory,
+    readSource?: (path: string) => string,
   ) {
     slots.invalidate()
-    run(compilerOptions, false, beforeReserve, inventory)
+    run(compilerOptions, false, beforeReserve, inventory, readSource)
   }
   /**
    * Reserve what reserving every file webpack's options reach would, by
    * extracting again only the files that read a source changed since the
    * last reservation: every other file extracts as it did then, so it hands
    * out no new slot. Anything else changing reserves every file. The
-   * discovery reads each file with `readSource`, when given.
+   * discovery reads each file with `readSource`, when given; `inventory`,
+   * when given, is a discovery made with the same options just before.
    */
   function changed(
     compilerOptions: ReservedOptions,
     readSource?: (path: string) => string,
+    inventory?: ReservationInventory,
   ) {
-    run(compilerOptions, true, undefined, undefined, readSource)
+    run(compilerOptions, true, undefined, inventory, readSource)
   }
   function run(
     { context, entry, resolve: resolveOptions }: ReservedOptions,

@@ -4,15 +4,6 @@ const { resolve } = require('node:path')
 const { put, style } = require('./reservation-native-fixture.cjs')
 const { record } = require('./reservation-native-receipt.cjs')
 
-/** @param {unknown} before @param {unknown} after */
-function retained(before, after) {
-  for (const [key, value] of Object.entries(record(before))) {
-    const current = record(after)[key]
-    if (typeof value === 'object' && value !== null) retained(value, current)
-    else assert.deepEqual(current, value)
-  }
-}
-
 /** @typedef {ReturnType<typeof import('./reservation-native-observer.cjs').observe>} Telemetry */
 /** @param {{server:import('vite').ViteDevServer,base:string,root:string,scenario:string,order:string,telemetry:Telemetry,http:Record<string,string>,details:Record<string,unknown>,nativeUpdate:Promise<number>,checkpoint:(phase:string)=>void}} context */
 async function revision({
@@ -179,13 +170,16 @@ async function revision({
       batch.rows.map((row) => row[0]),
       batch.rows.map((row) => row[0]).sort(),
     )
-    retained(
-      JSON.parse(initial.fileMap),
-      JSON.parse(telemetry.snapshot().fileMap),
-    )
-    retained(
-      JSON.parse(initial.classMap),
-      JSON.parse(telemetry.snapshot().classMap),
+    // Added files change what the session plans: the engine starts again
+    // and numbers every file in path order, as a fresh start does
+    const numbers = Object.keys(record(JSON.parse(initial.fileMap)))
+    const files = Object.entries(
+      record(JSON.parse(telemetry.snapshot().fileMap)),
+    ).sort(([left], [right]) => (left < right ? -1 : 1))
+    assert(files.length > numbers.length)
+    assert.deepEqual(
+      files.map(([, number]) => number),
+      files.map((_, index) => index),
     )
   }
 }

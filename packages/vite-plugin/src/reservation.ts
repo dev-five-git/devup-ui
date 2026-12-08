@@ -4,14 +4,17 @@ import { dirname, relative, resolve } from 'node:path'
 import {
   buildCanonicalMap,
   changedModules,
+  collectReservationInputs,
   type CommittedRows,
   computeFileReach,
   computeReachableFiles,
   createKeptSources,
   createModuleResolver,
   createSharedSlotReservation,
+  createStructureTracker,
   type DevupCompiler,
   engineEpoch,
+  extractedNeedles,
   planAtomHoist,
   recordResolutions,
   reservationGraph,
@@ -75,18 +78,22 @@ export function createViteReservation(
     readonly relevant?: (file: string) => boolean
     /** Runs a scan; a one-shot build reads its sources through one cache */
     readonly reading?: <T>(scan: () => T) => T
+    /**
+     * The dev server only: once the files the reservation finds, what they
+     * import or the packages they name change, reset the engine and set it
+     * up as a fresh start does (its settings, theme and file numbers), and
+     * have every module extracted again. The reservation then installs the
+     * plan and reserves every file, as the first one does. Returns whether
+     * it did: an engine another build shares is left as it is.
+     */
+    readonly restructure?: () => boolean
   },
 ) {
   const slots = createSharedSlotReservation(compiler)
   const reading = options.reading ?? ((scan) => scan())
-  // A reservation reads each source once: the discovery reads every file and
-  // the extraction then resolves imports into the same files. Without the
-  // build's cache (the dev server, a watch build) each reservation starts
-  // from a fresh one, and the discovery reads through `kept`: a file whose
-  // stamp is unchanged since an earlier reservation read it is not read or
-  // parsed again.
-  const reserveSlots = (...args: Parameters<typeof slots.reserve>) =>
-    reading(() => withSourceCache(() => slots.reserve(...args), new Map()))
+  const structure = createStructureTracker(() =>
+    extractedNeedles(options.package, options.importAliases),
+  )
   const kept = createKeptSources()
   const environments = new Map<
     string,
@@ -194,6 +201,35 @@ export function createViteReservation(
         // The modules it resolves to are read like the discovery's
         readCode: kept.read,
       })
+      const discovery = {
+        roots: [...roots],
+        entries,
+        include: options.include,
+        cwd: cwd ?? process.cwd(),
+        package: options.package,
+        importAliases: options.importAliases,
+        toId,
+        conditions,
+        readSource: kept.read,
+        importedSpecifiers: kept.importedSpecifiers,
+      }
+      // A reservation reads each source once: the discovery reads every file
+      // and the extraction then resolves imports into the same files. Without
+      // the build's cache (the dev server, a watch build) each reservation
+      // starts from a fresh one, and the discovery reads through `kept`: a
+      // file whose stamp is unchanged since an earlier reservation read it is
+      // not read or parsed again.
+      const cache = new Map()
+      const scan = <T>(work: () => T) =>
+        reading(() => withSourceCache(work, cache))
+      const inventory = scan(() => collectReservationInputs(discovery))
+      // What a fresh start plans from changed: start again from what it
+      // starts from, before the module resolver below (a reset drops it)
+      if (structure.changed(inventory) && options.restructure?.()) {
+        installed = false
+        log = new Map()
+        slots.invalidate()
+      }
       const batch: ResolutionLog = new Map()
       compiler.setModuleResolver(
         recordReads(recordResolutions(resolver, batch), reads),
@@ -215,20 +251,9 @@ export function createViteReservation(
         fresh = answers
         return rowsReading(current, committed, modules, log, toId)
       }
-      reserveSlots(
-        {
-          roots: [...roots],
-          entries,
-          include: options.include,
-          cwd: cwd ?? process.cwd(),
-          package: options.package,
-          importAliases: options.importAliases,
-          toId,
-          conditions,
-          readSource: kept.read,
-          importedSpecifiers: kept.importedSpecifiers,
-        },
-        {
+      scan(() =>
+        slots.reserve(discovery, {
+          inventory,
           beforeReserve(inventory) {
             if (installed) return
             const threshold = options.atomHoist ?? 2
@@ -281,7 +306,7 @@ export function createViteReservation(
             return directory.startsWith('./') ? directory : `./${directory}`
           },
           affected,
-        },
+        }),
       )
       // What this reservation did not read is gone or no longer reached
       kept.sweep()

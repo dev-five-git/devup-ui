@@ -16,6 +16,7 @@ import {
   type DevupCompiler,
   type DevupUIBasePluginOptions,
   esmImportConditions,
+  getBuildOwnership,
   getFileNumByFilename,
   type ImportAliases,
   loadCompiler,
@@ -91,9 +92,12 @@ async function writeDataFiles(
   tailwindFiles: string[]
   configFiles: string[]
   themeError: unknown
+  /** The theme the engine holds now */
+  theme: object
 }> {
   let tailwindFiles: string[] = []
   let themeError: unknown
+  let registered: object
   // devup.json and every config it `extends`, read or not
   const inputs = new Set([resolve(options.devupFile)])
   try {
@@ -102,7 +106,8 @@ async function writeDataFiles(
 
     // Watched even when the theme fails, so fixing the Tailwind CSS reloads it
     tailwindFiles = tailwindCssFiles(config)
-    compiler.registerTheme(withTailwindCss(theme, config))
+    registered = withTailwindCss(theme, config)
+    compiler.registerTheme(registered)
     // Written even when empty, so tokens removed from the theme leave no
     // stale declarations behind.
     await writeFile(
@@ -116,7 +121,8 @@ async function writeDataFiles(
     // devup.json may be mid-edit, and reports the error until it is fixed.
     if (!watching) throw error
     console.error(error)
-    compiler.registerTheme({})
+    registered = {}
+    compiler.registerTheme(registered)
     themeError = error
   }
   // Sequential: writing into cssDir concurrently with its own mkdir loses the
@@ -130,7 +136,12 @@ async function writeDataFiles(
       compiler.getCss(null, false),
     )
   }
-  return { tailwindFiles, configFiles: [...inputs], themeError }
+  return {
+    tailwindFiles,
+    configFiles: [...inputs],
+    themeError,
+    theme: registered,
+  }
 }
 
 /**
@@ -204,17 +215,18 @@ export const DevupUI = ({
 
       // `rsbuild dev` outlives a broken devup.json; every compilation reports
       // it until it loads again
-      let { tailwindFiles, configFiles, themeError } = await writeDataFiles(
-        {
-          package: libPackage,
-          cssDir,
-          devupFile,
-          distDir,
-          singleCss,
-        },
-        compiler,
-        api.context.action === 'dev',
-      )
+      let { tailwindFiles, configFiles, themeError, theme } =
+        await writeDataFiles(
+          {
+            package: libPackage,
+            cssDir,
+            devupFile,
+            distDir,
+            singleCss,
+          },
+          compiler,
+          api.context.action === 'dev',
+        )
       if (!extractCss) return
 
       // devup.json, the configs it extends and the project's Tailwind CSS
@@ -245,7 +257,7 @@ export const DevupUI = ({
                   )
                 ).join()
                 if (stamp !== undefined && stamp !== current) {
-                  ;({ tailwindFiles, configFiles, themeError } =
+                  ;({ tailwindFiles, configFiles, themeError, theme } =
                     await writeDataFiles(
                       {
                         package: libPackage,
@@ -347,6 +359,30 @@ export const DevupUI = ({
         }
       }
 
+      /** How many times the dev server set the engine up again */
+      let restructures = 0
+      /**
+       * The files the dev server plans from changed: set the engine up as a
+       * fresh start does (reset, settings, theme, module resolver); the
+       * reservation then installs the plan and reserves every file, and every
+       * module is extracted again. Only the dev server's sole build resets
+       * the engine.
+       */
+      const restructure = () => {
+        if (api.context.action !== 'dev' || getBuildOwnership().running !== 1)
+          return false
+        compiler.resetBuildState()
+        compiler.registerShorthands(normalizedShorthands)
+        compiler.setStylexStyleResolution(styleResolution)
+        compiler.setDebug(debug)
+        compiler.setPrefix(prefix ?? null)
+        compiler.setLicenseBanner(licenseBanner)
+        compiler.registerTheme(theme)
+        compiler.setModuleResolver(moduleResolver())
+        discovered = undefined
+        restructures++
+        return true
+      }
       const reservation = createReservation(
         {
           root: api.context.rootPath,
@@ -357,9 +393,21 @@ export const DevupUI = ({
           atomMode,
           importAliases,
           beforeReserve: discover,
+          restructure,
         },
         compiler,
       )
+      /** The source files each environment extracted, by path */
+      const extracted = new Map<string, Set<string>>()
+      /** The source directories the reservation finds files in, that exist */
+      const sourceRoots = () =>
+        [
+          ...new Set(
+            [process.cwd(), projectRoot].flatMap((base) =>
+              ['src', 'app'].map((name) => resolve(base, name)),
+            ),
+          ),
+        ].filter((directory) => existsSync(directory))
       // The entries of the Rsbuild environments, as configured
       const entryFiles = new Set<string>()
       // Extract the source files the entries reach and the transform takes, in
@@ -461,6 +509,8 @@ export const DevupUI = ({
             const served = new Map<string, string>()
             servedCss.set(environment.name, served)
             let passes = 0
+            /** The engine set-up this compiler's modules were extracted in */
+            let extractedIn = restructures
             compiler.hooks.run.tap(PLUGIN_NAME, () => {
               passes = 0
               reservation.reserve()
@@ -472,6 +522,16 @@ export const DevupUI = ({
               // stylesheets it was in are checked against the sheet below
               removeFiles(compiler.removedFiles)
               reservation.reserve()
+              if (extractedIn === restructures) return
+              extractedIn = restructures
+              // The engine starts again: every module extracts again in it
+              const files = extracted.get(environment.name) ?? new Set()
+              for (const file of files)
+                if (!existsSync(file)) files.delete(file)
+              compiler.modifiedFiles = new Set([
+                ...(compiler.modifiedFiles ?? []),
+                ...files,
+              ])
             })
             compiler.hooks.thisCompilation.tap(PLUGIN_NAME, (compilation) => {
               if (themeError !== undefined)
@@ -485,6 +545,11 @@ export const DevupUI = ({
               writeChanged(basePath, base)
               let stale: string[] = []
               compilation.hooks.finishModules.tap(PLUGIN_NAME, () => {
+                // A file added or deleted anywhere in the sources changes
+                // what the next start plans, imported or not
+                if (api.context.action === 'dev')
+                  for (const directory of sourceRoots())
+                    compilation.contextDependencies.add(directory)
                 const changed = new Set(
                   [...served]
                     .filter(([path, css]) => stylesheet(path) !== css)
@@ -581,6 +646,9 @@ export const DevupUI = ({
         environment,
       }) => {
         if (excludeRegex.test(resourcePath)) return code
+        let files = extracted.get(environment.name)
+        if (!files) extracted.set(environment.name, (files = new Set()))
+        files.add(resourcePath)
         for (const file of tailwindFiles) addDependency(file)
         for (const file of configFiles)
           if (existsSync(file)) addDependency(file)

@@ -118,11 +118,12 @@ async function main() {
       /** @type {PromiseWithResolvers<void>} */
       const notification = Promise.withResolvers()
       updates.set(key(join(root, path)), notification)
+      // The watcher reserves as soon as it reports the change
+      const before = telemetry.reservations.length
       operation()
       await notification.promise
       updates.delete(key(join(root, path)))
       evidence.events.push(path)
-      const before = telemetry.reservations.length
       await server.environments.client.transformRequest(
         `/src/A.tsx?boundary=${evidence.events.length}`,
       )

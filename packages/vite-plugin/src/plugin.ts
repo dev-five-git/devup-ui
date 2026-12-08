@@ -43,6 +43,7 @@ import type {
   PluginOption,
   ResolvedConfig,
   UserConfig,
+  ViteDevServer,
 } from 'vite'
 
 import { assetNames, hashSheetAssetNames } from './asset-names'
@@ -312,6 +313,7 @@ async function writeDataFiles(
   inputs: Set<string>,
   publishTailwind: (files: string[]) => void,
   watching: boolean,
+  registerTheme: (theme: object) => void,
 ): Promise<unknown> {
   let themeError: unknown
   // The theme changes what a source extracts to
@@ -320,7 +322,7 @@ async function writeDataFiles(
     const config = await loadDevupConfig(options.devupFile, inputs)
     const theme = config.theme ?? {}
 
-    compiler.registerTheme(withTailwindCss(theme, config))
+    registerTheme(withTailwindCss(theme, config))
     publishTailwind(tailwindCssFiles(config))
     // Written even when empty, so tokens removed from the theme leave no
     // stale declarations behind.
@@ -335,7 +337,7 @@ async function writeDataFiles(
     // devup.json may be mid-edit, and reports the error until it is fixed.
     if (!watching) throw error
     console.error(error)
-    compiler.registerTheme({})
+    registerTheme({})
     themeError = error
   }
   // Sequential: writing into cssDir concurrently with its own mkdir loses the
@@ -444,6 +446,73 @@ export function DevupUI({
     compiler.setLicenseBanner(licenseBanner)
   }
   if (ownsEngine) configureEngine()
+  /** The theme the engine holds, which an engine reset drops */
+  let registeredTheme: object = {}
+  function registerTheme(theme: object) {
+    registeredTheme = theme
+    compiler.registerTheme(theme)
+  }
+  /** The project root and source directories the config resolved */
+  let projectRoot = process.cwd()
+  /**
+   * Number every file the build can extract in path order: the sorted paths
+   * of every file (source and included packages), not arrival order. Files
+   * numbered before keep their numbers, so a later pass in the dev server
+   * only numbers new files after the existing ones.
+   */
+  function numberFiles() {
+    try {
+      touchEngine(compiler)
+      seedFileNumbers(
+        compiler,
+        reading(() =>
+          collectNumberedFiles({
+            roots: resolveSourceDirs(projectRoot),
+            include,
+            cwd: projectRoot,
+            needles: extractedNeedles(libPackage, importAliases),
+            importAliases,
+          }),
+        ),
+      )
+    } catch (error) {
+      // Best-effort; on failure numbering falls back to arrival order.
+      console.warn(
+        setupWarning(
+          'Vite file numbering',
+          error,
+          'Stylesheet file numbers follow the order Vite transforms files in, so they can differ between builds of the same source.',
+        ),
+      )
+    }
+  }
+  /** The dev server, whose modules a reset of the engine extracts again */
+  let devServer: ViteDevServer | undefined
+  /**
+   * The files the dev session plans from changed: start the engine again as
+   * a fresh start of the same sources does (reset, settings, theme, file
+   * numbers; the reservation then installs the plan and reserves every
+   * file), and extract every module again. Only the dev server's sole build
+   * resets the engine: every module it serves is transformed on request.
+   */
+  function restructure(): boolean {
+    const server = devServer
+    if (!server || closing || getBuildOwnership().running !== 1) return false
+    compiler.resetBuildState()
+    touchEngine(compiler)
+    configureEngine()
+    compiler.registerTheme(registeredTheme)
+    numberFiles()
+    // No extraction made before the reset is served again, and every sheet
+    // is written again once its modules extract
+    rotateExtractionSession().ready = true
+    writtenCss.clear()
+    const environments = Object.values(server.environments ?? {})
+    for (const { moduleGraph } of environments) moduleGraph.invalidateAll()
+    if (!environments.length) server.moduleGraph.invalidateAll()
+    server.ws.send({ type: 'full-reload' })
+    return true
+  }
   // The relative options and the tsconfig belong to the project root, which
   // is known once the config resolves; until then the working directory
   let distDir = distDirOption
@@ -484,6 +553,7 @@ export function DevupUI({
       isTailwindFile(file) ||
       compiledDependencies.hasSupplier(file),
     reading,
+    restructure,
   })
   const cssMap = new Map()
   const environmentSheets = createEnvironmentSheets((fileNum) =>
@@ -601,6 +671,7 @@ export function DevupUI({
           watchConfigInputs?.()
         },
         watching,
+        registerTheme,
       )
       if (singleCss)
         await writeCssFile('devup-ui.css', compiler.getCss(null, false))
@@ -794,7 +865,7 @@ export function DevupUI({
       dropsMarkers =
         !isServe && !config?.build?.watch && config?.isProduction === true
       markers.reset()
-      const projectRoot = config?.root ?? process.cwd()
+      projectRoot = config?.root ?? process.cwd()
       locate(projectRoot)
       // Vite ids are POSIX absolute paths
       compiler.setModuleResolver(
@@ -804,7 +875,6 @@ export function DevupUI({
           toId: (path) => path.replaceAll('\\', '/'),
         }),
       )
-      const sourceDirs = resolveSourceDirs(projectRoot)
       if (!existsSync(distDir)) await mkdir(distDir, { recursive: true })
       await writeFile(join(distDir, '.gitignore'), '*', 'utf-8')
       await writeFile(
@@ -814,35 +884,7 @@ export function DevupUI({
       )
       // A dev server or `vite build --watch` outlives a broken devup.json
       await refreshConfig(isServe || !!config?.build?.watch)
-
-      try {
-        // Numbers come from the sorted paths of every file the build can
-        // extract (source and included packages), not from arrival order.
-        // Files numbered before keep their numbers, so a later pass in the
-        // dev server only numbers new files after the existing ones.
-        touchEngine(compiler)
-        seedFileNumbers(
-          compiler,
-          reading(() =>
-            collectNumberedFiles({
-              roots: sourceDirs,
-              include,
-              cwd: projectRoot,
-              needles: extractedNeedles(libPackage, importAliases),
-              importAliases,
-            }),
-          ),
-        )
-      } catch (error) {
-        // Best-effort; on failure numbering falls back to arrival order.
-        console.warn(
-          setupWarning(
-            'Vite file numbering',
-            error,
-            'Stylesheet file numbers follow the order Vite transforms files in, so they can differ between builds of the same source.',
-          ),
-        )
-      }
+      numberFiles()
       reservation.configure(config)
       if (extractionSession === session) session.ready = true
     },
@@ -881,9 +923,11 @@ export function DevupUI({
           ...activeTailwindFiles,
         ])
       watchConfigInputs()
+      devServer = server
       stopWatching = () => {
         watching.close()
         watchConfigInputs = undefined
+        if (devServer === server) devServer = undefined
       }
     },
     async buildStart() {
