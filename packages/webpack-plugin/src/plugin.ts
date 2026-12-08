@@ -18,6 +18,7 @@ import {
   type CustomShorthands,
   type DevupCompiler,
   type DevupUIBasePluginOptions,
+  engineEpoch,
   esmImportConditions,
   extractedNeedles,
   getBuildOwnership,
@@ -30,11 +31,13 @@ import {
   normalizeStylexOptions,
   planAtomHoist,
   readJsxImportSource,
+  recordResolutions,
   registerMarkerLedger,
   reservationGraph,
   type ReservationInput,
   type ReservationInventory,
   reservationRoutes,
+  type ResolutionLog,
   resolveDevupFile,
   resolveProjectPath,
   seedFileNumbers,
@@ -43,6 +46,7 @@ import {
   type StaticImportGraph,
   type StylexStyleResolution,
   tailwindCssFiles,
+  touchEngine,
   type WasmImportAliases,
   withRouteShells,
   withTailwindCss,
@@ -53,14 +57,11 @@ import {
   dropCarry,
   type EngineCarry,
   keepCarry,
-  recordResolutions,
-  type ResolutionLog,
   resolvesAlike,
   sameInputs,
   takeableCarry,
 } from './carry'
 import { MARKER_BUILD_INFO, stripComponentMarkers } from './component-markers'
-import { engineEpoch, touchEngine } from './incremental'
 import { createWebpackReservation } from './reservation'
 import { servedCss } from './served-css'
 import { extractionKey, warmedOutputs } from './warmed'

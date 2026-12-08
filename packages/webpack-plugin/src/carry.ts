@@ -1,22 +1,14 @@
 import {
   getBuildOwnership,
+  type recordResolutions,
   type ReservationInput,
-  type ResolvedModule,
+  type ResolutionLog,
 } from '@devup-ui/plugin-utils'
 
-/** What a module resolver gives for one import */
-type Resolved = Readonly<ResolvedModule> | null | undefined
+type ModuleResolver = Parameters<typeof recordResolutions>[0]
 
 /** What a module resolver gave for one import: a module, none, or `false` for an error */
-type Resolution = Resolved | false
-
-/** The imports a module resolver resolved, by specifier and importer */
-export type ResolutionLog = Map<
-  string,
-  readonly [specifier: string, importer: string, resolution: Resolution]
->
-
-type ModuleResolver = (specifier: string, importer: string) => Resolved
+type Resolution = ReturnType<ModuleResolver> | false
 
 /**
  * What a one-shot build that prepared alone left in the engine. The next
@@ -73,24 +65,6 @@ export function takeableCarry(engine: object): EngineCarry | undefined {
 export function spoilCarry(engine: object): void {
   const carry = carries().get(engine)
   if (carry) carry.spoiled = true
-}
-
-/** `resolver`, logging what it gives for each import into `log` */
-export function recordResolutions(
-  resolver: ModuleResolver,
-  log: ResolutionLog,
-): ModuleResolver {
-  return (specifier, importer) => {
-    const key = JSON.stringify([specifier, importer])
-    try {
-      const resolution = resolver(specifier, importer)
-      log.set(key, [specifier, importer, resolution])
-      return resolution
-    } catch (error) {
-      log.set(key, [specifier, importer, false])
-      throw error
-    }
-  }
 }
 
 function resolveAgain(

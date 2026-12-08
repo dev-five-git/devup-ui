@@ -18,7 +18,6 @@ import {
 import type { Compiler } from 'webpack'
 
 import { dropCarry, spoilCarry } from '../carry'
-import { engineEpoch } from '../incremental'
 import {
   DevupUIWebpackPlugin,
   type DevupUIWebpackPluginOptions,
@@ -725,22 +724,22 @@ describe('devupUIWebpackPlugin', () => {
   })
 
   it('counts every change of the engine besides reservations', () => {
-    const before = engineEpoch(wasm)
+    const before = pluginUtils.engineEpoch(wasm)
     const plugin = new DevupUIWebpackPlugin({ engine: 'wasm', watch: true })
-    const constructed = engineEpoch(wasm)
+    const constructed = pluginUtils.engineEpoch(wasm)
     using _removeFile = spyOn(wasm, 'removeFile').mockReturnValue(false)
     plugin.removeFiles(undefined)
     plugin.removeFiles(new Set())
-    const unchanged = engineEpoch(wasm)
+    const unchanged = pluginUtils.engineEpoch(wasm)
     plugin.removeFiles(new Set([resolve('src', 'gone.tsx')]))
-    const removed = engineEpoch(wasm)
+    const removed = pluginUtils.engineEpoch(wasm)
     plugin.writeDataFiles()
-    expect([constructed, unchanged, removed, engineEpoch(wasm)]).toEqual([
-      before + 1,
-      before + 1,
-      before + 2,
-      before + 3,
-    ])
+    expect([
+      constructed,
+      unchanged,
+      removed,
+      pluginUtils.engineEpoch(wasm),
+    ]).toEqual([before + 1, before + 1, before + 2, before + 3])
   })
 
   it('also reserves at native watchRun when watch persistence is disabled', async () => {

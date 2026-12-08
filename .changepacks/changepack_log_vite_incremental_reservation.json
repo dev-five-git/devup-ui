@@ -1,0 +1,9 @@
+{
+  "changes": {
+    "packages/vite-plugin/package.json": "Patch",
+    "packages/plugin-utils/package.json": "Patch",
+    "packages/webpack-plugin/package.json": "Patch"
+  },
+  "note": "On the Vite dev server and in `vite build --watch`, a changed source file now reserves class slots again only for the files that read a changed source, instead of extracting every file again. Every import the reservations resolved is resolved again first; the files whose own source changed, and those importing a changed module directly or through other modules, are extracted again in path order. Anything else (a file added, removed or renamed, an import resolving elsewhere, a change to a file that is not a source such as `tsconfig.json`, `package.json` or an HTML entry, the theme, the options or a reset) reserves every file, as before. Class names, CSS, HTML and the `df/` state files are unchanged. The incremental helpers of the webpack plugin move to `@devup-ui/plugin-utils` so both plugins share them.",
+  "date": "2026-12-08T00:00:00.000Z"
+}

@@ -1,17 +1,16 @@
-import type {
-  CommittedRows,
-  ReservationInventory,
-} from '@devup-ui/plugin-utils'
 import { describe, expect, it } from 'bun:test'
 
-import type { ResolutionLog } from '../carry'
 import {
   changedModules,
   engineEpoch,
+  recordResolutions,
+  type ResolutionLog,
   rowsReading,
   sameShape,
   touchEngine,
-} from '../incremental'
+} from '../incremental-reservation'
+import type { ReservationInventory } from '../reservation-discovery'
+import type { CommittedRows } from '../shared-slots'
 
 describe('engine epoch', () => {
   it('counts the changes of each engine on its own', () => {
@@ -254,5 +253,32 @@ describe('rowsReading', () => {
     expect(rowsReading(previous, previous, new Set(), log, toId)).toEqual(
       new Set(),
     )
+  })
+})
+
+describe('resolutions', () => {
+  const module = (path: string, code = 'export const a = 1') => ({ path, code })
+
+  it('records what each import resolved to, an error included', () => {
+    // Given
+    const log: ResolutionLog = new Map()
+    const failure = new Error('unreadable')
+    const resolve = recordResolutions((specifier, importer) => {
+      if (specifier === './broken') throw failure
+      return specifier === 'missing'
+        ? undefined
+        : module(`${importer}:${specifier}`)
+    }, log)
+    // When
+    expect(resolve('./a', 'src/A.tsx')).toEqual(module('src/A.tsx:./a'))
+    expect(resolve('./a', 'src/A.tsx')).toEqual(module('src/A.tsx:./a'))
+    expect(resolve('missing', 'src/A.tsx')).toBeUndefined()
+    expect(() => resolve('./broken', 'src/A.tsx')).toThrow(failure)
+    // Then: once per import
+    expect([...log.values()]).toEqual([
+      ['./a', 'src/A.tsx', module('src/A.tsx:./a')],
+      ['missing', 'src/A.tsx', undefined],
+      ['./broken', 'src/A.tsx', false],
+    ])
   })
 })
