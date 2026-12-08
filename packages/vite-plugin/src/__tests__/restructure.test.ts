@@ -423,7 +423,7 @@ for (const [label, pages, missing] of [
   })
 
 it('serves the page module, added to every page, on the dev server only', () => {
-  const plugins = DevupUI({})
+  const plugins = DevupUI({ engine: 'wasm' })
   assert(Array.isArray(plugins))
   // The build the plugin started ends
   const main: unknown = plugins[0]
