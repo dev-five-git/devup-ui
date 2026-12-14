@@ -155,6 +155,22 @@ function writeChanged(path: string, css: string) {
     writeFileSync(path, css, 'utf-8')
 }
 
+/**
+ * Whether `path` is among the files a finished compilation depended on, or
+ * `undefined` while they cannot be read: Rspack throws on them while a later
+ * compilation of the same compiler runs.
+ */
+function dependsOn(
+  files: { has(path: string): boolean },
+  path: string,
+): boolean | undefined {
+  try {
+    return files.has(path)
+  } catch {
+    return undefined
+  }
+}
+
 export const DevupUI = ({
   include = [],
   package: libPackage = '@devup-ui/react',
@@ -523,7 +539,10 @@ export const DevupUI = ({
           // One written since a compilation started may be what it imports
           if (
             written > since ||
-            latest.some((compilation) => compilation.files.has(path))
+            // One still compiling may import it: kept until it finishes
+            latest.some(
+              (compilation) => dependsOn(compilation.files, path) !== false,
+            )
           )
             continue
           writtenSheets.delete(path)
@@ -588,7 +607,8 @@ export const DevupUI = ({
               // A source file no compilation depends on (one nothing imports
               // yet) that comes or goes changes what the next start plans:
               // the dev server compiles again
-              let compiled: { has(path: string): boolean } | undefined
+              // Set by every compilation before the source files are watched
+              let compiled: { has(path: string): boolean } = new Set<string>()
               let stopSources: (() => void) | undefined
               compiler.hooks.done?.tap(PLUGIN_NAME, (stats) => {
                 compiled = stats.compilation.fileDependencies
@@ -601,7 +621,13 @@ export const DevupUI = ({
                   dropUnusedSheets()
                 }
                 stopSources ??= watchSourceFiles(sourceRoots(), (paths) => {
-                  if ([...paths].some((path) => !compiled?.has(path)))
+                  // While the next compilation runs, compile once more after
+                  // it: it may have planned before the file came or went
+                  if (
+                    [...paths].some(
+                      (path) => dependsOn(compiled, path) !== true,
+                    )
+                  )
                     compiler.watching?.invalidate()
                 })
               })

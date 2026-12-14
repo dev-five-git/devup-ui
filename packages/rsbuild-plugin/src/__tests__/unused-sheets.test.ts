@@ -123,6 +123,20 @@ async function devServer() {
           compilation: { fileDependencies: new Set(files) },
           hasErrors: () => errors,
         }),
+      /** The compilation finished; its files throw once the next one runs */
+      doneThenRunning: () =>
+        call('done', {
+          compilation: {
+            fileDependencies: {
+              has() {
+                throw new Error(
+                  'Compilation dependencies are not available while a compilation pass is holding the module graph artifact',
+                )
+              },
+            },
+          },
+          hasErrors: () => false,
+        }),
       extract: (color: string) =>
         source({
           code: component(color),
@@ -188,4 +202,27 @@ it('deletes a per-file stylesheet once no compilation of any environment depends
   expect(finish()).toBe(false)
   expect(existsSync(sheet)).toBe(false)
   expect(readdirSync(cssDir)).toEqual(['devup-ui.css'])
+})
+
+it('keeps a per-file stylesheet while the compilation of another environment runs', async () => {
+  using _ = spyOn(utils, 'watchSourceFiles').mockReturnValue(() => {})
+  const { web, node } = await devServer()
+  const cssDir = join(root, 'df', 'devup-ui')
+  web.start()
+  await web.extract('red')
+  const [name] = readdirSync(cssDir).filter((file) => file !== 'devup-ui.css')
+  const sheet = join(cssDir, name!)
+  const a = join(root, 'src', 'A.tsx')
+  web.serve(sheet)
+  // node finished one compilation and runs the next: what it depended on
+  // cannot be read
+  node.start()
+  node.doneThenRunning()
+  web.start()
+  expect(() => web.done([a])).not.toThrow()
+  expect(existsSync(sheet)).toBe(true)
+  // Once it finished without the stylesheet, it goes
+  node.start()
+  node.done([a])
+  expect(existsSync(sheet)).toBe(false)
 })
