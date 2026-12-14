@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/react/package.json": "Patch"
+  },
+  "note": "Type-checking `styled.div({ ... })`, `styled(Component)({ ... })` and the other rule-object calls of a styled template is cheaper: the template call has one signature for CSS text (`TemplateStringsArray`) and one for a rule object (`DevupPropsWithTheme`) instead of one taking their union, which made TypeScript resolve the type of every style property once per checker. The components and their props are the same, and so are completions. A mistake in a call now reads `No overload matches this call` with the rule object's error (TypeScript 7 shows only that one, with a `Did you mean` for a misspelled property); a value typed as the union itself, such as `Parameters<typeof styled.div>[0]`, no longer passes through.",
+  "date": "2026-12-08T00:00:00.000Z"
+}
