@@ -606,8 +606,8 @@ export const DevupUI = ({
             if (api.context.action === 'dev') {
               // A source file no compilation depends on (one nothing imports
               // yet) that comes or goes changes what the next start plans:
-              // the dev server compiles again
-              // Set by every compilation before the source files are watched
+              // the dev server compiles again. `compiled` holds what the last
+              // compilation depended on, set before the files are watched.
               let compiled: { has(path: string): boolean } = new Set<string>()
               let stopSources: (() => void) | undefined
               compiler.hooks.done?.tap(PLUGIN_NAME, (stats) => {
