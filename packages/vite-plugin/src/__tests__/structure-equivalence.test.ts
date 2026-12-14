@@ -237,7 +237,7 @@ function devSession(root: string, singleCss: boolean, theme: () => number) {
       compiler.resetBuildState()
       setUp()
       restructures++
-      return true
+      return async () => {}
     },
   })
   reservation.configure({ root, command: 'serve' })

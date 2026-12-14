@@ -18,6 +18,7 @@ import {
   planAtomHoist,
   recordResolutions,
   reservationGraph,
+  type ReservationInventory,
   type ResolutionLog,
   rowsReading,
   sameShape,
@@ -81,12 +82,15 @@ export function createViteReservation(
     /**
      * The dev server only: once the files the reservation finds, what they
      * import or the packages they name change, reset the engine and set it
-     * up as a fresh start does (its settings, theme and file numbers), and
-     * have every module extracted again. The reservation then installs the
-     * plan and reserves every file, as the first one does. Returns whether
-     * it did: an engine another build shares is left as it is.
+     * up as a fresh start does (its settings, theme and file numbers). The
+     * reservation then installs the plan and reserves every file, as the
+     * first one does. Returns what to run once the reservation settles,
+     * before any transform waiting for it goes on, with what it found; or
+     * nothing when it left the engine as it is, as it does an engine another
+     * build shares.
      */
-    readonly restructure?: () => boolean
+    readonly restructure?: () =>
+      ((inventory: ReservationInventory) => Promise<void>) | undefined
   },
 ) {
   const slots = createSharedSlotReservation(compiler)
@@ -117,6 +121,13 @@ export function createViteReservation(
    * what another file holds cannot change it; creating or deleting one can.
    */
   let read: ReadonlySet<string> | undefined
+  /** What the last reservation found */
+  let found: ReservationInventory | undefined
+  /** What runs once the reservation that started the engine again settles */
+  let restarted:
+    ((inventory: ReservationInventory) => Promise<void>) | undefined
+  /** What a restart runs once the reservation settles, while it runs */
+  let settling: Promise<void> | undefined
   /** Whether a change of `path`'s contents leaves the reservation as it is */
   function unread(path: string): boolean {
     return (
@@ -225,7 +236,11 @@ export function createViteReservation(
       const inventory = scan(() => collectReservationInputs(discovery))
       // What a fresh start plans from changed: start again from what it
       // starts from, before the module resolver below (a reset drops it)
-      if (structure.changed(inventory) && options.restructure?.()) {
+      const settle = structure.changed(inventory)
+        ? options.restructure?.()
+        : undefined
+      if (settle) {
+        restarted = settle
         installed = false
         log = new Map()
         slots.invalidate()
@@ -330,6 +345,15 @@ export function createViteReservation(
       for (const path of dependencies) reads.add(readKey(path))
       read = reads
       prepared = current
+      found = inventory
+      if (restarted && prepared === revision) {
+        const settled = restarted
+        restarted = undefined
+        settling = settled(inventory).finally(() => {
+          settling = undefined
+        })
+        await settling
+      }
     }
   }
   return {
@@ -372,6 +396,13 @@ export function createViteReservation(
     get dependencies() {
       return dependencies
     },
+    /**
+     * The code of `file` on disk as the last reservation read it, if it
+     * read it
+     */
+    source(file: string): string | undefined {
+      return found?.sources.get(resolve(file).replaceAll('\\', '/'))
+    },
     /** The markers the last scan's styles select; `undefined` before one ran */
     get markerSelections() {
       return slots.markerSelections
@@ -381,6 +412,8 @@ export function createViteReservation(
       return slots.reservedIds
     },
     reserve(): Promise<void> {
+      // What a restart runs once the reservation settles finishes first
+      if (settling) return settling
       if (!environments.size || prepared === revision) return Promise.resolve()
       if (!pending)
         pending = prepare().finally(() => {

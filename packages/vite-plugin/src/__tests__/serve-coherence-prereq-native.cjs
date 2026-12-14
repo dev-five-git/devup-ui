@@ -171,7 +171,10 @@ async function main() {
         after.output.dependencies.some((path) => path.endsWith('/blue.js')),
         'live resolver must select blue supplier after paths edit',
       )
-      assert.match(after.output.css ?? '', /color:blue/)
+      // The tsconfig edit restarts the engine, which extracts the page's
+      // modules again before the transform runs
+      assert.match(after.css, /color:blue/)
+      assert.doesNotMatch(after.css, /color:red/)
     }
     console.info(JSON.stringify({ mode, configResolved, before, after }))
   } finally {
