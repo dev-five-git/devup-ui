@@ -1,4 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -216,6 +223,12 @@ async function devServer(root: string, singleCss: boolean) {
   configs[1]!(config, { environment })
   for (const plugin of config.plugins ?? []) plugin.apply(compiler)
   const source = transforms.find(({ css }) => !css)!.handler
+  /** The code each module was last built with */
+  const built = new Map<string, string>()
+  const call = (name: string, ...args: unknown[]) => {
+    for (const fn of taps.get(name) ?? []) fn(...args)
+  }
+  const hook = { tap() {} }
   return {
     /** A watch run: the modules it builds of `loaded` */
     async run(modified: Set<string>, removed: Set<string>, loaded: string[]) {
@@ -226,26 +239,59 @@ async function devServer(root: string, singleCss: boolean) {
         running: 1,
         generation: 0,
       })
-      for (const fn of taps.get('watchRun') ?? []) fn()
+      call('watchRun')
+      call('thisCompilation', {
+        hooks: {
+          finishModules: hook,
+          processAssets: hook,
+          needAdditionalPass: hook,
+        },
+        errors: [],
+      })
       const build = loaded.filter((path) => compiler.modifiedFiles?.has(path))
       for (const path of build.sort())
         try {
-          await source({
+          const output = (await source({
             code: utils.readSource(path),
             resourcePath: path,
             environment,
             addDependency() {},
             addMissingDependency() {},
-          })
+          })) as { code: string }
+          built.set(path, output.code)
         } catch {
           // The transform reports the error of a file it cannot extract
+          built.delete(path)
         }
+      // The compilation depends on the modules it holds and the stylesheets
+      // they import
+      const fileDependencies = new Set(loaded)
+      for (const path of loaded)
+        for (const [, request] of (built.get(path) ?? '').matchAll(
+          /import\s*["']([^"']+\.css)["']/g,
+        ))
+          fileDependencies.add(join(dirname(path), request!))
+      call('done', {
+        compilation: { fileDependencies },
+        hasErrors: () => false,
+      })
       return build
     },
     end: () => {
+      call('watchClose')
       for (const end of ends) end()
     },
   }
+}
+
+/** The stylesheets in `df/` of `root`, by name */
+function stylesheets(root: string) {
+  const directory = join(root, 'df', 'devup-ui')
+  return Object.fromEntries(
+    readdirSync(directory)
+      .sort()
+      .map((name) => [name, readFileSync(join(directory, name), 'utf-8')]),
+  )
 }
 
 /**
@@ -279,6 +325,8 @@ async function replay(seed: number, steps: number, singleCss: boolean) {
   wasm.selectSession(liveSession)
   const compared: string[] = []
   using resets = spyOn(wasm, 'resetBuildState')
+  // No compilation is started by a file event here
+  using _ = spyOn(utils, 'watchSourceFiles').mockReturnValue(() => {})
   try {
     for (const [path, code] of files) write(path, code)
     write('devup.json', '{"theme":{"colors":{"default":{"primary":"red"}}}}')
@@ -302,16 +350,20 @@ async function replay(seed: number, steps: number, singleCss: boolean) {
       // Started again: every module the entry reaches built again
       expect(built).toEqual([...loaded].sort())
       const state = snapshot()
+      // What the session left in df/; a fresh start writes into an empty one
+      const sheets = stylesheets(root)
+      rmSync(join(root, 'df', 'devup-ui'), { recursive: true })
       const session = wasm.createSession()
       wasm.selectSession(session)
       try {
         const fresh = await devServer(root, singleCss)
         await fresh.run(new Set(loaded), new Set(), loaded)
-        expect({ seed, step: index, kind: step.kind, state }).toEqual({
+        expect({ seed, step: index, kind: step.kind, state, sheets }).toEqual({
           seed,
           step: index,
           kind: step.kind,
           state: snapshot(),
+          sheets: stylesheets(root),
         })
         fresh.end()
       } finally {

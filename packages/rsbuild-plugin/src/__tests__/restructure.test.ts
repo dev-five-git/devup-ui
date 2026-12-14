@@ -222,6 +222,7 @@ it('compiles again when a source file no compilation depends on comes or goes', 
       compilation: {
         fileDependencies: new Set([join(root, 'src', 'A.tsx')]),
       },
+      hasErrors: () => false,
     })
   done()
   done()
