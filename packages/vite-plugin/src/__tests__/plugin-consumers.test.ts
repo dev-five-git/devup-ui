@@ -70,7 +70,11 @@ it('replaces consumer edges per environment and removes all query variants on ac
     'import {Box} from "@devup-ui/react"; import {tone} from "./tone"; export const A=()=> <Box color={tone}/>'
   project.write('src/App.tsx', code)
   const watching = watcher()
-  plugin.configureServer({ config: state.config, watcher: watching })
+  plugin.configureServer({
+    config: state.config,
+    moduleGraph: { getModulesByFile: () => undefined },
+    watcher: watching,
+  })
   for (const name of ['client', 'ssr'])
     await plugin.transform.call(
       { environment: { name }, addWatchFile: mock() },

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { EventEmitter } from 'node:events'
 import * as fs from 'node:fs'
 import * as fsPromises from 'node:fs/promises'
 import * as os from 'node:os'
@@ -1638,6 +1639,136 @@ describe('devupUIVitePlugin', () => {
       expect(second).toMatch(/\?devup-revision=\d+$/)
       expect(second).not.toBe(first)
     })
+
+    describe('updates the page as it writes a sheet', () => {
+      /**
+       * Serve the plugin from a dev server whose module graph holds `modules`
+       * for each sheet file. Each reload records the module and what the
+       * disk held of the sheet when it ran.
+       */
+      function serve(
+        plugin: ViteTestPlugin,
+        modules: ReadonlyMap<string, readonly object[]>,
+        environments: boolean,
+      ) {
+        const written = new Map<string, string>()
+        writeFileSpy.mockImplementation(async (path: string, css: string) => {
+          written.set(basename(path), css)
+        })
+        const reloads: [module: object, sheet: string | undefined][] = []
+        const reloadModule = mock(async (module: object) => {
+          const fileName = [...modules].find(([, list]) =>
+            list.includes(module),
+          )?.[0]
+          reloads.push([module, written.get(fileName ?? '')])
+        })
+        const moduleGraph = {
+          getModulesByFile: (file: string) => {
+            const fileName = basename(file)
+            expect(file).toBe(
+              join(resolve('df', 'devup-ui'), fileName).replaceAll('\\', '/'),
+            )
+            const list = modules.get(fileName)
+            return list && new Set(list)
+          },
+        }
+        const configureServer: unknown = Reflect.get(plugin, 'configureServer')
+        if (typeof configureServer !== 'function')
+          throw new TypeError('configureServer is not a function')
+        configureServer.call(plugin, {
+          config: {},
+          watcher: Object.assign(new EventEmitter(), { add() {} }),
+          ...(environments
+            ? {
+                environments: {
+                  client: {
+                    name: 'client',
+                    config: { consumer: 'client' },
+                    moduleGraph,
+                    reloadModule,
+                  },
+                },
+              }
+            : { moduleGraph, reloadModule }),
+        })
+        return reloads
+      }
+
+      async function extract(plugin: ViteTestPlugin, css: string) {
+        getCssSpy.mockReturnValue(css)
+        codeExtractSpy.mockReturnValueOnce(
+          createCodeExtractResult({ css, cssFile: 'devup-ui-1.css' }),
+        )
+        await plugin.transform(`const css = ${JSON.stringify(css)}`, 'a.tsx')
+      }
+
+      it.each([true, false])(
+        'updates every module of the sheet once the write lands (environments=%p)',
+        async (environments) => {
+          // Given: the page runs the module an earlier extraction imported
+          // and the one the module graph holds now, which no module imports
+          const imported = { importers: new Set([{ id: 'a.tsx' }]) }
+          const pruned = { importers: new Set() }
+          const plugin = createPlugin({})
+          await plugin.configResolved({ command: 'serve' })
+          const reloads = serve(
+            plugin,
+            new Map([['devup-ui-1.css', [imported, pruned]]]),
+            environments,
+          )
+
+          // When
+          await extract(plugin, '.a{color:red}')
+
+          // Then
+          expect(reloads).toEqual([
+            [imported, '.a{color:red}'],
+            [pruned, '.a{color:red}'],
+          ])
+        },
+      )
+
+      it('updates the sheet on each write of a burst, which the watcher drops', async () => {
+        // Given
+        const module = { importers: new Set() }
+        const plugin = createPlugin({})
+        await plugin.configResolved({ command: 'serve' })
+        const reloads = serve(
+          plugin,
+          new Map([['devup-ui-1.css', [module]]]),
+          true,
+        )
+
+        // When: two writes of one sheet within a few milliseconds
+        await extract(plugin, '.a{color:red}')
+        await extract(plugin, '.a{color:red}.b{color:blue}')
+
+        // Then: the last update runs once the last sheet is on disk
+        expect(reloads).toEqual([
+          [module, '.a{color:red}'],
+          [module, '.a{color:red}.b{color:blue}'],
+        ])
+      })
+
+      it('updates no module of an unchanged sheet, or of one no page loaded', async () => {
+        // Given
+        const module = { importers: new Set() }
+        const plugin = createPlugin({})
+        await plugin.configResolved({ command: 'serve' })
+        const reloads = serve(
+          plugin,
+          new Map([['devup-ui-2.css', [module]]]),
+          true,
+        )
+
+        // When
+        await extract(plugin, '.a{color:red}')
+        await extract(plugin, '.a{color:red}')
+
+        // Then
+        expect(reloads).toEqual([])
+      })
+    })
   })
 
   it('should include default editor packages in vite config', () => {
@@ -2096,10 +2227,40 @@ describe('devupUIVitePlugin', () => {
     expect(result).toEqual([])
   })
 
+  // The plugin updates the page's sheets as it writes them: the watcher drops
+  // a write within 50 ms of another to the same file.
+  it.each(['devup-ui.css', 'devup-ui-3.css'])(
+    'should keep the watcher updates of %s out of the client',
+    async (fileName) => {
+      const environment = createHotUpdateEnvironment('client')
+      const plugin = createPlugin({})
+      const file = join(resolve('df', 'devup-ui'), fileName)
+
+      const result = await plugin.hotUpdate.call(
+        { environment },
+        { file, modules: [{}], timestamp: 1 },
+      )
+      const send = mock()
+      const legacy = await plugin.handleHotUpdate({
+        file,
+        server: { moduleGraph: environment.moduleGraph, ws: { send } },
+        modules: [{}],
+        timestamp: 1,
+      })
+
+      expect(result).toEqual([])
+      expect(legacy).toEqual([])
+      expect(environment.hot.send).not.toHaveBeenCalled()
+      expect(send).not.toHaveBeenCalled()
+    },
+  )
+
   it.each([
     ['an unrelated file', 'other.json'],
-    // The client refreshes sheet contents through Vite's regular css HMR.
-    ['a devup sheet', join(resolve('df', 'devup-ui'), 'devup-ui-3.css')],
+    [
+      'an app sheet named like a devup sheet',
+      resolve('public', 'devup-ui.css'),
+    ],
   ])('should leave client hot updates of %s to vite', async (_name, file) => {
     existsSyncSpy.mockReturnValue(true)
     const environment = createHotUpdateEnvironment('client')

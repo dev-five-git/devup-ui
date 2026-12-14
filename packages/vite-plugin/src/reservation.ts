@@ -66,6 +66,10 @@ export function recordReads<
   }
 }
 
+/** How many times, and how long each, a reservation waits for a write */
+const WRITE_WAITS = 10
+const WRITE_WAIT_MS = 10
+
 export function createViteReservation(
   compiler: DevupCompiler,
   options: {
@@ -172,7 +176,17 @@ export function createViteReservation(
     // HTML entry, a manifest) reserves every file.
     if (!source) slots.invalidate()
   }
+  /**
+   * Whether a source the last reservation found code in reads empty in
+   * `inventory`, as one does between being truncated and written
+   */
+  function emptied(inventory: ReservationInventory) {
+    for (const [key, code] of inventory.sources)
+      if (!code && found?.sources.get(key)) return true
+    return false
+  }
   async function prepare() {
+    let waits = 0
     while (prepared !== revision) {
       const current = revision
       const entries: HtmlReservationEntry[] = []
@@ -234,6 +248,15 @@ export function createViteReservation(
       const scan = <T>(work: () => T) =>
         reading(() => withSourceCache(work, cache))
       const inventory = scan(() => collectReservationInputs(discovery))
+      // A file read while it is written (truncated, then written) reads
+      // empty: an empty source imports and extracts nothing, so planning from
+      // it would start the engine again and reload the page. Wait for the
+      // write to finish, as Vite does when it reads a changed file.
+      if (waits < WRITE_WAITS && emptied(inventory)) {
+        waits++
+        await new Promise((done) => setTimeout(done, WRITE_WAIT_MS))
+        continue
+      }
       // What a fresh start plans from changed: start again from what it
       // starts from, before the module resolver below (a reset drops it)
       const settle = structure.changed(inventory)

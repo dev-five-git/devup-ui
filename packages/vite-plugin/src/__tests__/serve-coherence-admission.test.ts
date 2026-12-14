@@ -28,7 +28,11 @@ for (const mode of ['config', 'tailwind', 'tailwind-import'] as const) {
       }),
     )
     const watching = watcher()
-    state.plugin.configureServer({ config: state.config, watcher: watching })
+    state.plugin.configureServer({
+      config: state.config,
+      moduleGraph: { getModulesByFile: () => undefined },
+      watcher: watching,
+    })
     const entered = Promise.withResolvers<void>()
     const release = Promise.withResolvers<void>()
     const write = fs.writeFile

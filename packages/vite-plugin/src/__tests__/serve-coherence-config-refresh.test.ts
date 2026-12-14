@@ -85,7 +85,11 @@ for (const hook of ['watchChange', 'hotUpdate', 'handleHotUpdate'] as const) {
       if (action !== 'recreate') state.project.write('base.json', theme('11px'))
       await state.plugin.watchChange(join(state.project.root, 'devup.json'))
       const watching = watcher()
-      state.plugin.configureServer({ config: state.config, watcher: watching })
+      state.plugin.configureServer({
+        config: state.config,
+        moduleGraph: { getModulesByFile: () => undefined },
+        watcher: watching,
+      })
       const path = action === 'root-delete' ? 'devup.json' : 'base.json'
       const file = join(state.project.root, path)
       expect(watching.batches.flat()).toContain(file)

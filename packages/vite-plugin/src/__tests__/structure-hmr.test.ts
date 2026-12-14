@@ -330,7 +330,7 @@ async function devServer(
       client: {
         name: 'client',
         config: { ...config, consumer: 'client' },
-        moduleGraph: { invalidateAll },
+        moduleGraph: { invalidateAll, getModulesByFile: () => undefined },
       },
     },
     ws: { send },

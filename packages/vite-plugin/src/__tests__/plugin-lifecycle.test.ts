@@ -90,7 +90,11 @@ it('does not prepare or watch dependencies when extraction is disabled', async (
   using reserve = spyOn(wasm, 'reserveClassSlots').mockImplementation(() => {})
   using state = await lifecycle({ extractCss: false })
   const addWatchFile = mock()
-  state.plugin.configureServer({ config: state.config, watcher: watcher() })
+  state.plugin.configureServer({
+    config: state.config,
+    moduleGraph: { getModulesByFile: () => undefined },
+    watcher: watcher(),
+  })
   // When
   await state.plugin.buildStart.call({ addWatchFile })
   // Then
@@ -104,7 +108,11 @@ it.each(['watchChange', 'hotUpdate', 'handleHotUpdate'] as const)(
     // Given
     using state = await lifecycle()
     const watching = watcher()
-    state.plugin.configureServer({ config: state.config, watcher: watching })
+    state.plugin.configureServer({
+      config: state.config,
+      moduleGraph: { getModulesByFile: () => undefined },
+      watcher: watching,
+    })
     state.project.write('new-tailwind.css', '@theme { --color-brand: red; }')
     const file = join(state.project.root, 'new-tailwind.css')
     state.project.write(

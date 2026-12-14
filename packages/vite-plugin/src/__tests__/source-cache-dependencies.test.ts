@@ -16,7 +16,11 @@ it('registers cross-environment hit edges before readiness and removes physicall
   // Given: actual extraction and write are pending in the client environment.
   using state = await cacheFixture()
   const watching = watcher()
-  state.plugin.configureServer({ config: state.config, watcher: watching })
+  state.plugin.configureServer({
+    config: state.config,
+    moduleGraph: { getModulesByFile: () => undefined },
+    watcher: watching,
+  })
   using extracts = extractionObserver()
   using write = writeGate(state.cssFile)
   const id = state.id + '?consumer'
