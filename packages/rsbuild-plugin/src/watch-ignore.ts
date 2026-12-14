@@ -13,7 +13,10 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  * shared one (`devup-ui.css`) too
  */
 export function ownSheets(cssDir: string, base: boolean): RegExp {
-  const directory = cssDir.split(/[\\/]+/).map(escape).join('[\\\\/]')
+  const directory = cssDir
+    .split(/[\\/]+/)
+    .map(escape)
+    .join('[\\\\/]')
   return new RegExp(
     `^${directory}[\\\\/]devup-ui${base ? '(?:-\\d+)?' : '-\\d+'}\\.css$`,
   )
