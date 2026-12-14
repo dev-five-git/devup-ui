@@ -228,7 +228,12 @@ jobs:
           url=$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.RUNNER_TEMP+'/native-evidence/bun-asset.json')).browser_download_url")
           curl -fsSL "$url" -o "$RUNNER_TEMP/native-tools/bun.zip"
           node -e "const fs=require('node:fs'),c=require('node:crypto'),p=process.env.RUNNER_TEMP;require('node:assert/strict').equal('sha256:'+c.createHash('sha256').update(fs.readFileSync(p+'/native-tools/bun.zip')).digest('hex'),JSON.parse(fs.readFileSync(p+'/native-evidence/bun-asset.json')).digest)"
-          unzip -q "$RUNNER_TEMP/native-tools/bun.zip" -d "$RUNNER_TEMP/native-tools"
+          # Windows runner images no longer ship unzip in Git Bash; extract with PowerShell there
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q "$RUNNER_TEMP/native-tools/bun.zip" -d "$RUNNER_TEMP/native-tools"
+          else
+            powershell -NoProfile -NonInteractive -Command 'Expand-Archive -LiteralPath (Join-Path $env:RUNNER_TEMP "native-tools/bun.zip") -DestinationPath (Join-Path $env:RUNNER_TEMP "native-tools")'
+          fi
           bun_dir="$RUNNER_TEMP/native-tools/${BUN_ASSET%.zip}"
           echo "$bun_dir" >> "$GITHUB_PATH"
           printf '%s\n' "$NATIVE_MODE" > "$RUNNER_TEMP/native-evidence/execution-mode.txt"
