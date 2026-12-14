@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 import { join } from 'node:path'
 
 import { loadCompiler } from '@devup-ui/plugin-utils'
-import { expect, it, spyOn } from 'bun:test'
+import { expect, it, mock, spyOn } from 'bun:test'
 
 import {
   fixture,
@@ -177,6 +177,74 @@ it('removes compiled consumer edges only on an actual unlink event', () => {
     state.watcher.emit('all', 'unlink', 'A.js')
     // Then
     expect(state.compiled.consumers('client', supplier)).toEqual([])
+  } finally {
+    watching.close()
+  }
+})
+
+it('reserves once after a burst of events, after the dev server handles them', async () => {
+  // Given
+  using project = fixture()
+  project.write('src/A.js', STYLE)
+  const state = setup(project.root)
+  await state.reservation.reserve()
+  using reserve = spyOn(state.reservation, 'reserve')
+  const watching = createServerWatch(
+    state.watcher,
+    state.reservation,
+    state.compiled.remove,
+  )
+  try {
+    // When
+    project.write('src/A.js', `${STYLE};`)
+    state.watcher.emit('all', 'change', join(project.root, 'src/A.js'))
+    state.watcher.emit('all', 'add', join(project.root, 'src/B.js'))
+    // Then: not while the dev server still handles the events
+    expect(reserve).not.toHaveBeenCalled()
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(reserve).toHaveBeenCalledTimes(1)
+    expect(state.reservation.prepared).toBe(state.reservation.revision)
+  } finally {
+    watching.close()
+  }
+})
+
+it('reserves nothing an event scheduled once the watch closes', async () => {
+  // Given
+  using project = fixture()
+  project.write('src/A.js', STYLE)
+  const state = setup(project.root)
+  await state.reservation.reserve()
+  using reserve = spyOn(state.reservation, 'reserve')
+  const watching = createServerWatch(
+    state.watcher,
+    state.reservation,
+    state.compiled.remove,
+  )
+  state.watcher.emit('all', 'add', join(project.root, 'src/B.js'))
+  // When
+  watching.close()
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  // Then
+  expect(reserve).not.toHaveBeenCalled()
+})
+
+it('leaves a failed scheduled reservation to the transform that waits for it', async () => {
+  // Given
+  const watcher = Object.assign(new EventEmitter(), { add() {} })
+  const failure = new Error('reservation failed')
+  const reserve = mock(() => Promise.reject(failure))
+  const watching = createServerWatch(
+    watcher,
+    { watch() {}, invalidate() {}, reserve },
+    () => {},
+  )
+  try {
+    // When
+    watcher.emit('all', 'change', 'src/A.js')
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    // Then: no unhandled rejection; the transform that waits reports it
+    expect(reserve).toHaveBeenCalledTimes(1)
   } finally {
     watching.close()
   }

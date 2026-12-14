@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/vite-plugin/package.json": "Patch"
+  },
+  "note": "A style edit under the Vite dev server shows up sooner. The dev server reports each file change twice, from its watcher and from its update hook, and each report used to run the reservation again, so a plain edit ran it twice; a report of a file that still holds the code the settled reservation read now leaves it as it is. The reservation a watcher event starts now runs once Vite has sent its own update for the change, while the page requests the updated modules, instead of holding that update back; a burst of events runs it once.",
+  "date": "2026-12-15T00:00:00.000Z"
+}
