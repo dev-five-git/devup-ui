@@ -1,0 +1,72 @@
+{
+  "rounds": 6,
+  "warmupRounds": 1,
+  "edits": 6,
+  "warmupEdits": 2,
+  "targets": [
+    {
+      "name": "tailwind-turbo",
+      "app": "next-tailwind-turbo",
+      "bundler": "next-turbopack",
+      "file": "src/app/page.tsx",
+      "edit": ["bg-(--text)", "bg-[{color}]"]
+    },
+    {
+      "name": "devup-ui-turbo",
+      "app": "next-devup-ui-turbo",
+      "bundler": "next-turbopack",
+      "file": "src/app/page.tsx",
+      "edit": ["bg=\"$text\"", "bg=\"{color}\""],
+      "control": "tailwind-turbo",
+      "gate": true
+    },
+    {
+      "name": "tailwind",
+      "app": "next-tailwind",
+      "bundler": "next-webpack",
+      "file": "src/app/page.tsx",
+      "edit": ["bg-(--text)", "bg-[{color}]"]
+    },
+    {
+      "name": "devup-ui",
+      "app": "next-devup-ui",
+      "bundler": "next-webpack",
+      "file": "src/app/page.tsx",
+      "edit": ["bg=\"$text\"", "bg=\"{color}\""],
+      "control": "tailwind",
+      "gate": true
+    },
+    {
+      "name": "vite-tailwind",
+      "app": "vite-tailwind",
+      "bundler": "vite",
+      "file": "src/App.tsx",
+      "edit": ["bg-(--text)", "bg-[{color}]"]
+    },
+    {
+      "name": "vite-devup-ui",
+      "app": "vite-devup-ui",
+      "bundler": "vite",
+      "file": "src/App.tsx",
+      "edit": ["bg=\"$text\"", "bg=\"{color}\""],
+      "control": "vite-tailwind",
+      "gate": true
+    },
+    {
+      "name": "rsbuild-tailwind",
+      "app": "rsbuild-tailwind",
+      "bundler": "rsbuild",
+      "file": "src/App.tsx",
+      "edit": ["bg-(--text)", "bg-[{color}]"]
+    },
+    {
+      "name": "rsbuild-devup-ui",
+      "app": "rsbuild-devup-ui",
+      "bundler": "rsbuild",
+      "file": "src/App.tsx",
+      "edit": ["bg=\"$text\"", "bg=\"{color}\""],
+      "control": "rsbuild-tailwind",
+      "gate": true
+    }
+  ]
+}
