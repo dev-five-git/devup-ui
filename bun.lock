@@ -667,6 +667,24 @@
         "typescript": "^7.0.2",
       },
     },
+    "benchmark/next-tailwind-large-link-turbo": {
+      "name": "next-tailwind-large-link-turbo-benchmark",
+      "version": "0.1.0",
+      "dependencies": {
+        "next": "^16.5.1",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+      },
+      "devDependencies": {
+        "@tailwindcss/postcss": "^4.3.5",
+        "@types/node": "^26.6.11",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "postcss": "^8.5.34",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^7.0.2",
+      },
+    },
     "benchmark/next-tailwind-large-turbo": {
       "name": "next-tailwind-large-turbo-benchmark",
       "version": "0.1.0",
@@ -3759,6 +3777,8 @@
     "next-tailwind-benchmark": ["next-tailwind-benchmark@workspace:benchmark/next-tailwind"],
 
     "next-tailwind-large-benchmark": ["next-tailwind-large-benchmark@workspace:benchmark/next-tailwind-large"],
+
+    "next-tailwind-large-link-turbo-benchmark": ["next-tailwind-large-link-turbo-benchmark@workspace:benchmark/next-tailwind-large-link-turbo"],
 
     "next-tailwind-large-turbo-benchmark": ["next-tailwind-large-turbo-benchmark@workspace:benchmark/next-tailwind-large-turbo"],
 

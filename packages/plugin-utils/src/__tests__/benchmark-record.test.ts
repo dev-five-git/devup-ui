@@ -544,6 +544,33 @@ describe('benchmark refresh CLI', () => {
     )
   })
 
+  it('prints a trend against another row of the same runs', () => {
+    write('benchmark-manifest.json', {
+      targets: [
+        { name: 'tailwind', group: 'webpack' },
+        { name: 'tailwind-large', group: 'webpack' },
+      ],
+      controls: { webpack: 'tailwind' },
+    })
+    write('benchmark-results.json', results)
+    write(
+      'benchmark-run.json',
+      makeRun(second, {
+        tailwind: measured(10),
+        'tailwind-large': measured(20),
+      }),
+    )
+    expect(refresh().status).toBe(0)
+
+    const own = refresh('--trend', 'tailwind-large')
+    expect(own.status).toBe(0)
+    expect(own.stdout).toContain('20.00s 2.000x tailwind')
+
+    const other = refresh('--trend', 'tailwind', 'tailwind-large')
+    expect(other.status).toBe(0)
+    expect(other.stdout).toContain('10.00s 0.500x tailwind-large')
+  })
+
   it('records an older commit without replacing the published results', () => {
     write('benchmark-results.json', {
       ...results,
