@@ -41,6 +41,7 @@ import {
 import type { RsbuildPlugin, Rspack, TransformHandler } from '@rsbuild/core'
 
 import { createReservation, staticEntries } from './reservation'
+import { ignoreToo, ownSheets } from './watch-ignore'
 
 const PLUGIN_NAME = 'devup-ui-rsbuild-plugin'
 
@@ -585,6 +586,20 @@ export const DevupUI = ({
             /** The count of stylesheet writes when the compilation started */
             let started = 0
             if (api.context.action === 'dev') {
+              // The stylesheets this plugin writes while a compilation runs
+              // are built again in that compilation (finishMake below, or
+              // its additional pass): a watcher that saw the write would
+              // compile once more for nothing, and the edit would show only
+              // after it. The shared base is ignored only with one
+              // environment, since another one's extraction may change it
+              // after this compilation built it.
+              compiler.options.watchOptions = {
+                ...compiler.options.watchOptions,
+                ignored: ignoreToo(
+                  compiler.options.watchOptions?.ignored,
+                  ownSheets(cssDir, environmentResolvers.size === 1),
+                ),
+              }
               // A source file no compilation depends on (one nothing imports
               // yet) that comes or goes changes what the next start plans:
               // the dev server compiles again
