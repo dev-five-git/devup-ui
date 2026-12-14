@@ -1,0 +1,23 @@
+{
+  "name": "rsbuild-devup-ui-benchmark",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "rsbuild dev",
+    "build": "rsbuild build"
+  },
+  "dependencies": {
+    "@devup-ui/react": "workspace:^",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@devup-ui/rsbuild-plugin": "workspace:^",
+    "@rsbuild/core": "^2.3.8",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}

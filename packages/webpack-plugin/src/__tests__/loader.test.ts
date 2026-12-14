@@ -368,6 +368,7 @@ describe('devupUILoader', () => {
   it.each(
     createTestMatrix({
       updatedBaseStyle: [true, false],
+      rspack: [true, false],
     }),
   )('should extract code with css', async (options) => {
     const _compiler = {
@@ -383,6 +384,7 @@ describe('devupUILoader', () => {
         classMapFile: 'classMapFile',
         fileMapFile: 'fileMapFile',
         watch: true,
+        rspack: options.rspack,
         singleCss: true,
       },
       asyncCallback,
@@ -435,14 +437,54 @@ describe('devupUILoader', () => {
         sources: ['index.tsx'],
         mappings: 'AAAA',
       })
+      // Rspack touches the stylesheet; webpack writes it when missing
       expect(writeFileSpy).toHaveBeenCalledWith(
         join('cssFile', 'cssFile'),
-        '/* cssFile 0 */',
+        options.rspack ? '/* cssFile 0 */' : '/* cssFile */',
       )
       expect(writeFileSpy).toHaveBeenCalledWith('sheetFile', 'sheet')
       expect(writeFileSpy).toHaveBeenCalledWith('classMapFile', 'classMap')
       expect(writeFileSpy).toHaveBeenCalledWith('fileMapFile', 'fileMap')
     })
+    // Only Rspack's modules depend on the state files
+    for (const file of ['sheetFile', 'classMapFile', 'fileMapFile'])
+      if (options.rspack) expect(t.addDependency).toHaveBeenCalledWith(file)
+      else expect(t.addDependency).not.toHaveBeenCalledWith(file)
+  })
+
+  it('leaves a stylesheet file that exists alone in a webpack watch', async () => {
+    // Given a stylesheet file an earlier extraction wrote
+    const dir = mkdtempSync(join(tmpdir(), 'devup-loader-sheet-'))
+    try {
+      writeFileSync(join(dir, 'devup-ui-0.css'), '/* devup-ui-0.css */')
+      codeExtractSpy.mockReturnValue(
+        createCodeExtractResult({ code: 'code', cssFile: 'devup-ui-0.css' }),
+      )
+      const callback = mock()
+      // When a webpack watch extracts into it again
+      devupUILoader.bind(
+        createLoaderContext(
+          {
+            package: 'package',
+            cssDir: dir,
+            sheetFile: join(dir, 'sheet.json'),
+            classMapFile: join(dir, 'classMap.json'),
+            fileMapFile: join(dir, 'fileMap.json'),
+            watch: true,
+            singleCss: false,
+          },
+          callback,
+        ),
+      )(Buffer.from('code'), 'index.tsx')
+      await waitFor(() => expect(callback).toHaveBeenCalled())
+      // Then the file is not written: its watcher would compile again
+      expect(writeFileSpy).not.toHaveBeenCalledWith(
+        join(dir, 'devup-ui-0.css'),
+        expect.anything(),
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('does not rewrite a state file with what it already holds', async () => {
@@ -469,6 +511,7 @@ describe('devupUILoader', () => {
             cssDir: dir,
             ...files,
             watch: true,
+            rspack: true,
             singleCss: false,
           },
           asyncCallback,
@@ -682,6 +725,7 @@ export const a = <div css={{ color: 'red' }} />`
             package: 'package',
             cssDir,
             watch: true,
+            rspack: true,
             singleCss: false,
             sheetFile: 'sheet.json',
             classMapFile: 'class-map.json',

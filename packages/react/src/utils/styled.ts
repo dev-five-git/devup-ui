@@ -44,8 +44,17 @@ export interface StyledTemplate<
   T extends React.ElementType | React.ComponentType,
   B = unknown,
 > {
+  // Two signatures, not one taking `TemplateStringsArray | DevupPropsWithTheme`:
+  // checking a rule object against that union makes TypeScript resolve the
+  // type of every property of `DevupPropsWithTheme` (once per checker). The
+  // rule object comes last, so a mistake in it is the error TypeScript 7
+  // reports (it shows the last signature's).
   <P = Record<string, unknown>>(
-    strings: TemplateStringsArray | DevupPropsWithTheme,
+    strings: TemplateStringsArray,
+    ...values: Interpolation<P & B, T>[]
+  ): StyledComponent<P & B & StyledProps<unknown, T>>
+  <P = Record<string, unknown>>(
+    strings: DevupPropsWithTheme,
     ...values: Interpolation<P & B, T>[]
   ): StyledComponent<P & B & StyledProps<unknown, T>>
   attrs(

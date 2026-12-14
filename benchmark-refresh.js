@@ -4,7 +4,9 @@
 //   bun benchmark-refresh.js                 add the run to benchmark/history.json and,
 //                                            unless a later commit is already published,
 //                                            rewrite benchmark-results.json from it
-//   bun benchmark-refresh.js --trend <row>   print the history of one row
+//   bun benchmark-refresh.js --trend <row> [<control>]
+//                                            print the history of one row, as a ratio to
+//                                            its control or to the row named
 //
 // The README sections are regenerated afterwards by render-benchmark-readme.js;
 // the landing page imports benchmark-results.json itself. The rules live in
@@ -36,7 +38,10 @@ if (process.argv.includes('--trend')) {
   const manifest = read('benchmark-manifest.json')
   const entry = manifest.targets.find((entry) => entry.name === target)
   if (!entry) throw new TypeError(`benchmark-manifest.json has no ${target}`)
-  console.info(trend(history(), target, controlOf(manifest, entry)))
+  // Another row of the same runs can stand in for the control, to follow a row
+  // against the control it had before
+  const control = process.argv[process.argv.indexOf('--trend') + 2]
+  console.info(trend(history(), target, control ?? controlOf(manifest, entry)))
 } else {
   const run = read('benchmark-run.json')
   const results = read('benchmark-results.json')

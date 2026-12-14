@@ -34,6 +34,11 @@ export interface DevupUILoaderOptions {
   classMapFile: string
   fileMapFile: string
   watch: boolean
+  /**
+   * Whether Rspack runs the loader: its watch builds a stylesheet again only
+   * when its file changes, so the loader touches it on every extraction
+   */
+  rspack?: boolean
   singleCss: boolean
   importAliases?: Record<string, string | null>
 }
@@ -61,7 +66,7 @@ const writtenState = new Map<string, string>()
 
 /**
  * Write a compiler state file unless this process last wrote it with the same
- * content. Every module depends on the state files in watch mode, so
+ * content. Every module depends on the state files in an Rspack watch, so
  * rewriting an unchanged one compiles every module again: Rspack's watcher
  * reports any write made during a compilation, and the compilation it starts
  * would write them once more, without end.
@@ -71,6 +76,26 @@ function writeState(path: string, content: string): Promise<void> {
     return Promise.resolve()
   writtenState.set(path, content)
   return stateWriter.write(path, content)
+}
+
+/**
+ * What the loader writes to the stylesheet file of an extraction: its CSS in a
+ * one-shot build (`null`). A watch builds the stylesheet modules from the
+ * engine, so their files only have to exist for the import to resolve. Rspack
+ * builds a module again only when its file changes, so it is touched. Webpack
+ * builds every stylesheet module on each compilation and rebuilds a stale one
+ * before it ends (see `reconcileWatchCss`), so the file is written only when
+ * missing (`undefined` otherwise): rewriting it would make webpack's watcher
+ * compile every compiler that imports it once more.
+ */
+function stylesheetFile(
+  path: string,
+  watch: boolean,
+  rspack: boolean,
+): string | null | undefined {
+  if (!watch) return null
+  if (rspack) return `/* ${basename(path)} ${Date.now()} */`
+  return existsSync(path) ? undefined : `/* ${basename(path)} */`
 }
 
 const moduleResolvers = new Map<
@@ -264,13 +289,17 @@ const devupUILoader: RawLoaderDefinitionFunction<DevupUILoaderOptions> =
       fileMapFile,
       singleCss,
       engine,
+      rspack = false,
       root = process.cwd(),
       importAliases = {},
     } = this.getOptions()
     const callback = this.async()
     const id = this.resourcePath
 
-    if (watch) {
+    // Webpack builds the stylesheet modules on every compilation, and the
+    // state files restore what the modules its cache keeps extracted to: no
+    // module depends on them
+    if (watch && rspack) {
       this.addDependency(sheetFile)
       this.addDependency(classMapFile)
       this.addDependency(fileMapFile)
@@ -344,14 +373,10 @@ const devupUILoader: RawLoaderDefinitionFunction<DevupUILoaderOptions> =
         )
       }
       if (cssFile) {
-        const content = `${basename(cssFile)} ${Date.now()}`
-        // should be reset css
-        promises.push(
-          stateWriter.write(
-            join(cssDir, basename(cssFile)),
-            watch ? `/* ${content} */` : css,
-          ),
-        )
+        const cssPath = join(cssDir, basename(cssFile))
+        const stylesheet = stylesheetFile(cssPath, watch, rspack)
+        if (stylesheet !== undefined)
+          promises.push(stateWriter.write(cssPath, stylesheet ?? css))
         if (watch) {
           promises.push(
             writeState(sheetFile, compiler.exportSheet()),

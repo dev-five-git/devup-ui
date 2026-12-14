@@ -15,15 +15,24 @@ how `styled(Component)` compiles without changing the other large apps.
 it with `--tailwind`, which writes the same routes, components and styles with
 Tailwind utility classes. They are the controls of the large Devup UI rows
 (`control` in `benchmark-manifest.json`): `devup-ui-large` and
-`devup-ui-large-wasm` are compared with `tailwind-large`, and the Turbopack
-large rows with `tailwind-large-turbo`. The shared tokens become `@theme`
+`devup-ui-large-wasm` are compared with `tailwind-large`, and the other
+Turbopack large rows with `tailwind-large-turbo`. The shared tokens become `@theme`
 colors; a Devup UI number is 4px per unit, as in the Tailwind spacing scale, so
 padding and gap use `p-*` and `gap-*`, while the radius and font size use
 arbitrary pixel values and the 480px breakpoint is `min-[480px]:`. Tailwind
 wraps `hover:` in `@media (hover: hover)`. The generated sources are
 gitignored, which Tailwind's source detection skips, so `global.css` names them
-with `@source`. The styled variant also renders one
-link per component, which the Tailwind app does not.
+with `@source`.
+
+The styled variant also renders one `next/link` per component, and those 300
+links cost a build time of their own: in Next.js each one is a client
+component a server component renders. `next-tailwind-large-link-turbo` runs
+`large-app.mjs` with `--tailwind --styled`, which renders the same link in each
+Tailwind component, colored and without the underline as `styled(Link)` gives
+it. It is the control of `devup-ui-large-styled-turbo`, so that row measures
+the styled app against an app that renders the same links.
+`bun benchmark-refresh.js --trend devup-ui-large-styled-turbo tailwind-large-turbo`
+still prints its history against the Tailwind app without links.
 
 ## Page spec
 
@@ -59,3 +68,31 @@ All Next.js fixtures use `next.config.ts`, except `next-devup-ui-single-turbo`
 and the mixed `*-devup-ui` fixtures, which keep `next.config.mjs`. A
 `next.config.ts` is part of the TypeScript program, so the extension changes
 the size of `.tsbuildinfo` (about 28 KB).
+
+## Dev-server benchmark
+
+`benchmark-dev.js` (the `benchmark-dev` CI job) runs the dev server of each
+target in `benchmark-dev-manifest.json` and measures, from a cold start (the
+bundler cache and `df/` removed):
+
+- **Ready**: spawn until the dev server prints that it is ready.
+- **First styled page**: spawn until headless Chromium computes the styled
+  `font-size: 32px` of `[data-testid=box]`.
+- **HMR**: the write of a plain style edit (the background of
+  `[data-testid=box]`, a new color each time) until the page computes it.
+
+Each Devup UI app is compared with the Tailwind app of the same bundler: the
+page spec above for Next.js with Turbopack (`next-devup-ui-turbo`,
+`next-tailwind-turbo`) and with Webpack (`next-devup-ui`, `next-tailwind`),
+and the same page as a client-rendered React app for Vite (`vite-devup-ui`,
+`vite-tailwind` with `@tailwindcss/vite`) and Rsbuild (`rsbuild-devup-ui`,
+`rsbuild-tailwind` with `@tailwindcss/postcss`, the integration Tailwind
+documents for Rsbuild). The Devup UI edit changes `bg="$text"`, the Tailwind
+edit changes `bg-(--text)` to an arbitrary `bg-[#…]`.
+
+Sessions run in rounds in a rotating order; the first round and the first
+edits of every session are warm-ups and dropped, and every metric is the
+median of the rest. `benchmark-dev-check.js` fails a Devup UI row whose
+ratio to its control grows beyond the noise measured over the calibration
+runs in `benchmark-dev-baseline.json` (the rule is in `benchmark-dev-gate.js`),
+and every run on main is recorded in `benchmark/dev-history.json`.

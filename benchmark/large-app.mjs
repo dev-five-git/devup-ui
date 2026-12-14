@@ -8,6 +8,7 @@
 //   node ../large-app.mjs   (from a fixture directory; files already up to date are left alone)
 //   node ../large-app.mjs --styled
 //   node ../large-app.mjs --tailwind
+//   node ../large-app.mjs --tailwind --styled
 //
 // `--styled` writes the same app with one `styled(Link)` per component, where
 // `Link` (next/link) is itself a component, so a fixture tracks how
@@ -21,6 +22,11 @@
 // (32px) and the gap is `gap-*`; the radius and font size, which have no
 // matching Tailwind scale, are arbitrary pixel values, and the second Devup UI
 // breakpoint (480px) is `min-[480px]:`, as in the small Tailwind fixture.
+//
+// `--tailwind --styled` is the Tailwind twin of `--styled`: each component also
+// renders one `next/link`, colored and without the underline as the styled
+// app's `styled(Link)` is, so the styled app is compared with an app that
+// renders the same links.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
@@ -147,9 +153,13 @@ ${Array.from({ length: TONES }, (_, index) => `  --color-t${index}: ${tone(index
   for (let index = 0; index < COMPONENTS; index++) {
     const name = component(index)
     const style = styles(index)
+    const link = STYLED ? `import Link from 'next/link'\n\n` : ''
+    const anchor = STYLED
+      ? `          <Link className="text-t${(index + 1) % TONES} no-underline" href="/">link ${index}</Link>\n`
+      : ''
     write(
       `components/${name}.tsx`,
-      `export function ${name}({ active }: { active?: boolean }) {
+      `${link}export function ${name}({ active }: { active?: boolean }) {
   return (
     <section className="rounded-[${style.radius * 4}px] p-${SPACE.m}">
       <div className="flex flex-col gap-${style.gap} min-[480px]:flex-row">
@@ -159,7 +169,7 @@ ${Array.from({ length: TONES }, (_, index) => `  --color-t${index}: ${tone(index
           <span className="text-[48px] min-[480px]:text-[${style.fontSize * 4}px]">
             item ${index}
           </span>
-        </div>
+${anchor}        </div>
       </div>
     </section>
   )

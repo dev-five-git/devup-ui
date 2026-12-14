@@ -782,6 +782,44 @@ jobs:
       - name: Measure the SemanticBuilder passes of the extractor
         run: cargo bench -p extractor --bench semantic_pass_benchmark -- --quick
 
+  # The dev-server half of the benchmark (benchmark-dev.js), on its own runner
+  # beside `benchmark`: dev server ready, first styled page and plain-edit HMR
+  # of Next.js (Turbopack and Webpack), Vite and Rsbuild, each Devup UI app
+  # against the Tailwind app of the same bundler. The run goes to an artifact
+  # (recorded in benchmark/dev-history.json by `benchmark-refresh`) and is
+  # compared with benchmark-dev-baseline.json at the end of the job.
+  benchmark-dev:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - *record-runner-image
+      - *setup-bun
+      - *restore-bun-cache
+      - *setup-node
+      - run: bun install --frozen-lockfile
+      - *download-build
+      - *unpack-build
+      - *record-playwright-revisions
+      - *restore-playwright-cache
+      - *install-chromium
+      - name: Benchmark the dev servers
+        run: node benchmark-dev.js
+      - name: Upload the measured run
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark-dev-run
+          path: benchmark-dev-run.json
+          if-no-files-found: ignore
+          # A re-run of the job replaces the run of the attempt before
+          overwrite: true
+          retention-days: 30
+      - name: Compare the Devup UI dev servers with the baseline
+        run: bun benchmark-dev-check.js
+
   # The landing app is the only real-scale acceptance target in this repo, and
   # `e2e` runs it against the deployed vinext/@devup-ui/vite-plugin build.
   # This job runs the SAME 128 assertions and the SAME screenshot baselines
@@ -1344,7 +1382,7 @@ jobs:
   # it pushes the commit to `chore/benchmark-refresh` and keeps one pull request
   # open for it instead.
   benchmark-refresh:
-    needs: [benchmark, release]
+    needs: [benchmark, benchmark-dev, release]
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.benchmark.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -1366,6 +1404,14 @@ jobs:
         with:
           name: benchmark-run
           path: ${{ runner.temp }}/benchmark-run
+      # The dev-server run is recorded with it when there is one
+      - name: Download the measured dev-server run
+        if: steps.measured.outcome == 'success'
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: benchmark-dev-run
+          path: ${{ runner.temp }}/benchmark-dev-run
       - name: Checkout main
         if: steps.measured.outcome == 'success'
         uses: actions/checkout@v7
@@ -1383,6 +1429,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MEASURED: ${{ runner.temp }}/benchmark-run/benchmark-run.json
+          MEASURED_DEV: ${{ runner.temp }}/benchmark-dev-run/benchmark-dev-run.json
           MESSAGE: "chore(benchmark): record run ${{ github.run_id }} of ${{ github.sha }} [skip ci]"
           BRANCH: chore/benchmark-refresh
         shell: bash
@@ -1400,6 +1447,12 @@ jobs:
             bun render-benchmark-readme.js
             rm benchmark-run.json
             git add -- benchmark-results.json benchmark/history.json README.md README_ko.md 'packages/*/README.md'
+            if [ -f "$MEASURED_DEV" ]; then
+              cp "$MEASURED_DEV" benchmark-dev-run.json
+              bun benchmark-dev-check.js --record
+              rm benchmark-dev-run.json
+              git add -- benchmark/dev-history.json
+            fi
           }
 
           for attempt in 1 2 3; do
