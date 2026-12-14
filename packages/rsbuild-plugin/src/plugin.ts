@@ -538,6 +538,12 @@ export const DevupUI = ({
             const served = new Map<string, string>()
             servedCss.set(environment.name, served)
             let passes = 0
+            const basePath = join(cssDir, 'devup-ui.css')
+            /**
+             * The shared base the running compilation started with, or what
+             * the dev server built it again with
+             */
+            let base = ''
             /** The engine set-up this compiler's modules were extracted in */
             let extractedIn = restructures
             if (api.context.action === 'dev') {
@@ -557,6 +563,41 @@ export const DevupUI = ({
                 stopSources?.()
                 stopSources = undefined
               })
+              // A stylesheet module kept from the last compilation was built
+              // before an edit extracted new styles into it, and the shared
+              // base, which a file's stylesheet `@import`s from disk, may have
+              // changed since the compilation started: build them again in
+              // this compilation, once every module is built (the only point
+              // where Rspack rebuilds a module), so the edit's update carries
+              // its styles. An additional pass would announce an update whose
+              // files it deleted, and the page would reload.
+              compiler.hooks.finishMake?.tapPromise(
+                PLUGIN_NAME,
+                async (compilation) => {
+                  const current = stylesheet(basePath)
+                  const baseChanged = current !== base
+                  if (baseChanged) writeChanged(basePath, current)
+                  await Promise.all(
+                    [...compilation.modules].map((module) => {
+                      const resource = (module as { resource?: unknown })
+                        .resource
+                      if (typeof resource !== 'string') return
+                      const css = served.get(resource)
+                      if (
+                        !(baseChanged && resource === basePath) &&
+                        (css === undefined || css === stylesheet(resource))
+                      )
+                        return
+                      return new Promise<void>((resolve, reject) =>
+                        compilation.rebuildModule(module, (error) =>
+                          error ? reject(error) : resolve(),
+                        ),
+                      )
+                    }),
+                  )
+                  base = current
+                },
+              )
             }
             compiler.hooks.run.tap(PLUGIN_NAME, () => {
               passes = 0
@@ -592,8 +633,7 @@ export const DevupUI = ({
                     `[devup-ui] ${themeError instanceof Error ? themeError.message : String(themeError)}`,
                   ),
                 )
-              const basePath = join(cssDir, 'devup-ui.css')
-              const base = stylesheet(basePath)
+              base = stylesheet(basePath)
               writeChanged(basePath, base)
               let stale: string[] = []
               compilation.hooks.finishModules.tap(PLUGIN_NAME, () => {
