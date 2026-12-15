@@ -939,7 +939,7 @@ describe('coordinator', () => {
     expect(writeFileSyncSpy).toHaveBeenCalledWith(
       options.coordinatorPortFile,
       expect.any(String),
-      'utf-8',
+      { encoding: 'utf-8', mode: 0o600 },
     )
 
     const portStr = (writeFileSyncSpy.mock.calls[0] as [string, string])[1]

@@ -237,6 +237,10 @@ is retained by configuration, prewarm, extraction, CSS and delayed callbacks.
 Every Turbopack loader asks the coordinator, which retains the selected physical
 compiler, so the loader options carry only the coordinator port file, the theme
 files (relative to the project root) and a short key of the setup state.
+The coordinator listens on `127.0.0.1` and answers only requests carrying the
+random token it writes next to its port in the port file (owner-only on POSIX),
+with no `Origin` header, a local `Host` and JSON bodies, so web pages open in a
+browser cannot reach it. The token stays out of loader options and output.
 
 Next.js copies its resolved config, these two loader rules included, into
 `.next/required-server-files.{js,json}` and the standalone `server.js`. The

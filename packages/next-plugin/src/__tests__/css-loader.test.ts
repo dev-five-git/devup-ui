@@ -15,9 +15,15 @@ import {
   spyOn,
 } from 'bun:test'
 
+import { formatPortFile } from '../coordinator-port'
 import devupUICssLoader, { resetInit, setWasmForTesting } from '../css-loader'
 
 type CssLoaderThis = ThisParameterType<typeof devupUICssLoader>
+
+/** A port file as the coordinator writes it, with a token and no owner pid. */
+function portFileText(port: number): string {
+  return formatPortFile(port, 0, 'e'.repeat(64))
+}
 
 let getCssSpy: ReturnType<typeof spyOn>
 let registerThemeSpy: ReturnType<typeof spyOn>
@@ -181,7 +187,7 @@ describe('devupUICssLoader', () => {
 
     existsSyncSpy.mockImplementation((p: unknown) => p === portFile)
     readFileSyncSpy.mockImplementation((p: unknown) =>
-      p === portFile ? String(port) : '{}',
+      p === portFile ? portFileText(port) : '{}',
     )
 
     const addDependency = mock()
@@ -241,7 +247,7 @@ describe('devupUICssLoader', () => {
 
     existsSyncSpy.mockImplementation((p: unknown) => p === portFile)
     readFileSyncSpy.mockImplementation((p: unknown) =>
-      p === portFile ? String(port) : '{}',
+      p === portFile ? portFileText(port) : '{}',
     )
 
     const result = await new Promise<string>((resolve, reject) => {
@@ -284,7 +290,7 @@ describe('devupUICssLoader', () => {
 
     existsSyncSpy.mockImplementation((p: unknown) => p === portFile)
     readFileSyncSpy.mockImplementation((p: unknown) =>
-      p === portFile ? String(port) : '{}',
+      p === portFile ? portFileText(port) : '{}',
     )
 
     const result = await new Promise<string>((resolve, reject) => {
@@ -332,7 +338,7 @@ describe('devupUICssLoader', () => {
 
     existsSyncSpy.mockImplementation((p: unknown) => p === portFile)
     readFileSyncSpy.mockImplementation((p: unknown) =>
-      p === portFile ? String(port) : '{}',
+      p === portFile ? portFileText(port) : '{}',
     )
 
     const result = await new Promise<string>((resolve, reject) => {
@@ -397,7 +403,7 @@ describe('devupUICssLoader', () => {
 
     existsSyncSpy.mockImplementation((p: unknown) => p === portFile)
     readFileSyncSpy.mockImplementation((p: unknown) =>
-      p === portFile ? String(port) : '{}',
+      p === portFile ? portFileText(port) : '{}',
     )
 
     const error = await new Promise<Error>((resolve) => {
@@ -433,7 +439,7 @@ describe('devupUICssLoader', () => {
 
     existsSyncSpy.mockImplementation((p: unknown) => p === portFile)
     readFileSyncSpy.mockImplementation((p: unknown) =>
-      p === portFile ? String(port) : '{}',
+      p === portFile ? portFileText(port) : '{}',
     )
 
     const error = await new Promise<Error>((resolve) => {
@@ -490,7 +496,7 @@ describe('devupUICssLoader', () => {
     existsSyncSpy.mockImplementation((p: unknown) => p === portFile)
     // Use a port that nothing listens on
     readFileSyncSpy.mockImplementation((p: unknown) =>
-      p === portFile ? '19999' : '{}',
+      p === portFile ? portFileText(19999) : '{}',
     )
 
     const error = await new Promise<Error>((resolve) => {
