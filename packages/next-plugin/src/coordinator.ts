@@ -116,6 +116,16 @@ export interface CoordinatorOptions {
    */
   versionCss?: boolean
   /**
+   * Development only: answer `/extract` without waiting for the writes
+   * Turbopack never reads, the state snapshot and, with per-file CSS, the
+   * file's own stylesheet on disk (its imports name `devup-ui.css`). They
+   * only let a restart continue the session, so they finish after the answer
+   * instead of in front of every edit; `close` still writes the newest
+   * snapshot. Writes of `devup-ui.css` and of stamps, which Turbopack
+   * watches, are still waited for.
+   */
+  persistInBackground?: boolean
+  /**
    * Development only: the import graph the canonical map, the file numbers
    * and the shared class slots were planned from is planned again whenever a
    * change reaches what it read (a file added, deleted or renamed, or what a
@@ -276,6 +286,16 @@ function createStatePersister(
     })
     return entry.written
   }
+}
+
+/**
+ * Leave `write` running without waiting for it: a failure is reported, and
+ * the next snapshot is written again (see `createStatePersister`).
+ */
+function inBackground(write: Promise<void>): void {
+  write.catch((error: unknown) => {
+    console.error('[devup-ui] coordinator: a background write failed', error)
+  })
 }
 
 /** Wait for every pending serialized write to settle. */
@@ -909,6 +929,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
   const { extractedFiles, extractedSources, fileNumToBucket, transformCache } =
     state
   const versionCss = options.versionCss === true && !singleCss
+  const persistInBackground = options.persistInBackground === true
   // `${fileNum}:${version}` of each versioned module that was served other
   // content than its version names (see `cssVersion`)
   const mismatchedVersions = new Set<string>()
@@ -1237,10 +1258,16 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
           if (snapshotStartedAt !== undefined) {
             fileMapSnapshotBytes = Buffer.byteLength(fileMap)
           }
-          promises.push(
-            safeWrite(join(cssDir, basename(result.cssFile)), css),
-            persist([sheet, classMap, fileMap]),
-          )
+          const cssName = basename(result.cssFile)
+          const cssWrite = safeWrite(join(cssDir, cssName), css)
+          const stateWrite = persist([sheet, classMap, fileMap])
+          if (persistInBackground) {
+            // With one stylesheet, its file is `devup-ui.css`, which
+            // Turbopack watches
+            if (cssName === 'devup-ui.css') promises.push(cssWrite)
+            else inBackground(cssWrite)
+            inBackground(stateWrite)
+          } else promises.push(cssWrite, stateWrite)
 
           // In non-singleCss mode, imports are rewritten from devup-ui-N.css to
           // devup-ui.css?fileNum=N. Turbopack watches devup-ui.css for all
