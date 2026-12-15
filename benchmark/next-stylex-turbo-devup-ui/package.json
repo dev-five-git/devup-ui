@@ -19,10 +19,10 @@
   },
   "devDependencies": {
     "@devup-ui/next-plugin": "workspace:^",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "typescript": "^7.0.2"
   }
 }
