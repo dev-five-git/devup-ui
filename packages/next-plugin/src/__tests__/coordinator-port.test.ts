@@ -50,6 +50,23 @@ describe('coordinator port file', () => {
     expect(parsePortFile('4321\n')).toEqual({ port: 4321, pid: undefined })
   })
 
+  it('writes the token on the third line, after what older readers read', () => {
+    const token = 'f0'.repeat(32)
+    const text = formatPortFile(4321, 99, token)
+    expect(text).toBe(`4321\n99\n${token}`)
+    expect(Number.parseInt(text, 10)).toBe(4321)
+    expect(parsePortFile(text)).toEqual({ port: 4321, pid: 99, token })
+    expect(parsePortFile(`4321\r\n99\r\n${token}\r\n`).token).toBe(token)
+  })
+
+  it.each([
+    ['a file without one', '4321\n99'],
+    ['a token cut short while it is written', `4321\n99\n${'f0'.repeat(20)}`],
+    ['anything else', `4321\n99\n${'g'.repeat(64)}`],
+  ])('reads no token from %s', (_, text) => {
+    expect(parsePortFile(text).token).toBeUndefined()
+  })
+
   it('uses the shared name unless another live process owns it', () => {
     const dir = tmp()
     const shared = join(dir, 'coordinator.port')

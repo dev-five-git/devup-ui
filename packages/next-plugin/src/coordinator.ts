@@ -14,6 +14,10 @@ import {
   openCompilerSession,
 } from '@devup-ui/plugin-utils'
 
+import {
+  coordinatorRequestRejection,
+  createCoordinatorToken,
+} from './coordinator-auth'
 import { formatPortFile, removeOwnPortFile } from './coordinator-port'
 import { elapsedMs, profileStart, reportProfile } from './profile'
 import { nextTurn, whenQuiet } from './quiet'
@@ -793,7 +797,16 @@ export function startCoordinator(
   let handler: Promise<RequestHandler>
   // Starts a pending setup now, if it has not started
   let startSetup = () => {}
+  // Only the loaders reading the port file learn it (see `coordinator-auth`)
+  const token = createCoordinatorToken()
   const coordinatorServer = createServer(async (req, res) => {
+    const rejection = coordinatorRequestRejection(req, token)
+    if (rejection !== undefined) {
+      req.resume()
+      res.writeHead(403, { 'Content-Type': 'text/plain' })
+      res.end(`Forbidden: ${rejection}`)
+      return
+    }
     startSetup()
     let handle: RequestHandler
     try {
@@ -808,7 +821,12 @@ export function startCoordinator(
     coordinatorServer.listen(0, '127.0.0.1', () => {
       const addr = coordinatorServer.address()
       if (addr && typeof addr !== 'string') {
-        writeFileSync(coordinatorPortFile, formatPortFile(addr.port), 'utf-8')
+        // Readable by this user only (POSIX; Windows ignores the mode)
+        writeFileSync(
+          coordinatorPortFile,
+          formatPortFile(addr.port, process.pid, token),
+          { encoding: 'utf-8', mode: 0o600 },
+        )
       }
     })
   }

@@ -2102,9 +2102,17 @@ export async function captureNextCoordinator({
   )
   const utils = fromNext('@devup-ui/plugin-utils')
   const compiler = utils.loadCompiler(mode === 'default' ? undefined : mode)
-  const portFile = readFileSync(join(directory, 'df/coordinator.port'), 'utf8')
-  const [port, pid] = portFile.trim().split(/\r?\n/).map(Number)
+  const [portText, pidText, token] = readFileSync(
+    join(directory, 'df/coordinator.port'),
+    'utf8',
+  )
+    .trim()
+    .split(/\r?\n/)
+  // The token authenticates the requests below; the receipt leaves it out.
+  const portFile = `${portText}\n${pidText}`
+  const [port, pid] = [portText, pidText].map(Number)
   assert(Number.isInteger(port) && port > 0 && port < 65536)
+  assert.match(token, /^[0-9a-f]{64}$/)
   assert.equal(pid, process.pid)
   assert.equal(typeof singleCss, 'boolean')
   assert.equal(
@@ -2149,7 +2157,10 @@ export async function captureNextCoordinator({
     })
     if (number !== null) query.set('fileNum', String(number))
     const url = `http://127.0.0.1:${port}/css?${query}`
-    const response = await fetch(url, { signal: AbortSignal.timeout(90000) })
+    const response = await fetch(url, {
+      headers: { 'x-devup-coordinator-token': token },
+      signal: AbortSignal.timeout(90000),
+    })
     const body = Buffer.from(await response.arrayBuffer())
     const liveCss = compiler.getCss(number, importMainCss)
     assert.equal(response.status, 200)
