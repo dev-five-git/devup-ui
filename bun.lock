@@ -869,7 +869,7 @@
     },
     "bindings/devup-ui-binding": {
       "name": "@devup-ui/binding",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "optionalDependencies": {
         "@devup-ui/binding-darwin-arm64": "workspace:*",
         "@devup-ui/binding-darwin-x64": "workspace:*",
@@ -883,35 +883,35 @@
     },
     "bindings/devup-ui-binding-darwin-arm64": {
       "name": "@devup-ui/binding-darwin-arm64",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "bindings/devup-ui-binding-darwin-x64": {
       "name": "@devup-ui/binding-darwin-x64",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "bindings/devup-ui-binding-linux-arm64-gnu": {
       "name": "@devup-ui/binding-linux-arm64-gnu",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "bindings/devup-ui-binding-linux-arm64-musl": {
       "name": "@devup-ui/binding-linux-arm64-musl",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "bindings/devup-ui-binding-linux-x64-gnu": {
       "name": "@devup-ui/binding-linux-x64-gnu",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "bindings/devup-ui-binding-linux-x64-musl": {
       "name": "@devup-ui/binding-linux-x64-musl",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "bindings/devup-ui-binding-win32-arm64-msvc": {
       "name": "@devup-ui/binding-win32-arm64-msvc",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "bindings/devup-ui-binding-win32-x64-msvc": {
       "name": "@devup-ui/binding-win32-x64-msvc",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "bindings/devup-ui-wasm": {
       "name": "@devup-ui/wasm",
@@ -931,7 +931,7 @@
     },
     "packages/components": {
       "name": "@devup-ui/components",
-      "version": "0.1.60",
+      "version": "1.0.0",
       "dependencies": {
         "@devup-ui/react": "workspace:^",
         "clsx": "^2.1.1",
@@ -976,7 +976,7 @@
     },
     "packages/metro-plugin": {
       "name": "@devup-ui/metro-plugin",
-      "version": "0.0.0",
+      "version": "1.0.0",
       "dependencies": {
         "@devup-ui/binding": "workspace:^",
         "@devup-ui/plugin-utils": "workspace:^",
@@ -1058,7 +1058,7 @@
     },
     "packages/rollup-plugin": {
       "name": "@devup-ui/rollup-plugin",
-      "version": "0.0.0",
+      "version": "1.0.0",
       "dependencies": {
         "@devup-ui/plugin-utils": "workspace:^",
         "@devup-ui/wasm": "workspace:^",
@@ -1094,7 +1094,7 @@
     },
     "packages/rspack-plugin": {
       "name": "@devup-ui/rspack-plugin",
-      "version": "0.0.0",
+      "version": "1.0.0",
       "dependencies": {
         "@devup-ui/webpack-plugin": "workspace:^",
       },

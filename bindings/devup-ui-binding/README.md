@@ -23,7 +23,7 @@ The existing `node script.cjs <absolute-addon> <absolute-destination>` private
 producer remains unchanged in behavior; `--public <absolute-destination>` is
 the separate relocatable mode. Generated files and images are not source.
 
-All nine manifests seed 0.1.0 with same-release workspace optional edges;
+All nine manifests seed one shared version with same-release workspace optional edges;
 the release pipeline must build all targets and materialize exact versions.
 No install hooks are used.
 

@@ -1,8 +1,8 @@
 # @devup-ui/metro-plugin
 
-> **Experimental (0.x).** React Native support is in progress
-> ([#411](https://github.com/dev-five-git/devup-ui/issues/411)). This package
-> is not published yet, and its API may change.
+> **Experimental.** React Native support is in progress
+> ([#411](https://github.com/dev-five-git/devup-ui/issues/411)), and the API of
+> this package may change.
 
 Compiles Devup UI for React Native in [Metro](https://metrobundler.dev/), the
 bundler of React Native and Expo. You keep importing `Box`, `Text`, ... from
