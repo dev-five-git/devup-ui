@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events'
+import { rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import * as utils from '@devup-ui/plugin-utils'
@@ -118,6 +119,7 @@ describe('a changed file the reservation did not read', () => {
     using passes = spyOn(wasm, 'setModuleResolver')
     const slots = reservation(files.root)
     await slots.reserve()
+    files.write('src/A.tsx', `${STYLE}; import '../outside/tone'; 1`)
     slots.invalidate(join(files.root, 'src/A.tsx'), 1, 'update')
     const revision = slots.revision
     slots.invalidate(join(files.root, '.next/types/routes.d.ts'), 2, 'update')
@@ -152,6 +154,7 @@ describe('a changed file the reservation read', () => {
       using passes = spyOn(wasm, 'setModuleResolver')
       const slots = reservation(files.root)
       await slots.reserve()
+      files.write(file, '{}')
       slots.invalidate(join(files.root, file), 1, 'update')
       await slots.reserve()
       expect(passes).toHaveBeenCalledTimes(2)
@@ -193,6 +196,59 @@ describe('a changed file the reservation read', () => {
     // Then
     expect(setResolver).toHaveBeenCalledTimes(2)
     expect(reserve).toHaveBeenCalled()
+  })
+})
+
+describe('a file that holds the code the reservation read', () => {
+  it('leaves the settled reservation as it is when the dev server reports it once more', async () => {
+    // Given: the watcher reported the change and the reservation read it
+    using files = project()
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+      () => {},
+    )
+    using passes = spyOn(wasm, 'setModuleResolver')
+    const slots = reservation(files.root)
+    await slots.reserve()
+    const source = join(files.root, 'src/A.tsx')
+    files.write('src/A.tsx', `${STYLE}; import '../outside/tone'; 1`)
+    slots.invalidate(source, undefined, 'update')
+    await slots.reserve()
+    const revision = slots.revision
+    // When: the update hook reports the same change
+    slots.invalidate(source, 1, 'update')
+    await slots.reserve()
+    // Then
+    expect(slots.revision).toBe(revision)
+    expect(passes).toHaveBeenCalledTimes(2)
+  })
+
+  it('reserves again once the file changes after the reservation read it', async () => {
+    using files = project()
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+      () => {},
+    )
+    using passes = spyOn(wasm, 'setModuleResolver')
+    const slots = reservation(files.root)
+    await slots.reserve()
+    files.write('src/A.tsx', `${STYLE}; import '../outside/tone'; 1`)
+    slots.invalidate(join(files.root, 'src/A.tsx'), 1, 'update')
+    await slots.reserve()
+    expect(passes).toHaveBeenCalledTimes(2)
+  })
+
+  it('reserves again once the file can no longer be read', async () => {
+    using files = project()
+    using _engine = spyOn(wasm, 'reserveClassSlots').mockImplementation(
+      () => {},
+    )
+    using passes = spyOn(wasm, 'setModuleResolver')
+    const slots = reservation(files.root)
+    await slots.reserve()
+    const source = join(files.root, 'src/A.tsx')
+    rmSync(source)
+    slots.invalidate(source, 1, 'update')
+    await slots.reserve()
+    expect(passes).toHaveBeenCalledTimes(2)
   })
 })
 

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 import {
@@ -138,6 +138,25 @@ export function createViteReservation(
       !options.relevant?.(path)
     )
   }
+  /**
+   * Whether `path` holds the code the settled reservation found in it, so a
+   * reservation run again would read the same and change nothing. The dev
+   * server reports each change twice, from its watcher and from its update
+   * hook, and the reservation the first report starts has usually read the
+   * file by the time the second one arrives.
+   */
+  function unchanged(path: string): boolean {
+    const code =
+      prepared === revision
+        ? found?.sources.get(path.replaceAll('\\', '/'))
+        : undefined
+    if (code === undefined) return false
+    try {
+      return readFileSync(path, 'utf-8') === code
+    } catch {
+      return false
+    }
+  }
   function invalidate(file?: string, timestamp?: number, event?: FileEvent) {
     let source = false
     if (file) {
@@ -160,7 +179,7 @@ export function createViteReservation(
         !options.relevant?.(path)
       )
         return
-      if (event === 'update' && unread(path)) return
+      if (event === 'update' && (unread(path) || unchanged(path))) return
       if (timestamp !== undefined) {
         if (notifications.get(path) === timestamp) return
         notifications.set(path, timestamp)
