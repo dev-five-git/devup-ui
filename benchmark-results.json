@@ -1,13 +1,13 @@
 {
   "run": {
-    "id": "49423996871",
-    "url": "https://github.com/dev-five-git/devup-ui/actions/runs/49423996871",
-    "commit": "57e9ea63",
+    "id": "49769939522",
+    "url": "https://github.com/dev-five-git/devup-ui/actions/runs/49769939522",
+    "commit": "a8fb20e8",
     "runner": "ubuntu-26.04",
     "next": "16.5.1",
     "devupUi": "1.0.44",
-    "sha": "57e9ea638d79cd53c44100a80121b41742fd1d70",
-    "date": "2026-12-15T00:14:20.808Z",
+    "sha": "a8fb20e802d2ef3104cc4b724377001410f2eb0d",
+    "date": "2026-12-16T10:29:18.636Z",
     "bytesDefinition": "deployable"
   },
   "samples": 3,
@@ -17,19 +17,19 @@
       "target": "tailwind",
       "label": "tailwindcss",
       "version": "4.3.5",
-      "samples": [7.679, 6.89, 7.157],
-      "median": 7.157,
-      "min": 6.89,
-      "max": 7.679,
-      "bytes": 1810751,
+      "samples": [8.371, 7.871, 8.145],
+      "median": 8.145,
+      "min": 7.871,
+      "max": 8.371,
+      "bytes": 1810783,
       "cssBytes": 717,
-      "clientBytes": 928539,
+      "clientBytes": 928553,
       "sizes": {
         "bytes": {
-          "samples": [1810751, 1810751, 1810751],
-          "median": 1810751,
-          "min": 1810751,
-          "max": 1810751
+          "samples": [1810783, 1810783, 1810783],
+          "median": 1810783,
+          "min": 1810783,
+          "max": 1810783
         },
         "cssBytes": {
           "samples": [717, 717, 717],
@@ -38,10 +38,10 @@
           "max": 717
         },
         "clientBytes": {
-          "samples": [928539, 928539, 928539],
-          "median": 928539,
-          "min": 928539,
-          "max": 928539
+          "samples": [928553, 928553, 928553],
+          "median": 928553,
+          "min": 928553,
+          "max": 928553
         }
       }
     },
@@ -50,19 +50,19 @@
       "target": "stylex",
       "label": "styleX",
       "version": "0.19.2",
-      "samples": [20.985, 19.709, 19.889],
-      "median": 19.889,
-      "min": 19.709,
-      "max": 20.985,
-      "bytes": 2871684,
+      "samples": [21.654, 21.635, 22.472],
+      "median": 21.654,
+      "min": 21.635,
+      "max": 22.472,
+      "bytes": 2871664,
       "cssBytes": 661,
-      "clientBytes": 2053786,
+      "clientBytes": 2053784,
       "sizes": {
         "bytes": {
-          "samples": [2871684, 2871684, 2871684],
-          "median": 2871684,
-          "min": 2871684,
-          "max": 2871684
+          "samples": [2871664, 2871664, 2871664],
+          "median": 2871664,
+          "min": 2871664,
+          "max": 2871664
         },
         "cssBytes": {
           "samples": [661, 661, 661],
@@ -71,10 +71,10 @@
           "max": 661
         },
         "clientBytes": {
-          "samples": [2053786, 2053786, 2053786],
-          "median": 2053786,
-          "min": 2053786,
-          "max": 2053786
+          "samples": [2053784, 2053784, 2053784],
+          "median": 2053784,
+          "min": 2053784,
+          "max": 2053784
         }
       }
     },
@@ -83,19 +83,19 @@
       "target": "vanilla-extract",
       "label": "vanilla-extract",
       "version": "1.21.3",
-      "samples": [6.171, 6.155, 6.102],
-      "median": 6.155,
-      "min": 6.102,
-      "max": 6.171,
-      "bytes": 1809828,
+      "samples": [7.156, 7.132, 7.204],
+      "median": 7.156,
+      "min": 7.132,
+      "max": 7.204,
+      "bytes": 1809785,
       "cssBytes": 398,
-      "clientBytes": 928098,
+      "clientBytes": 928094,
       "sizes": {
         "bytes": {
-          "samples": [1809828, 1809828, 1809828],
-          "median": 1809828,
-          "min": 1809828,
-          "max": 1809828
+          "samples": [1809785, 1809785, 1809785],
+          "median": 1809785,
+          "min": 1809785,
+          "max": 1809785
         },
         "cssBytes": {
           "samples": [398, 398, 398],
@@ -104,10 +104,10 @@
           "max": 398
         },
         "clientBytes": {
-          "samples": [928098, 928098, 928098],
-          "median": 928098,
-          "min": 928098,
-          "max": 928098
+          "samples": [928094, 928094, 928094],
+          "median": 928094,
+          "min": 928094,
+          "max": 928094
         }
       }
     },
@@ -116,19 +116,19 @@
       "target": "kuma-ui",
       "label": "kuma-ui",
       "version": "1.6.4",
-      "samples": [7.616, 7.364, 7.748],
-      "median": 7.616,
-      "min": 7.364,
-      "max": 7.748,
-      "bytes": 1873073,
+      "samples": [8.675, 8.705, 8.859],
+      "median": 8.705,
+      "min": 8.675,
+      "max": 8.859,
+      "bytes": 1873122,
       "cssBytes": 354,
-      "clientBytes": 960481,
+      "clientBytes": 960497,
       "sizes": {
         "bytes": {
-          "samples": [1873073, 1873073, 1873073],
-          "median": 1873073,
-          "min": 1873073,
-          "max": 1873073
+          "samples": [1873122, 1873122, 1873122],
+          "median": 1873122,
+          "min": 1873122,
+          "max": 1873122
         },
         "cssBytes": {
           "samples": [354, 354, 354],
@@ -137,10 +137,10 @@
           "max": 354
         },
         "clientBytes": {
-          "samples": [960481, 960481, 960481],
-          "median": 960481,
-          "min": 960481,
-          "max": 960481
+          "samples": [960497, 960497, 960497],
+          "median": 960497,
+          "min": 960497,
+          "max": 960497
         }
       }
     },
@@ -148,20 +148,20 @@
       "table": "webpack",
       "target": "panda-css",
       "label": "panda-css",
-      "version": "2.6.0",
-      "samples": [7.553, 7.546, 7.482],
-      "median": 7.546,
-      "min": 7.482,
-      "max": 7.553,
-      "bytes": 1905103,
+      "version": "2.7.0",
+      "samples": [8.626, 8.634, 8.661],
+      "median": 8.634,
+      "min": 8.626,
+      "max": 8.661,
+      "bytes": 1905284,
       "cssBytes": 18567,
-      "clientBytes": 984634,
+      "clientBytes": 984715,
       "sizes": {
         "bytes": {
-          "samples": [1905103, 1905103, 1905103],
-          "median": 1905103,
-          "min": 1905103,
-          "max": 1905103
+          "samples": [1905284, 1905284, 1905284],
+          "median": 1905284,
+          "min": 1905284,
+          "max": 1905284
         },
         "cssBytes": {
           "samples": [18567, 18567, 18567],
@@ -170,10 +170,10 @@
           "max": 18567
         },
         "clientBytes": {
-          "samples": [984634, 984634, 984634],
-          "median": 984634,
-          "min": 984634,
-          "max": 984634
+          "samples": [984715, 984715, 984715],
+          "median": 984715,
+          "min": 984715,
+          "max": 984715
         }
       }
     },
@@ -182,19 +182,19 @@
       "target": "chakra-ui",
       "label": "chakra-ui",
       "version": "3.38.0",
-      "samples": [13.949, 13.388, 13.904],
-      "median": 13.904,
-      "min": 13.388,
-      "max": 13.949,
-      "bytes": 2455424,
+      "samples": [15.561, 15.538, 15.8],
+      "median": 15.561,
+      "min": 15.538,
+      "max": 15.8,
+      "bytes": 2455457,
       "cssBytes": 0,
-      "clientBytes": 1180238,
+      "clientBytes": 1180237,
       "sizes": {
         "bytes": {
-          "samples": [2455424, 2455424, 2455424],
-          "median": 2455424,
-          "min": 2455424,
-          "max": 2455424
+          "samples": [2455457, 2455457, 2455457],
+          "median": 2455457,
+          "min": 2455457,
+          "max": 2455457
         },
         "cssBytes": {
           "samples": [0, 0, 0],
@@ -203,10 +203,10 @@
           "max": 0
         },
         "clientBytes": {
-          "samples": [1180238, 1180238, 1180238],
-          "median": 1180238,
-          "min": 1180238,
-          "max": 1180238
+          "samples": [1180237, 1180237, 1180237],
+          "median": 1180237,
+          "min": 1180237,
+          "max": 1180237
         }
       }
     },
@@ -215,19 +215,19 @@
       "target": "mui",
       "label": "mui",
       "version": "9.6.0",
-      "samples": [8.79, 8.217, 8.424],
-      "median": 8.424,
-      "min": 8.217,
-      "max": 8.79,
-      "bytes": 1951668,
+      "samples": [9.388, 9.221, 9.723],
+      "median": 9.388,
+      "min": 9.221,
+      "max": 9.723,
+      "bytes": 1951703,
       "cssBytes": 0,
-      "clientBytes": 999021,
+      "clientBytes": 999033,
       "sizes": {
         "bytes": {
-          "samples": [1951668, 1951668, 1951668],
-          "median": 1951668,
-          "min": 1951668,
-          "max": 1951668
+          "samples": [1951703, 1951703, 1951703],
+          "median": 1951703,
+          "min": 1951703,
+          "max": 1951703
         },
         "cssBytes": {
           "samples": [0, 0, 0],
@@ -236,10 +236,10 @@
           "max": 0
         },
         "clientBytes": {
-          "samples": [999021, 999021, 999021],
-          "median": 999021,
-          "min": 999021,
-          "max": 999021
+          "samples": [999033, 999033, 999033],
+          "median": 999033,
+          "min": 999033,
+          "max": 999033
         }
       }
     },
@@ -249,19 +249,19 @@
       "label": "devup-ui (per-file CSS)",
       "version": "1.0.44",
       "devup": true,
-      "samples": [5.87, 5.773, 5.865],
-      "median": 5.865,
-      "min": 5.773,
-      "max": 5.87,
-      "bytes": 1807996,
+      "samples": [6.34, 6.418, 6.696],
+      "median": 6.418,
+      "min": 6.34,
+      "max": 6.696,
+      "bytes": 1808032,
       "cssBytes": 325,
-      "clientBytes": 928047,
+      "clientBytes": 928061,
       "sizes": {
         "bytes": {
-          "samples": [1807996, 1807996, 1807996],
-          "median": 1807996,
-          "min": 1807996,
-          "max": 1807996
+          "samples": [1808032, 1808032, 1808032],
+          "median": 1808032,
+          "min": 1808032,
+          "max": 1808032
         },
         "cssBytes": {
           "samples": [325, 325, 325],
@@ -270,10 +270,10 @@
           "max": 325
         },
         "clientBytes": {
-          "samples": [928047, 928047, 928047],
-          "median": 928047,
-          "min": 928047,
-          "max": 928047
+          "samples": [928061, 928061, 928061],
+          "median": 928061,
+          "min": 928061,
+          "max": 928061
         }
       }
     },
@@ -283,19 +283,19 @@
       "label": "devup-ui (single CSS)",
       "version": "1.0.44",
       "devup": true,
-      "samples": [5.938, 5.475, 5.7],
-      "median": 5.7,
-      "min": 5.475,
-      "max": 5.938,
-      "bytes": 1808166,
+      "samples": [6.354, 6.442, 6.697],
+      "median": 6.442,
+      "min": 6.354,
+      "max": 6.697,
+      "bytes": 1808200,
       "cssBytes": 325,
-      "clientBytes": 928047,
+      "clientBytes": 928061,
       "sizes": {
         "bytes": {
-          "samples": [1808166, 1808166, 1808166],
-          "median": 1808166,
-          "min": 1808166,
-          "max": 1808166
+          "samples": [1808200, 1808200, 1808200],
+          "median": 1808200,
+          "min": 1808200,
+          "max": 1808200
         },
         "cssBytes": {
           "samples": [325, 325, 325],
@@ -304,10 +304,10 @@
           "max": 325
         },
         "clientBytes": {
-          "samples": [928047, 928047, 928047],
-          "median": 928047,
-          "min": 928047,
-          "max": 928047
+          "samples": [928061, 928061, 928061],
+          "median": 928061,
+          "min": 928061,
+          "max": 928061
         }
       }
     },
@@ -316,19 +316,19 @@
       "target": "tailwind-turbo",
       "label": "tailwindcss",
       "version": "4.3.5",
-      "samples": [2.844, 2.462, 2.915],
-      "median": 2.844,
-      "min": 2.462,
-      "max": 2.915,
-      "bytes": 1361211,
+      "samples": [3.182, 3.028, 3.459],
+      "median": 3.182,
+      "min": 3.028,
+      "max": 3.459,
+      "bytes": 1361242,
       "cssBytes": 653,
-      "clientBytes": 573370,
+      "clientBytes": 573345,
       "sizes": {
         "bytes": {
-          "samples": [1361211, 1361211, 1361211],
-          "median": 1361211,
-          "min": 1361211,
-          "max": 1361211
+          "samples": [1361242, 1361242, 1361242],
+          "median": 1361242,
+          "min": 1361242,
+          "max": 1361242
         },
         "cssBytes": {
           "samples": [653, 653, 653],
@@ -337,10 +337,10 @@
           "max": 653
         },
         "clientBytes": {
-          "samples": [573370, 573370, 573370],
-          "median": 573370,
-          "min": 573370,
-          "max": 573370
+          "samples": [573345, 573345, 573345],
+          "median": 573345,
+          "min": 573345,
+          "max": 573345
         }
       }
     },
@@ -350,19 +350,19 @@
       "label": "devup-ui (direct APIs, single CSS)",
       "version": "1.0.44",
       "devup": true,
-      "samples": [2.757, 2.566, 2.66],
-      "median": 2.66,
-      "min": 2.566,
-      "max": 2.757,
-      "bytes": 1360695,
+      "samples": [2.979, 3.098, 3.203],
+      "median": 3.098,
+      "min": 2.979,
+      "max": 3.203,
+      "bytes": 1360726,
       "cssBytes": 325,
-      "clientBytes": 572866,
+      "clientBytes": 572841,
       "sizes": {
         "bytes": {
-          "samples": [1360695, 1360695, 1360695],
-          "median": 1360695,
-          "min": 1360695,
-          "max": 1360695
+          "samples": [1360726, 1360726, 1360726],
+          "median": 1360726,
+          "min": 1360726,
+          "max": 1360726
         },
         "cssBytes": {
           "samples": [325, 325, 325],
@@ -371,10 +371,10 @@
           "max": 325
         },
         "clientBytes": {
-          "samples": [572866, 572866, 572866],
-          "median": 572866,
-          "min": 572866,
-          "max": 572866
+          "samples": [572841, 572841, 572841],
+          "median": 572841,
+          "min": 572841,
+          "max": 572841
         }
       }
     },
@@ -384,19 +384,19 @@
       "label": "devup-ui (static `.css.ts`)",
       "version": "1.0.44",
       "devup": true,
-      "samples": [2.818, 2.533, 2.6],
-      "median": 2.6,
-      "min": 2.533,
-      "max": 2.818,
-      "bytes": 1360936,
+      "samples": [2.984, 3.083, 2.973],
+      "median": 2.984,
+      "min": 2.973,
+      "max": 3.083,
+      "bytes": 1360967,
       "cssBytes": 376,
-      "clientBytes": 572963,
+      "clientBytes": 572938,
       "sizes": {
         "bytes": {
-          "samples": [1360936, 1360936, 1360936],
-          "median": 1360936,
-          "min": 1360936,
-          "max": 1360936
+          "samples": [1360967, 1360967, 1360967],
+          "median": 1360967,
+          "min": 1360967,
+          "max": 1360967
         },
         "cssBytes": {
           "samples": [376, 376, 376],
@@ -405,10 +405,10 @@
           "max": 376
         },
         "clientBytes": {
-          "samples": [572963, 572963, 572963],
-          "median": 572963,
-          "min": 572963,
-          "max": 572963
+          "samples": [572938, 572938, 572938],
+          "median": 572938,
+          "min": 572938,
+          "max": 572938
         }
       }
     }
