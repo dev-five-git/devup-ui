@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "packages/plugin-utils/package.json": "Patch",
-    "packages/webpack-plugin/package.json": "Patch"
-  },
-  "note": "A one-shot webpack build running alone discovers the project's files when it first builds a module the plugin loads, and its first reservation takes that discovery instead of discovering the files again. A compilation that builds no such module (Next's edge compiler of an app without edge routes) discovers nothing. `ReservationBatchOptions.inventory` passes a discovery made with the same options to a shared slot reservation.",
-  "date": "2026-12-04T00:00:00.000Z"
-}

@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/rsbuild-plugin/package.json": "Patch"
-  },
-  "note": "Keep `rsbuild dev` running when a source file is added or deleted while a compilation runs. The plugin read the files the last compilation depended on, which Rspack refuses while the next compilation of the same compiler runs (\"Compilation dependencies are not available while a compilation pass is holding the module graph artifact\"); the error went uncaught and ended the dev server. The dev server now compiles once more after the running compilation, and keeps a per-file stylesheet another environment's running compilation may still import until that compilation finishes.",
-  "date": "2026-12-15T00:00:00.000Z"
-}

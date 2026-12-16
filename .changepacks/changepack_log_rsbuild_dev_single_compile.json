@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/rsbuild-plugin/package.json": "Patch"
-  },
-  "note": "Show a style edit after one compile under `rsbuild dev`: the stylesheets the plugin writes while a compilation runs, which that compilation already builds again, no longer make Rspack's watcher compile once more. The per-file stylesheets are left out of the watch, and the shared base too when the dev server has one environment (another environment's extraction may still change it). An `ignored` watch option of your own is kept: a regular expression or a function is extended, globs stay as they are. Files are written as before; `rsbuild build` is unchanged.",
-  "date": "2026-12-15T00:00:00.000Z"
-}

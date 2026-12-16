@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-binding/package.json": "Patch"
-  },
-  "note": "The native engine allocates blocks of 1 MiB or more, and over-aligned ones, with the system allocator instead of mimalloc. mimalloc 2.x before 2.5.4 can let the OS silently zero memory of a live allocation after a block over 16 MiB is freed on another thread (microsoft/mimalloc#1510), which a batch extraction with a very large source or output could do. Smaller allocations still go through mimalloc, so extraction speed is unchanged.",
-  "date": "2026-12-08T00:00:00.000Z"
-}

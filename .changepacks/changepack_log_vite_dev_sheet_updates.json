@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/vite-plugin/package.json": "Patch"
-  },
-  "note": "Vite dev server: update the page's devup sheets as each write lands instead of waiting for the file watcher, which drops a second write of a file within 50 ms and could leave a page with an older sheet after editing two files at once. Wait, as Vite does, for a source that reads empty while it is written, so a save caught mid-write no longer starts the engine again and reloads the page. No new build errors.",
-  "date": "2026-12-15T00:00:00.000Z"
-}
