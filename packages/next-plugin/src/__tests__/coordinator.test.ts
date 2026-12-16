@@ -2518,11 +2518,14 @@ describe('coordinator deleted sources', () => {
 
 describe('coordinator state writes', () => {
   /** Start a coordinator whose extractions all add `devup-ui-1.css` styles */
-  async function start() {
+  async function start(
+    overrides: Partial<CoordinatorOptions> = {},
+    cssFile = 'devup-ui-1.css',
+  ) {
     codeExtractSpy.mockImplementation(() => ({
       code: 'code',
       map: undefined,
-      cssFile: 'devup-ui-1.css',
+      cssFile,
       updatedBaseStyle: false,
       free: mock(),
       [Symbol.dispose]: mock(),
@@ -2530,7 +2533,7 @@ describe('coordinator state writes', () => {
     getCssSpy.mockReturnValue('per-file-css')
     exportClassMapSpy.mockReturnValue('classmap-json')
     exportFileMapSpy.mockReturnValue('filemap-json')
-    const options = makeOptions()
+    const options = makeOptions(overrides)
     const coordinator = startCoordinator(options)
     await new Promise((r) => setTimeout(r, 100))
     const port = parseInt(
@@ -2638,6 +2641,106 @@ describe('coordinator state writes', () => {
     expect((await second).status).toBe(200)
     // which one write put there.
     expect(sheetWrites()).toEqual(['sheet-json'])
+    coordinator.close()
+  })
+
+  /** Hold every write of a file `held` picks until it is released */
+  function holdWrites(held: (path: string) => boolean) {
+    const releases: (() => void)[] = []
+    writeFileSpy.mockImplementation(
+      (path: unknown, _data: unknown, encOrCb: unknown, maybeCb?: unknown) => {
+        const cb = (typeof encOrCb === 'function' ? encOrCb : maybeCb) as (
+          error: Error | null,
+        ) => void
+        if (held(finalPath(path))) releases.push(() => cb(null))
+        else cb(null)
+      },
+    )
+    return releases
+  }
+
+  it('answers before the state and per-file CSS are written when they persist in the background', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const cssDir = join(tmpDir, 'css')
+    const releases = holdWrites(
+      (path) =>
+        path === join(tmpDir, 'sheet.json') ||
+        path === join(cssDir, 'devup-ui-1.css'),
+    )
+    const { coordinator, extract, sheetWrites } = await start({
+      persistInBackground: true,
+    })
+
+    // Turbopack reads neither: the answer does not wait for them,
+    expect((await extract('src/A.tsx')).status).toBe(200)
+    expect(releases).toHaveLength(2)
+    expect(sheetWrites()).toEqual(['sheet-json'])
+    // which still finish afterwards.
+    for (const release of releases.splice(0)) release()
+    await flushCoordinatorWrites()
+    expect(
+      writeFileSpy.mock.calls.some(
+        ([path]) => finalPath(path) === join(tmpDir, 'stateManifest.json'),
+      ),
+    ).toBe(true)
+    coordinator.close()
+  })
+
+  it('waits for devup-ui.css, which Turbopack watches, also when the state persists in the background', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const cssFile = join(tmpDir, 'css', 'devup-ui.css')
+    const releases = holdWrites((path) => path === cssFile)
+    const { coordinator, extract } = await start(
+      { persistInBackground: true, singleCss: true },
+      'devup-ui.css',
+    )
+
+    let answered = false
+    const response = extract('src/A.tsx').then((res) => {
+      answered = true
+      return res
+    })
+    for (let tick = 0; tick < 200 && releases.length === 0; tick++)
+      await new Promise((r) => setTimeout(r, 5))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(answered).toBe(false)
+
+    for (const release of releases.splice(0)) release()
+    expect((await response).status).toBe(200)
+    coordinator.close()
+  })
+
+  it('reports a failed background write and writes the same state again', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const errorSpy = spyOn(console, 'error').mockImplementation(() => {})
+    let failures = 1
+    writeFileSpy.mockImplementation(
+      (path: unknown, _data: unknown, encOrCb: unknown, maybeCb?: unknown) => {
+        const cb = (typeof encOrCb === 'function' ? encOrCb : maybeCb) as (
+          error: Error | null,
+        ) => void
+        if (finalPath(path) === join(tmpDir, 'sheet.json') && failures-- > 0)
+          cb(new Error('disk full'))
+        else cb(null)
+      },
+    )
+    const { coordinator, extract, sheetWrites } = await start({
+      persistInBackground: true,
+    })
+
+    // The extraction does not wait for the write, so it does not fail;
+    expect((await extract('src/A.tsx')).status).toBe(200)
+    await flushCoordinatorWrites()
+    // the failure is reported instead,
+    expect(errorSpy).toHaveBeenCalledWith(
+      '[devup-ui] coordinator: a background write failed',
+      expect.objectContaining({ message: 'disk full' }),
+    )
+    // and the next extraction writes the same state again.
+    expect((await extract('src/B.tsx')).status).toBe(200)
+    await flushCoordinatorWrites()
+    expect(sheetWrites()).toEqual(['sheet-json', 'sheet-json'])
+    errorSpy.mockRestore()
     coordinator.close()
   })
 })
