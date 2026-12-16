@@ -19,6 +19,7 @@ type Environment = {
 type Server = {
   config: ReservationConfig
   environments?: Record<string, { name: string; config: ReservationConfig }>
+  moduleGraph?: { getModulesByFile(file: string): undefined }
   watcher: ReturnType<typeof watcher>
 }
 type LifecyclePlugin = {

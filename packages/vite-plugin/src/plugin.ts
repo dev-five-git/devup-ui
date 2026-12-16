@@ -802,9 +802,43 @@ export function DevupUI({
   /** What the dev server last served of each sheet */
   const loadedCss = new Map<string, string>()
   const sheetRevisions = new Map<string, number>()
-  const stateWriter = createStateWriter((path, content, encoding) =>
-    encoding ? writeFile(path, content, encoding) : writeFile(path, content),
-  )
+  const stateWriter = createStateWriter(async (path, content, encoding) => {
+    await writeFile(path, content, encoding)
+    await updateSheet(basename(path))
+  })
+  /** Whether `file` is a sheet this plugin writes */
+  function isSheet(file: string) {
+    const fileName = basename(file)
+    return (
+      DEVUP_CSS_FILE_RE.test(fileName) &&
+      resolve(file) === resolve(cssDir, fileName)
+    )
+  }
+  /**
+   * Update every module of the sheet `fileName` the page may hold, once the
+   * sheet is written, as the dev server does for a changed file. Its watcher
+   * reports the write as well, but drops a change of a file that follows
+   * another within 50 ms (chokidar's throttle), which would leave the page
+   * with an older sheet. A module of the sheet no module imports any more
+   * is updated too: the page may still run one, as it may run a module from
+   * an extraction other than the one the dev server's module graph holds.
+   */
+  async function updateSheet(fileName: string) {
+    const server = devServer
+    if (!server) return
+    const file = resolve(cssDir, fileName).replaceAll('\\', '/')
+    // Vite 5 has one module graph, which the page loads from
+    if (!server.environments) {
+      for (const module of server.moduleGraph.getModulesByFile(file) ?? [])
+        await server.reloadModule(module)
+      return
+    }
+    // Server environments only reference sheets by URL
+    const client = server.environments.client
+    if (!client) return
+    for (const module of client.moduleGraph.getModulesByFile(file) ?? [])
+      await client.reloadModule(module)
+  }
   // The files the project's Tailwind CSS is read from, which change what a
   // Tailwind class compiles to
   let tailwindFiles: string[] = []
@@ -1352,17 +1386,13 @@ export function DevupUI({
             true,
           )
       }
-      if (environment.config.consumer === 'server') {
-        // A module runner cannot apply CSS, so Vite answers a sheet change
-        // with a full reload: the render restarts mid-request, and the modules
-        // it transforms again write their sheets again. Server environments
-        // only reference sheets by URL; the client refreshes their contents.
-        const fileName = basename(file)
-        return DEVUP_CSS_FILE_RE.test(fileName) &&
-          resolve(file) === resolve(cssDir, fileName)
-          ? []
-          : undefined
-      }
+      // The plugin updates the page's sheets as it writes them
+      // (`updateSheet`). A module runner cannot apply CSS, so Vite answers a
+      // sheet change in a server environment with a full reload: the render
+      // restarts mid-request, and the modules it transforms again write their
+      // sheets again. Server environments only reference sheets by URL.
+      if (isSheet(file)) return []
+      if (environment.config.consumer === 'server') return
       const isDevupFile = isConfigFile(file)
       const isTailwind = isTailwindFile(file) && existsSync(file)
       if (!isDevupFile && !isTailwind) {
@@ -1405,6 +1435,8 @@ export function DevupUI({
             true,
           )
       }
+      // The plugin updates the page's sheets as it writes them
+      if (isSheet(file)) return []
       const isDevupFile = isConfigFile(file)
       const isTailwind = isTailwindFile(file) && existsSync(file)
       if (!isDevupFile && !isTailwind) {

@@ -34,11 +34,11 @@ async function devServer(environments: boolean) {
             client: {
               name: 'client',
               config: state.config,
-              moduleGraph: { invalidateAll },
+              moduleGraph: { invalidateAll, getModulesByFile: () => undefined },
             },
           },
         }
-      : { moduleGraph: { invalidateAll } }),
+      : { moduleGraph: { invalidateAll, getModulesByFile: () => undefined } }),
     ws: { send },
   }
   state.plugin.configureServer(server)
@@ -112,8 +112,16 @@ it('leaves an engine another build shares, and one no dev server serves, as it i
   expect(dev.send).not.toHaveBeenCalled()
   // A dev server closed (or replaced) serves no module to extract again
   const other = watcher()
-  state.plugin.configureServer({ config: state.config, watcher: other })
-  state.plugin.configureServer({ config: state.config, watcher: watcher() })
+  state.plugin.configureServer({
+    config: state.config,
+    moduleGraph: { getModulesByFile: () => undefined },
+    watcher: other,
+  })
+  state.plugin.configureServer({
+    config: state.config,
+    moduleGraph: { getModulesByFile: () => undefined },
+    watcher: watcher(),
+  })
   state.project.write('src/D.tsx', COMPONENT('D', 'teal'))
   state.project.write(
     'src/page.tsx',
@@ -185,6 +193,7 @@ async function pageServer(
             config: { ...state.config, consumer },
             moduleGraph: {
               invalidateAll,
+              getModulesByFile: () => undefined,
               getModuleById: (id: string) =>
                 missing.has(id) ? undefined : { id, file: id },
             },

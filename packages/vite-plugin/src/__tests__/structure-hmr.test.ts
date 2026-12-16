@@ -342,6 +342,7 @@ async function devServer(
         config: { ...config, consumer: 'client' },
         moduleGraph: {
           invalidateAll,
+          getModulesByFile: () => undefined,
           getModuleById: (id: string) => ({ id, file: id }),
         },
         ...(pages
