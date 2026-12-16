@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-binding/package.json": "Patch"
-  },
-  "note": "The native engine allocates through mimalloc instead of the system allocator, so extraction is about 12% faster on one thread and 19% faster in a four-thread `extractBatch` on Windows, with byte-identical output. On Linux, glibc and musl alike, mimalloc uses the local-dynamic TLS model, so the addon loads with `dlopen` on Alpine as everywhere else. The WASM engine is unchanged.",
-  "date": "2026-12-08T00:00:00.000Z"
-}

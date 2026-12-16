@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-wasm/package.json": "Patch",
-    "bindings/devup-ui-binding/package.json": "Patch"
-  },
-  "note": "Let extraction run on several threads while class names stay numbered as one by one in order would: the first name a file hands out waits for every earlier file to finish naming, and a file that names anything after its turn passed is extracted again in order. Add a core batch extractor that runs sources on worker threads, asks the module resolver on the calling thread once per import and importer, and falls back to one by one under atom hoisting. No behaviour change for existing callers: the generated CSS, class names and exported maps are byte-identical.",
-  "date": "2026-12-05T00:00:00.000Z"
-}

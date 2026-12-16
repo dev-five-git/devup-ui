@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/next-plugin/package.json": "Patch"
-  },
-  "note": "Under Turbopack production builds, prewarm every source with the engine's extractBatch when it has one: the native engine extracts them on worker threads, with the same class names, CSS and outputs as extracting them one by one. Engines without extractBatch keep extracting one by one. No new build errors.",
-  "date": "2026-12-05T00:00:00.000Z"
-}

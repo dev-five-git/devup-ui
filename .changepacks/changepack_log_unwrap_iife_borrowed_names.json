@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-wasm/package.json": "Patch",
-    "bindings/devup-ui-binding/package.json": "Patch"
-  },
-  "note": "Unwrap generated functions faster: the passes that count the names a module binds and reads borrow each name from the parsed source instead of copying it into a new string. No behaviour change: the generated code, source maps and CSS are byte-identical.",
-  "date": "2026-12-03T00:00:00.000Z"
-}

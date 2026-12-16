@@ -1,9 +1,0 @@
-{
-  "changes": {
-    "bindings/devup-ui-wasm/package.json": "Patch",
-    "bindings/devup-ui-binding/package.json": "Patch",
-    "packages/plugin-utils/package.json": "Patch"
-  },
-  "note": "Add extractBatch(rows, package, singleCss, importMainCssInCode, importMainCssInCss, aliases, sourceMap, threads?) to both engines. The native engine extracts the [filename, code, cssDir] rows on worker threads (threads, a whole number from 1, is capped at eight; leaving it out or passing anything else uses the cores, at most eight), calling the module resolver on the calling thread once per import and importer; the WASM engine extracts them one by one. Each result is the output codeExtract would give without CSS, or the Error its source failed with, and the class names, CSS and exported maps match extracting the rows one by one in order.",
-  "date": "2026-12-05T00:00:00.000Z"
-}
