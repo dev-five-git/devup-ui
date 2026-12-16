@@ -30,7 +30,7 @@ extractor = { path = "../../libs/extractor" }
 sheet = { path = "../../libs/sheet" }
 napi = { version = "3.17.0", features = ["napi6"] }
 napi-derive = "3.8.0"
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 bimap = { version = "0.6.3", features = ["serde"] }
 
 [build-dependencies]

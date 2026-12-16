@@ -14,6 +14,10 @@ import {
   openCompilerSession,
 } from '@devup-ui/plugin-utils'
 
+import {
+  coordinatorRequestRejection,
+  createCoordinatorToken,
+} from './coordinator-auth'
 import { formatPortFile, removeOwnPortFile } from './coordinator-port'
 import { elapsedMs, profileStart, reportProfile } from './profile'
 import { nextTurn, whenQuiet } from './quiet'
@@ -115,6 +119,16 @@ export interface CoordinatorOptions {
    * as its markup instead of in a second one after a rewrite of the base CSS.
    */
   versionCss?: boolean
+  /**
+   * Development only: answer `/extract` without waiting for the writes
+   * Turbopack never reads, the state snapshot and, with per-file CSS, the
+   * file's own stylesheet on disk (its imports name `devup-ui.css`). They
+   * only let a restart continue the session, so they finish after the answer
+   * instead of in front of every edit; `close` still writes the newest
+   * snapshot. Writes of `devup-ui.css` and of stamps, which Turbopack
+   * watches, are still waited for.
+   */
+  persistInBackground?: boolean
   /**
    * Development only: the import graph the canonical map, the file numbers
    * and the shared class slots were planned from is planned again whenever a
@@ -276,6 +290,16 @@ function createStatePersister(
     })
     return entry.written
   }
+}
+
+/**
+ * Leave `write` running without waiting for it: a failure is reported, and
+ * the next snapshot is written again (see `createStatePersister`).
+ */
+function inBackground(write: Promise<void>): void {
+  write.catch((error: unknown) => {
+    console.error('[devup-ui] coordinator: a background write failed', error)
+  })
 }
 
 /** Wait for every pending serialized write to settle. */
@@ -793,7 +817,16 @@ export function startCoordinator(
   let handler: Promise<RequestHandler>
   // Starts a pending setup now, if it has not started
   let startSetup = () => {}
+  // Only the loaders reading the port file learn it (see `coordinator-auth`)
+  const token = createCoordinatorToken()
   const coordinatorServer = createServer(async (req, res) => {
+    const rejection = coordinatorRequestRejection(req, token)
+    if (rejection !== undefined) {
+      req.resume()
+      res.writeHead(403, { 'Content-Type': 'text/plain' })
+      res.end(`Forbidden: ${rejection}`)
+      return
+    }
     startSetup()
     let handle: RequestHandler
     try {
@@ -808,7 +841,12 @@ export function startCoordinator(
     coordinatorServer.listen(0, '127.0.0.1', () => {
       const addr = coordinatorServer.address()
       if (addr && typeof addr !== 'string') {
-        writeFileSync(coordinatorPortFile, formatPortFile(addr.port), 'utf-8')
+        // Readable by this user only (POSIX; Windows ignores the mode)
+        writeFileSync(
+          coordinatorPortFile,
+          formatPortFile(addr.port, process.pid, token),
+          { encoding: 'utf-8', mode: 0o600 },
+        )
       }
     })
   }
@@ -909,6 +947,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
   const { extractedFiles, extractedSources, fileNumToBucket, transformCache } =
     state
   const versionCss = options.versionCss === true && !singleCss
+  const persistInBackground = options.persistInBackground === true
   // `${fileNum}:${version}` of each versioned module that was served other
   // content than its version names (see `cssVersion`)
   const mismatchedVersions = new Set<string>()
@@ -1237,10 +1276,16 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
           if (snapshotStartedAt !== undefined) {
             fileMapSnapshotBytes = Buffer.byteLength(fileMap)
           }
-          promises.push(
-            safeWrite(join(cssDir, basename(result.cssFile)), css),
-            persist([sheet, classMap, fileMap]),
-          )
+          const cssName = basename(result.cssFile)
+          const cssWrite = safeWrite(join(cssDir, cssName), css)
+          const stateWrite = persist([sheet, classMap, fileMap])
+          if (persistInBackground) {
+            // With one stylesheet, its file is `devup-ui.css`, which
+            // Turbopack watches
+            if (cssName === 'devup-ui.css') promises.push(cssWrite)
+            else inBackground(cssWrite)
+            inBackground(stateWrite)
+          } else promises.push(cssWrite, stateWrite)
 
           // In non-singleCss mode, imports are rewritten from devup-ui-N.css to
           // devup-ui.css?fileNum=N. Turbopack watches devup-ui.css for all

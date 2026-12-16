@@ -24,6 +24,7 @@ import {
   resetCoordinator,
   startCoordinator,
 } from '../coordinator'
+import { COORDINATOR_TOKEN_HEADER, parsePortFile } from '../coordinator-port'
 import * as quietModule from '../quiet'
 import { stampFile } from '../structure'
 
@@ -66,11 +67,29 @@ function makeOptions(
   }
 }
 
+/** The token each coordinator wrote to its port file, by port. */
+const tokens = new Map<number, string>()
+
+function rememberToken(data: unknown): void {
+  if (typeof data !== 'string') return
+  const { port, token } = parsePortFile(data)
+  if (token !== undefined) tokens.set(port, token)
+}
+
+/** A request as the loaders send it: with the token the port file names. */
+function loaderHeaders(port: number, body?: string): Record<string, string> {
+  return {
+    [COORDINATOR_TOKEN_HEADER]: tokens.get(port) ?? '',
+    ...(body ? { 'Content-Type': 'application/json' } : {}),
+  }
+}
+
 function httpRequest(
   port: number,
   method: string,
   path: string,
   body?: string,
+  headers: Record<string, string> = loaderHeaders(port, body),
 ): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const req = request(
@@ -79,7 +98,7 @@ function httpRequest(
         port,
         path,
         method,
-        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        headers,
       },
       (res) => {
         const chunks: Buffer[] = []
@@ -111,7 +130,9 @@ beforeEach(() => {
       if (cb) cb(null)
     },
   )
-  writeFileSyncSpy = spyOn(fs, 'writeFileSync').mockReturnValue(undefined)
+  writeFileSyncSpy = spyOn(fs, 'writeFileSync').mockImplementation(
+    (_path: any, data: any) => rememberToken(data),
+  )
   renameSpy = spyOn(fs, 'rename').mockImplementation(
     (_from: any, _to: any, cb: any) => cb(null),
   )
@@ -918,7 +939,7 @@ describe('coordinator', () => {
     expect(writeFileSyncSpy).toHaveBeenCalledWith(
       options.coordinatorPortFile,
       expect.any(String),
-      'utf-8',
+      { encoding: 'utf-8', mode: 0o600 },
     )
 
     const portStr = (writeFileSyncSpy.mock.calls[0] as [string, string])[1]
@@ -1440,6 +1461,212 @@ describe('coordinator', () => {
     expect(okPayload.code).toBe('code')
 
     coordinator.close()
+  })
+})
+
+describe('coordinator request checks', () => {
+  const extracted = () => ({
+    code: 'transformed code',
+    map: undefined,
+    cssFile: 'devup-ui-1.css',
+    updatedBaseStyle: true,
+    dependencies: [],
+    free: mock(),
+    [Symbol.dispose]: mock(),
+  })
+  const source = JSON.stringify({
+    filename: 'src/App.tsx',
+    code: 'const x = <Box bg="red" />',
+    resourcePath: join(process.cwd(), 'src', 'App.tsx'),
+  })
+  const portWrite = (portFile: string) =>
+    writeFileSyncSpy.mock.calls.findLast(([path]) => path === portFile) as [
+      string,
+      string,
+      { encoding: string; mode: number },
+    ]
+
+  async function start(): Promise<{
+    port: number
+    token: string
+    close: () => void
+  }> {
+    codeExtractSpy.mockImplementation(extracted)
+    getCssSpy.mockReturnValue('css')
+    exportSheetSpy.mockReturnValue('sheet-json')
+    exportClassMapSpy.mockReturnValue('classmap-json')
+    exportFileMapSpy.mockReturnValue('filemap-json')
+    const options = makeOptions()
+    const coordinator = startCoordinator(options)
+    await new Promise((r) => setTimeout(r, 100))
+    const { port, token } = parsePortFile(
+      portWrite(options.coordinatorPortFile)[1],
+    )
+    return { port, token: token!, close: coordinator.close }
+  }
+
+  it('writes a fresh random token next to the port, readable by its owner only', async () => {
+    const first = await start()
+    const [, text, writeOptions] = portWrite(makeOptions().coordinatorPortFile)
+    expect(text).toBe(`${first.port}\n${process.pid}\n${first.token}`)
+    expect(first.token).toMatch(/^[0-9a-f]{64}$/)
+    expect(writeOptions).toEqual({ encoding: 'utf-8', mode: 0o600 })
+    first.close()
+
+    const second = await start()
+    expect(second.token).not.toBe(first.token)
+    second.close()
+  })
+
+  it('answers the loaders, by 127.0.0.1 or localhost, with any JSON charset', async () => {
+    const { port, token, close } = await start()
+    const headers = { [COORDINATOR_TOKEN_HEADER]: token }
+    expect(
+      await httpRequest(port, 'GET', '/health', undefined, headers),
+    ).toEqual({ status: 200, body: 'ok' })
+    expect(
+      await httpRequest(port, 'GET', '/css', undefined, {
+        ...headers,
+        Host: `LOCALHOST:${port}`,
+      }),
+    ).toEqual({ status: 200, body: 'css' })
+    const res = await httpRequest(port, 'POST', '/extract', source, {
+      ...headers,
+      'Content-Type': 'application/json; charset=utf-8',
+    })
+    expect(res.status).toBe(200)
+    expect(JSON.parse(res.body).code).toBe('transformed code')
+    close()
+  })
+
+  it.each([
+    ['without a token', () => ({})],
+    [
+      'with a wrong token',
+      () => ({ [COORDINATOR_TOKEN_HEADER]: 'f'.repeat(64) }),
+    ],
+    [
+      'with a token of another length',
+      () => ({ [COORDINATOR_TOKEN_HEADER]: 'f' }),
+    ],
+  ] as const)('refuses every endpoint %s', async (_, headers) => {
+    const { port, close } = await start()
+    for (const [method, path, body] of [
+      ['GET', '/health', undefined],
+      ['GET', '/css?importMainCss=true', undefined],
+      ['POST', '/extract', source],
+      ['OPTIONS', '/extract', undefined],
+    ] as const) {
+      const res = await httpRequest(port, method, path, body, {
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...headers(),
+      })
+      expect(res).toEqual({
+        status: 403,
+        body: 'Forbidden: missing or wrong coordinator token',
+      })
+    }
+    expect(codeExtractSpy).not.toHaveBeenCalled()
+    expect(getCssSpy).not.toHaveBeenCalled()
+    close()
+  })
+
+  it.each([
+    [
+      'a request from a web page',
+      { Origin: 'http://example.com' },
+      'cross-origin request',
+    ],
+    ['a request from a local page', { Origin: 'null' }, 'cross-origin request'],
+    [
+      'a name resolved to this machine',
+      { Host: 'attacker.example' },
+      'unexpected Host header',
+    ],
+    ['another port in Host', { Host: '127.0.0.1:1' }, 'unexpected Host header'],
+    [
+      'a text/plain body',
+      { 'Content-Type': 'text/plain' },
+      'request body is not application/json',
+    ],
+    [
+      'a form body',
+      { 'Content-Type': 'application/x-www-form-urlencoded' },
+      'request body is not application/json',
+    ],
+    [
+      'a JSON-like content type',
+      { 'Content-Type': 'application/jsonx' },
+      'request body is not application/json',
+    ],
+  ] as const)('refuses %s even with the token', async (_, extra, reason) => {
+    const { port, token, close } = await start()
+    const res = await httpRequest(port, 'POST', '/extract', source, {
+      [COORDINATOR_TOKEN_HEADER]: token,
+      'Content-Type': 'application/json',
+      ...extra,
+    })
+    expect(res).toEqual({ status: 403, body: `Forbidden: ${reason}` })
+    expect(codeExtractSpy).not.toHaveBeenCalled()
+    close()
+  })
+
+  it('refuses a POST without a content type', async () => {
+    const { port, token, close } = await start()
+    const res = await httpRequest(port, 'POST', '/extract', source, {
+      [COORDINATOR_TOKEN_HEADER]: token,
+    })
+    expect(res).toEqual({
+      status: 403,
+      body: 'Forbidden: request body is not application/json',
+    })
+    close()
+  })
+
+  it('writes nothing for a page that posts styles without a preflight', async () => {
+    // What a browser sends for a no-cors `fetch` with a string body.
+    const { port, close } = await start()
+    writeFileSyncSpy.mockClear()
+    writeFileSpy.mockClear()
+    const res = await httpRequest(port, 'POST', '/extract', source, {
+      Origin: 'http://example.com',
+      'Content-Type': 'text/plain;charset=UTF-8',
+    })
+    expect(res.status).toBe(403)
+    await flushCoordinatorWrites()
+    expect(codeExtractSpy).not.toHaveBeenCalled()
+    expect(writeFileSpy).not.toHaveBeenCalled()
+    expect(writeFileSyncSpy).not.toHaveBeenCalled()
+    close()
+  })
+
+  it('does not run a pending setup for a refused request', async () => {
+    const setup = mock(makeOptions)
+    const whenQuietSpy = spyOn(quietModule, 'whenQuiet').mockReturnValue(
+      () => {},
+    )
+    try {
+      const portFile = join(tmpDir, 'coordinator.port')
+      const coordinator = startCoordinator({
+        distDir: tmpDir,
+        coordinatorPortFile: portFile,
+        setup,
+        whenQuiet: true,
+      })
+      await new Promise((r) => setTimeout(r, 100))
+      const { port } = parsePortFile(portWrite(portFile)[1])
+      const res = await httpRequest(port, 'GET', '/health', undefined, {})
+      expect(res.status).toBe(403)
+      expect(setup).not.toHaveBeenCalled()
+      expect(await httpRequest(port, 'GET', '/health')).toEqual({
+        status: 200,
+        body: 'ok',
+      })
+      expect(setup).toHaveBeenCalledTimes(1)
+      coordinator.close()
+    } finally {
+      whenQuietSpy.mockRestore()
+    }
   })
 })
 
@@ -2518,11 +2745,14 @@ describe('coordinator deleted sources', () => {
 
 describe('coordinator state writes', () => {
   /** Start a coordinator whose extractions all add `devup-ui-1.css` styles */
-  async function start() {
+  async function start(
+    overrides: Partial<CoordinatorOptions> = {},
+    cssFile = 'devup-ui-1.css',
+  ) {
     codeExtractSpy.mockImplementation(() => ({
       code: 'code',
       map: undefined,
-      cssFile: 'devup-ui-1.css',
+      cssFile,
       updatedBaseStyle: false,
       free: mock(),
       [Symbol.dispose]: mock(),
@@ -2530,7 +2760,7 @@ describe('coordinator state writes', () => {
     getCssSpy.mockReturnValue('per-file-css')
     exportClassMapSpy.mockReturnValue('classmap-json')
     exportFileMapSpy.mockReturnValue('filemap-json')
-    const options = makeOptions()
+    const options = makeOptions(overrides)
     const coordinator = startCoordinator(options)
     await new Promise((r) => setTimeout(r, 100))
     const port = parseInt(
@@ -2638,6 +2868,106 @@ describe('coordinator state writes', () => {
     expect((await second).status).toBe(200)
     // which one write put there.
     expect(sheetWrites()).toEqual(['sheet-json'])
+    coordinator.close()
+  })
+
+  /** Hold every write of a file `held` picks until it is released */
+  function holdWrites(held: (path: string) => boolean) {
+    const releases: (() => void)[] = []
+    writeFileSpy.mockImplementation(
+      (path: unknown, _data: unknown, encOrCb: unknown, maybeCb?: unknown) => {
+        const cb = (typeof encOrCb === 'function' ? encOrCb : maybeCb) as (
+          error: Error | null,
+        ) => void
+        if (held(finalPath(path))) releases.push(() => cb(null))
+        else cb(null)
+      },
+    )
+    return releases
+  }
+
+  it('answers before the state and per-file CSS are written when they persist in the background', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const cssDir = join(tmpDir, 'css')
+    const releases = holdWrites(
+      (path) =>
+        path === join(tmpDir, 'sheet.json') ||
+        path === join(cssDir, 'devup-ui-1.css'),
+    )
+    const { coordinator, extract, sheetWrites } = await start({
+      persistInBackground: true,
+    })
+
+    // Turbopack reads neither: the answer does not wait for them,
+    expect((await extract('src/A.tsx')).status).toBe(200)
+    expect(releases).toHaveLength(2)
+    expect(sheetWrites()).toEqual(['sheet-json'])
+    // which still finish afterwards.
+    for (const release of releases.splice(0)) release()
+    await flushCoordinatorWrites()
+    expect(
+      writeFileSpy.mock.calls.some(
+        ([path]) => finalPath(path) === join(tmpDir, 'stateManifest.json'),
+      ),
+    ).toBe(true)
+    coordinator.close()
+  })
+
+  it('waits for devup-ui.css, which Turbopack watches, also when the state persists in the background', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const cssFile = join(tmpDir, 'css', 'devup-ui.css')
+    const releases = holdWrites((path) => path === cssFile)
+    const { coordinator, extract } = await start(
+      { persistInBackground: true, singleCss: true },
+      'devup-ui.css',
+    )
+
+    let answered = false
+    const response = extract('src/A.tsx').then((res) => {
+      answered = true
+      return res
+    })
+    for (let tick = 0; tick < 200 && releases.length === 0; tick++)
+      await new Promise((r) => setTimeout(r, 5))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(answered).toBe(false)
+
+    for (const release of releases.splice(0)) release()
+    expect((await response).status).toBe(200)
+    coordinator.close()
+  })
+
+  it('reports a failed background write and writes the same state again', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const errorSpy = spyOn(console, 'error').mockImplementation(() => {})
+    let failures = 1
+    writeFileSpy.mockImplementation(
+      (path: unknown, _data: unknown, encOrCb: unknown, maybeCb?: unknown) => {
+        const cb = (typeof encOrCb === 'function' ? encOrCb : maybeCb) as (
+          error: Error | null,
+        ) => void
+        if (finalPath(path) === join(tmpDir, 'sheet.json') && failures-- > 0)
+          cb(new Error('disk full'))
+        else cb(null)
+      },
+    )
+    const { coordinator, extract, sheetWrites } = await start({
+      persistInBackground: true,
+    })
+
+    // The extraction does not wait for the write, so it does not fail;
+    expect((await extract('src/A.tsx')).status).toBe(200)
+    await flushCoordinatorWrites()
+    // the failure is reported instead,
+    expect(errorSpy).toHaveBeenCalledWith(
+      '[devup-ui] coordinator: a background write failed',
+      expect.objectContaining({ message: 'disk full' }),
+    )
+    // and the next extraction writes the same state again.
+    expect((await extract('src/B.tsx')).status).toBe(200)
+    await flushCoordinatorWrites()
+    expect(sheetWrites()).toEqual(['sheet-json', 'sheet-json'])
+    errorSpy.mockRestore()
     coordinator.close()
   })
 })

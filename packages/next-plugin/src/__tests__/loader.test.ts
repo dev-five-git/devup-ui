@@ -18,6 +18,7 @@ import {
   spyOn,
 } from 'bun:test'
 
+import { formatPortFile } from '../coordinator-port'
 import type { DevupUILoaderOptions } from '../loader'
 import devupUILoader, { resetInit, sourceFilePath } from '../loader'
 import { setWasmForTesting } from '../wasm'
@@ -43,6 +44,11 @@ function asLoaderContext(context: TestLoaderContext): LoaderThis {
 
 function asClientRequest(request: TestClientRequest): http.ClientRequest {
   return request as unknown as http.ClientRequest
+}
+
+/** A port file as the coordinator writes it, with a token and no owner pid. */
+function portFileText(port: number): string {
+  return formatPortFile(port, 0, 'e'.repeat(64))
 }
 
 let existsSyncSpy: ReturnType<typeof spyOn>
@@ -669,7 +675,7 @@ export const a = <div css={{ color: 'red' }} />`
   describe('coordinator mode', () => {
     it('should delegate to coordinator via HTTP when coordinatorPortFile exists', async () => {
       existsSyncSpy.mockReturnValue(true)
-      readFileSyncSpy.mockReturnValue('12345')
+      readFileSyncSpy.mockReturnValue(portFileText(12345))
 
       const responseBody = JSON.stringify({
         code: 'coordinator code',
@@ -764,7 +770,7 @@ export const a = <div css={{ color: 'red' }} />`
     it('posts compiled MDX under the document path', async () => {
       const document = join(process.cwd(), 'src', 'app', 'page.mdx')
       existsSyncSpy.mockImplementation((path) => path !== `${document}.tsx`)
-      readFileSyncSpy.mockReturnValue('12345')
+      readFileSyncSpy.mockReturnValue(portFileText(12345))
       const write = mock()
       const requestSpy = spyOn(http, 'request').mockImplementation(
         (_options: any, callback?: any) => {
@@ -813,7 +819,7 @@ export const a = <div css={{ color: 'red' }} />`
 
     it('should handle coordinator HTTP error', async () => {
       existsSyncSpy.mockReturnValue(true)
-      readFileSyncSpy.mockReturnValue('12345')
+      readFileSyncSpy.mockReturnValue(portFileText(12345))
 
       const requestSpy = spyOn(http, 'request').mockImplementation(
         (_options: any, _callback?: any) => {
@@ -866,7 +872,7 @@ export const a = <div css={{ color: 'red' }} />`
 
     it('should report a coordinator that no longer answers', async () => {
       existsSyncSpy.mockReturnValue(true)
-      readFileSyncSpy.mockReturnValue('12346')
+      readFileSyncSpy.mockReturnValue(portFileText(12346))
 
       const requestSpy = spyOn(http, 'request').mockImplementation(
         (_options: any, _callback?: any) => {
@@ -927,7 +933,7 @@ export const a = <div css={{ color: 'red' }} />`
     })
     it('should handle coordinator non-200 response', async () => {
       existsSyncSpy.mockReturnValue(true)
-      readFileSyncSpy.mockReturnValue('12345')
+      readFileSyncSpy.mockReturnValue(portFileText(12345))
 
       const responseBody = JSON.stringify({
         error: 'extraction failed on server',
@@ -988,7 +994,7 @@ export const a = <div css={{ color: 'red' }} />`
 
     it('should handle non-object coordinator response', async () => {
       existsSyncSpy.mockReturnValue(true)
-      readFileSyncSpy.mockReturnValue('12345')
+      readFileSyncSpy.mockReturnValue(portFileText(12345))
 
       const requestSpy = spyOn(http, 'request').mockImplementation(
         (_options: any, callback?: any) => {
@@ -1045,7 +1051,7 @@ export const a = <div css={{ color: 'red' }} />`
 
     it('should handle coordinator response without code', async () => {
       existsSyncSpy.mockReturnValue(true)
-      readFileSyncSpy.mockReturnValue('12345')
+      readFileSyncSpy.mockReturnValue(portFileText(12345))
 
       const requestSpy = spyOn(http, 'request').mockImplementation(
         (_options: any, callback?: any) => {
@@ -1103,7 +1109,7 @@ export const a = <div css={{ color: 'red' }} />`
 
     it('should handle malformed coordinator response', async () => {
       existsSyncSpy.mockReturnValue(true)
-      readFileSyncSpy.mockReturnValue('12345')
+      readFileSyncSpy.mockReturnValue(portFileText(12345))
 
       const requestSpy = spyOn(http, 'request').mockImplementation(
         (_options: any, callback?: any) => {
@@ -1208,7 +1214,7 @@ export const a = <div css={{ color: 'red' }} />`
         }
         return false
       })
-      readFileSyncSpy.mockReturnValue('12345')
+      readFileSyncSpy.mockReturnValue(portFileText(12345))
 
       const responseBody = JSON.stringify({
         code: 'coordinator code',
@@ -1315,7 +1321,7 @@ export const a = <div css={{ color: 'red' }} />`
 
     it('should cache the coordinator port', async () => {
       existsSyncSpy.mockReturnValue(true)
-      readFileSyncSpy.mockReturnValue('54321')
+      readFileSyncSpy.mockReturnValue(portFileText(54321))
 
       const responseBody = JSON.stringify({
         code: 'code',
@@ -1395,7 +1401,7 @@ export const a = <div css={{ color: 'red' }} />`
 describe('devupUILoader connection diagnostics', () => {
   it('reports the unreachable endpoint and port file on connection errors', async () => {
     existsSyncSpy.mockReturnValue(true)
-    readFileSyncSpy.mockReturnValue('12346')
+    readFileSyncSpy.mockReturnValue(portFileText(12346))
 
     const requestSpy = spyOn(http, 'request').mockImplementation(() => {
       const fakeReq = {

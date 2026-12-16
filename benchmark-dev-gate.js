@@ -22,6 +22,10 @@
 // that takes tens of them. The tolerance is at least MIN_DEV_TOLERANCE and at
 // least SPREAD_FACTOR times the spread the ratio showed over the calibration
 // runs stored with the baseline (benchmark-dev-baseline.json).
+//
+// A gated row also fails when any of its plain style edits, warm-up edits and
+// rounds included, reloaded the page instead of updating it in place: that
+// loses the page's state, whatever the time.
 
 import { median, relativeSpread, SPREAD_FACTOR } from './benchmark-gate.js'
 
@@ -97,6 +101,22 @@ export function summarizeSessions(sessions, warmupRounds, warmupEdits) {
   )
 }
 
+/**
+ * How many plain style edits of a target reloaded the page: every edit of its
+ * sessions, warm-up ones included, or the measured ones of its row in a run
+ * stored without its sessions
+ */
+export function pageReloads(run, target) {
+  if (!run.sessions) return run.rows[target].reloads
+  return run.sessions
+    .filter((session) => session.target === target)
+    .reduce(
+      (sum, session) =>
+        sum + session.edits.reduce((edits, edit) => edits + edit.reloads, 0),
+      0,
+    )
+}
+
 /** The metric of a row as a ratio to its control in the same run */
 export function devRatio(run, target, control, metric) {
   return run.rows[target][metric].median / run.rows[control][metric].median
@@ -149,6 +169,11 @@ export function evaluateDev(run, baseline) {
             `${metric} is ${measured.toFixed(3)}x ${expected.control}, over the limit ${limit.toFixed(3)}x (baseline ${ratio.toFixed(3)}x + ${(tolerance * 100).toFixed(0)}%)`,
           )
       }
+      const reloads = pageReloads(run, target)
+      if (reloads > 0)
+        failures.push(
+          `${reloads} plain style edit${reloads === 1 ? '' : 's'} reloaded the page instead of updating it`,
+        )
     }
     results.push({ target, failures })
   }

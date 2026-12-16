@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/vite-plugin/package.json": "Patch"
+  },
+  "note": "Under the Vite dev server, a structural change that gives modules the page runs other class names (a styled component added, moved, renamed or removed) updates those modules through HMR instead of reloading the page, once every connected page tells which modules it evaluated. The dev server adds a small module to every page in `vite dev` only: each extracted module reports the version it evaluates, and the page loads again if a module the change updated did not run the version sent, or a module that was still loading evaluates an older one. A page that cannot tell, a module the dev server cannot update and the cases #1141 lists still reload. Builds are unchanged.",
+  "date": "2026-12-09T00:00:00.000Z"
+}

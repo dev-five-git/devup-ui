@@ -235,3 +235,30 @@ it('compiles again when a source file no compilation depends on comes or goes', 
   dev.call('watchClose')
   expect(stop).toHaveBeenCalledTimes(1)
 })
+
+it('compiles again when a source file comes or goes while the next compilation runs', async () => {
+  let report: ((paths: ReadonlySet<string>) => void) | undefined
+  using _ = spyOn(utils, 'watchSourceFiles').mockImplementation(
+    (_roots, onChange) => {
+      report = onChange
+      return () => {}
+    },
+  )
+  const dev = await devServer('dev')
+  // Rspack refuses to read the files a compilation depended on while the
+  // next compilation of its compiler holds them
+  dev.call('done', {
+    compilation: {
+      fileDependencies: {
+        has() {
+          throw new Error(
+            'Compilation dependencies are not available while a compilation pass is holding the module graph artifact',
+          )
+        },
+      },
+    },
+    hasErrors: () => false,
+  })
+  expect(() => report?.(new Set([join(root, 'src', 'A.tsx')]))).not.toThrow()
+  expect(dev.compiler.watching?.invalidate).toHaveBeenCalledTimes(1)
+})

@@ -987,6 +987,7 @@ export function DevupUI(
         prewarmedOutputs,
         sourceMap,
         versionCss: watch,
+        persistInBackground: watch,
         // Next does not reload next.config when devup.json changes, so under
         // `next dev` the coordinator registers the theme again itself.
         theme: watch

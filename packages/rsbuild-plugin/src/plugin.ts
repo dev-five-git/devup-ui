@@ -41,6 +41,7 @@ import {
 import type { RsbuildPlugin, Rspack, TransformHandler } from '@rsbuild/core'
 
 import { createReservation, staticEntries } from './reservation'
+import { ignoreToo, ownSheets } from './watch-ignore'
 
 const PLUGIN_NAME = 'devup-ui-rsbuild-plugin'
 
@@ -153,6 +154,22 @@ async function writeDataFiles(
 function writeChanged(path: string, css: string) {
   if (!existsSync(path) || readFileSync(path, 'utf-8') !== css)
     writeFileSync(path, css, 'utf-8')
+}
+
+/**
+ * Whether `path` is among the files a finished compilation depended on, or
+ * `undefined` while they cannot be read: Rspack throws on them while a later
+ * compilation of the same compiler runs.
+ */
+function dependsOn(
+  files: { has(path: string): boolean },
+  path: string,
+): boolean | undefined {
+  try {
+    return files.has(path)
+  } catch {
+    return undefined
+  }
 }
 
 export const DevupUI = ({
@@ -523,7 +540,10 @@ export const DevupUI = ({
           // One written since a compilation started may be what it imports
           if (
             written > since ||
-            latest.some((compilation) => compilation.files.has(path))
+            // One still compiling may import it: kept until it finishes
+            latest.some(
+              (compilation) => dependsOn(compilation.files, path) !== false,
+            )
           )
             continue
           writtenSheets.delete(path)
@@ -585,10 +605,25 @@ export const DevupUI = ({
             /** The count of stylesheet writes when the compilation started */
             let started = 0
             if (api.context.action === 'dev') {
+              // The stylesheets this plugin writes while a compilation runs
+              // are built again in that compilation (finishMake below, or
+              // its additional pass): a watcher that saw the write would
+              // compile once more for nothing, and the edit would show only
+              // after it. The shared base is ignored only with one
+              // environment, since another one's extraction may change it
+              // after this compilation built it.
+              compiler.options.watchOptions = {
+                ...compiler.options.watchOptions,
+                ignored: ignoreToo(
+                  compiler.options.watchOptions?.ignored,
+                  ownSheets(cssDir, environmentResolvers.size === 1),
+                ),
+              }
               // A source file no compilation depends on (one nothing imports
               // yet) that comes or goes changes what the next start plans:
-              // the dev server compiles again
-              let compiled: { has(path: string): boolean } | undefined
+              // the dev server compiles again. `compiled` holds what the last
+              // compilation depended on, set before the files are watched.
+              let compiled: { has(path: string): boolean } = new Set<string>()
               let stopSources: (() => void) | undefined
               compiler.hooks.done?.tap(PLUGIN_NAME, (stats) => {
                 compiled = stats.compilation.fileDependencies
@@ -601,7 +636,13 @@ export const DevupUI = ({
                   dropUnusedSheets()
                 }
                 stopSources ??= watchSourceFiles(sourceRoots(), (paths) => {
-                  if ([...paths].some((path) => !compiled?.has(path)))
+                  // While the next compilation runs, compile once more after
+                  // it: it may have planned before the file came or went
+                  if (
+                    [...paths].some(
+                      (path) => dependsOn(compiled, path) !== true,
+                    )
+                  )
                     compiler.watching?.invalidate()
                 })
               })

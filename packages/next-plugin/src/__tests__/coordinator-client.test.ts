@@ -13,7 +13,17 @@ import {
   resetCoordinatorClient,
   setCoordinatorResponseTimeoutForTesting,
 } from '../coordinator-client'
-import { formatPortFile } from '../coordinator-port'
+import {
+  COORDINATOR_TOKEN_HEADER,
+  formatPortFile as formatPortFileWithoutToken,
+} from '../coordinator-port'
+
+const TOKEN = 'a'.repeat(64)
+
+/** The port file a coordinator on `port` writes, with `token`. */
+function formatPortFile(port: number, token = TOKEN): string {
+  return formatPortFileWithoutToken(port, process.pid, token)
+}
 
 const dirs: string[] = []
 const servers: Server[] = []
@@ -24,12 +34,20 @@ function tmp(): string {
   return dir
 }
 
-/** A coordinator stand-in that answers every request with `body`. */
-async function serve(body: string): Promise<number> {
+/**
+ * A coordinator stand-in that answers every request carrying `token` with
+ * `body`, and refuses the others as the coordinator does.
+ */
+async function serve(body: string, token = TOKEN): Promise<number> {
   const server = createServer((req, res) => {
     const chunks: Buffer[] = []
     req.on('data', (chunk: Buffer) => chunks.push(chunk))
     req.on('end', () => {
+      if (req.headers[COORDINATOR_TOKEN_HEADER] !== token) {
+        res.writeHead(403, { 'Content-Type': 'text/plain' })
+        res.end('Forbidden: missing or wrong coordinator token')
+        return
+      }
       res.writeHead(200, { 'Content-Type': 'text/plain' })
       res.end(`${body}:${req.method}:${req.url}:${Buffer.concat(chunks)}`)
     })
@@ -165,8 +183,122 @@ describe('callCoordinator', () => {
     writeFileSync(portFile, '70000')
 
     await expect(call(portFile)).rejects.toThrow(
-      `Coordinator port file ${portFile} names no valid port.`,
+      `Coordinator port file ${portFile} names no valid port and token.`,
     )
+  })
+
+  it('waits for the token of a port file written by an older coordinator', async () => {
+    const dir = tmp()
+    const portFile = join(dir, 'coordinator.port')
+    const port = await serve('TOKEN')
+    writeFileSync(portFile, formatPortFileWithoutToken(port, process.pid))
+    setTimeout(() => writeFileSync(portFile, formatPortFile(port)), 100)
+
+    expect((await call(portFile)).body).toBe('TOKEN:GET:/css:')
+  })
+
+  it('sends the token and JSON content type with a POST body', async () => {
+    const dir = tmp()
+    const portFile = join(dir, 'coordinator.port')
+    const seen: (string | undefined)[][] = []
+    const server = createServer((req, res) => {
+      seen.push([
+        req.headers[COORDINATOR_TOKEN_HEADER] as string | undefined,
+        req.headers['content-type'],
+        req.headers.host,
+        req.headers.origin,
+      ])
+      req.resume()
+      req.on('end', () => res.end('ok'))
+    })
+    servers.push(server)
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+    const port = (server.address() as { port: number }).port
+    writeFileSync(portFile, formatPortFile(port))
+
+    await call(portFile)
+    await call(portFile, { path: '/extract', method: 'POST', body: '{}' })
+    expect(seen).toEqual([
+      [TOKEN, undefined, `127.0.0.1:${port}`, undefined],
+      [TOKEN, 'application/json', `127.0.0.1:${port}`, undefined],
+    ])
+  })
+
+  it('follows a coordinator that restarted on the same port with a new token', async () => {
+    const dir = tmp()
+    const portFile = join(dir, 'coordinator.port')
+    let accepted = TOKEN
+    const server = createServer((req, res) => {
+      req.resume()
+      req.on('end', () => {
+        if (req.headers[COORDINATOR_TOKEN_HEADER] !== accepted) {
+          res.writeHead(403)
+          res.end('Forbidden')
+          return
+        }
+        res.end(accepted.slice(0, 1))
+      })
+    })
+    servers.push(server)
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+    const port = (server.address() as { port: number }).port
+    writeFileSync(portFile, formatPortFile(port))
+    expect((await call(portFile)).body).toBe('a')
+
+    // The replacement took the same port and published its own token.
+    accepted = 'b'.repeat(64)
+    writeFileSync(portFile, formatPortFile(port, accepted))
+
+    expect(await call(portFile)).toEqual({ statusCode: 200, body: 'b' })
+  })
+
+  it('reports a coordinator that refuses the token the port file names', async () => {
+    const dir = tmp()
+    const portFile = join(dir, 'coordinator.port')
+    const port = await serve('OTHER', 'c'.repeat(64))
+    writeFileSync(portFile, formatPortFile(port))
+
+    await expect(call(portFile)).rejects.toThrow(
+      `Coordinator at 127.0.0.1:${port} (port file ${portFile}) refused the request: Forbidden: missing or wrong coordinator token.`,
+    )
+  })
+
+  it('reports a new token that is refused too', async () => {
+    const dir = tmp()
+    const portFile = join(dir, 'coordinator.port')
+    const port = await serve('OTHER', 'c'.repeat(64))
+    writeFileSync(portFile, formatPortFile(port))
+    const read = spyOn(fs, 'readFileSync')
+    // The second read finds the token the stand-in refuses as well.
+    read.mockImplementationOnce(() => formatPortFile(port))
+    read.mockImplementationOnce(() => formatPortFile(port, 'd'.repeat(64)))
+    try {
+      await expect(call(portFile)).rejects.toThrow(
+        `Coordinator at 127.0.0.1:${port} (port file ${portFile}) refused the request`,
+      )
+    } finally {
+      read.mockRestore()
+    }
+  })
+
+  it('reports a refused token whose port file then disappears', async () => {
+    const dir = tmp()
+    const portFile = join(dir, 'coordinator.port')
+    const port = await serve('OTHER', 'c'.repeat(64))
+    writeFileSync(portFile, formatPortFile(port))
+    const read = spyOn(fs, 'readFileSync')
+    read.mockImplementationOnce(() => {
+      const text = formatPortFile(port)
+      unlinkSync(portFile)
+      return text
+    })
+    try {
+      await expect(call(portFile)).rejects.toThrow(
+        `Coordinator at 127.0.0.1:${port} (port file ${portFile}) refused the request`,
+      )
+    } finally {
+      read.mockRestore()
+    }
   })
 
   it('reports a port file that cannot be read', async () => {
