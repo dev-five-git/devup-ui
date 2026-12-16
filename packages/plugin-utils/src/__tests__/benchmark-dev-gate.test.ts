@@ -28,6 +28,7 @@ import {
   MIN_DEV_TOLERANCE,
   MIN_SLACK_MS,
   nextDevBaseline,
+  pageReloads,
   rgb,
   summarizeSessions,
 } from '../../../../benchmark-dev-gate.js'
@@ -46,10 +47,16 @@ interface Policy {
   edits: number
   warmupEdits: number
 }
+interface Session {
+  target: string
+  round: number
+  edits: { ms: number; reloads: number }[]
+}
 interface Run {
   run: { id: string | null; commit: string | null; date: string }
   policy: Policy
   rows: Record<string, Row>
+  sessions?: Session[]
 }
 
 const manifest = {
@@ -251,6 +258,46 @@ describe('baseline and gate', () => {
     expect(evaluateDev(fast, baseline).failed).toBe(false)
   })
 
+  it('fails a row whose plain style edits reloaded the page', () => {
+    const reloaded = runOf({
+      ...base.rows,
+      'devup-ui': { ...row(1100, 1800, 80), reloads: 2 },
+    })
+    expect(pageReloads(reloaded, 'devup-ui')).toBe(2)
+    const evaluation = evaluateDev(reloaded, baseline)
+    expect(evaluation.failed).toBe(true)
+    expect(evaluation.results[0].failures).toEqual([
+      '2 plain style edits reloaded the page instead of updating it',
+    ])
+    expect(devReport(reloaded, baseline, evaluation)).toContain(
+      'FAIL devup-ui vs tailwind:',
+    )
+  })
+
+  it('counts the reloads of every edit of a session, warm-up ones included', () => {
+    const session = (target: string, round: number, reloads: number[]) => ({
+      target,
+      round,
+      edits: reloads.map((count) => ({ ms: 10, reloads: count })),
+    })
+    // The rows count only the measured edits: none of them reloaded
+    const warmup = runOf(base.rows, {
+      sessions: [
+        session('devup-ui', 0, [0, 0]),
+        session('devup-ui', 1, [1, 0]),
+        session('tailwind', 1, [1, 1]),
+      ],
+    })
+    expect(pageReloads(warmup, 'devup-ui')).toBe(1)
+    expect(evaluateDev(warmup, baseline).results[0].failures).toEqual([
+      '1 plain style edit reloaded the page instead of updating it',
+    ])
+    const steady = runOf(base.rows, {
+      sessions: [session('devup-ui', 0, [0]), session('tailwind', 0, [1])],
+    })
+    expect(evaluateDev(steady, baseline).failed).toBe(false)
+  })
+
   it('fails a missing row and another policy', () => {
     const missing = runOf(
       { tailwind: base.rows.tailwind },
@@ -411,6 +458,24 @@ describe('benchmark dev check CLI', () => {
     const failed = check()
     expect(failed.status).toBe(1)
     expect(failed.stderr).toContain('regressed beyond the measured noise')
+  })
+
+  it('fails a run in which a Devup UI edit reloaded the page', () => {
+    write('benchmark-dev-run.json', base)
+    expect(check('--write-baseline').status).toBe(0)
+    write(
+      'benchmark-dev-run.json',
+      runOf({
+        ...base.rows,
+        'devup-ui': { ...row(1100, 1800, 80), reloads: 1 },
+      }),
+    )
+    const failed = check()
+    expect(failed.status).toBe(1)
+    expect(failed.stdout).toContain(
+      '1 plain style edit reloaded the page instead of updating it',
+    )
+    expect(failed.stderr).toContain('a reload is never accepted')
   })
 
   it('records a run in the history with the baseline of its commit', () => {

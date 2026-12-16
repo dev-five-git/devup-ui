@@ -1,5 +1,6 @@
 // Compares benchmark-dev-run.json (written by `bun benchmark-dev.js`) with the
-// checked baseline and fails on a regression. The rule is in
+// checked baseline and fails on a regression, or when a Devup UI dev server
+// reloaded the page on a plain style edit. The rule is in
 // benchmark-dev-gate.js.
 //
 //   bun benchmark-dev-check.js                   compare, exit 1 on a regression
@@ -83,7 +84,7 @@ if (process.argv.includes('--write-baseline')) {
   console.info('\n' + devReport(run, baseline, evaluation))
   if (evaluation.failed) {
     console.error(
-      '\nbenchmark-dev-check: a Devup UI dev server regressed beyond the measured noise (rule: benchmark-dev-gate.js). If the change is intended, add this run to the baseline with `bun benchmark-dev-check.js --write-baseline` in the same pull request.',
+      '\nbenchmark-dev-check: a Devup UI dev server regressed beyond the measured noise or reloaded the page on a plain style edit (rule: benchmark-dev-gate.js). If a slowdown is intended, add this run to the baseline with `bun benchmark-dev-check.js --write-baseline` in the same pull request; a reload is never accepted.',
     )
     process.exit(1)
   }
