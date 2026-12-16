@@ -405,6 +405,11 @@ jobs:
           test -s bindings/devup-ui-wasm/pkg/index_bg.wasm
           test -s bindings/devup-ui-binding/pkg/index.js
           test -s bindings/devup-ui-binding-linux-x64-gnu/binding.linux-x64-gnu.node
+      # The release packs and publishes every npm package with the changepacks
+      # `node` command; check here that `npm publish` reads the tarball the pack
+      # wrote, so a pack destination change fails a pull request, not a release.
+      - name: Check the changepacks publish commands
+        run: node .github/scripts/check-publish-commands.mjs
       - uses: actions/upload-artifact@v7
         with:
           name: package-build
