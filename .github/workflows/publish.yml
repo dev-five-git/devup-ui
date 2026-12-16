@@ -99,7 +99,7 @@ jobs:
           if [[ "$NATIVE_SUFFIX" == win32-arm64-msvc ]]; then node -e "require('node:assert/strict').equal(process.arch,'arm64')"; fi
           flags=()
           if [[ "$RUNNER_OS" == Linux ]]; then flags+=(--zigbuild); fi
-          node e2e/binding/package/provenance.mjs "$NATIVE_TARGET" "$RUNNER_TEMP/native-build-$NATIVE_SUFFIX/payload" "$GITHUB_RUN_ID/1" "${flags[@]}"
+          node e2e/binding/package/provenance.mjs "$NATIVE_TARGET" "$RUNNER_TEMP/native-build-$NATIVE_SUFFIX/payload" "$GITHUB_RUN_ID/1" ${flags[@]+"${flags[@]}"}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
