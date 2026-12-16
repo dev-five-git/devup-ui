@@ -87,7 +87,7 @@ npm install @devup-ui/rollup-plugin
 
 <!-- benchmark:start -->
 
-[최신 CI 벤치마크](https://github.com/dev-five-git/devup-ui/actions/runs/49769939522) (커밋 `a8fb20e8`, Devup UI 1.0.44, 2026-12-16)는 `ubuntu-26.04`에서 Next.js 16.5.1로 실행했습니다. 모든 행은 순서를 돌려 가며 측정한 cold build 3회의 중앙값이며 샘플의 범위를 함께 보여줍니다. 모든 Next.js 빌드는 네이티브 TypeScript 7 CLI로 타입 검사를 수행합니다. 영어와 한국어 표는 같은 결과 파일 `benchmark-results.json`에서 생성합니다. CI는 main에 병합될 때마다 이 파일을 갱신하고 커밋마다 하나씩 `benchmark/history.json`에 기록하므로, 빌드가 느려지면 원인이 된 병합을 찾을 수 있습니다.
+[최신 CI 벤치마크](https://github.com/dev-five-git/devup-ui/actions/runs/49780757580) (커밋 `2bc64627`, Devup UI 1.0.44, 2026-12-16)는 `ubuntu-26.04`에서 Next.js 16.5.1로 실행했습니다. 모든 행은 순서를 돌려 가며 측정한 cold build 3회의 중앙값이며 샘플의 범위를 함께 보여줍니다. 모든 Next.js 빌드는 네이티브 TypeScript 7 CLI로 타입 검사를 수행합니다. 영어와 한국어 표는 같은 결과 파일 `benchmark-results.json`에서 생성합니다. CI는 main에 병합될 때마다 이 파일을 갱신하고 커밋마다 하나씩 `benchmark/history.json`에 기록하므로, 빌드가 느려지면 원인이 된 병합을 찾을 수 있습니다.
 
 클라이언트 사이즈는 브라우저에 제공되는 JavaScript와 CSS의 압축 전 크기입니다: `.next/static/**/*.{js,css}` 또는 vinext `dist/client/**/*.{js,css}`. 빌드 사이즈는 배포되는 빌드 결과물의 압축 전 크기입니다. 빌드가 남기는 캐시와 타입 검사 파일은 배포하지 않으므로 세지 않습니다. Next.js는 `.next`에서 `cache/`(Webpack/Turbopack·SWC 캐시와 TypeScript `.tsbuildinfo`), Turbopack 빌드 전용 `build/`, 생성된 `types/`, `diagnostics/`, `trace` 파일, output tracing용 `*.nft.json`, 소스맵을 뺀 크기로, Next.js `output: 'standalone'`이 복사하는 파일에 `.next/static`을 더한 것과 거의 같습니다. vinext는 소스맵을 뺀 `dist`입니다. 규칙은 `benchmark-output.js`의 `isDeployed`이며, 그 전에 기록된 history 항목(`benchmark/history.json`에 `bytesDefinition`이 없는 항목)은 출력 디렉터리 전체를 셌습니다. CSS 사이즈는 브라우저에 제공되는 CSS만 측정합니다: `.next/static/**/*.css`(Webpack `static/css`, Turbopack `static/chunks`) 또는 vinext `dist/client/**/*.css`. 캐시와 서버 CSS는 제외합니다. 브라우저 에셋 디렉터리가 없으면 오류이며, 존재하지만 CSS가 없으면 0입니다. 모든 사이즈는 샘플마다 측정해 중앙값으로 보여 주며, `benchmark-results.json`에는 샘플과 범위가 함께 남습니다. 클라이언트 사이즈를 기록하기 전에 측정한 행은 n/a로 표시합니다. 승인된 CSS 측정 보정은 명시적으로 지정한 `devup-ui`, `devup-ui-single`, `vinext-devup-ui` 행으로 제한됩니다. `bun benchmark-check.js --write-css-baseline devup-ui`는 기존 per-file 모드를 유지하며, `bun benchmark-check.js --write-css-baseline devup-ui-single,vinext-devup-ui`는 쉼표로 구분한 인자 하나로 나머지 두 행만 선택합니다. 선택한 기존 행의 CSS 바이트만 바꾸고, `--write-baseline`과 달리 샘플 수, 빌드 바이트, 비율, 허용 오차, 선택하지 않은 모든 행과 보정 이력을 보존합니다. 이름 누락, 지원하지 않는 이름, 다른 쓰기 모드와의 혼용은 오류입니다.
 
@@ -95,25 +95,25 @@ Webpack:
 
 | 라이브러리                       | 버전     | 빌드 시간 중앙값 | 범위              | 클라이언트 사이즈       | 빌드 사이즈          | CSS 사이즈      |
 | --------------------------- | ------ | --------- | --------------- | --------------- | --------------- | ------------ |
-| tailwindcss                 | 4.3.5  | 8.14s     | 7.87s - 8.37s   | 928,553 bytes   | 1,810,783 bytes | 717 bytes    |
-| styleX                      | 0.19.2 | 21.65s    | 21.64s - 22.47s | 2,053,784 bytes | 2,871,664 bytes | 661 bytes    |
-| vanilla-extract             | 1.21.3 | 7.16s     | 7.13s - 7.20s   | 928,094 bytes   | 1,809,785 bytes | 398 bytes    |
-| kuma-ui                     | 1.6.4  | 8.71s     | 8.68s - 8.86s   | 960,497 bytes   | 1,873,122 bytes | 354 bytes    |
-| panda-css                   | 2.7.0  | 8.63s     | 8.63s - 8.66s   | 984,715 bytes   | 1,905,284 bytes | 18,567 bytes |
-| chakra-ui                   | 3.38.0 | 15.56s    | 15.54s - 15.80s | 1,180,237 bytes | 2,455,457 bytes | 0 bytes      |
-| mui                         | 9.6.0  | 9.39s     | 9.22s - 9.72s   | 999,033 bytes   | 1,951,703 bytes | 0 bytes      |
-| **devup-ui (per-file CSS)** | 1.0.44 | **6.42s** | 6.34s - 6.70s   | 928,061 bytes   | 1,808,032 bytes | 325 bytes    |
-| **devup-ui (single CSS)**   | 1.0.44 | **6.44s** | 6.35s - 6.70s   | 928,061 bytes   | 1,808,200 bytes | 325 bytes    |
+| tailwindcss                 | 4.3.5  | 7.66s     | 7.53s - 8.51s   | 928,553 bytes   | 1,810,783 bytes | 717 bytes    |
+| styleX                      | 0.19.2 | 20.62s    | 20.45s - 20.66s | 2,053,784 bytes | 2,871,664 bytes | 661 bytes    |
+| vanilla-extract             | 1.21.3 | 6.72s     | 6.70s - 6.72s   | 928,094 bytes   | 1,809,785 bytes | 398 bytes    |
+| kuma-ui                     | 1.6.4  | 8.14s     | 8.09s - 8.18s   | 960,497 bytes   | 1,873,122 bytes | 354 bytes    |
+| panda-css                   | 2.7.0  | 8.12s     | 8.02s - 8.12s   | 984,715 bytes   | 1,905,284 bytes | 18,567 bytes |
+| chakra-ui                   | 3.38.0 | 14.45s    | 14.42s - 14.55s | 1,180,237 bytes | 2,455,457 bytes | 0 bytes      |
+| mui                         | 9.6.0  | 8.98s     | 8.98s - 9.05s   | 999,033 bytes   | 1,951,703 bytes | 0 bytes      |
+| **devup-ui (per-file CSS)** | 1.0.44 | **6.12s** | 6.10s - 6.21s   | 928,061 bytes   | 1,808,032 bytes | 325 bytes    |
+| **devup-ui (single CSS)**   | 1.0.44 | **6.14s** | 6.04s - 6.72s   | 928,061 bytes   | 1,808,200 bytes | 325 bytes    |
 
 Turbopack:
 
 | 라이브러리                                  | 버전     | 빌드 시간 중앙값 | 범위            | 클라이언트 사이즈     | 빌드 사이즈          | CSS 사이즈   |
 | -------------------------------------- | ------ | --------- | ------------- | ------------- | --------------- | --------- |
-| tailwindcss                            | 4.3.5  | 3.18s     | 3.03s - 3.46s | 573,345 bytes | 1,361,242 bytes | 653 bytes |
-| **devup-ui (direct APIs, single CSS)** | 1.0.44 | **3.10s** | 2.98s - 3.20s | 572,841 bytes | 1,360,726 bytes | 325 bytes |
-| **devup-ui (static `.css.ts`)**        | 1.0.44 | **2.98s** | 2.97s - 3.08s | 572,938 bytes | 1,360,967 bytes | 376 bytes |
+| tailwindcss                            | 4.3.5  | 3.03s     | 2.93s - 3.06s | 573,345 bytes | 1,361,242 bytes | 653 bytes |
+| **devup-ui (direct APIs, single CSS)** | 1.0.44 | **2.93s** | 2.92s - 3.82s | 572,841 bytes | 1,360,726 bytes | 325 bytes |
+| **devup-ui (static `.css.ts`)**        | 1.0.44 | **2.90s** | 2.88s - 2.97s | 572,938 bytes | 1,360,967 bytes | 376 bytes |
 
-Turbopack 측정 범위는 서로 겹치므로 direct API 중앙값은 이 fixture에서 Tailwind보다 0.08s(2.6%) 빠르며 사실상 동률입니다. cold 샘플 3개는 Tailwind `3.18s, 3.03s, 3.46s`, direct Devup UI `2.98s, 3.10s, 3.20s`, static `.css.ts` `2.98s, 3.08s, 2.97s`입니다. fixture는 앱 구조만 비슷하고 스타일이 픽셀 단위로 같지는 않습니다. Tailwind는 첫 문단과 버튼에 더 많은 스타일을 주고, Devup UI는 타입이 있는 컴포넌트/스타일 props를 사용합니다. 규칙 단위 마이크로벤치마크가 아니라 빌드 파이프라인 결과로 보세요. 모든 `.css.ts`는 full Boa evaluator로 처리하며, 첫 모듈에 약 20ms, 이후 모듈마다 1ms 미만이 더 듭니다. CI는 Devup UI 행을 체크인된 기준값과 비교해 측정된 노이즈를 넘는 회귀에서 실패합니다(규칙은 `benchmark-gate.js`).
+Turbopack 측정 범위는 서로 겹치므로 direct API 중앙값은 이 fixture에서 Tailwind보다 0.10s(3.1%) 빠르며 사실상 동률입니다. cold 샘플 3개는 Tailwind `3.03s, 2.93s, 3.06s`, direct Devup UI `2.93s, 2.92s, 3.82s`, static `.css.ts` `2.90s, 2.97s, 2.88s`입니다. fixture는 앱 구조만 비슷하고 스타일이 픽셀 단위로 같지는 않습니다. Tailwind는 첫 문단과 버튼에 더 많은 스타일을 주고, Devup UI는 타입이 있는 컴포넌트/스타일 props를 사용합니다. 규칙 단위 마이크로벤치마크가 아니라 빌드 파이프라인 결과로 보세요. 모든 `.css.ts`는 full Boa evaluator로 처리하며, 첫 모듈에 약 20ms, 이후 모듈마다 1ms 미만이 더 듭니다. CI는 Devup UI 행을 체크인된 기준값과 비교해 측정된 노이즈를 넘는 회귀에서 실패합니다(규칙은 `benchmark-gate.js`).
 <!-- benchmark:end -->
 
 ## 작동 원리
