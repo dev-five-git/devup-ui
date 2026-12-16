@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { Agent, request } from 'node:http'
 
 import {
+  COORDINATOR_TOKEN_HEADER,
   isConnectionError,
   missingPortFileError,
   parsePortFile,
@@ -21,8 +22,17 @@ const PORT_FILE_RETRY_MS = 50
 
 let responseTimeoutMs = DEFAULT_RESPONSE_TIMEOUT_MS
 const keepAliveAgent = new Agent({ keepAlive: true })
-/** The port each port file named when last read, so each app keeps its own. */
-const cachedPorts = new Map<string, number>()
+/** Where a coordinator listens and the token its requests carry. */
+interface CoordinatorTarget {
+  port: number
+  token: string
+}
+
+/**
+ * What each port file named when last read, so each app keeps its own. Only
+ * this cache holds the token: it never enters loader options or output.
+ */
+const cachedPorts = new Map<string, CoordinatorTarget>()
 
 export interface CoordinatorCall {
   path: string
@@ -42,23 +52,31 @@ function isValidPort(port: number): boolean {
 }
 
 /**
- * The port `portFile` names, or `undefined` while it names none: missing,
- * or not completely written yet.
+ * The coordinator `portFile` names, or `undefined` while it names none:
+ * missing, or not completely written yet.
  */
-function readPort(portFile: string): number | undefined {
+function readPort(portFile: string): CoordinatorTarget | undefined {
   const cached = cachedPorts.get(portFile)
   if (cached !== undefined) return cached
   if (!existsSync(portFile)) return undefined
-  const { port } = parsePortFile(readFileSync(portFile, 'utf-8'))
-  if (!isValidPort(port)) return undefined
-  cachedPorts.set(portFile, port)
-  return port
+  const { port, token } = parsePortFile(readFileSync(portFile, 'utf-8'))
+  if (!isValidPort(port) || token === undefined) return undefined
+  const target = { port, token }
+  cachedPorts.set(portFile, target)
+  return target
 }
 
 function invalidPortFileError(portFile: string): Error {
   return new Error(
-    `Coordinator port file ${portFile} names no valid port. ` +
+    `Coordinator port file ${portFile} names no valid port and token. ` +
       'Restart the dev server or build so the coordinator writes it again.',
+  )
+}
+
+function refusedError(portFile: string, port: number, body: string): Error {
+  return new Error(
+    `Coordinator at 127.0.0.1:${port} (port file ${portFile}) refused the request: ${body}. ` +
+      'Another process may have replaced the coordinator: restart the dev server or build.',
   )
 }
 
@@ -73,10 +91,10 @@ function noResponseError(portFile: string, port: number): Error {
 function waitForPort(
   portFile: string,
   retries: number,
-  onPort: (port: number) => void,
+  onPort: (target: CoordinatorTarget) => void,
   onError: (error: Error) => void,
 ): void {
-  let port: number | undefined
+  let port: CoordinatorTarget | undefined
   try {
     port = readPort(portFile)
   } catch (error) {
@@ -103,7 +121,7 @@ function waitForPort(
 
 function send(
   portFile: string,
-  port: number,
+  { port, token }: CoordinatorTarget,
   call: CoordinatorCall,
   callback: ReplyCallback,
 ): void {
@@ -121,8 +139,11 @@ function send(
       method: call.method,
       headers:
         call.body === undefined
-          ? undefined
-          : { 'Content-Type': 'application/json' },
+          ? { [COORDINATOR_TOKEN_HEADER]: token }
+          : {
+              [COORDINATOR_TOKEN_HEADER]: token,
+              'Content-Type': 'application/json',
+            },
       agent: keepAliveAgent,
       timeout: responseTimeoutMs,
     },
@@ -144,13 +165,23 @@ function send(
 }
 
 /**
+ * Whether a call went to a coordinator that is gone: the port refused the
+ * connection, or the coordinator there refused the token (one that took the
+ * same port after a restart).
+ */
+function isStale(error: Error | null, reply?: CoordinatorReply): boolean {
+  return error === null ? reply!.statusCode === 403 : isConnectionError(error)
+}
+
+/**
  * Call the coordinator that `portFile` names.
  *
- * A port that refuses the connection is forgotten and the file read again: a
- * coordinator that restarted publishes a new port, and the call is sent there
- * once. A port that still does not answer, a port file that never names a
- * port, and a coordinator that stops answering mid-request are errors that
- * say which coordinator and how to recover.
+ * A port that refuses the connection, or a coordinator that refuses the
+ * token, is forgotten and the file read again: a coordinator that restarted
+ * publishes a new port and token, and the call is sent there once. A port
+ * that still does not answer, a token still refused, a port file that never
+ * names a port, and a coordinator that stops answering mid-request are errors
+ * that say which coordinator and how to recover.
  */
 export function callCoordinator(
   portFile: string,
@@ -160,34 +191,42 @@ export function callCoordinator(
   waitForPort(
     portFile,
     PORT_FILE_RETRIES,
-    (port) => {
-      send(portFile, port, call, (error, reply) => {
-        if (error === null || !isConnectionError(error)) {
+    (target) => {
+      send(portFile, target, call, (error, reply) => {
+        if (!isStale(error, reply)) {
           callback(error, reply)
           return
         }
         cachedPorts.delete(portFile)
-        const unreachable = (cause: Error) => {
+        const fail = (
+          port: number,
+          cause: Error | null,
+          refused?: CoordinatorReply,
+        ) => {
           cachedPorts.delete(portFile)
-          callback(unreachableCoordinatorError(portFile, cause))
+          callback(
+            cause === null
+              ? refusedError(portFile, port, refused!.body)
+              : unreachableCoordinatorError(portFile, cause),
+          )
         }
         waitForPort(
           portFile,
           PORT_FILE_RETRIES,
           (next) => {
-            if (next === port) {
-              unreachable(error)
+            if (next.port === target.port && next.token === target.token) {
+              fail(target.port, error, reply)
               return
             }
             send(portFile, next, call, (retryError, retryReply) => {
-              if (retryError !== null && isConnectionError(retryError)) {
-                unreachable(retryError)
+              if (isStale(retryError, retryReply)) {
+                fail(next.port, retryError, retryReply)
                 return
               }
               callback(retryError, retryReply)
             })
           },
-          () => unreachable(error),
+          () => fail(target.port, error, reply),
         )
       })
     },

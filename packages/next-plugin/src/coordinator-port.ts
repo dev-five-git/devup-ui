@@ -9,23 +9,52 @@ import { join } from 'node:path'
 
 /**
  * What a coordinator writes to its port file: the port on the first line (all
- * an older reader looks at, via `parseInt`) and the owning pid on the second.
+ * an older reader looks at, via `parseInt`), the owning pid on the second and
+ * the token its requests must carry on the third.
  */
 export interface CoordinatorPortInfo {
   port: number
   /** Process that owns the coordinator, when the file says. */
   pid?: number
+  /**
+   * What every request sends in `COORDINATOR_TOKEN_HEADER`, once the file
+   * holds all of it: a file not completely written yet, or written by an
+   * older coordinator, has none.
+   */
+  token?: string
 }
 
-export function formatPortFile(port: number, pid = process.pid): string {
-  return `${port}\n${pid}`
+/**
+ * The request header that carries the coordinator's token. A browser sends a
+ * custom header across origins only after a CORS preflight, which the
+ * coordinator refuses.
+ */
+export const COORDINATOR_TOKEN_HEADER = 'x-devup-coordinator-token'
+
+/** A token as `createCoordinatorToken` makes it: 32 random bytes in hex. */
+const TOKEN_PATTERN = /^[0-9a-f]{64}$/
+
+export function formatPortFile(
+  port: number,
+  pid = process.pid,
+  token?: string,
+): string {
+  return token === undefined ? `${port}\n${pid}` : `${port}\n${pid}\n${token}`
 }
 
 export function parsePortFile(text: string): CoordinatorPortInfo {
-  const [portLine = '', pidLine = ''] = text.trim().split(/\r?\n/)
+  const [portLine = '', pidLine = '', tokenLine = ''] = text
+    .trim()
+    .split(/\r?\n/)
   const port = Number.parseInt(portLine.trim(), 10)
   const pid = Number.parseInt(pidLine.trim(), 10)
-  return { port, pid: Number.isInteger(pid) && pid > 0 ? pid : undefined }
+  const info: CoordinatorPortInfo = {
+    port,
+    pid: Number.isInteger(pid) && pid > 0 ? pid : undefined,
+  }
+  const token = tokenLine.trim()
+  if (TOKEN_PATTERN.test(token)) info.token = token
+  return info
 }
 
 /** Whether a process exists. EPERM means it exists but is not ours. */
