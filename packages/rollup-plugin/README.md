@@ -1,7 +1,5 @@
 # @devup-ui/rollup-plugin
 
-> **Not published yet (0.x).** The API may change before the first release.
-
 Compiles [Devup UI](https://devup-ui.com) at build time in
 [Rollup](https://rollupjs.org), [Rolldown](https://rolldown.rs) and
 [tsdown](https://tsdown.dev). One package serves all three: Rolldown runs
