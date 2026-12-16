@@ -5,7 +5,12 @@ import { test } from 'node:test'
 import { targets } from './matrix.mjs'
 import { packageDirectory, packageName, verifyTarball } from './pack.mjs'
 import { readJson, root, sha256 } from './provenance.mjs'
-import { publishSelected, verifyBundle, verifySource } from './publish.mjs'
+import {
+  publishSelected,
+  verifyBundle,
+  verifySource,
+  waitForRegistry,
+} from './publish.mjs'
 
 // Dispatcher UNIT fixtures, not foreign build evidence. Only npm/IO is injected.
 function fixture(row) {
@@ -258,4 +263,88 @@ test('rejects the genuine proof when release run identity differs', () => {
       run: 'foreign/1',
     }),
   )
+})
+
+const e404 = () =>
+  Object.assign(new Error('Command failed: npm view'), {
+    stderr:
+      'npm error code E404\nnpm error 404 No match found for version 1.1.1',
+  })
+
+test('asks the registry again while a just-published sibling still answers E404', () => {
+  const waits = []
+  let calls = 0
+  const published = waitForRegistry(
+    () => {
+      calls += 1
+      if (calls < 3) throw e404()
+      return { version: '1.1.1' }
+    },
+    { sleep: (ms) => waits.push(ms) },
+  )
+  assert.deepEqual(published, { version: '1.1.1' })
+  assert.equal(calls, 3)
+  assert.deepEqual(waits, [10_000, 10_000])
+})
+
+test('fails once an E404 outlasts every attempt', () => {
+  let calls = 0
+  assert.throws(
+    () =>
+      waitForRegistry(
+        () => {
+          calls += 1
+          throw e404()
+        },
+        { attempts: 4, delay: 1, sleep: () => {} },
+      ),
+    /npm view/,
+  )
+  assert.equal(calls, 4)
+})
+
+test('fails at once on a registry error other than E404', () => {
+  let calls = 0
+  const outage = Object.assign(new Error('Command failed: npm view'), {
+    stderr: 'npm error code E503',
+  })
+  assert.throws(
+    () =>
+      waitForRegistry(
+        () => {
+          calls += 1
+          throw outage
+        },
+        { sleep: () => assert.fail('must not wait') },
+      ),
+    (error) => error === outage,
+  )
+  assert.equal(calls, 1)
+})
+
+test('reads E404 from the message when the error carries no stderr', () => {
+  let calls = 0
+  const published = waitForRegistry(
+    () => {
+      calls += 1
+      if (calls === 1) throw new Error('npm error code E404')
+      return { version: '1.1.1' }
+    },
+    { sleep: () => {} },
+  )
+  assert.deepEqual(published, { version: '1.1.1' })
+})
+
+test('waits with Atomics by default', () => {
+  const start = Date.now()
+  let calls = 0
+  waitForRegistry(
+    () => {
+      calls += 1
+      if (calls === 1) throw e404()
+      return {}
+    },
+    { delay: 20 },
+  )
+  assert.ok(Date.now() - start >= 15)
 })

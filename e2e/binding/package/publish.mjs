@@ -99,6 +99,29 @@ export function authorize(env) {
   assert.ok(env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, 'OIDC token required')
 }
 
+// npm answers E404 for a version for a few seconds after publishing it, so the
+// root publication asks again before deciding a sibling is missing. Any other
+// failure, and an E404 that outlasts the attempts, still fails.
+export function waitForRegistry(
+  lookup,
+  {
+    attempts = 18,
+    delay = 10_000,
+    sleep = (ms) =>
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms),
+  } = {},
+) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return lookup()
+    } catch (error) {
+      const text = `${error?.stderr ?? ''}\n${error?.message ?? ''}`
+      if (attempt >= attempts || !/\bE404\b/.test(text)) throw error
+      sleep(delay)
+    }
+  }
+}
+
 const boundary = {
   source: () => {
     for (const flags of [[], ['--cached']])
@@ -110,13 +133,15 @@ const boundary = {
   inspect: verifyTarball,
   manifest: (directory) => readJson(join(directory, 'package.json')),
   registry: (pack) =>
-    JSON.parse(
-      command('npm', [
-        'view',
-        `${pack.name}@${pack.version}`,
-        '--json',
-        '--registry=https://registry.npmjs.org',
-      ]),
+    waitForRegistry(() =>
+      JSON.parse(
+        command('npm', [
+          'view',
+          `${pack.name}@${pack.version}`,
+          '--json',
+          '--registry=https://registry.npmjs.org',
+        ]),
+      ),
     ),
   publish: (file) =>
     command('npm', [
