@@ -91,11 +91,21 @@ export function compilerRealpath(
   }
 }
 
-function physicalRequire() {
+let requireFromHere: NodeJS.Require | undefined
+
+/**
+ * `require` as this file's real path resolves it, made once: the webpack
+ * loaders select the engine for every module they transform, and making it
+ * asks the file system for that path each time. Each selection still goes
+ * through `require`, so what it loads and caches is as before.
+ */
+function physicalRequire(): NodeJS.Require {
+  if (requireFromHere) return requireFromHere
   // CJS build substitutes module.filename; ESM keeps its own file URL.
   const location = import.meta.url
   const filename = isAbsolute(location) ? location : fileURLToPath(location)
-  return createRequire(compilerRealpath(filename))
+  requireFromHere = createRequire(compilerRealpath(filename))
+  return requireFromHere
 }
 
 const selectCompiler = createCompilerSelector({
