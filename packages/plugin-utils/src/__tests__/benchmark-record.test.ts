@@ -26,6 +26,7 @@ import {
   trend,
 } from '../../../../benchmark-record.js'
 import storedResults from '../../../../benchmark-results.json'
+import { ownRepositoryEnv } from './git-env'
 
 const ROOT = resolve(import.meta.dir, '../../../..')
 const SHA_A = 'a'.repeat(40)
@@ -467,7 +468,7 @@ describe('benchmark refresh CLI', () => {
     spawnSync(
       'git',
       ['-c', 'user.name=test', '-c', 'user.email=test@test', ...args],
-      { cwd: directory, encoding: 'utf8' },
+      { cwd: directory, encoding: 'utf8', env: ownRepositoryEnv() },
     ).stdout.trim()
   const commit = (message: string, date: string) => {
     spawnSync(
@@ -485,11 +486,10 @@ describe('benchmark refresh CLI', () => {
       ],
       {
         cwd: directory,
-        env: {
-          ...process.env,
+        env: ownRepositoryEnv({
           GIT_COMMITTER_DATE: date,
           GIT_AUTHOR_DATE: date,
-        },
+        }),
       },
     )
     return git('rev-parse', 'HEAD')
@@ -503,6 +503,7 @@ describe('benchmark refresh CLI', () => {
       cwd: directory,
       encoding: 'utf8',
       timeout: 20_000,
+      env: ownRepositoryEnv(),
     })
 
   let first: string
