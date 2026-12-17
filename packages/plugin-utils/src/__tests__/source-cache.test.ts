@@ -102,6 +102,11 @@ describe('readSource', () => {
   it('stamps no missing file', () => {
     expect(fileStamp(join(dir, 'missing.tsx'))).toBeUndefined()
   })
+
+  it('stamps no file whose path cannot be read', () => {
+    // Not a missing file: the path itself is refused
+    expect(fileStamp(join(dir, 'a\0b.tsx'))).toBeUndefined()
+  })
 })
 
 describe('prefetchSources', () => {
