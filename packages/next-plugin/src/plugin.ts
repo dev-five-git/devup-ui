@@ -1036,10 +1036,11 @@ export function DevupUI(
       ),
       // `next dev` reads them while Next goes on starting up
       prepared: watch ? prefetchSetupSources(sourceCache) : undefined,
-      // `next dev` creates its bundler on this thread after the config
-      // returns: the setup runs once that is done and the thread waits on
+      // After the config returns, `next dev` creates its bundler on this
+      // thread and `next build` prepares the build and starts Turbopack
+      // from it: the setup runs once that is done and the thread waits on
       // the bundler, or at the first loader request
-      whenQuiet: watch,
+      whenQuiet: true,
     })
     watchSetup(coordinator.ready)
 

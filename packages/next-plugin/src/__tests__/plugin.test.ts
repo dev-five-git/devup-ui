@@ -1648,9 +1648,9 @@ export const box = style({ color: 'red' })`
           distDir: 'df',
           coordinatorPortFile: join('df', 'coordinator.port'),
           setup: expect.any(Function),
-          // Next builds once the config returns, not on this thread: the
-          // setup runs at once
-          whenQuiet: false,
+          // Next starts the build on this thread once the config returns:
+          // the setup waits for that
+          whenQuiet: true,
         })
 
         // The loaders are keyed the same as once the setup ran
