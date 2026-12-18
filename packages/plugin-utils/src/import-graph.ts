@@ -82,6 +82,11 @@ interface ResolveContext {
   aliases: PathAlias[]
   aliasBaseDir: string
   files: Set<string>
+  /**
+   * The file each import target named so far, or `undefined` for none: the
+   * files of one graph import the same modules, each looked up on disk once
+   */
+  resolved: Map<string, string | undefined>
 }
 
 /** The extensions an extensionless import is completed with, like a bundler. */
@@ -168,6 +173,7 @@ export function buildStaticImportGraph(
     aliases: aliases.aliases,
     aliasBaseDir: aliases.baseDir,
     files: fileSet,
+    resolved: new Map(),
   }
   const staticImporters = new Map<string, Set<string>>()
   const staticImports = new Map<string, Set<string>>()
@@ -1206,7 +1212,7 @@ function resolveImport(
   }
 
   for (const candidateBase of candidateBases) {
-    const resolvedFile = resolveFile(candidateBase)
+    const resolvedFile = resolveFileOnce(candidateBase, context.resolved)
     if (!resolvedFile) continue
     if (!context.files.has(resolvedFile)) continue
     return resolvedFile
@@ -1520,6 +1526,17 @@ function resolveAliasCandidates(
     }
   }
   return candidates
+}
+
+/** `resolveFile`, asking the disk once for each target of `resolved` */
+function resolveFileOnce(
+  candidateBase: string,
+  resolved: Map<string, string | undefined>,
+): string | undefined {
+  if (resolved.has(candidateBase)) return resolved.get(candidateBase)
+  const file = resolveFile(candidateBase)
+  resolved.set(candidateBase, file)
+  return file
 }
 
 function resolveFile(candidateBase: string): string | undefined {
