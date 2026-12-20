@@ -35,3 +35,6 @@ release-package-build.json
 /apps/react-router/.react-router
 /apps/astro/.astro
 /apps/tanstack-start/src/routeTree.gen.ts
+
+# Written by the installed-package type test of @devup-ui/react
+/packages/react/type-tests/published/installed/
