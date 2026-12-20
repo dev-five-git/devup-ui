@@ -248,12 +248,17 @@ jobs:
           import assert from 'node:assert/strict'
           import { dirname, join } from 'node:path'
           import { realpathSync } from 'node:fs'
+          import * as fs from 'node:fs'
+          import * as module from 'node:module'
+          import * as path from 'node:path'
+          import * as url from 'node:url'
           import getExePath from './node_modules/@typescript/native/lib/getExePath.js'
           import { command } from './e2e/binding/package/provenance.mjs'
           import { consume } from './e2e/binding/package/consumer.mjs'
           assert.equal(process.arch, process.env.NATIVE_CPU)
           assert.equal(command('bun', ['-p', 'process.arch']), process.env.NATIVE_CPU)
-          const tsc = getExePath()
+          // TypeScript 7.1 takes the Node modules it reads the installation with
+          const tsc = getExePath({ fs, module, path, url })
           console.log({ mode: process.env.NATIVE_MODE, tsc, version: command(tsc, ['--version']) })
           const npmCli = process.platform === 'win32' ? join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js') : realpathSync(command('which', ['npm']))
           await consume({ bundle: join(process.env.RUNNER_TEMP, 'native-bundle'), suffix: process.env.NATIVE_SUFFIX, report: join(process.env.RUNNER_TEMP, 'native-evidence/consumer.json'), tsc, npmCli })
@@ -276,12 +281,17 @@ jobs:
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict'
           import { realpathSync } from 'node:fs'
+          import * as fs from 'node:fs'
+          import * as module from 'node:module'
+          import * as path from 'node:path'
+          import * as url from 'node:url'
           import getExePath from './node_modules/@typescript/native/lib/getExePath.js'
           import { command } from './e2e/binding/package/provenance.mjs'
           import { consume } from './e2e/binding/package/consumer.mjs'
           assert.equal(process.arch, process.env.NATIVE_CPU)
           assert.equal(command('bun', ['-p', 'process.arch']), process.env.NATIVE_CPU)
-          const tsc = getExePath()
+          // TypeScript 7.1 takes the Node modules it reads the installation with
+          const tsc = getExePath({ fs, module, path, url })
           console.log({ mode: process.env.NATIVE_MODE, tsc, version: command(tsc, ['--version']) })
           await consume({ bundle: '/evidence/native-bundle', suffix: process.env.NATIVE_SUFFIX, report: '/evidence/native-evidence/consumer.json', tsc, npmCli: realpathSync(command('which', ['npm'])) })
           NODE
