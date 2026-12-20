@@ -32,6 +32,7 @@ import {
   rgb,
   summarizeSessions,
 } from '../../../../benchmark-dev-gate.js'
+import { ownRepositoryEnv } from './git-env'
 
 type Metric = 'ready' | 'styled' | 'hmr'
 interface Summary {
@@ -396,11 +397,10 @@ describe('benchmark dev check CLI', () => {
       {
         cwd: directory,
         encoding: 'utf8',
-        env: {
-          ...process.env,
+        env: ownRepositoryEnv({
           GIT_COMMITTER_DATE: '2026-12-01T00:00:00Z',
           GIT_AUTHOR_DATE: '2026-12-01T00:00:00Z',
-        },
+        }),
       },
     ).stdout.trim()
   const write = (file: string, value: unknown) =>
@@ -415,10 +415,9 @@ describe('benchmark dev check CLI', () => {
         cwd: directory,
         encoding: 'utf8',
         timeout: 20_000,
-        env: {
-          ...process.env,
+        env: ownRepositoryEnv({
           GITHUB_STEP_SUMMARY: join(directory, 'summary.md'),
-        },
+        }),
       },
     )
 
