@@ -1542,9 +1542,13 @@ function resolveFile(candidateBase: string): string | undefined {
   return undefined
 }
 
+/**
+ * Most candidates `resolveFile` tries do not exist, so a missing one is
+ * answered without an error made and caught for it.
+ */
 function isFile(path: string): boolean {
   try {
-    return statSync(path).isFile()
+    return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false
   } catch {
     return false
   }

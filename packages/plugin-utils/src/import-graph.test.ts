@@ -1531,6 +1531,12 @@ describe('createModuleResolver', () => {
     )
   })
 
+  it('finds no file under a path that cannot be read', () => {
+    // Not a missing file: the path itself is refused
+    const resolveModule = createModuleResolver({ cwd: root })
+    expect(resolveModule('./a\0b', 'src/App.tsx')).toBeUndefined()
+  })
+
   it('resolves packages like the bundler', () => {
     const packages: Record<string, string> = {
       'node_modules/main-pkg/package.json': JSON.stringify({

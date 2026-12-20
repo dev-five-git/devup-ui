@@ -14,11 +14,15 @@ declare global {
   var __devupSourceCache: SourceCache | undefined
 }
 
-/** Changes whenever the file is written; `undefined` once it is gone. */
+/**
+ * Changes whenever the file is written; `undefined` once it is gone. A
+ * missing file is the common miss, so it is answered without an error made
+ * and caught for it.
+ */
 export function fileStamp(path: string): string | undefined {
   try {
-    const { mtimeNs, ctimeNs, size } = statSync(path, { bigint: true })
-    return `${mtimeNs}:${ctimeNs}:${size}`
+    const stats = statSync(path, { bigint: true, throwIfNoEntry: false })
+    return stats && `${stats.mtimeNs}:${stats.ctimeNs}:${stats.size}`
   } catch {
     return undefined
   }
