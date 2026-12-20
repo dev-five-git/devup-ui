@@ -57,6 +57,6 @@
   },
   "devDependencies": {
     "@types/webpack": "^5.28.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

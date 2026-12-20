@@ -28,8 +28,8 @@ strum = "0.28.0"
 strum_macros = "0.28.0"
 serde_json = "1.0.157"
 boa_engine = "0.22.0"
-rustc-hash = "2.1.4"
-smallvec = "1.16.6"
+rustc-hash = "2.1.5"
+smallvec = "1.16.7"
 
 [dev-dependencies]
 insta = "1.49.0"
