@@ -1,6 +1,7 @@
 export * from './css-utils-literal-only'
 export * from './no-duplicate-value'
 export * from './no-runtime-read'
+export * from './no-runtime-responsive-value'
 export * from './no-typography-token-prefix'
 export * from './no-unknown-style-spread'
 export * from './no-useless-fallback'
