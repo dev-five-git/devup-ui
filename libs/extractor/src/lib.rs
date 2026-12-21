@@ -5839,6 +5839,32 @@ import clsx from 'clsx'
             .unwrap()
         ));
     }
+    /// Under a selector or a breakpoint a typography template names its preset
+    /// at runtime, one conditional atom per preset
+    #[test]
+    #[serial]
+    fn apply_template_typography_under_a_selector() {
+        reset_class_map();
+        reset_file_map();
+        assert_debug_snapshot!(ToBTreeSet::from(
+            extract(
+                "test.tsx",
+                r"import {Text} from '@devup-ui/core'
+        <Text _hover={{ typography: `${name}` }} typography={[null, `${name}`]} />
+        ",
+                ExtractOption {
+                    package: "@devup-ui/core".to_string(),
+                    css_dir: "@devup-ui/core".to_string(),
+                    single_css: true,
+                    import_main_css: false,
+                    import_aliases: HashMap::new(),
+                    ..Default::default()
+                }
+            )
+            .unwrap()
+        ));
+    }
+
     #[test]
     #[serial]
     fn apply_var_typography() {

@@ -217,19 +217,23 @@ impl<'a> References<'a, '_> {
 
     /// The style APIs that read the code at `at` or around it
     fn in_style(&self, at: usize) -> Verdict<'a> {
-        Verdict::InStyle(
-            self.ancestors[..=at]
-                .iter()
-                .filter_map(|kind| match kind {
-                    AstKind::CallExpression(call) => self.style_root(&call.callee),
-                    AstKind::TaggedTemplateExpression(tagged) => self.style_root(&tagged.tag),
-                    AstKind::JSXOpeningElement(element) => jsx_root_identifier(&element.name)
-                        .map(|identifier| identifier.name.as_str())
-                        .filter(|name| (self.style)(name)),
-                    _ => None,
-                })
-                .collect(),
-        )
+        let styles = self.style_roots(at);
+        Verdict::InStyle(styles)
+    }
+
+    /// The names of the style APIs that read the code at `at` or around it
+    fn style_roots(&self, at: usize) -> Vec<&'a str> {
+        self.ancestors[..=at]
+            .iter()
+            .filter_map(|kind| match kind {
+                AstKind::CallExpression(call) => self.style_root(&call.callee),
+                AstKind::TaggedTemplateExpression(tagged) => self.style_root(&tagged.tag),
+                AstKind::JSXOpeningElement(element) => jsx_root_identifier(&element.name)
+                    .map(|identifier| identifier.name.as_str())
+                    .filter(|name| (self.style)(name)),
+                _ => None,
+            })
+            .collect()
     }
 
     /// The name of the style API `callee` calls, when its name is one
