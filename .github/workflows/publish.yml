@@ -512,14 +512,10 @@ jobs:
       - *record-runner-image
       - *setup-rust
       - *install-wasm-pack
-      # cargo-tarpaulin 0.39.0 (2026-12-20) reports as uncovered the first line
-      # of two expressions whose bodies run, a `vec![…]` in an `if let` chain
-      # and a call spanning lines, in code 0.38.1 reads as covered: with it the
-      # same sources measure 99.99%. Held at 0.38.1 until a release reads them.
       - name: Install cargo-tarpaulin
         env:
           GH_TOKEN: ${{ github.token }}
-        run: cargo binstall cargo-tarpaulin@0.38.1 --no-confirm --force
+        run: cargo binstall cargo-tarpaulin --no-confirm --force
       - *setup-bun
       - *restore-bun-cache
       - *setup-node

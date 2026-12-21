@@ -774,56 +774,13 @@ pub(super) fn extract_projected<'a>(
                     return unreadable(expression);
                 };
                 ExtractResult {
-                    styles: if typo
-                        && let Some(style) =
-                            conditional_typography(ast_builder, expression, level, selector)
-                    {
-                        vec![style]
-                    } else if typo {
-                        vec![ExtractStyleProp::Expression {
-                            expression: Expression::new_template_literal(
-                                SPAN,
-                                oxc_allocator::Vec::from_array_in(
-                                    [
-                                        TemplateElement::new(
-                                            SPAN,
-                                            TemplateElementValue {
-                                                raw: Str::from("typo-"),
-                                                cooked: Some("typo-".into()),
-                                            },
-                                            false,
-                                            ast_builder,
-                                        ),
-                                        TemplateElement::new(
-                                            SPAN,
-                                            TemplateElementValue {
-                                                raw: Str::from(""),
-                                                cooked: Some("".into()),
-                                            },
-                                            true,
-                                            ast_builder,
-                                        ),
-                                    ],
-                                    ast_builder,
-                                ),
-                                oxc_allocator::Vec::from_array_in(
-                                    [expression.clone_in(ast_builder.allocator())],
-                                    ast_builder,
-                                ),
-                                ast_builder,
-                            ),
-                            styles: vec![],
-                        }]
-                    } else {
-                        vec![dynamic_style(
-                            ast_builder,
-                            name,
-                            expression,
-                            level,
-                            selector,
-                            prepare,
-                        )]
-                    },
+                    styles: vec![template_style(
+                        ast_builder,
+                        name,
+                        expression,
+                        (typo, level, selector),
+                        prepare,
+                    )],
                     ..ExtractResult::default()
                 }
             }
@@ -1590,6 +1547,63 @@ fn typography_style<'a>(
     } else {
         ExtractStyleValue::Static(typography_atom(&name, level, selector))
     })
+}
+
+/// The style a template literal gives the property `name`: of `typography`,
+/// the preset it names at runtime; of any other, a dynamic value.
+fn template_style<'a>(
+    ast_builder: &AstBuilder<'a>,
+    name: &str,
+    expression: &mut Expression<'a>,
+    (typo, level, selector): (bool, u8, &Option<StyleSelector>),
+    prepare: &mut dyn FnMut(&mut Expression<'a>),
+) -> ExtractStyleProp<'a> {
+    if !typo {
+        return dynamic_style(ast_builder, name, expression, level, selector, prepare);
+    }
+    conditional_typography(ast_builder, expression, level, selector)
+        .unwrap_or_else(|| typography_class(ast_builder, expression))
+}
+
+/// The class of the typography preset `expression` names: `typo-` and its value
+fn typography_class<'a>(
+    ast_builder: &AstBuilder<'a>,
+    expression: &Expression<'a>,
+) -> ExtractStyleProp<'a> {
+    ExtractStyleProp::Expression {
+        expression: Expression::new_template_literal(
+            SPAN,
+            oxc_allocator::Vec::from_array_in(
+                [
+                    TemplateElement::new(
+                        SPAN,
+                        TemplateElementValue {
+                            raw: Str::from("typo-"),
+                            cooked: Some("typo-".into()),
+                        },
+                        false,
+                        ast_builder,
+                    ),
+                    TemplateElement::new(
+                        SPAN,
+                        TemplateElementValue {
+                            raw: Str::from(""),
+                            cooked: Some("".into()),
+                        },
+                        true,
+                        ast_builder,
+                    ),
+                ],
+                ast_builder,
+            ),
+            oxc_allocator::Vec::from_array_in(
+                [expression.clone_in(ast_builder.allocator())],
+                ast_builder,
+            ),
+            ast_builder,
+        ),
+        styles: vec![],
+    }
 }
 
 /// A dynamic `typography` value under a condition picks, at runtime, one
