@@ -5,7 +5,21 @@ import type {
   TypeChecker,
 } from 'typescript'
 
-export function domProperties(checker: TypeChecker, element: Type) {
+/** The declarations of the props React's own elements take */
+export interface DomDeclarations {
+  /** Those React's types declare themselves */
+  readonly own: ReadonlySet<Declaration>
+  /**
+   * Those any file declares: React's, and what another package's types or a
+   * generated file adds to React's interfaces (`tw`, the `css` prop)
+   */
+  readonly every: ReadonlySet<Declaration>
+}
+
+export function domProperties(
+  checker: TypeChecker,
+  element: Type,
+): DomDeclarations | undefined {
   const declarations = element.getSymbol()?.getDeclarations() ?? []
   const parent = declarations
     .map((node) => node.parent?.parent)
@@ -42,7 +56,8 @@ export function domProperties(checker: TypeChecker, element: Type) {
       .getExportsOfModule(jsx)
       .find((symbol) => symbol.name === 'IntrinsicElements')
   if (!intrinsic) return undefined
-  const result = new Set<Declaration>()
+  const own = new Set<Declaration>()
+  const every = new Set<Declaration>()
   for (const tag of checker.getPropertiesOfType(
     checker.getDeclaredTypeOfSymbol(intrinsic),
   )) {
@@ -55,10 +70,10 @@ export function domProperties(checker: TypeChecker, element: Type) {
     const props = checker.getTypeOfSymbolAtLocation(tag, parent)
     for (const property of checker.getPropertiesOfType(props)) {
       for (const declaration of property.getDeclarations() ?? []) {
-        if (declaration.getSourceFile() === originalFile)
-          result.add(declaration)
+        every.add(declaration)
+        if (declaration.getSourceFile() === originalFile) own.add(declaration)
       }
     }
   }
-  return result
+  return { own, every }
 }

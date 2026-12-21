@@ -31,22 +31,28 @@ export function styleCapability(
     checker,
     checker.getReturnTypeOfSignature(signature),
   )
-  if (props.flags & checker.getAnyType().flags || !domDeclarations?.size)
+  if (props.flags & checker.getAnyType().flags || !domDeclarations?.own.size)
     throw new StyleSchemaError(filename)
-  const domOrigin = (
-    property: ReturnType<TypeChecker['getPropertiesOfType']>[number],
-  ) => {
+  type Property = ReturnType<TypeChecker['getPropertiesOfType']>[number]
+  const declaredIn = (property: Property, among: ReadonlySet<unknown>) => {
     const declarations = property.getDeclarations()
     return Boolean(
-      declarations?.length &&
-      declarations.every((node) => domDeclarations.has(node)),
+      declarations?.length && declarations.every((node) => among.has(node)),
     )
   }
+  const domOrigin = (property: Property) =>
+    declaredIn(property, domDeclarations.own)
   const keys = new Set(
     checker
       .getPropertiesOfType(props)
+      // A prop only the elements' own types declare, React's or an
+      // augmentation of them, is no style of the component's: every element
+      // takes it. One the component declares too (an augmentation naming
+      // `bg`) stays a style
       .filter(
-        (property) => !isPassThroughProp(property.name) && !domOrigin(property),
+        (property) =>
+          !isPassThroughProp(property.name) &&
+          !declaredIn(property, domDeclarations.every),
       )
       .map((property) => property.name),
   )
