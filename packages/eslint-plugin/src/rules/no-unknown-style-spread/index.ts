@@ -37,6 +37,10 @@ export const noUnknownStyleSpread = createRule({
     },
   },
   create(context) {
+    // A linter that parses without typescript-eslint (oxlint, or ESLint with
+    // another parser) has no types for the rule to read: it reports nothing
+    // there. With the parser, type information that is not set up still fails
+    if (!context.sourceCode.parserServices?.esTreeNodeToTSNodeMap) return {}
     const services = ESLintUtils.getParserServices(context)
     const checker = services.program.getTypeChecker()
     const storage = new ImportStorage(context)

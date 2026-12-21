@@ -4,6 +4,10 @@ Opt-in, type-aware guard for JSX spreads on Devup primitives. The build still
 decides what it can extract; this rule does not change runtime pass-through,
 `className`, or `style` merging.
 
+The rule reads TypeScript types, so it needs typed linting with
+typescript-eslint's parser. Where the linter parses without it (oxlint, or
+ESLint with another parser) the rule reports nothing.
+
 The rule reports only when **both** are true:
 
 1. The expression is provably runtime-rooted: a function/arrow/method parameter
