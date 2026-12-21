@@ -82,7 +82,8 @@ export default {
         for (const file of Object.values(bundle)) {
           // Every declaration of a module stays importable by its file, as it
           // was from the module's own declaration file: a project emitting
-          // declarations that reference one still names it, instead of failing
+          // declarations that reference one still names it, instead of failing.
+          // The package exports the file as `./types`, the path it is named by
           if (file.type === 'chunk' && file.name === shared) {
             const names = unexported(file.code)
             if (names.length > 0)

@@ -11,6 +11,7 @@ export default [
       'bindings/devup-ui-wasm/pkg',
       'bindings/devup-ui-binding/pkg',
       'test-results',
+      'packages/react/type-tests/published/installed',
       'release-results.json',
       'release-package-build.json',
     ],
