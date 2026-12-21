@@ -148,10 +148,11 @@ test.describe('Landing Page - Zero Runtime Validation', () => {
 
     expect(headingClasses.length).toBeGreaterThan(1)
     const isCounter = (name: string): boolean => {
-      // num_to_nm_base: 27 initial symbols, 37 continuation symbols, ad escape.
-      const raw = name.replace(/a-d$/, 'ad')
+      // num_to_nm_base: 27 initial symbols, 37 continuation symbols, and no
+      // name ending in "ad", which ad blockers hide.
+      const raw = name
       if (!/^[a-z_]/.test(raw) || /[^a-z0-9_]/.test(raw)) return false
-      if (raw.replace(/ad$/, 'a-d') !== name) return false
+      if (raw.endsWith('ad')) return false
       let value = 'abcdefghijklmnopqrstuvwxyz_'.indexOf(raw.charAt(0))
       for (const digit of raw.slice(1)) {
         value =
