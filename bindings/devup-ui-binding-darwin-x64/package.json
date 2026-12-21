@@ -1,6 +1,6 @@
 {
   "name": "@devup-ui/binding-darwin-x64",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "repository": "https://github.com/dev-five-git/devup-ui",
   "license": "Apache-2.0",
   "publishConfig": {
