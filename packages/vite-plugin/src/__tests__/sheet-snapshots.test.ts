@@ -21,12 +21,10 @@ it('writes every sheet to its own file when two are equal as they load', () => {
   expect(JSON.parse(result.stdout)).toEqual({
     client: {
       'devup-ui-0.css': '.a-a{color:red}',
-      'devup-ui-2.css': '',
       'devup-ui.css': '.a{color:blue}',
     },
     server: {
       'devup-ui-1.css': '.b-a{color:green}',
-      'devup-ui-2.css': '',
       'devup-ui.css': '.a{color:blue}',
     },
   })

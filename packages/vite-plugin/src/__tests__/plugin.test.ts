@@ -1294,6 +1294,15 @@ describe('devupUIVitePlugin', () => {
         },
       )
 
+      // Hooks of one order run in plugin order: listed before the plugin
+      // that forwards, a plugin of the normal phase would restore too early
+      it('restores after the plugins of the normal phase', () => {
+        const [, restore] = createPlugins()
+
+        expect(restore.enforce).toBe('post')
+        expect(restore.generateBundle.order).toBe('post')
+      })
+
       it('ignores no-write analysis bundles', async () => {
         const [plugin] = createPlugins()
         const serverBundle: Bundle = {

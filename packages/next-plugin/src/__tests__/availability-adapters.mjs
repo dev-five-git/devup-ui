@@ -59,7 +59,8 @@ export async function openAdapter({ adapter, worktree, root, files }) {
           await plugin.generateBundle.call({}, {}, bundle)
           restore.generateBundle.handler({}, bundle)
           return Object.fromEntries(
-            names.map((name) => [name, bundle[name].source]),
+            // A sheet that ended up empty is taken out of the bundle
+            names.map((name) => [name, bundle[name]?.source ?? '']),
           )
         },
         close: async () => plugin.closeBundle(),

@@ -53,6 +53,7 @@ import {
   createBuildTransforms,
 } from './build-transforms'
 import { createCompiledDependencies } from './compiled-dependencies'
+import { dropEmptySheets } from './empty-sheets'
 import { createEnvironmentSheets } from './environment-sheets'
 import {
   HMR_APPLIED,
@@ -1503,6 +1504,7 @@ export function DevupUI({
       if (!extractCss) return
       const writesOutput = this.environment?.config.build?.write !== false
       const cssFiles = new Set<string>()
+      const emptySheets = new Set<string>()
       const sheets = environmentSheets.emit(this.environment?.name ?? 'client')
 
       // `load` can only snapshot the sheet as it stood when the module was
@@ -1521,7 +1523,9 @@ export function DevupUI({
         asset.source = source
         sheets.set(fileNum, source)
         cssFiles.add(file)
+        if (source === '') emptySheets.add(file)
       }
+      dropEmptySheets(bundle as unknown as ForwardableBundle, emptySheets)
 
       const environment = this.environment
       if (!environment || !writesOutput) return
@@ -1540,6 +1544,7 @@ export function DevupUI({
   } satisfies Plugin
   const restorePlugin: Plugin = {
     name: 'devup-ui:restore-forwarded-css',
+    enforce: 'post',
     sharedDuringBuild: true,
     apply: 'build',
     generateBundle: {
