@@ -50,6 +50,6 @@
   },
   "devDependencies": {
     "@rspack/core": "^2.3.7",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

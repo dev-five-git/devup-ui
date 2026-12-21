@@ -14,12 +14,12 @@
     "@stylexjs/open-props": "^0.11.1",
     "@stylexjs/stylex": "^0.19.2",
     "bright": "^1.0.0",
-    "next": "~16.5.1",
+    "next": "~16.5.3",
     "react": "~19.3.1",
     "react-dom": "~19.3.1"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.7",
+    "@babel/core": "^8.1.9",
     "@babel/plugin-syntax-flow": "^8.1.5",
     "@babel/plugin-syntax-jsx": "^8.1.5",
     "@babel/plugin-syntax-typescript": "^8.1.5",
@@ -33,6 +33,6 @@
     "react-test-renderer": "^19.3.1",
     "rimraf": "^6.1.5",
     "ts_dependency_graph": "^2.1.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
