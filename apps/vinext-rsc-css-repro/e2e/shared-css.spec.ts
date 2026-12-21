@@ -1,3 +1,6 @@
+import { readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { expect, type Page, test } from '@playwright/test'
 
 const ROUTES = ['/notice/', '/admins/', '/users/', '/users/edit/'] as const
@@ -154,4 +157,52 @@ test.describe('shared Devup UI header in the static vinext build', () => {
     await expect(page.getByRole('textbox', { name: 'name' })).toBeVisible()
     await expectRoute(page, EDIT_ROUTE)
   })
+})
+
+// Remaining is rendered by a Server Component on /setup/ and inside a Client
+// Component on /login/. Its keyframes stay in its own sheet, which the client
+// build lists for /login/: the page the server alone renders needs it too.
+test.describe('a component a server page and a client component import', () => {
+  for (const route of ['/setup/', '/login/']) {
+    test(`is styled on ${route}`, async ({ page }) => {
+      await page.goto(route)
+      const applied = await page
+        .locator('[data-remaining]')
+        .evaluate((element) => {
+          const style = getComputedStyle(element)
+          const animation = style.animationName
+          return {
+            background: style.backgroundColor,
+            letterSpacing: style.letterSpacing,
+            padding: style.paddingTop,
+            keyframes: Array.from(document.styleSheets).some((sheet) =>
+              Array.from(sheet.cssRules).some(
+                (rule) =>
+                  rule instanceof CSSKeyframesRule && rule.name === animation,
+              ),
+            ),
+          }
+        })
+
+      expect(applied, route).toEqual({
+        background: 'rgb(1, 2, 3)',
+        letterSpacing: '3px',
+        padding: '7px',
+        keyframes: true,
+      })
+    })
+  }
+})
+
+// PageTitle is on every route, so all of its styles are hoisted into the base
+// sheet and its own sheet ends up empty. Written out, it is a stylesheet every
+// page links and fetches for nothing.
+test('the build writes no empty stylesheet', () => {
+  const dist = join(import.meta.dirname, '..', 'dist')
+  const sheets = (readdirSync(dist, { recursive: true }) as string[]).filter(
+    (file) => file.endsWith('.css'),
+  )
+  expect(sheets.length).toBeGreaterThan(0)
+  for (const file of sheets)
+    expect(statSync(join(dist, file)).size, file).toBeGreaterThan(0)
 })
