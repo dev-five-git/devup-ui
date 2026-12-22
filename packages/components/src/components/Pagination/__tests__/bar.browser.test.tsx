@@ -16,8 +16,10 @@ const pick = (size: string) => {
   fireEvent.click(field())
   fireEvent.click(screen.getByRole('option', { name: size }))
 }
+/** What tells the items on the page */
+const shown = () => document.querySelector('.range')?.textContent
 const Bar = (props: Partial<PaginationBarProps>) => (
-  <PaginationBar totalItems={315} {...props} />
+  <PaginationBar classNames={{ range: 'range' }} totalItems={315} {...props} />
 )
 
 describe('PaginationBar', () => {
@@ -44,7 +46,7 @@ describe('PaginationBar', () => {
     ['no number of items', { totalItems: Number.NaN }, '0 of 0', '1'],
   ])('tells the items on %s', (_, props, range, page) => {
     render(<Bar {...props} />)
-    expect(screen.getByText(range)).toBeInTheDocument()
+    expect(shown()).toBe(range)
     expect(current()).toBe(page)
   })
 
@@ -66,13 +68,13 @@ describe('PaginationBar', () => {
       />,
     )
     pick('20')
-    expect(screen.getByText('21-40 of 315')).toBeInTheDocument()
+    expect(shown()).toBe('21-40 of 315')
     expect(current()).toBe('2')
     expect(onPageSizeChange.mock.calls).toEqual([[20]])
     expect(onPageChange.mock.calls).toEqual([[2]])
 
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-    expect(screen.getByText('41-60 of 315')).toBeInTheDocument()
+    expect(shown()).toBe('41-60 of 315')
     expect(onPageChange.mock.calls).toEqual([[2], [3]])
   })
 
@@ -80,7 +82,7 @@ describe('PaginationBar', () => {
     const onPageChange = mock()
     render(<Bar onPageChange={onPageChange} />)
     pick('100')
-    expect(screen.getByText('1-100 of 315')).toBeInTheDocument()
+    expect(shown()).toBe('1-100 of 315')
     expect(onPageChange).not.toHaveBeenCalled()
   })
 
@@ -106,7 +108,7 @@ describe('PaginationBar', () => {
     fireEvent.click(within(sheet()).getByRole('button', { name: '20' }))
     expect(onPageSizeChange.mock.calls).toEqual([[20]])
     expect(opener(20)).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByText('21-40 of 315')).toBeInTheDocument()
+    expect(shown()).toBe('21-40 of 315')
 
     fireEvent.click(opener(20))
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Close' }))
@@ -116,10 +118,21 @@ describe('PaginationBar', () => {
   it('leaves the page and the size to an owner', () => {
     const { rerender } = render(<Bar page={4} pageSize={10} />)
     pick('20')
-    expect(screen.getByText('31-40 of 315')).toBeInTheDocument()
+    expect(shown()).toBe('31-40 of 315')
     rerender(<Bar page={2} pageSize={20} />)
-    expect(screen.getByText('21-40 of 315')).toBeInTheDocument()
+    expect(shown()).toBe('21-40 of 315')
     expect(field()).toHaveTextContent('20')
+  })
+
+  it('keeps the words of the range whole', () => {
+    render(<Bar formatRange={() => '128개 중 1-15'} />)
+    const words = document.querySelectorAll('.range > span')
+    expect([...words].map((word) => word.textContent)).toEqual([
+      '128개',
+      '중',
+      '1-15',
+    ])
+    expect(shown()).toBe('128개 중 1-15')
   })
 
   it('takes sizes and words of its own', () => {
@@ -131,7 +144,7 @@ describe('PaginationBar', () => {
         pageSizes={[30, 5]}
       />,
     )
-    expect(screen.getByText('315개 중 1-15')).toBeInTheDocument()
+    expect(shown()).toBe('315개 중 1-15')
     fireEvent.click(
       screen.getByRole('combobox', { name: '페이지 당 항목 수 :' }),
     )

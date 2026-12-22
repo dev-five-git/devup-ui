@@ -7,7 +7,7 @@ import { Box, Flex } from '@devup-ui/react'
  */
 export default function Beside() {
   return (
-    <Flex alignItems="center" gap="10px">
+    <Flex alignItems="center" flexWrap="wrap" gap="10px">
       <Box flexShrink="0" w="70px">
         <Label help="We only use it to sign you in" htmlFor="label-demo-email">
           Email

@@ -92,7 +92,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
     const totalPages = Math.max(Math.floor(totalPagesProp) || 1, 1)
     const [innerPage, setInnerPage] = useState(defaultPage)
     const page = clampPage(pageProp ?? innerPage, totalPages)
-    const [narrow, setNarrow] = useState(false)
+    // What has gone for want of room: nothing, the outer numbers, or the ends too
+    const [gone, setGone] = useState<0 | 1 | 2>(0)
     const navRef = useRef<HTMLElement>(null)
     const listRef = useRef<HTMLUListElement>(null)
 
@@ -102,16 +103,25 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       onPageChange?.(next)
     }
 
-    // Shows fewer numbers where all of them do not fit even close together
+    // Shows fewer numbers where all of them do not fit even close together, and
+    // no buttons for the ends where those do not fit either
     useBrowserLayoutEffect(() => {
       const nav = navRef.current
       const list = listRef.current
       if (!nav || !list || type !== 'pages') return
       const fit = () => {
-        const extras = list.querySelectorAll<HTMLElement>('[data-extra]')
-        for (const extra of extras) extra.style.display = 'block'
-        setNarrow(list.scrollWidth > list.clientWidth)
-        for (const extra of extras) extra.style.display = ''
+        const [extras, ends] = ['extra', 'end'].map((name) => [
+          ...list.querySelectorAll<HTMLElement>(`[data-${name}]`),
+        ])
+        const display = (items: HTMLElement[], value: string) => {
+          for (const item of items) item.style.display = value
+        }
+        const overflows = () => list.scrollWidth > list.clientWidth
+        display([...extras, ...ends], 'block')
+        const narrow = overflows()
+        if (narrow) display(extras, 'none')
+        setGone(narrow ? (overflows() ? 2 : 1) : 0)
+        display([...extras, ...ends], '')
       }
       fit()
       if (typeof ResizeObserver === 'undefined') return
@@ -173,8 +183,15 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           styleOrder={1}
           w="fit-content"
         >
-          {many && <Item first>{arrow('first', 1)}</Item>}
-          <Item first={!many} tight={variant === 'clear' && type === 'pages'}>
+          {many && (
+            <Item end first hidden={gone === 2}>
+              {arrow('first', 1)}
+            </Item>
+          )}
+          <Item
+            first={!many || gone === 2}
+            tight={variant === 'clear' && type === 'pages'}
+          >
             {arrow('previous', Math.max(page - 1, 1))}
           </Item>
           {type === 'pages' ? (
@@ -182,7 +199,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               <Item
                 key={item}
                 extra={!fewer.includes(item)}
-                hidden={narrow && !fewer.includes(item)}
+                hidden={gone > 0 && !fewer.includes(item)}
                 tight={variant === 'clear'}
               >
                 <PageButton
@@ -211,7 +228,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
             {arrow('next', Math.min(page + 1, totalPages))}
           </Item>
           {many && (
-            <Item tight={variant === 'clear'}>{arrow('last', totalPages)}</Item>
+            <Item end hidden={gone === 2} tight={variant === 'clear'}>
+              {arrow('last', totalPages)}
+            </Item>
           )}
         </Flex>
       </Box>
@@ -222,12 +241,15 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
 /** One place in the row, after a gap that closes from 10px to the 4px of the row before anything else gives way */
 function Item({
   children,
+  end = false,
   extra = false,
   first = false,
   hidden = false,
   tight = false,
 }: {
   children: ReactNode
+  /** Whether it goes where the row is too narrow without the extra ones */
+  end?: boolean
   /** Whether it goes where the row is narrow */
   extra?: boolean
   /** Whether it starts the row, without a gap */
@@ -241,6 +263,7 @@ function Item({
     // of a `nav`, which would take a cell
     <Box
       as="li"
+      data-end={end || undefined}
       data-extra={extra || undefined}
       display={hidden ? 'none' : 'block'}
       styleOrder={1}

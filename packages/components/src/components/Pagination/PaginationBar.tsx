@@ -2,7 +2,7 @@
 
 import { Box, Button, Flex } from '@devup-ui/react'
 import { clsx } from 'clsx'
-import { forwardRef, useId, useState } from 'react'
+import { forwardRef, Fragment, useId, useState } from 'react'
 
 import { pageFont } from '../../utils/pageFont'
 import { BottomSheet } from '../BottomSheet'
@@ -135,7 +135,18 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
             lineHeight="1.2"
             styleOrder={1}
           >
-            {formatRange(first, last, totalItems)}
+            {/* Breaks at spaces alone, and not after the dash or between Korean letters */}
+            {formatRange(first, last, totalItems)
+              .split(' ')
+              .map((word, index) => (
+                // eslint-disable-next-line @eslint-react/no-array-index-key
+                <Fragment key={index}>
+                  {index > 0 && ' '}
+                  <Box as="span" styleOrder={1} whiteSpace="nowrap">
+                    {word}
+                  </Box>
+                </Fragment>
+              ))}
           </Box>
           <Flex
             gridArea="pages"
