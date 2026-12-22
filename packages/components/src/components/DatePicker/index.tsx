@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, css, keyframes, Text } from '@devup-ui/react'
+import { Box, css, Text } from '@devup-ui/react'
 import { clsx } from 'clsx'
 import {
   type ComponentProps,
@@ -12,34 +12,14 @@ import {
 } from 'react'
 
 import { joinIds, mergeRefs } from '../../utils/dom'
-import { useLeaving } from '../../utils/modal'
-import { usePopupPlace } from '../../utils/usePopupPlace'
+import { FieldPopup } from '../../utils/FieldPopup'
+import { useFieldPopup } from '../../utils/useFieldPopup'
+import { useGroupName } from '../../utils/useGroupName'
 import { Calendar, type CalendarLabels } from './Calendar'
 import { DateField } from './DateField'
 import { type Day, partsOf } from './dates'
 import { IconCalendar } from './IconCalendar'
 import { type Problem, useTyped } from './useTyped'
-
-const unfoldDown = keyframes({
-  from: { clipPath: 'inset(0 -8px 100%)' },
-  to: { clipPath: 'inset(-8px -8px -8px)' },
-})
-const foldDown = keyframes({
-  from: { clipPath: 'inset(-8px -8px -8px)' },
-  to: { clipPath: 'inset(0 -8px 100%)' },
-})
-const unfoldUp = keyframes({
-  from: { clipPath: 'inset(100% -8px 0)' },
-  to: { clipPath: 'inset(-8px -8px -8px)' },
-})
-const foldUp = keyframes({
-  from: { clipPath: 'inset(-8px -8px -8px)' },
-  to: { clipPath: 'inset(100% -8px 0)' },
-})
-/** Milliseconds a closed calendar takes to go */
-const LEAVE = 150
-/** Pixels between the field and the calendar */
-const GAP = 4
 
 export interface DatePickerLabels extends Partial<CalendarLabels> {
   /** Names the part of the field for the day */
@@ -165,10 +145,6 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
   ) {
     const generatedId = useId()
     const id = idProp ?? generatedId
-    const rootRef = useRef<HTMLDivElement>(null)
-    const fieldRef = useRef<HTMLDivElement>(null)
-    const buttonRef = useRef<HTMLButtonElement>(null)
-    const popupRef = useRef<HTMLDivElement>(null)
     const formRef = useRef<HTMLInputElement>(null)
     const [innerValue, setInnerValue] = useState(defaultValue)
     const given = valueProp ?? innerValue
@@ -193,45 +169,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       value,
     })
 
-    // How it opened, which a new one starts from; a tablet can get a mouse
-    const [opened, setOpened] = useState({
-      count: 0,
-      open: false,
-      touch: false,
-    })
-    // Closed for good, not until it is enabled again
-    if (disabled && opened.open) setOpened({ ...opened, open: false })
-    const open = opened.open && !disabled
-    const leaving = useLeaving(open, LEAVE)
-    const show = () =>
-      setOpened({
-        count: opened.count + 1,
-        open: true,
-        touch: !window.matchMedia?.('(hover: hover) and (pointer: fine)')
-          .matches,
-      })
-    const close = () => setOpened((current) => ({ ...current, open: false }))
-    const closeToButton = () => {
-      close()
-      buttonRef.current?.focus()
-    }
-    const place = usePopupPlace({
-      fieldRef,
-      gap: GAP,
-      maxHeight: Number.POSITIVE_INFINITY,
-      onLost: close,
-      open,
-      popupRef,
-    })
-
-    useEffect(() => {
-      if (!open) return
-      const pressedAway = (event: PointerEvent) => {
-        if (!rootRef.current?.contains(event.target as Node)) close()
-      }
-      document.addEventListener('pointerdown', pressedAway)
-      return () => document.removeEventListener('pointerdown', pressedAway)
-    }, [open])
+    const popup = useFieldPopup(disabled)
 
     const message = problem
       ? problem === 'range'
@@ -241,16 +179,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         ? errorMessage
         : undefined
     const invalid = error || !!problem
-    // A `Label` names the first part alone, and not the parts together
-    useEffect(() => {
-      const root = rootRef.current
-      const text = document.querySelector(
-        `label[for="${CSS.escape(id)}"]`,
-      )?.textContent
-      if (!root || !text || ariaLabel || labelledBy) return
-      root.setAttribute('aria-label', text)
-      return () => root.removeAttribute('aria-label')
-    }, [ariaLabel, id, labelledBy])
+    useGroupName(popup.rootRef, id, ariaLabel, labelledBy)
 
     // What a form cannot see for itself: a day that is written and not taken
     useEffect(() => {
@@ -274,14 +203,13 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         aria-labelledby={labelledBy}
         role="group"
         {...props}
-        ref={mergeRefs(ref, rootRef)}
+        ref={mergeRefs(ref, popup.rootRef)}
         className={className}
         display="inline-block"
         maxW="100%"
         onBlur={(event) => {
           onBlur?.(event)
-          const next = event.relatedTarget
-          if (open && next && !event.currentTarget.contains(next)) close()
+          popup.handleBlur(event)
         }}
         pos="relative"
         selectors={{ '&, & *': { boxSizing: 'border-box' } }}
@@ -334,7 +262,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           value={value}
         />
         <Box
-          ref={fieldRef}
+          ref={popup.fieldRef}
           _focusWithin={
             !invalid && {
               borderColor: 'transparent',
@@ -402,14 +330,14 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             value={value}
           />
           <Box
-            ref={buttonRef}
+            ref={popup.buttonRef}
             _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
             _focusVisible={{
               outline:
                 '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
             }}
-            aria-controls={open ? `${id}-calendar` : undefined}
-            aria-expanded={open}
+            aria-controls={popup.open ? `${id}-calendar` : undefined}
+            aria-expanded={popup.open}
             aria-haspopup="dialog"
             aria-label={words.open}
             as="button"
@@ -421,7 +349,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             disabled={disabled}
             display="flex"
             flexShrink="0"
-            onClick={() => (open ? close() : show())}
+            onClick={popup.toggle}
             p="0"
             pos="relative"
             styleOrder={1}
@@ -430,92 +358,34 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             <IconCalendar disabled={disabled} />
           </Box>
         </Box>
-        {(open || leaving) && (
-          <Box
-            ref={popupRef}
-            _motionReduce={{ animation: 'none' }}
-            animation={
-              place.up
-                ? leaving
-                  ? `${foldUp} 150ms ease-in forwards`
-                  : `${unfoldUp} 200ms ease-out`
-                : leaving
-                  ? `${foldDown} 150ms ease-in forwards`
-                  : `${unfoldDown} 200ms ease-out`
-            }
-            aria-label={words.calendar}
-            bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
-            border="none"
-            borderRadius="10px"
-            bottom={place.up ? 'calc(100% + 4px)' : 'auto'}
-            boxShadow="0 0 0 1px var(--dateBorder, var(--border, light-dark(#E4E4E4, #434343))), 0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
+        {(popup.open || popup.leaving) && (
+          <FieldPopup
             className={classNames?.calendar}
-            color="inherit"
-            data-side={place.up ? 'top' : 'bottom'}
             id={`${id}-calendar`}
-            left="calc(-1 * var(--dateShift))"
-            m="0"
-            maxH="var(--dateRoom)"
-            maxW="calc(100vw - 16px)"
-            onKeyDown={(event) => {
-              if (event.key !== 'Escape') return
-              // A dialog around it stays open
-              event.preventDefault()
-              event.stopPropagation()
-              closeToButton()
-            }}
-            overflowY="auto"
-            p="0"
-            pointerEvents={leaving ? 'none' : 'auto'}
-            pos="absolute"
-            right="auto"
-            role="dialog"
-            style={
-              place.field && {
-                position: 'fixed',
-                left: place.field.left - place.shift,
-                ...(place.up
-                  ? {
-                      top: 'auto',
-                      bottom:
-                        document.documentElement.clientHeight -
-                        place.field.top +
-                        GAP,
-                    }
-                  : { top: place.field.bottom + GAP, bottom: 'auto' }),
-              }
-            }
-            styleOrder={1}
-            styleVars={{
-              dateRoom: Number.isFinite(place.room)
-                ? `${place.room}px`
-                : 'none',
-              dateShift: `${place.shift}px`,
-            }}
-            textAlign="center"
-            top={place.up ? 'auto' : 'calc(100% + 4px)'}
-            w={opened.touch ? '340px' : '300px'}
-            zIndex={1}
+            label={words.calendar}
+            popup={popup}
+            radius={10}
+            width={popup.touch ? 340 : 300}
           >
             <Calendar
-              key={opened.count}
+              key={popup.count}
               dayClassName={classNames?.day}
               isDateDisabled={isDateDisabled}
               labels={words}
               locale={locale}
               max={max}
               min={min}
-              onCancel={closeToButton}
+              onCancel={popup.closeToButton}
               onPick={(day) => {
                 if (day !== value) change(day)
                 else restore()
-                closeToButton()
+                popup.closeToButton()
               }}
-              touch={opened.touch}
+              touch={popup.touch}
               value={value}
               weekStart={weekStart}
             />
-          </Box>
+          </FieldPopup>
         )}
         {message && (
           <Text

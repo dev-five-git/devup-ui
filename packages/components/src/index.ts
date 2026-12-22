@@ -1,6 +1,7 @@
 export { BottomSheet } from './components/BottomSheet'
 export { Button } from './components/Button'
 export { Checkbox } from './components/Checkbox'
+export { ColorPicker } from './components/ColorPicker'
 export { Confirm } from './components/Confirm'
 export { DatePicker } from './components/DatePicker'
 export { Dropdown } from './components/Dropdown'

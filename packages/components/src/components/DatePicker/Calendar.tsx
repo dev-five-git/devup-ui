@@ -197,7 +197,7 @@ export function Calendar({
         {arrow(1)}
       </Flex>
       <Box
-        boxShadow="inset 0 1px 0 var(--dateBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+        boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
         styleOrder={1}
       >
         {view === 'day' && (
