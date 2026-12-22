@@ -48,6 +48,8 @@ export function useListbox(
   const choose = (index: number) => {
     const option = options[index]
     if (option?.disabled) return
+    // It is what stays marked while the list goes
+    setActive(index)
     close()
     if (option && option.value !== value) onChoose(option.value)
   }

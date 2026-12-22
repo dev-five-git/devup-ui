@@ -264,6 +264,16 @@ describe('Dropdown', () => {
       expect(onChange).toHaveBeenCalledTimes(1)
     })
 
+    it('marks the option a finger chose while the list goes', () => {
+      render(<Fruit defaultValue="apple" />)
+      fireEvent.click(field())
+      const marked = () => list()?.querySelector('[data-active]')?.textContent
+      expect(marked()).toBe('Apple')
+      fireEvent.click(screen.getByRole('option', { name: 'Banana' }))
+      expect(field()).toHaveAttribute('aria-expanded', 'false')
+      expect(marked()).toBe('Banana')
+    })
+
     it('closes without a choice when focus leaves', () => {
       const onChange = mock()
       const onBlur = mock()
@@ -493,13 +503,26 @@ describe('Dropdown', () => {
     })
     try {
       render(<Fruit />)
-      press('End')
-      // Blood orange, from 250px to 300px, in a list of 100px
-      expect(list()?.scrollTop).toBe(207)
-      press('ArrowUp')
-      expect(list()?.scrollTop).toBe(193)
-      press('Home')
-      expect(list()?.scrollTop).toBe(43)
+      const scrolls = (key: string, top: number) => {
+        press(key)
+        expect(list()?.scrollTop).toBe(top)
+      }
+      // It opens at Blood orange, from 250px to 300px, in the middle of its 100px
+      scrolls('End', 225)
+      // Then half of the next option shows beside the one moved to
+      scrolls('ArrowUp', 175)
+      scrolls('ArrowUp', 75)
+      scrolls('Home', 25)
+      scrolls('ArrowDown', 75)
+
+      // The mouse does not move what it is on
+      fireEvent.pointerMove(
+        screen.getByRole('option', { name: 'Blood orange' }),
+        Object.assign({ movementX: 1, pointerType: 'mouse' }),
+      )
+      expect(active()).toBe('Blood orange')
+      expect(list()?.scrollTop).toBe(75)
+      scrolls('ArrowUp', 175)
     } finally {
       restore()
       for (const [name, descriptor] of own) {

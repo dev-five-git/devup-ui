@@ -42,8 +42,7 @@ const foldUp = keyframes({
 const LEAVE = 150
 /** The tallest a list gets where options are 50px high: five and a half of them, so that it shows there are more */
 const MAX_HEIGHT = 282
-/** Pixels around the options in their list */
-const PADDING = 7
+
 /** The least room between a list and the edge of the area it shows in */
 const MARGIN = 8
 
@@ -198,18 +197,36 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       }
     }, [open])
 
+    // The option it opened at, until another one is moved to
+    const openedAtRef = useRef<number>(undefined)
+    const byPointerRef = useRef(false)
+    const listHeight = Math.min(place.room, MAX_HEIGHT)
     // Scrolls the list alone: `scrollIntoView` would scroll the page too
     useBrowserLayoutEffect(() => {
       const element = listRef.current
       const option = element?.children[list.active] as HTMLElement | undefined
+      const byPointer = byPointerRef.current
+      byPointerRef.current = false
+      if (!open) openedAtRef.current = undefined
       if (!open || !element || !option) return
-      // With the room there is around the options
-      const top = option.offsetTop - PADDING
-      const bottom = option.offsetTop + option.offsetHeight + PADDING
+
+      openedAtRef.current ??= list.active
+      const half = option.offsetHeight / 2
+      if (openedAtRef.current === list.active) {
+        // In the middle, so that there are options to see on both sides
+        element.scrollTop = option.offsetTop + half - element.clientHeight / 2
+        return
+      }
+      openedAtRef.current = Number.NaN
+      // What the mouse is on would move away from it
+      if (byPointer) return
+      // Half of the next option shows as well
+      const top = option.offsetTop - half
+      const bottom = option.offsetTop + option.offsetHeight + half
       if (top < element.scrollTop) element.scrollTop = top
       else if (bottom > element.scrollTop + element.clientHeight)
         element.scrollTop = bottom - element.clientHeight
-    }, [open, list.active, place])
+    }, [open, list.active, listHeight])
 
     // A form that is reset puts its own fields back, and this one with them
     const valueRef = useRef(value)
@@ -498,6 +515,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                       : 'var(--text, light-dark(#272727, #F6F6F6))'
                 }
                 cursor={option.disabled ? 'not-allowed' : 'pointer'}
+                data-active={index === list.active || undefined}
                 display="flex"
                 fontSize={['14px', null, null, null, '15px']}
                 fontWeight={option.value === value ? 700 : 400}
@@ -509,7 +527,10 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 onPointerMove={(event) => {
                   // A finger does not hover, and a list that scrolls under a mouse is not a move of it
                   if (event.pointerType === 'touch' || option.disabled) return
-                  if (event.movementX || event.movementY) list.setActive(index)
+                  if (!event.movementX && !event.movementY) return
+                  if (index === list.active) return
+                  byPointerRef.current = true
+                  list.setActive(index)
                 }}
                 overflowWrap="anywhere"
                 p="8px 10px"
