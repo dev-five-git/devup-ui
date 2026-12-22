@@ -5,6 +5,7 @@ describe('export', () => {
     const index = await import('../index')
     expect({ ...index }).toEqual({
       BottomSheet: expect.any(Object),
+      ColorPicker: expect.any(Object),
       Confirm: expect.any(Object),
       DatePicker: expect.any(Object),
       Dropdown: expect.any(Object),

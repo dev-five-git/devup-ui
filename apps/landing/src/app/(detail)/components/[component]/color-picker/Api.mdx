@@ -1,3 +1,85 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`ColorPicker` props extend the div HTML attributes, which go to the box around it along with the ref. `id` goes to the field for the code, for a `Label`. Without a mouse, a color counts once it is confirmed.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        'The color, for a controlled picker: `#774CC5`, or an empty string for none',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'The color at first, for an uncontrolled picker',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        'Called with a HEX code as the user drags to a color or types one, or with an empty string once it is cleared',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'alpha',
+      description: 'Whether a color can be transparent, which has eight digits',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: 'Sends the color with a form',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'Whether a form asks for a color before it is sent',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether the color is kept as it is',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: 'Whether something is wrong with it',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description: 'What is wrong with it',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'labels',
+      description:
+        'Words for the panel and its buttons, and names for screen readers',
+      type: '```{<br>  open?: string<br>  title?: string<br>  area?: string<br>  saturation?: string<br>  brightness?: string<br>  hue?: string<br>  alpha?: string<br>  format?: string<br>  code?: string<br>  cancel?: string<br>  confirm?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  button?: string<br>  input?: string<br>  panel?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

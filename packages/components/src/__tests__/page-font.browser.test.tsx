@@ -5,6 +5,7 @@ import type { ReactElement } from 'react'
 import {
   BottomSheet,
   Button,
+  ColorPicker,
   Confirm,
   DatePicker,
   Dropdown,
@@ -114,6 +115,13 @@ describe('buttons and fields with text take the font of the page', () => {
           classNames={{ item: 'own' }}
           groups={[{ items: [{ items: [], label: 'Text' }] }]}
         />
+      ),
+    ],
+    [
+      'ColorPicker',
+      1,
+      () => (
+        <ColorPicker classNames={{ input: 'own' }} defaultValue="#774CC5" />
       ),
     ],
     ['DatePicker', 3, () => <DatePicker defaultValue="2024-11-21" />],

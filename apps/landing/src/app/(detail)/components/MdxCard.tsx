@@ -71,8 +71,8 @@ export default async function MdxCard({
         <Box
           styleVars={{
             caption: 'light-dark(#787878, #A0A0A0)',
-            dateBorder: 'light-dark(#E0E0E0, #4D4D4D)',
             menuLine: 'light-dark(#E0E0E0, #4D4D4D)',
+            popupBorder: 'light-dark(#E0E0E0, #4D4D4D)',
             sliderTrack: 'light-dark(#E0E0E0, #4D4D4D)',
             toggleBg: 'light-dark(#E4E4E4, #4D4D4D)',
             uploaderBorder: 'light-dark(#E0E0E0, #4D4D4D)',
