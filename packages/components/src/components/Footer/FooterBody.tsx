@@ -310,7 +310,14 @@ function Contact({
         </Flex>
       )}
       {ways.length > 0 && (
-        <Flex flexDirection="column" gap="2px" styleOrder={1}>
+        <Flex
+          _container={{ '(min-width: 1280px)': { gap: '2px', my: '0' } }}
+          flexDirection="column"
+          gap="0"
+          // What takes a press over and under the text is in the room around it
+          my="-7px"
+          styleOrder={1}
+        >
           {ways.map(([name, value, href]) => (
             <div key={href}>
               {name} :{' '}
@@ -320,9 +327,10 @@ function Contact({
                 fontSize="13px"
                 fontWeight="600"
                 letterSpacing="-0.01em"
+                lineHeight="18px"
                 styleOrder={1}
               >
-                <TextLink href={href} press="text">
+                <TextLink href={href} press="touch">
                   {value}
                 </TextLink>
               </Box>

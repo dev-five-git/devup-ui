@@ -36,9 +36,9 @@ export default function Wide() {
           }
           onNavigate={stay}
         >
-          Devfive Inc. | CEO: Jeongmin Oh
-          <br />
-          81, Masang-ro 140beon-gil, Goyang-si
+          {
+            'Devfive Inc. | CEO: Jeongmin Oh | Number: 868-86-03159\n81, Masang-ro 140beon-gil, Goyang-si'
+          }
         </Footer>
       </Box>
     </Box>

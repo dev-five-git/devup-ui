@@ -20,6 +20,8 @@ interface FooterMenusProps {
   policies: FooterPolicy[]
   copyright?: ReactNode
   link: LinkOf
+  /** Whether a row is over them, which has a line at its end */
+  under: boolean
   className?: string
   menuClassName?: string
 }
@@ -33,6 +35,7 @@ export function FooterMenus({
   policies,
   copyright,
   link,
+  under,
   className,
   menuClassName,
 }: FooterMenusProps) {
@@ -46,14 +49,16 @@ export function FooterMenus({
         '(min-width: 1280px)': {
           gap: '80px',
           px: 'var(--footerSide)',
-          py: 'var(--footerBlock)',
+          pt: 'var(--footerBlock)',
+          pb: 'var(--footerBlock)',
         },
       }}
       className={className}
       flexDirection="column"
       gap="50px"
+      pb="30px"
+      pt={under ? '0' : '30px'}
       px="0"
-      py="30px"
       styleOrder={1}
     >
       <Box aria-label={label} as="nav" styleOrder={1}>
@@ -61,7 +66,7 @@ export function FooterMenus({
           _container={{
             '(min-width: 1280px)': { borderTop: 'none', display: 'grid' },
           }}
-          borderTop="1px solid var(--white10, #FFFFFF1A)"
+          borderTop={under ? 'none' : '1px solid var(--white10, #FFFFFF1A)'}
           display="block"
           gap="40px 20px"
           gridTemplateColumns="repeat(auto-fit, minmax(160px, 1fr))"

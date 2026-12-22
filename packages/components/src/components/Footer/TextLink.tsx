@@ -4,10 +4,10 @@ import type { ComponentProps, ElementType } from 'react'
 interface TextLinkProps extends ComponentProps<'a'> {
   as?: ElementType
   /**
-   * What takes a press: the `text` alone, a `tall` part around it, or a whole `row` where the footer
-   * is narrow
+   * What takes a press: a `tall` part around the text, or, where the footer is narrow, that part of a
+   * text that is among others (`touch`) or a whole `row`
    */
-  press?: 'text' | 'tall' | 'row'
+  press?: 'tall' | 'touch' | 'row'
 }
 
 /** A link in the look of the text around it, with a line under it where a mouse is on it */
@@ -19,10 +19,10 @@ export function TextLink({
   return (
     <Box
       _container={{
-        '(min-width: 1280px)': press === 'row' && {
-          display: 'inline-block',
+        '(min-width: 1280px)': press !== 'tall' && {
+          display: press === 'row' ? 'inline-block' : 'inline',
           px: '0',
-          py: '7px',
+          py: press === 'row' ? '7px' : '0',
         },
       }}
       _focusVisible={{
@@ -37,15 +37,9 @@ export function TextLink({
       as={as}
       borderRadius="2px"
       color="inherit"
-      display={
-        press === 'text'
-          ? 'inline'
-          : press === 'tall'
-            ? 'inline-block'
-            : 'block'
-      }
+      display={press === 'row' ? 'block' : 'inline-block'}
       px={press === 'row' ? '30px' : '0'}
-      py={press === 'text' ? '0' : press === 'tall' ? '7px' : '14px'}
+      py={press === 'row' ? '14px' : '7px'}
       styleOrder={1}
       textDecoration="none"
       textUnderlineOffset="4px"

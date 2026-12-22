@@ -1,7 +1,28 @@
 import { Box } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
-/** Who the company is. Lines of a string stay lines, and numbers with dashes in it go to the next one whole */
+/** Goes to the next line as a whole, as long as it fits in one */
+function Whole({ children }: { children: ReactNode }) {
+  return (
+    <Box as="span" display="inline-block" maxW="100%" styleOrder={1}>
+      {children}
+    </Box>
+  )
+}
+
+/** What is between two "|", with the one after it. Numbers with dashes stay whole in one too long for a line */
+const itemsOf = (line: string) =>
+  Object.entries(line.match(/[^|]+\|?/g) ?? []).map(([place, item]) => (
+    <span key={place}>
+      <Whole>
+        {Object.entries(item.trim().split(/(\S*-\S*)/)).map(([at, text]) =>
+          text.includes('-') ? <Whole key={at}>{text}</Whole> : text,
+        )}
+      </Whole>{' '}
+    </span>
+  ))
+
+/** Who the company is. Lines of a string stay lines, and break between what "|" is between */
 export function Company({ children }: { children: ReactNode }) {
   return (
     <Box
@@ -11,24 +32,13 @@ export function Company({ children }: { children: ReactNode }) {
       letterSpacing="-0.01em"
       lineHeight="18px"
       styleOrder={1}
-      whiteSpace="pre-line"
     >
       {typeof children === 'string'
-        ? Object.entries(children.split(/(\S*-\S*)/)).map(([place, text]) =>
-            text.includes('-') ? (
-              <Box
-                key={place}
-                as="span"
-                display="inline-block"
-                maxW="100%"
-                styleOrder={1}
-              >
-                {text}
-              </Box>
-            ) : (
-              text
-            ),
-          )
+        ? Object.entries(children.split('\n')).map(([place, line]) => (
+            <Box key={place} minH="18px" styleOrder={1}>
+              {itemsOf(line)}
+            </Box>
+          ))
         : children}
     </Box>
   )

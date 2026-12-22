@@ -145,6 +145,16 @@ describe('Footer', () => {
     ).toEqual(['Link 2', 'Link 3', 'Link 4', 'Link 5', 'Link 6', 'Link 7'])
   })
 
+  it('breaks a line of the company between its items', () => {
+    const company = 'Devfive | CEO: Oh | Number: 868-86-03159\n81 Masang-ro'
+    const { container } = render(<Footer>{company}</Footer>)
+    expect(container).toHaveTextContent(company.replace('\n', ' '))
+    expect(screen.getByText('CEO: Oh |')).toBeInTheDocument()
+    expect(screen.getByText('868-86-03159').parentElement).toHaveTextContent(
+      /^Number: 868-86-03159$/,
+    )
+  })
+
   it('calls and writes to the company', () => {
     render(<Footer contact={{ email: 'a@b.kr', tel: '+82 (0)10-1234' }} />)
     expect(screen.getByText('+82 (0)10-1234')).toHaveAttribute(

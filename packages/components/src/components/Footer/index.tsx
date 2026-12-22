@@ -27,7 +27,9 @@ export type { FooterLink } from './links'
 
 interface FooterCommonProps extends ComponentProps<'footer'> {
   logo?: ReactNode
-  /** The company: its name, number and address. Lines of a string stay lines */
+  /**
+   * The company: its name, number and address. Lines of a string stay lines, and break where a "|" is
+   */
   children?: ReactNode
   policies?: FooterPolicy[]
   copyright?: ReactNode
@@ -136,6 +138,8 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
       onNavigate?.(href, event)
     },
   })
+  const hasBar =
+    languages.length > 0 || social.length > 0 || familySites.length > 0
   const shared = {
     className: classNames?.body,
     company: children,
@@ -185,9 +189,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
           title={labels?.links ?? 'Policies and information'}
         />
       )}
-      {(languages.length > 0 ||
-        social.length > 0 ||
-        familySites.length > 0) && (
+      {hasBar && (
         <FooterBar
           className={classNames?.bar}
           familySites={familySites}
@@ -205,6 +207,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
           label={labels?.menus ?? 'Site map'}
           menuClassName={classNames?.menu}
           menus={menus}
+          under={hasBar || links.length > 0}
         />
       ) : (
         <FooterBody
