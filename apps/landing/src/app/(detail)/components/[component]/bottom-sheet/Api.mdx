@@ -1,3 +1,84 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`BottomSheet` props extend the dialog HTML attributes, which go to the `dialog` element along with the ref. The page behind it cannot be used or scrolled while it is open, and focus goes back where it was afterwards.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: 'Whether the sheet is shown',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'onClose',
+      description:
+        'Called by a press outside, by Escape, by the cancel text and by the handle, pressed or dragged down',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'title',
+      description: 'Names the sheet. Give it an `aria-label` without one',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'children',
+      description: 'What the sheet says, which describes it',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'options',
+      description: 'Things to pick one of',
+      type: '```{<br>  value: string<br>  label: ReactNode<br>  disabled?: boolean<br>}[]```',
+      default: '`undefined`',
+    },
+    {
+      property: 'value',
+      description: 'The value of the option picked now',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onSelect',
+      description: 'Called with the value of the option the user picks',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'action',
+      description: 'The button at the bottom',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'cancelLabel',
+      description: 'The text at the very bottom that closes the sheet',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'handleLabel',
+      description:
+        'The accessible name of the handle, a button that closes the sheet',
+      type: '`string`',
+      default: '`Close`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  handle?: string<br>  title?: string<br>  content?: string<br>  option?: string<br>  action?: string<br>  cancel?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  background?: string<br>  handle?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  border?: string<br>  caption?: string<br>  optionBackground?: string<br>  selectedBackground?: string<br>  backdrop?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

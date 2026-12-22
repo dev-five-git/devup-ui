@@ -5,15 +5,17 @@ import {
   type ComponentProps,
   forwardRef,
   type ReactNode,
-  useEffect,
   useId,
   useRef,
-  useState,
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
-import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
-import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
+import {
+  dismissEvents,
+  useLeaving,
+  useModal,
+  useScrolls,
+} from '../../utils/modal'
 import { Button } from '../Button'
 import { IconCaution } from './IconCaution'
 
@@ -66,29 +68,12 @@ export interface ConfirmProps extends Omit<
 /** Asks before something is done, or tells something that has to be read, in a modal `alertdialog` */
 export const Confirm = forwardRef<HTMLDialogElement, ConfirmProps>(
   function Confirm({ open, ...props }, ref) {
-    const [wasOpen, setWasOpen] = useState(open)
-    const [leaving, setLeaving] = useState(false)
-
-    // It stays on the screen, closed, for as long as it fades out
-    if (wasOpen !== open) {
-      setWasOpen(open)
-      setLeaving(!open)
-    }
-    useEffect(() => {
-      if (!leaving) return
-      const timer = setTimeout(
-        () => setLeaving(false),
-        prefersReducedMotion() ? 0 : LEAVE,
-      )
-      return () => clearTimeout(timer)
-    }, [leaving])
+    const leaving = useLeaving(open, LEAVE)
 
     if (!open && !leaving) return null
     return <Dialog ref={ref} {...props} leaving={leaving} />
   },
 )
-
-const stopPropagation = (event: Event) => event.stopPropagation()
 
 /** The dialog while it is on the screen: it opens as it mounts and closes as it goes */
 const Dialog = forwardRef<
@@ -114,45 +99,10 @@ const Dialog = forwardRef<
   const dialogRef = useRef<HTMLDialogElement>(null)
   const firstRef = useRef<HTMLButtonElement>(null)
   const messageRef = useRef<HTMLDivElement>(null)
-  const [scrolls, setScrolls] = useState(false)
   const dismiss = onCancel ?? onConfirm
 
-  useBrowserLayoutEffect(() => {
-    const dialog = dialogRef.current
-    const before = document.activeElement
-    const { style } = document.documentElement
-    const { overflow, paddingRight } = style
-    // The page behind does not scroll, nor move into the place of its scrollbar
-    const scrollbar = window.innerWidth - document.documentElement.clientWidth
-    style.overflow = 'hidden'
-    if (scrollbar > 0) style.paddingRight = `${scrollbar}px`
-    // Scripts that scroll the page by hand would do so all the same
-    dialog?.addEventListener('wheel', stopPropagation, { passive: true })
-    dialog?.addEventListener('touchmove', stopPropagation, { passive: true })
-    dialog?.showModal?.()
-    firstRef.current?.focus()
-
-    return () => {
-      dialog?.close?.()
-      dialog?.removeEventListener('wheel', stopPropagation)
-      dialog?.removeEventListener('touchmove', stopPropagation)
-      style.overflow = overflow
-      style.paddingRight = paddingRight
-      if (before instanceof HTMLElement) before.focus({ preventScroll: true })
-    }
-  }, [])
-
-  useEffect(() => {
-    const message = messageRef.current
-    if (!message) return
-    const measure = () =>
-      setScrolls(message.scrollHeight > message.clientHeight)
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(message)
-    return () => observer.disconnect()
-  }, [children])
+  useModal(dialogRef, () => firstRef.current?.focus())
+  const scrolls = useScrolls(messageRef, children)
 
   const button = css({
     flex: ['1 0 calc(50% - 5px)', null, null, null, '0 0 auto'],
@@ -195,20 +145,6 @@ const Dialog = forwardRef<
       m="auto"
       maxH="calc(100dvh - 32px)"
       maxW="calc(100vw - 32px)"
-      onCancel={(event) => {
-        // A file field in it has a cancel event of its own
-        if (event.target !== event.currentTarget) return
-        // It goes when its owner says so
-        event.preventDefault()
-        dismiss()
-      }}
-      onClose={(event) => {
-        const { currentTarget: dialog, target } = event
-        // Browsers close it themselves when Escape is pressed again and again
-        if (target !== dialog || dialog.open || !dialog.isConnected) return
-        dialog.showModal()
-        dismiss()
-      }}
       p={['20px 30px', null, null, null, '40px']}
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="fixed"
@@ -223,6 +159,7 @@ const Dialog = forwardRef<
         confirmBackdrop: colors?.backdrop,
       }}
       w={['320px', null, null, null, '400px']}
+      {...dismissEvents(dismiss)}
       {...props}
     >
       <Flex
