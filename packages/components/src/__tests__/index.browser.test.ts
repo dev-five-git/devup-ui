@@ -9,6 +9,7 @@ describe('export', () => {
       Confirm: expect.any(Object),
       DatePicker: expect.any(Object),
       Dropdown: expect.any(Object),
+      Footer: expect.any(Object),
       Header: expect.any(Object),
       Label: expect.any(Object),
       Menu: expect.any(Object),

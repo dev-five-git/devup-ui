@@ -218,11 +218,6 @@ test('Korean component pages translate their prose and keep API names', async ({
   ).toBeVisible()
   await expect(page.getByRole('columnheader', { name: '기본값' })).toBeVisible()
   await expect(page.getByText('코드 보기').first()).toBeVisible()
-
-  await page.goto('/ko/components/footer')
-  await expect(page.getByText('준비 중', { exact: true })).toBeVisible()
-  await page.goto('/components/footer')
-  await expect(page.getByText('Coming Soon', { exact: true })).toBeVisible()
 })
 
 test('untranslated Korean routes fall back to English without JavaScript', async ({
