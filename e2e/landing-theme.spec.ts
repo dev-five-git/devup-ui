@@ -154,7 +154,7 @@ test.describe('Landing Page - Theme Switching', () => {
     await page.reload({ waitUntil: 'networkidle' })
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-    await page.getByRole('button', { name: 'Toggle color theme' }).click()
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     expect(
       await page.evaluate(() => localStorage.getItem('__DF_THEME_SELECTED__')),
