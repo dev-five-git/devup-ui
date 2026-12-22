@@ -1,3 +1,88 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Dropdown` props는 button HTML 속성을 확장하며, 이 속성과 ref는 입력칸의 `button` 요소에 전달됩니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: '고를 수 있는 항목',
+      type: '```{<br>  value: string<br>  label?: string<br>  disabled?: boolean<br>}[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: '선택된 항목의 값 (제어 컴포넌트)',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '처음에 선택된 항목의 값 (비제어 컴포넌트)',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description: '사용자가 고른 항목의 값으로 호출됩니다',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'placeholder',
+      description: '아무것도 고르지 않았을 때 보이는 글자',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: '폼을 보내기 전에 선택을 요구할지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: '폼을 보낼 때 값에 붙는 이름',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'error',
+      description: '오류 상태로 표시할지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description: '오류 상태일 때 입력칸 아래에 보이는 설명',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description: '폭. 생략하면 감싸는 요소에 맞춥니다',
+      type: '`number | string`',
+      default: '`100%`',
+    },
+    {
+      property: 'height',
+      description: '높이(px)',
+      type: '`number`',
+      default: '`50`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  container?: string<br>  list?: string<br>  option?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

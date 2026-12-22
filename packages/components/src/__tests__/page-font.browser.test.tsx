@@ -6,6 +6,7 @@ import {
   BottomSheet,
   Button,
   Confirm,
+  Dropdown,
   Input,
   Pagination,
   Search,
@@ -89,6 +90,11 @@ describe('buttons and fields with text take the font of the page', () => {
           type="input"
         />
       ),
+    ],
+    [
+      'Dropdown',
+      1,
+      () => <Dropdown {...own} options={[]} placeholder="Text" />,
     ],
     [
       'Snackbar',
