@@ -46,7 +46,8 @@ export const ThemeButton = forwardRef<HTMLButtonElement, ThemeButtonProps>(
             '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
           outlineOffset: '2px',
         }}
-        _hover={{ opacity: 0.6 }}
+        // A touch leaves hover behind, and the icon would look disabled
+        _media={{ '(hover: hover)': { _hover: { opacity: 0.6 } } }}
         bg="transparent"
         border="none"
         borderRadius="4px"
