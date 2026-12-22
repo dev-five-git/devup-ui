@@ -6,6 +6,7 @@ import { type ComponentProps, forwardRef, useId } from 'react'
 
 import { joinIds } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
+import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 
 interface TextareaProps extends ComponentProps<'textarea'> {
@@ -114,7 +115,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           borderRadius="6px"
           borderStyle="solid"
           borderWidth="1px"
-          className={clsx(pageFont, className, classNames?.textarea)}
+          className={clsx(
+            pageFont,
+            !typography && iosText,
+            className,
+            classNames?.textarea,
+          )}
           color="var(--text, light-dark(#272727, #F6F6F6))"
           disabled={disabled}
           display="block"

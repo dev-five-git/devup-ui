@@ -1,6 +1,8 @@
 import { Box, Flex } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { useState } from 'react'
 
+import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 import { hexOf, type Hsva, hsvOf, readHex, rgbOf } from './color'
 import { ColorArea } from './ColorArea'
@@ -123,6 +125,8 @@ export function ColorPanel({
           _focusWithin={{
             borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
           }}
+          // Its text is larger there
+          _supports={{ '(-webkit-touch-callout: none)': { w: '64px' } }}
           bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
           border="1px solid var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
           borderRadius="4px"
@@ -139,7 +143,7 @@ export function ColorPanel({
             as="select"
             bg="transparent"
             border="none"
-            className={pageFont}
+            className={clsx(pageFont, iosText)}
             color="inherit"
             cursor="pointer"
             fontSize="inherit"

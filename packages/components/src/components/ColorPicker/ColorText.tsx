@@ -2,6 +2,7 @@ import { Box, Input } from '@devup-ui/react'
 import { clsx } from 'clsx'
 import { type ComponentProps, useState } from 'react'
 
+import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 
 interface ColorTextProps extends Omit<
@@ -45,6 +46,7 @@ export function ColorText({
         <Box
           aria-hidden
           as="span"
+          className={iosText}
           gridArea="1 / 1"
           h="0"
           styleOrder={1}
@@ -60,7 +62,7 @@ export function ColorText({
         bg="transparent"
         border="none"
         boxSizing="border-box"
-        className={clsx(pageFont, className)}
+        className={clsx(pageFont, iosText, className)}
         color="inherit"
         fontSize="inherit"
         gridArea="1 / 1"

@@ -12,6 +12,7 @@ import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
 import { clearInput, joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
+import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 
 export interface InputProps extends Omit<ComponentProps<'input'>, 'type'> {
@@ -185,13 +186,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           borderStyle="solid"
           borderWidth="1px"
           caretColor="var(--primary, light-dark(#674DC7, #8163E1))"
-          className={clsx(pageFont, className, classNames?.input)}
+          className={clsx(
+            pageFont,
+            !typography && iosText,
+            className,
+            classNames?.input,
+          )}
           color="var(--text, light-dark(#272727, #F6F6F6))"
           disabled={disabled}
           display="block"
           // Left to a typography that is given, which is under these
           fontSize={!typography && ['14px', null, null, null, '15px']}
-          h={['48px', null, null, null, '50px']}
+          h="50px"
           id={id}
           letterSpacing={
             !typography && ['-0.02em', null, null, null, '-0.03em']

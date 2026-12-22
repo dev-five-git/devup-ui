@@ -364,7 +364,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           <FieldError
             className={classNames?.errorMessage}
             id={`${id}-error`}
-            oneLine
+            wide
           >
             {errorMessage}
           </FieldError>

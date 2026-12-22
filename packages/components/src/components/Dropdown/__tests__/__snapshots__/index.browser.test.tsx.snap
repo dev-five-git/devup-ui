@@ -234,7 +234,7 @@ exports[`Dropdown renders with an error 1`] = `
         </span>
       </button>
     </div>
-    <span id="fruit-error" role="alert" class=" color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1 font-size-0-13px--1 font-size-4-14px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_2--1 min-width-0-100_pc_--1 margin-top-0-6px--1 margin-top-4-8px--1 overflow-wrap-0-anywhere--1 width-0-0--1 white-space-0-normal--1">
+    <span id="fruit-error" role="alert" class=" color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1 font-size-0-13px--1 font-size-4-14px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_2--1 max-width-0-100_pc_--1 margin-top-0-6px--1 margin-top-4-8px--1 overflow-wrap-0-anywhere--1 min-width-0-100_pc_--1 width-0-0--1">
       Choose a fruit
     </span>
   </div>
