@@ -1,3 +1,71 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Confirm` props는 dialog HTML 속성을 확장하며, 이 속성과 ref는 `dialog` 요소에 전달됩니다. 열려 있는 동안 뒤 화면은 조작하거나 스크롤할 수 없고, 닫히면 포커스가 원래 자리로 돌아갑니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: '창을 보여 줄지 여부',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'title',
+      description: '질문. 창의 이름이 됩니다',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'children',
+      description: '추가 설명. 창의 설명이 됩니다',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onConfirm',
+      description: '확인 버튼을 누르면 호출됩니다',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'onCancel',
+      description:
+        '취소 버튼이나 Esc를 누르면 호출됩니다. 생략하면 확인 버튼만 나오고 Esc도 확인으로 처리됩니다',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'confirmLabel',
+      description: '확인 버튼의 글자',
+      type: '`ReactNode`',
+      default: '`Confirm`',
+    },
+    {
+      property: 'cancelLabel',
+      description: '취소 버튼의 글자',
+      type: '`ReactNode`',
+      default: '`Cancel`',
+    },
+    {
+      property: 'icon',
+      description: '제목 위에 보여 줄 것. `null`이면 표시하지 않습니다',
+      type: '`ReactNode`',
+      default: '주의 아이콘',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  icon?: string<br>  title?: string<br>  message?: string<br>  buttons?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  icon?: string<br>  backdrop?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

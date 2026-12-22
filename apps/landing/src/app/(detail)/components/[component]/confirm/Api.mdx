@@ -1,3 +1,71 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Confirm` props extend the dialog HTML attributes, which go to the `dialog` element along with the ref. The page behind it cannot be used or scrolled while it is open, and focus goes back where it was afterwards.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: 'Whether the dialog is shown',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'title',
+      description: 'The question, which names the dialog',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'children',
+      description: 'More about it, which describes the dialog',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onConfirm',
+      description: 'Called by the confirm button',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'onCancel',
+      description:
+        'Called by the cancel button and by Escape. Without it there is only the confirm button, which Escape stands for',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'confirmLabel',
+      description: 'What the confirm button says',
+      type: '`ReactNode`',
+      default: '`Confirm`',
+    },
+    {
+      property: 'cancelLabel',
+      description: 'What the cancel button says',
+      type: '`ReactNode`',
+      default: '`Cancel`',
+    },
+    {
+      property: 'icon',
+      description: 'What shows above the title; `null` for nothing',
+      type: '`ReactNode`',
+      default: 'a caution sign',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  icon?: string<br>  title?: string<br>  message?: string<br>  buttons?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  icon?: string<br>  backdrop?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

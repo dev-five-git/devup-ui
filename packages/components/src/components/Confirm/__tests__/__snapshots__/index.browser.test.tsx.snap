@@ -1,0 +1,71 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`Confirm renders a question 1`] = `
+"<div>
+  <button>
+    Delete
+  </button>
+  <dialog aria-describedby="id" aria-labelledby="id" role="alertdialog" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp__s__a__c__c_backdrop-1 background-0-var_lp_--confirmBackdrop_cm__h_00000080_rp_-_a__c__c_backdrop-1 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1E1E1E_rp__rp_--1 border-0-none--1 border-radius-0-20px--1 box-shadow-0-0_s_4px_s_4px_s__h_0000001A--1 box-sizing-0-border-box--1 display-0-flex--1 flex-direction-0-column--1 gap-0-30px--1 gap-4-40px--1 height-0-fit-content--1 inset-0-0--1 margin-0-auto--1 max-height-0-calc_lp_100dvh_s_-_s_32px_rp_--1 max-width-0-calc_lp_100vw_s_-_s_32px_rp_--1 padding-0-20px_s_30px--1 padding-4-40px--1 position-0-fixed--1 width-0-320px--1 width-4-400px--1 animation-0-name_s_200ms_s_ease-out-_a__c__c_backdrop-1 animation-0-name_s_200ms_s_ease-out--1 pointer-events-0-auto--1" open="">
+    <div class="display-0-flex--0 align-items-0-center--1 align-items-4-flex-start--1 flex-direction-0-column--1 gap-0-16px--1 min-height-0-0--1">
+      <div class=" display-0-flex--0 color-0-var_lp_--confirmIcon_cm__h_F3B238_rp_--1 flex-shrink-0-0--1">
+        <svg aria-hidden="true" fill="none" height="32" viewBox="0 0 32 32" width="32" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" fill="currentColor" r="13.33">
+          </circle>
+          <path d="M13.34 9.1C13.28 8.5 13.75 8 14.35 8H17.65C18.25 8 18.72 8.5 18.66 9.1L17.92 17.77C17.87 18.28 17.44 18.67 16.93 18.67H15.07C14.56 18.67 14.13 18.28 14.08 17.77L13.34 9.1ZM18 22C18 23.1 17.1 24 16 24C14.9 24 14 23.1 14 22C14 20.9 14.9 20 16 20C17.1 20 18 20.9 18 22Z" fill="#FFFFFF">
+          </path>
+        </svg>
+      </div>
+      <div class="display-0-flex--0 flex-direction-0-column--1 gap-0-8px--1 line-height-0-1_d_2--1 min-height-0-0--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 text-align-0-center--1 text-align-4-left--1 width-0-100_pc_--1 white-space-0-pre-line--1">
+        <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1A1A1A_cm__h_FAFAFA_rp__rp_--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-700--1 letter-spacing-0-0--1 letter-spacing-4--_d_01em--1">
+          Delete it?
+        </div>
+        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1">
+          It cannot be undone.
+        </div>
+      </div>
+    </div>
+    <div class=" display-0-flex--0 flex-shrink-0-0--1 flex-wrap-0-wrap-reverse--1 gap-0-10px--1 justify-content-0-flex-end--1">
+      <button type="button" class="flex-0-1_s_0_s_calc_lp_50_pc__s_-_s_5px_rp_--2 flex-4-0_s_0_s_auto--2 max-width-0-100_pc_--2 min-height-0-40px--2 min-width-0-fit-content--2 padding-right-0-16px--2 padding-right-4-40px--2 padding-left-0-16px--2 padding-left-4-40px--2 outline-0-2px_s_solid-_a__c_focus-visible-1 box-sizing-0-border-box--1 cursor-0-pointer--1 font-weight-0-700--1 outline-offset-0-2px--1 position-0-relative--1 transition-0-_d_25s--1 color-0-var_lp_--text_cm__h_272727_rp_-_a__c_active-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_8163E1_rp__s_20_pc__cm__h_FFF_s_80_pc__rp_-_a__c_active-1 border-0-1px_s_solid_s_var_lp_--primary_cm__h_8163E1_rp_-_a__c_active-1 color-0-_h_D6D7DE-_a__c_disabled-1 background-color-0-_h_F0F0F3-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 border-color-0-var_lp_--border_cm__h_E4E4E4_rp_-_a__c_disabled-1 outline-color-0-var_lp_--primaryFocus_cm__h_9385D3_rp_-_a__c_focus-visible-1 border-color-0-var_lp_--primary_cm__h_8163E1_rp_-_a__c_hover-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_8163E1_rp__s_10_pc__cm__h_FFF_s_90_pc__rp_-_a__c_hover-1 color-0-var_lp_--text_cm__h_F6F6F6_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_active-1 background-0-var_lp_--primary_cm__h_8163E1_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_active-1 color-0-_h_373737-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 background-color-0-_h_47474A-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 border-color-0-transparent-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 border-color-0-var_lp_--primary_cm__h_8163E1_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_hover-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_674DC7_rp__s_10_pc__cm_var_lp_--inputBackground_cm__h_2E2E2E_rp__s_90_pc__rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_hover-1 outline-color-0-var_lp_--primaryFocus_cm__h_927CE4_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_focus-visible-1 background-0-var_lp_--inputBackground_cm__h_2E2E2E_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a_-1 background-0-var_lp_--inputBackground_cm__h_FFF_rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm__h_E4E4E4_rp_--1 border-radius-0-10px--1 color-0-var_lp_--text_cm__h_272727_rp_--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 ">
+        <div class="max-width-0-100_pc_--255 margin-right-0-auto--255 margin-left-0-auto--255 position-0-relative--255 width-0-fit-content--255">
+          <div class=" line-height-0-1_d_2--255 min-height-0-1_d_2em--255 ">
+            Cancel
+          </div>
+        </div>
+      </button>
+      <button type="button" class="flex-0-1_s_0_s_calc_lp_50_pc__s_-_s_5px_rp_--2 flex-4-0_s_0_s_auto--2 max-width-0-100_pc_--2 min-height-0-40px--2 min-width-0-fit-content--2 padding-right-0-16px--2 padding-right-4-40px--2 padding-left-0-16px--2 padding-left-4-40px--2 outline-0-2px_s_solid-_a__c_focus-visible-1 box-sizing-0-border-box--1 cursor-0-pointer--1 font-weight-0-700--1 outline-offset-0-2px--1 position-0-relative--1 transition-0-_d_25s--1 color-0-var_lp_--text_cm__h_272727_rp_-_a__c_active-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_8163E1_rp__s_20_pc__cm__h_FFF_s_80_pc__rp_-_a__c_active-1 border-0-1px_s_solid_s_var_lp_--primary_cm__h_8163E1_rp_-_a__c_active-1 color-0-_h_D6D7DE-_a__c_disabled-1 background-color-0-_h_F0F0F3-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 border-color-0-var_lp_--border_cm__h_E4E4E4_rp_-_a__c_disabled-1 outline-color-0-var_lp_--primaryFocus_cm__h_9385D3_rp_-_a__c_focus-visible-1 border-color-0-var_lp_--primary_cm__h_8163E1_rp_-_a__c_hover-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_8163E1_rp__s_10_pc__cm__h_FFF_s_90_pc__rp_-_a__c_hover-1 color-0-var_lp_--text_cm__h_F6F6F6_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_active-1 background-0-var_lp_--primary_cm__h_8163E1_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_active-1 color-0-_h_373737-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 background-color-0-_h_47474A-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 border-color-0-transparent-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 border-color-0-var_lp_--primary_cm__h_8163E1_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_hover-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_674DC7_rp__s_10_pc__cm_var_lp_--inputBackground_cm__h_2E2E2E_rp__s_90_pc__rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_hover-1 outline-color-0-var_lp_--primaryFocus_cm__h_927CE4_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_focus-visible-1 background-0-var_lp_--inputBackground_cm__h_2E2E2E_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a_-1 background-0-var_lp_--inputBackground_cm__h_FFF_rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm__h_E4E4E4_rp_--1 border-radius-0-10px--1 color-0-var_lp_--text_cm__h_272727_rp_--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 " style="--text: var(--primary, light-dark(#674DC7, #8163E1));">
+        <div class="max-width-0-100_pc_--255 margin-right-0-auto--255 margin-left-0-auto--255 position-0-relative--255 width-0-fit-content--255">
+          <div class=" line-height-0-1_d_2--255 min-height-0-1_d_2em--255 ">
+            Confirm
+          </div>
+        </div>
+      </button>
+    </div>
+  </dialog>
+</div>"
+`;
+
+exports[`Confirm renders something to read 1`] = `
+"<div>
+  <button>
+    Delete
+  </button>
+  <dialog aria-labelledby="id" role="alertdialog" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp__s__a__c__c_backdrop-1 background-0-var_lp_--confirmBackdrop_cm__h_00000080_rp_-_a__c__c_backdrop-1 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1E1E1E_rp__rp_--1 border-0-none--1 border-radius-0-20px--1 box-shadow-0-0_s_4px_s_4px_s__h_0000001A--1 box-sizing-0-border-box--1 display-0-flex--1 flex-direction-0-column--1 gap-0-30px--1 gap-4-40px--1 height-0-fit-content--1 inset-0-0--1 margin-0-auto--1 max-height-0-calc_lp_100dvh_s_-_s_32px_rp_--1 max-width-0-calc_lp_100vw_s_-_s_32px_rp_--1 padding-0-20px_s_30px--1 padding-4-40px--1 position-0-fixed--1 width-0-320px--1 width-4-400px--1 animation-0-name_s_200ms_s_ease-out-_a__c__c_backdrop-1 animation-0-name_s_200ms_s_ease-out--1 pointer-events-0-auto--1" open="">
+    <div class="display-0-flex--0 align-items-0-center--1 align-items-4-flex-start--1 flex-direction-0-column--1 gap-0-16px--1 min-height-0-0--1">
+      <div class="display-0-flex--0 flex-direction-0-column--1 gap-0-8px--1 line-height-0-1_d_2--1 min-height-0-0--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 text-align-0-center--1 text-align-4-left--1 width-0-100_pc_--1 white-space-0-pre-line--1">
+        <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1A1A1A_cm__h_FAFAFA_rp__rp_--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-700--1 letter-spacing-0-0--1 letter-spacing-4--_d_01em--1">
+          Delete it?
+        </div>
+      </div>
+    </div>
+    <div class=" display-0-flex--0 flex-shrink-0-0--1 flex-wrap-0-wrap-reverse--1 gap-0-10px--1 justify-content-0-flex-end--1">
+      <button type="button" class="flex-0-1_s_0_s_calc_lp_50_pc__s_-_s_5px_rp_--2 flex-4-0_s_0_s_auto--2 max-width-0-100_pc_--2 min-height-0-40px--2 min-width-0-fit-content--2 padding-right-0-16px--2 padding-right-4-40px--2 padding-left-0-16px--2 padding-left-4-40px--2 outline-0-2px_s_solid-_a__c_focus-visible-1 box-sizing-0-border-box--1 cursor-0-pointer--1 font-weight-0-700--1 outline-offset-0-2px--1 position-0-relative--1 transition-0-_d_25s--1 color-0-var_lp_--text_cm__h_272727_rp_-_a__c_active-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_8163E1_rp__s_20_pc__cm__h_FFF_s_80_pc__rp_-_a__c_active-1 border-0-1px_s_solid_s_var_lp_--primary_cm__h_8163E1_rp_-_a__c_active-1 color-0-_h_D6D7DE-_a__c_disabled-1 background-color-0-_h_F0F0F3-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 border-color-0-var_lp_--border_cm__h_E4E4E4_rp_-_a__c_disabled-1 outline-color-0-var_lp_--primaryFocus_cm__h_9385D3_rp_-_a__c_focus-visible-1 border-color-0-var_lp_--primary_cm__h_8163E1_rp_-_a__c_hover-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_8163E1_rp__s_10_pc__cm__h_FFF_s_90_pc__rp_-_a__c_hover-1 color-0-var_lp_--text_cm__h_F6F6F6_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_active-1 background-0-var_lp_--primary_cm__h_8163E1_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_active-1 color-0-_h_373737-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 background-color-0-_h_47474A-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 border-color-0-transparent-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 border-color-0-var_lp_--primary_cm__h_8163E1_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_hover-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_674DC7_rp__s_10_pc__cm_var_lp_--inputBackground_cm__h_2E2E2E_rp__s_90_pc__rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_hover-1 outline-color-0-var_lp_--primaryFocus_cm__h_927CE4_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_focus-visible-1 background-0-var_lp_--inputBackground_cm__h_2E2E2E_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a_-1 background-0-var_lp_--inputBackground_cm__h_FFF_rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm__h_E4E4E4_rp_--1 border-radius-0-10px--1 color-0-var_lp_--text_cm__h_272727_rp_--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 " style="--text: var(--primary, light-dark(#674DC7, #8163E1));">
+        <div class="max-width-0-100_pc_--255 margin-right-0-auto--255 margin-left-0-auto--255 position-0-relative--255 width-0-fit-content--255">
+          <div class=" line-height-0-1_d_2--255 min-height-0-1_d_2em--255 ">
+            Confirm
+          </div>
+        </div>
+      </button>
+    </div>
+  </dialog>
+</div>"
+`;
