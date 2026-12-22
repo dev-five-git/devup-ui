@@ -66,7 +66,10 @@ export default async function MdxCard({
       })}
     >
       <VStack gap="30px" px="24px" py="32px">
-        <Box>{demo}</Box>
+        {/* The caption of the site is too faint for components, and other pages use it */}
+        <Box styleVars={{ caption: 'light-dark(#787878, #A0A0A0)' }}>
+          {demo}
+        </Box>
         <ReactMarkdown components={markdownComponents}>
           {normalizedComment ?? ''}
         </ReactMarkdown>
