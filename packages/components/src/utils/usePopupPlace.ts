@@ -25,6 +25,8 @@ interface PopupPlaceOptions {
   gap: number
   /** The tallest the popup gets */
   maxHeight: number
+  /** Whether it ends where the field does, rather than starts there */
+  atEnd?: boolean
   /** Called when the field is scrolled out of the area it shows in */
   onLost: () => void
 }
@@ -36,6 +38,7 @@ export function usePopupPlace({
   popupRef,
   gap,
   maxHeight,
+  atEnd = false,
   onLost,
 }: PopupPlaceOptions): PopupPlace {
   const [place, setPlace] = useState<PopupPlace>({
@@ -61,10 +64,24 @@ export function usePopupPlace({
         below: bottom - field.bottom - gap - MARGIN,
       })
       let room = roomIn(area)
-      // Where a card or a scrolling area would cut it off, it goes above everything
-      const cut = Math.max(room.above, room.below) < wanted
+      const width = element.offsetWidth
+      const past =
+        field.left + width + MARGIN - document.documentElement.clientWidth
+      const shift = atEnd ? 0 : Math.max(Math.min(past, field.left - MARGIN), 0)
+      const left = atEnd ? field.right - width : field.left - shift
+      // Where a card or a scrolling area would cut it off, it goes above everything.
+      // Widths are rounded, and one as wide as the area is not past it
+      const cut =
+        Math.max(room.above, room.below) < wanted ||
+        left < area.left - 1 ||
+        left + width > area.right + 1
       if (cut) {
-        if (field.bottom < area.top || field.top > area.bottom) {
+        if (
+          field.bottom < area.top ||
+          field.top > area.bottom ||
+          field.right < area.left ||
+          field.left > area.right
+        ) {
           onLostRef.current()
           return
         }
@@ -76,15 +93,10 @@ export function usePopupPlace({
         if (!element.matches(':popover-open')) element.showPopover?.()
       }
       const up = room.below < wanted && room.above > room.below
-      const past =
-        field.left +
-        element.offsetWidth +
-        MARGIN -
-        document.documentElement.clientWidth
       setPlace({
         up,
         room: Math.max(up ? room.above : room.below, 0),
-        shift: Math.max(Math.min(past, field.left - MARGIN), 0),
+        shift,
         field: cut ? field : undefined,
       })
     }
@@ -98,7 +110,7 @@ export function usePopupPlace({
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', follow, true)
     }
-  }, [fieldRef, gap, maxHeight, open, popupRef])
+  }, [atEnd, fieldRef, gap, maxHeight, open, popupRef])
 
   return place
 }

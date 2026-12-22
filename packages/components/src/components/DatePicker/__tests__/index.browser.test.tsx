@@ -536,7 +536,12 @@ describe('DatePicker', () => {
       HTMLElement.prototype,
       'getBoundingClientRect',
     ).mockReturnValue(new DOMRect(900, 700, 300, 50))
-    const own = ['scrollHeight', 'offsetWidth', 'clientHeight'].map(
+    const own = [
+      'scrollHeight',
+      'offsetWidth',
+      'clientHeight',
+      'clientWidth',
+    ].map(
       (name) =>
         [
           name,
@@ -547,6 +552,7 @@ describe('DatePicker', () => {
       ['scrollHeight', 339],
       ['offsetWidth', 300],
       ['clientHeight', 768],
+      ['clientWidth', 1100],
     ] as const) {
       Object.defineProperty(HTMLElement.prototype, name, {
         configurable: true,
@@ -562,6 +568,7 @@ describe('DatePicker', () => {
     expect(calendar()).toHaveAttribute('data-side', 'top')
     expect(calendar()?.style.position).toBe('fixed')
     expect(calendar()?.style.bottom).toBe('72px')
+    expect(calendar()?.style.left).toBe('792px')
     rect.mockReturnValue(new DOMRect(0, 10, 300, 50))
     act(() => window.dispatchEvent(new Event('resize')))
     expect(calendar()?.style.top).toBe('64px')

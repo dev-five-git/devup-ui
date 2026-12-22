@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "The popups of `DatePicker`, `ColorPicker`, `Dropdown` and `Footer` are no longer cut off at the sides by a card or a scrolling area narrower than they are",
+  "date": "2026-12-22T00:00:00.000Z"
+}
