@@ -28,20 +28,33 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'rows',
       description:
-        'Visible text rows. Without them it is at least 200px tall, and 280px on a narrow screen',
+        'How many rows it has at least. It grows with its text. Without them it is at least 200px tall, and 280px on a narrow screen',
       type: '`number`',
       default: '`undefined`',
     },
     {
+      property: 'maxRows',
+      description: 'How many rows it grows to before it scrolls',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showCount',
+      description:
+        'Whether it tells how long its text is, of `maxLength` if there is one',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'classNames',
       description: 'Custom class names for inner elements',
-      type: '```{<br>  container?: string<br>  textarea?: string<br>  errorMessage?: string<br>}```',
+      type: '```{<br>  container?: string<br>  textarea?: string<br>  errorMessage?: string<br>  count?: string<br>}```',
       default: '`undefined`',
     },
     {
       property: 'colors',
       description: 'Custom color variables for the textarea',
-      type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  background?: string<br>  placeholder?: string<br>  focusRing?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  placeholder?: string<br>  focusRing?: string<br>}```',
       default: '`undefined`',
     },
   ]}

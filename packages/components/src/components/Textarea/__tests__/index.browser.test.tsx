@@ -1,6 +1,6 @@
 import { DevupThemeTypography } from '@devup-ui/react'
-import { describe, expect, it } from 'bun:test'
-import { render, userEvent } from 'bun-test-env-dom'
+import { describe, expect, it, mock } from 'bun:test'
+import { fireEvent, render, userEvent } from 'bun-test-env-dom'
 
 import { Textarea } from '..'
 
@@ -177,15 +177,58 @@ describe('Textarea', () => {
   })
 
   it.each([
-    [undefined, 2],
-    [3, 0],
-  ])('is as tall as the design unless it has rows: %p', (rows, heights) => {
-    const { getByRole } = render(<Textarea rows={rows} />)
-    expect(
-      [...getByRole('textbox').classList].filter((name) =>
-        name.startsWith('min-height-'),
-      ),
-    ).toHaveLength(heights)
+    [undefined, undefined, '280px', undefined],
+    [3, undefined, 'calc(var(--textareaRows)', undefined],
+    [3, 6, 'calc(var(--textareaRows)', 'calc(var(--textareaMaxRows)'],
+  ])('with the rows %p and at most %p is at least %p tall', (rows, maxRows) => {
+    const { container, getByRole } = render(
+      <Textarea maxRows={maxRows} rows={rows} />,
+    )
+    const names = [...getByRole('textbox').classList]
+    const vars = (container.firstElementChild as HTMLElement).style
+    expect(names.includes('min-height-0-280px--1')).toBe(rows === undefined)
+    expect(names.some((name) => name.startsWith('max-height-'))).toBe(
+      maxRows !== undefined,
+    )
+    expect(vars.getPropertyValue('--textareaRows')).toBe(String(rows ?? ''))
+    expect(vars.getPropertyValue('--textareaMaxRows')).toBe(
+      String(maxRows ?? ''),
+    )
+  })
+
+  it.each([
+    [undefined, '2', '5'],
+    [500, '2/500', '5/500'],
+  ])('counts its text with a limit of %p', (maxLength, before, after) => {
+    const onChange = mock()
+    const { container, getByRole } = render(
+      <form>
+        <Textarea
+          defaultValue="ab"
+          maxLength={maxLength}
+          onChange={onChange}
+          showCount
+        />
+      </form>,
+    )
+    const field = getByRole('textbox')
+    expect(field).toHaveAccessibleDescription(before)
+    fireEvent.change(field, { target: { value: 'abcde' } })
+    expect(field).toHaveAccessibleDescription(after)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    fireEvent.reset(container.querySelector('form')!)
+    expect(field).toHaveAccessibleDescription(before)
+  })
+
+  it('counts the text it is given, beside what is wrong with it', () => {
+    const { getByRole, rerender } = render(
+      <Textarea error errorMessage="Too short" showCount value="ab" />,
+    )
+    const field = getByRole('textbox')
+    expect(field).toHaveAccessibleDescription('Too short 2')
+    expect(getByRole('alert').parentElement?.textContent).toBe('Too short2')
+    rerender(<Textarea showCount value="abc" />)
+    expect(field).toHaveAccessibleDescription('3')
   })
 
   it.each([

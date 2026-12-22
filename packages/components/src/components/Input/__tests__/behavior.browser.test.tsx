@@ -1,10 +1,10 @@
 import type { DevupThemeTypography } from '@devup-ui/react'
-import { describe, expect, it, mock } from 'bun:test'
-import { fireEvent, render, userEvent } from 'bun-test-env-dom'
+import { afterEach, describe, expect, it, mock } from 'bun:test'
+import { act, fireEvent, render, userEvent } from 'bun-test-env-dom'
 import { createRef, useState } from 'react'
 
 import { Textarea } from '../../Textarea'
-import { Input } from '../index'
+import { Input, InputField } from '../index'
 
 describe('Input accessible name and description', () => {
   it('takes its name from an associated label, not from a forced label', () => {
@@ -256,4 +256,70 @@ describe('Input looks', () => {
     )
     expect(classes(message, 'position-')).toEqual([])
   })
+
+  it.each([
+    [undefined, ''],
+    [300, '300px'],
+    ['100%', '100%'],
+  ])('is as wide as %p', (width, value) => {
+    const { container, getByRole } = render(<Input width={width} />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.style.getPropertyValue('--inputWidth')).toBe(value)
+    expect(classes(getByRole('textbox'), 'width-0-100_pc_').length).toBe(
+      width === undefined ? 0 : 1,
+    )
+    expect(getByRole('textbox')).not.toHaveAttribute('width')
+  })
+})
+
+describe('InputField', () => {
+  const own = globalThis.ResizeObserver
+  afterEach(() => {
+    globalThis.ResizeObserver = own
+    mock.restore()
+  })
+
+  it.each([[true], [false]])(
+    'ends its text before what is at its end, and sees it change: %p',
+    (observes) => {
+      const disconnect = mock()
+      let resize = () => {}
+      let wide = 66
+      const before = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        'offsetWidth',
+      )
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get: () => wide,
+      })
+      globalThis.ResizeObserver = (observes
+        ? class {
+            constructor(callback: () => void) {
+              resize = callback
+            }
+            observe = mock()
+            disconnect = disconnect
+          }
+        : undefined) as unknown as typeof ResizeObserver
+      try {
+        const { container, rerender } = render(<InputField end={<b>km</b>} />)
+        const end = () =>
+          (container.firstElementChild as HTMLElement).style.getPropertyValue(
+            '--inputEnd',
+          )
+        expect(end()).toBe('69px')
+        wide = 90
+        act(() => resize())
+        expect(end()).toBe(observes ? '93px' : '69px')
+        rerender(<InputField />)
+        expect(end()).toBe('0px')
+        expect(disconnect).toHaveBeenCalledTimes(observes ? 1 : 0)
+      } finally {
+        if (before)
+          Object.defineProperty(HTMLElement.prototype, 'offsetWidth', before)
+        else Reflect.deleteProperty(HTMLElement.prototype, 'offsetWidth')
+      }
+    },
+  )
 })

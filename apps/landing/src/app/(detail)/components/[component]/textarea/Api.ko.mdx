@@ -28,20 +28,33 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'rows',
       description:
-        '표시할 텍스트 행 수. 넣지 않으면 높이는 200px 이상이고, 좁은 화면에서는 280px 이상입니다',
+        '최소 행 수. 글이 길어지면 늘어납니다. 넣지 않으면 높이는 200px 이상이고, 좁은 화면에서는 280px 이상입니다',
       type: '`number`',
       default: '`undefined`',
     },
     {
+      property: 'maxRows',
+      description: '이 행 수까지 늘어난 뒤에는 스크롤됩니다',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showCount',
+      description:
+        '글자 수를 보여 줄지 여부. `maxLength`가 있으면 함께 표시합니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'classNames',
       description: '내부 요소에 적용할 사용자 정의 클래스 이름',
-      type: '```{<br>  container?: string<br>  textarea?: string<br>  errorMessage?: string<br>}```',
+      type: '```{<br>  container?: string<br>  textarea?: string<br>  errorMessage?: string<br>  count?: string<br>}```',
       default: '`undefined`',
     },
     {
       property: 'colors',
       description: 'textarea의 사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  background?: string<br>  placeholder?: string<br>  focusRing?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  placeholder?: string<br>  focusRing?: string<br>}```',
       default: '`undefined`',
     },
   ]}

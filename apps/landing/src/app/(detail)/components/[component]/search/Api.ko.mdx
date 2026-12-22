@@ -2,15 +2,29 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`Search` props는 `Input` props(`type` 제외)를 확장하므로 `value`, `defaultValue`, `onChange`, `error`, `errorMessage`, `labels`, `classNames`, `colors`가 [Textbox](/components/textbox)에서와 같이 동작합니다. `<input type="search">`를 렌더링하므로 보조 기술은 이를 검색 상자로 안내합니다.
+`Search` props는 `Input` props(`type` 제외)를 확장하므로 `value`, `defaultValue`, `onChange`, `error`, `errorMessage`, `width`, `classNames`, `colors`가 [Textbox](/components/textbox)에서와 같이 동작합니다. `<input type="search">`를 렌더링하므로 보조 기술은 이를 검색 상자로 안내합니다.
 
 <PropsTable
   componentProps={[
     {
       property: 'onSearch',
       description:
-        'Enter를 누르면 현재 검색어와 함께 호출되는 콜백(IME 조합을 확정하는 Enter에서는 호출되지 않음)',
+        'Enter나 검색 버튼을 누르면 현재 검색어와 함께 호출되는 콜백(IME 조합을 확정하는 Enter에서는 호출되지 않음)',
       type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showButton',
+      description:
+        '검색 버튼을 보여 줄지 여부. 폼 안에서는 Enter처럼 폼을 보냅니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description:
+        '검색 버튼의 글자와 지우기 버튼의 접근 가능한 이름. 기본값은 `Search`와 `Clear`입니다',
+      type: '`{ clear?: string; search?: string }`',
       default: '`undefined`',
     },
     {
