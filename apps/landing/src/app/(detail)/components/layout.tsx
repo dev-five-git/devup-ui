@@ -1,4 +1,5 @@
-import { Box, Flex } from '@devup-ui/react'
+import { SnackbarProvider } from '@devup-ui/components'
+import { Box, css, Flex } from '@devup-ui/react'
 
 import { RightIndex } from '../docs/RightIndex'
 import { LeftMenu } from './LeftMenu'
@@ -8,7 +9,7 @@ export default function Layout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <>
+    <SnackbarProvider className={css({ fontFamily: 'Pretendard' })}>
       <ScrollToTop />
       <Flex maxW="1920px" minH="calc(100vh - 500px)" mx="auto">
         <Box display={['none', null, 'initial']} p="20px 16px" w="220px">
@@ -32,6 +33,6 @@ export default function Layout({
           </Box>
         </Box>
       </Flex>
-    </>
+    </SnackbarProvider>
   )
 }
