@@ -341,11 +341,27 @@ function focusTrigger(root: HTMLElement | null) {
   trigger?.focus()
 }
 
+/**
+ * Where to cut a list with room for so many pixels: in the middle of an option, which tells that there are more.
+ * Where not even one and a half have room, at the end of it
+ */
+function endIn(list: HTMLElement, room: number) {
+  const start = list.getBoundingClientRect().top - list.scrollTop
+  const middles = [...list.querySelectorAll('[role=option]')]
+    // Those of a list that is open from it are over it
+    .filter((option) => option.closest('[role=listbox]') === list)
+    .map((option) => {
+      const { top, height } = option.getBoundingClientRect()
+      return top - start + height / 2
+    })
+  return middles.slice(1).findLast((middle) => middle <= room) ?? room
+}
+
 /** Keeps the list of a box within the room there is, and lets it scroll there. What is over and under it stays */
 function fitList(box: HTMLElement, room: number) {
   const { list, rest, whole } = measure(box)
   const cut = whole > room
-  list.style.maxHeight = cut ? `${Math.max(room - rest, 0)}px` : ''
+  list.style.maxHeight = cut ? `${endIn(list, Math.max(room - rest, 0))}px` : ''
   list.style.overflowY = cut ? 'auto' : ''
 }
 

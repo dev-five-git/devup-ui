@@ -450,4 +450,47 @@ describe('A list taller than the screen', () => {
     expect(list.style.maxHeight).toBe('')
     expect(list.style.overflowY).toBe('')
   })
+
+  it.each([
+    // The thirteenth of them is at 600px, and 44px tall
+    ['in the middle of the last option there is room for', 640, 0, 622],
+    ['there as well with a line over the options', 640, 7, 629],
+    ['before one that not even its middle has room for', 621, 0, 572],
+    ['after one and a half', 72, 0, 72],
+    ['where the room does without one and a half', 71, 0, 71],
+  ])('is cut %s', (_, room, line, cut) => {
+    top = 100
+    window.innerHeight = 150 + 10 + 60 + room
+    const { container, getByRole } = render(
+      <Select>
+        <SelectTrigger>Pick</SelectTrigger>
+        <SelectContainer>
+          {Array.from({ length: 20 }, (_, index) => (
+            <SelectOption key={index} value={String(index)}>
+              {index}
+            </SelectOption>
+          ))}
+        </SelectContainer>
+      </Select>,
+    )
+    const rectOf = HTMLElement.prototype.getBoundingClientRect
+    Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
+      configurable: true,
+      value(this: HTMLElement) {
+        const list = this.closest<HTMLElement>('[role=listbox]')
+        if (!list) return rectOf.call(this)
+        if (this === list) return { height: 0, top: 159 } as DOMRect
+        const at = Number(this.dataset.value) * 50 + line
+        return { height: 44, top: 159 + at - list.scrollTop } as DOMRect
+      },
+    })
+    fireEvent.click(container.querySelector('button')!)
+    const list = getByRole('listbox')
+    expect(list.style.maxHeight).toBe(`${cut}px`)
+
+    // It stays as tall as its options scroll
+    list.scrollTop = 130
+    fireEvent.scroll(list)
+    expect(list.style.maxHeight).toBe(`${cut}px`)
+  })
 })
