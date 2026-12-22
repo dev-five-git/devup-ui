@@ -507,8 +507,9 @@ describe('Dropdown', () => {
         press(key)
         expect(list()?.scrollTop).toBe(top)
       }
-      // It opens at Blood orange, from 250px to 300px, in the middle of its 100px
-      scrolls('End', 225)
+      // It opens at Blood orange, from 250px to 300px, a quarter of an option over
+      // the middle of its 100px
+      scrolls('End', 237.5)
       // Then half of the next option shows beside the one moved to
       scrolls('ArrowUp', 175)
       scrolls('ArrowUp', 75)

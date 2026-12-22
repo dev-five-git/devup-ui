@@ -213,8 +213,10 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       openedAtRef.current ??= list.active
       const half = option.offsetHeight / 2
       if (openedAtRef.current === list.active) {
-        // In the middle, so that there are options to see on both sides
-        element.scrollTop = option.offsetTop + half - element.clientHeight / 2
+        // In the middle but for a quarter of an option, which is what it takes to
+        // read half of the one cut off below
+        element.scrollTop =
+          option.offsetTop + half * 1.5 - element.clientHeight / 2
         return
       }
       openedAtRef.current = Number.NaN
