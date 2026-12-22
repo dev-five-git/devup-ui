@@ -2,6 +2,7 @@ import { css, type DevupThemeTypography } from '@devup-ui/react'
 import { describe, expect, it } from 'bun:test'
 import { render } from 'bun-test-env-dom'
 
+import { stableAnimations } from '../../../__tests__/stable-animations'
 import { IconSpinner } from '../IconSpinner'
 import { Button } from '../index'
 
@@ -185,7 +186,7 @@ describe('Button', () => {
 
   it('should render loading spinner when loading is true', () => {
     const { container } = render(<Button loading />)
-    expect(container).toMatchSnapshot()
+    expect(stableAnimations(container)).toMatchSnapshot()
     expect(
       container.querySelector('[aria-label="Whole loading spinner"]'),
     ).toBeInTheDocument()
@@ -193,7 +194,7 @@ describe('Button', () => {
 
   it('should render loading spinner when loading is true and loadingSpinner is partial', () => {
     const { container } = render(<Button loading loadingSpinner="partial" />)
-    expect(container).toMatchSnapshot()
+    expect(stableAnimations(container)).toMatchSnapshot()
     expect(
       container.querySelector('[aria-label="Partial loading spinner"]'),
     ).toBeInTheDocument()
@@ -203,7 +204,7 @@ describe('Button', () => {
     const { container } = render(
       <Button icon={<IconSpinner type="partial" />} loading />,
     )
-    expect(container).toMatchSnapshot()
+    expect(stableAnimations(container)).toMatchSnapshot()
     expect(
       container.querySelector('[aria-label="Whole loading spinner"]'),
     ).toBeInTheDocument()

@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from 'bun:test'
+import { afterEach, describe, expect, it, mock } from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
 import { createRef, type MouseEvent } from 'react'
 
@@ -63,6 +63,21 @@ describe('Select open state', () => {
 })
 
 describe('SelectContainer position', () => {
+  const sizes = (['offsetHeight', 'offsetWidth'] as const).map(
+    (name) =>
+      [
+        name,
+        Object.getOwnPropertyDescriptor(HTMLElement.prototype, name),
+      ] as const,
+  )
+  // Sizes left on every element would lay out the tests that run after these
+  afterEach(() => {
+    for (const [name, own] of sizes) {
+      if (own) Object.defineProperty(HTMLElement.prototype, name, own)
+      else Reflect.deleteProperty(HTMLElement.prototype, name)
+    }
+  })
+
   function open(rect: Partial<DOMRect>, size: { w: number; h: number }) {
     const view = render(<Menu />)
     const root = view.container.firstElementChild as HTMLElement

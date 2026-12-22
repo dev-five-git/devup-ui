@@ -22,5 +22,6 @@ export {
 } from './components/Stepper'
 export { Textarea } from './components/Textarea'
 export { Toggle } from './components/Toggle'
+export { Tooltip } from './components/Tooltip'
 export { SelectContext, useSelect } from './contexts/useSelect'
 export type { SelectType, SelectValue } from './types/select'
