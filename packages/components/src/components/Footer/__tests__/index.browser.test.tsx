@@ -299,6 +299,7 @@ describe('Footer', () => {
       rect.mockReturnValue(new DOMRect(40, 700, 180, 30))
       stub('scrollHeight', () => 118)
       stub('clientHeight', () => 768)
+      stub('clientWidth', () => 1024)
       render(
         <div style={{ overflowX: 'hidden', overflowY: 'hidden' }}>
           <Footer familySites={familySites} />

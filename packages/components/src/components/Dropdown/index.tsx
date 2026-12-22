@@ -151,6 +151,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       popupRef: listRef,
       gap,
       maxHeight,
+      atEnd: compact,
       onLost: list.close,
     })
 

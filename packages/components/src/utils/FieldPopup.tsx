@@ -35,7 +35,7 @@ interface FieldPopupProps {
 
 /** What a field opens under it, or over it where there is no room under it */
 export function FieldPopup({
-  popup: { closeToButton, leaving, place, popupRef },
+  popup: { leaving, place, popupRef },
   id,
   label,
   width,
@@ -71,13 +71,6 @@ export function FieldPopup({
       m="0"
       maxH="var(--popupRoom)"
       maxW="calc(100vw - 16px)"
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape') return
-        // A dialog around it stays open
-        event.preventDefault()
-        event.stopPropagation()
-        closeToButton()
-      }}
       overflowY="auto"
       p="0"
       pointerEvents={leaving ? 'none' : 'auto'}

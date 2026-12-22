@@ -50,7 +50,7 @@ function layOut(top: number, scrollHeight = 366) {
   spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
     new DOMRect(0, top, 300, 50),
   )
-  const own = (['clientHeight', 'scrollHeight'] as const).map(
+  const own = (['clientHeight', 'clientWidth', 'scrollHeight'] as const).map(
     (name) =>
       [
         name,
@@ -62,6 +62,10 @@ function layOut(top: number, scrollHeight = 366) {
     get(this: Element) {
       return this.getAttribute('role') === 'listbox' ? 100 : 768
     },
+  })
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get: () => 1024,
   })
   Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
     configurable: true,

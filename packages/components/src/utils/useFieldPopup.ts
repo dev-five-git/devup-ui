@@ -61,8 +61,24 @@ export function useFieldPopup(disabled: boolean): FieldPopupState {
     const pressedAway = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) close()
     }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      const target = event.target as Node
+      // The page has focus after a press on what takes none
+      if (target !== document.body && !rootRef.current?.contains(target)) return
+      // A dialog around it stays open
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+      buttonRef.current?.focus()
+    }
     document.addEventListener('pointerdown', pressedAway)
-    return () => document.removeEventListener('pointerdown', pressedAway)
+    // Before what is around it hears of the key
+    document.addEventListener('keydown', escape, true)
+    return () => {
+      document.removeEventListener('pointerdown', pressedAway)
+      document.removeEventListener('keydown', escape, true)
+    }
   }, [open])
 
   return {
