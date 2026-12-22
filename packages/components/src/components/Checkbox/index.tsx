@@ -41,6 +41,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const generateId = props.id ?? generatedId
     const [innerChecked, setInnerChecked] = useState(defaultChecked)
     const finalChecked = checked ?? innerChecked
+    const isPlain = [children].flat().every(isText)
 
     const handleChange = (value: boolean) => {
       setInnerChecked(value)
@@ -48,9 +49,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     }
 
     return (
-      <Flex alignItems="center">
+      // The box is beside the first line of a longer text
+      <Flex alignItems="baseline">
         <label
           className={css({
+            // A line of the text without a width, in the middle of the box as the box is of the first line
+            _before: { content: '"\\200B"' },
+            fontSize: isPlain ? ['14px', null, null, null, '15px'] : undefined,
+            lineHeight: isPlain ? '1.2' : undefined,
             position: 'relative',
             display: 'flex',
             alignItems: 'center',
@@ -156,13 +162,15 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           })}
           htmlFor={generateId}
         >
-          {[children].flat().every(isText) ? (
+          {isPlain ? (
             <Text
               color={
                 disabled
                   ? 'var(--inputIcon, light-dark(#C3C2C8, #696A6F))'
                   : 'var(--text, light-dark(#272727, #F6F6F6))'
               }
+              // Its lines are as tall as they are here, not as those of the page
+              display="block"
               fontSize={['14px', null, null, null, '15px']}
               letterSpacing={['-0.02em', null, null, null, '-0.03em']}
               lineHeight="1.2"

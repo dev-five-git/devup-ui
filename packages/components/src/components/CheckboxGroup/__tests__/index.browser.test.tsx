@@ -67,6 +67,32 @@ describe('CheckboxGroup', () => {
     ).toEqual(['apple', 'plum'])
   })
 
+  it('is checked by a press on a text with a link in it', async () => {
+    const onChange = mock()
+    render(
+      <CheckboxGroup
+        onChange={onChange}
+        options={[
+          {
+            label: (
+              <>
+                I agree to the <a href="#terms">terms</a>
+              </>
+            ),
+            value: 'terms',
+          },
+        ]}
+      />,
+    )
+    const box = screen.getByRole('checkbox')
+    const [square, text] = (box as HTMLInputElement).labels!
+    expect(square).toContainElement(box)
+    // What makes it taller to press is under what is in it
+    expect(text).toContainElement(screen.getByRole('link'))
+    await userEvent.click(text)
+    expect(onChange).toHaveBeenLastCalledWith(['terms'])
+  })
+
   it('disables all of them', () => {
     render(<CheckboxGroup aria-labelledby="title" disabled options={options} />)
     const group = screen.getByRole('group')
