@@ -64,6 +64,8 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
       {label}
       <Tooltip content={help} placement={helpPlacement}>
         <Button
+          // Room to press around the small icon
+          _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
           _focusVisible={{
             outline:
               '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
@@ -78,6 +80,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
           cursor="pointer"
           display="flex"
           p="0"
+          pos="relative"
           styleOrder={1}
           styleVars={{ inputCaption: colors?.icon }}
           type="button"
