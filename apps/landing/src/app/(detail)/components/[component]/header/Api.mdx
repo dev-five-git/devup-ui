@@ -1,3 +1,120 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Header` props extend the header HTML attributes. It stays at the top of what scrolls around it, as wide as that is. From 1280px its items are in a row, and below that in a panel that a button opens: over the whole screen, or 360px at the end of it from 768px.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'items',
+      description:
+        'The items: a page with an `href`, or a name with `items` of its own that open under it',
+      type: '`HeaderItem[]`',
+      default: '-',
+    },
+    {
+      property: 'logo',
+      description: 'At the start. Put it in a link to the first page',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'overlayLogo',
+      description:
+        'In place of `logo` while `overlay` leaves the header without a background, for a logo that is a picture',
+      type: '`ReactNode`',
+      default: '`logo`',
+    },
+    {
+      property: 'current',
+      description: 'The `href` of the page the user is on',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'linkAs',
+      description: 'What draws a link, such as the `Link` of a router',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        'Called with the `href` of a link that is pressed, unless it opens in a new tab. `event.preventDefault()` keeps the browser from going there',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'themeButton',
+      description: 'Whether there is a button for the light and the dark theme',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'end',
+      description: 'More after the items, before the theme button',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'overlay',
+      description:
+        'Whether the page starts under the header, which is white and has no background until the page scrolls or an item opens',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'opacity',
+      description:
+        'How much of the page the background covers, from 80 to 100 percent. It is 100 while the pages under an item show',
+      type: '`number`',
+      default: '`80`',
+    },
+    {
+      property: 'labels',
+      description:
+        'Names for screen readers: of the navigation, of the buttons that open and close the panel, and of the theme button in each theme',
+      type: '```{<br>  menu?: string<br>  open?: string<br>  close?: string<br>  dark?: string<br>  light?: string<br>}```',
+      default:
+        '```{<br>  menu: "Main"<br>  open: "Open the menu"<br>  close: "Close the menu"<br>  dark: "Switch to dark mode"<br>  light: "Switch to light mode"<br>}```',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  bar?: string<br>  item?: string<br>  subItem?: string<br>  panel?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  active?: string<br>  primaryBackground?: string<br>  text?: string<br>  background?: string<br>  panelBackground?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### HeaderItem
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: 'The name of the item',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'href',
+      description: 'Where the item goes',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description: 'The pages that open under the item, in place of an `href`',
+      type: '`{ label: ReactNode, href: string }[]`',
+      default: '`undefined`',
+    },
+  ]}
+/>

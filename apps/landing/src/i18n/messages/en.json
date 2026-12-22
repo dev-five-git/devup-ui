@@ -59,7 +59,8 @@
     "searchPlaceholder": "Search documentation...",
     "showcase": "Showcase",
     "team": "Team",
-    "toggleTheme": "Toggle color theme"
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
   },
   "Home": {
     "benchmarksCaption": "Next.js {next} cold build, median of {samples} (GitHub Actions <runLink>run {id}</runLink>, commit <commitLink>{commit}</commitLink>)",
