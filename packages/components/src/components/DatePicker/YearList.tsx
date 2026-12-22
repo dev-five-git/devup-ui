@@ -78,7 +78,7 @@ export function YearList({
       {wheel && (
         <Box
           aria-hidden
-          bg="var(--dateActive, light-dark(#E3E0F2, #272331))"
+          bg="var(--dateActive, var(--secondary, light-dark(#E3E0F2, #272331)))"
           borderRadius="10px"
           h="40px"
           left="20px"
@@ -142,7 +142,7 @@ export function YearList({
               _media={{
                 '(hover: hover)': {
                   _hover: !wheel && {
-                    bg: 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))',
+                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
                   },
                 },
               }}

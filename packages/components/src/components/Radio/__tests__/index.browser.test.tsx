@@ -80,4 +80,27 @@ describe('Radio', () => {
       render(<Radio lastButton variant="button" />).container,
     ).toMatchSnapshot()
   })
+
+  it.each(['default', 'button'] as const)(
+    'gives its label the colors and styles of a %s one',
+    (variant) => {
+      const { getByText, getByRole } = render(
+        <Radio
+          color="navy"
+          hoverColor="teal"
+          style={{ margin: 1, padding: 2 }}
+          styles={{ label: { padding: 3 } }}
+          variant={variant}
+        >
+          Label
+        </Radio>,
+      )
+      const label = getByText('Label')
+      expect(label.style.getPropertyValue('--text')).toBe('navy')
+      expect(label.style.getPropertyValue('--hoverColor')).toBe('teal')
+      expect(label).toHaveStyle({ margin: '1px', padding: '3px' })
+      // They are no attributes of an input
+      expect(getByRole('radio')).not.toHaveAttribute('color')
+    },
+  )
 })

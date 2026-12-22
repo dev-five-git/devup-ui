@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Follow the colors of a theme: `inputBg`, `inputDisabledBg`, `primaryBg`, `negative10`, `secondary` and others of `devup.json` reach the components, whose `colors` keep their names. A `Textarea` has the background of a field rather than that of the page, and the typography it is given. `Radio` uses all the colors and styles it takes, and the spinner of a primary `Button` that stays enabled shows",
+  "date": "2026-12-22T00:00:00.000Z"
+}

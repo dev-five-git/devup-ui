@@ -123,7 +123,7 @@ export function ColorPanel({
           _focusWithin={{
             borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
           }}
-          bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
+          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
           border="1px solid var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
           borderRadius="4px"
           boxSizing="border-box"
@@ -188,7 +188,7 @@ export function ColorPanel({
             borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
           }}
           alignItems="center"
-          bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
+          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
           border="1px solid var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
           borderRadius="4px"
           boxSizing="border-box"
@@ -229,7 +229,7 @@ export function ColorPanel({
               borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
             }}
             alignItems="center"
-            bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
+            bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
             border="1px solid var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
             borderRadius="4px"
             boxSizing="border-box"

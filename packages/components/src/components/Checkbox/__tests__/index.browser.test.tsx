@@ -470,4 +470,22 @@ describe('Checkbox', () => {
     render(<Checkbox ref={ref}>Test Checkbox</Checkbox>)
     expect(ref.current?.type).toBe('checkbox')
   })
+
+  it.each<[string, React.ReactNode, boolean]>([
+    ['text', 'Option', true],
+    ['text with a value in it', ['Option ', 1], true],
+    ['a number', 1, true],
+    ['an element', <b key="b">Option</b>, false],
+    ['text beside an element', ['Option ', <b key="b">1</b>], false],
+  ])('gives its look to %s', (_, children, styled) => {
+    const { container } = render(
+      <Checkbox colors={{ text: 'navy' }}>{children}</Checkbox>,
+    )
+    const label = container.querySelectorAll('label')[1]!
+    const text = [...label.children].some(
+      (child) =>
+        (child as HTMLElement).style.getPropertyValue('--text') === 'navy',
+    )
+    expect(text).toBe(styled)
+  })
 })

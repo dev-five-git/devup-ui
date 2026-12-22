@@ -42,7 +42,9 @@ interface PanelItemProps extends ComponentProps<'a'> {
 function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
   return (
     <Box
-      _active={{ bg: 'var(--headerActive, light-dark(#E3E0F2, #272331))' }}
+      _active={{
+        bg: 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))',
+      }}
       _focusVisible={{
         outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
         outlineOffset: '-2px',
@@ -52,17 +54,19 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
           _hover: {
             bg:
               chosen && as !== 'button'
-                ? 'var(--headerActive, light-dark(#E3E0F2, #272331))'
-                : 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))',
+                ? 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
+                : 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
           },
-          _active: { bg: 'var(--headerActive, light-dark(#E3E0F2, #272331))' },
+          _active: {
+            bg: 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))',
+          },
         },
       }}
       alignItems="center"
       as={as}
       bg={
         chosen && as !== 'button'
-          ? 'var(--headerActive, light-dark(#E3E0F2, #272331))'
+          ? 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
           : 'transparent'
       }
       border="none"

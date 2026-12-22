@@ -216,8 +216,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             as="button"
             bg={
               disabled
-                ? 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))'
-                : 'var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))'
+                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
             }
             border="1px solid"
             borderColor={
@@ -271,8 +271,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             as="label"
             bg={
               disabled
-                ? 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))'
-                : 'var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))'
+                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
             }
             border="1px solid"
             borderColor={

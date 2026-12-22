@@ -313,7 +313,7 @@ function ValueField({
   return (
     <Input
       _disabled={{
-        bg: 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))',
+        bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
         color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
       }}
       _focus={{
@@ -322,7 +322,7 @@ function ValueField({
       }}
       aria-label={label}
       autoComplete="off"
-      bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
+      bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
       border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
       borderRadius="6px"
       boxSizing="border-box"

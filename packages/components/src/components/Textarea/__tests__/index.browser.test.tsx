@@ -153,4 +153,26 @@ describe('Textarea', () => {
       'width-0-100_pc_--1',
     )
   })
+
+  it.each([
+    [undefined, true],
+    ['inlineLabelS', false],
+  ])(
+    'sets its own size of text with the typography %p: %p',
+    (typography, own) => {
+      const { container } = render(
+        <Textarea typography={typography as keyof DevupThemeTypography} />,
+      )
+      const names = container.querySelector('textarea')!.className
+      expect(/(?:^| )font-size-/.test(names)).toBe(own)
+      expect(/(?:^| )line-height-/.test(names)).toBe(own)
+    },
+  )
+
+  it('takes a background of its own, not that of the page', () => {
+    const { container } = render(<Textarea colors={{ background: 'ivory' }} />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.style.getPropertyValue('--textareaBackground')).toBe('ivory')
+    expect(root.style.getPropertyValue('--background')).toBe('')
+  })
 })

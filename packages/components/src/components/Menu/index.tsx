@@ -98,23 +98,27 @@ interface RowProps extends ComponentProps<'a'> {
 function Row({ as, chosen, sub = false, ...props }: RowProps) {
   return (
     <Box
-      _active={{ bg: 'var(--menuPressed, light-dark(#E3E0F2, #272331))' }}
+      _active={{
+        bg: 'var(--menuPressed, var(--secondary, light-dark(#E3E0F2, #272331)))',
+      }}
       _focusVisible={{
         outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
       }}
       _media={{
         '(hover: hover)': {
           _hover: {
-            bg: 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))',
+            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
           },
-          _active: { bg: 'var(--menuPressed, light-dark(#E3E0F2, #272331))' },
+          _active: {
+            bg: 'var(--menuPressed, var(--secondary, light-dark(#E3E0F2, #272331)))',
+          },
         },
       }}
       alignItems="center"
       as={as}
       bg={
         chosen && as !== 'button'
-          ? 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))'
+          ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
           : 'transparent'
       }
       border="none"
