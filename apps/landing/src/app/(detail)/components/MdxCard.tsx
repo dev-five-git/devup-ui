@@ -67,10 +67,11 @@ export default async function MdxCard({
     >
       <VStack gap="30px" px="24px" py="32px">
         {/* The caption of the site is too faint for components, and other pages use it.
-            Its dark cards are as dark as the handle of a sheet, which they hide */}
+            Its dark cards are as dark as the handle of a sheet and the track of a slider, which they hide */}
         <Box
           styleVars={{
             caption: 'light-dark(#787878, #A0A0A0)',
+            sliderTrack: 'light-dark(#E0E0E0, #4D4D4D)',
             toggleBg: 'light-dark(#E4E4E4, #4D4D4D)',
           }}
         >

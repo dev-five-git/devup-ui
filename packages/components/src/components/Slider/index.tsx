@@ -54,7 +54,9 @@ export interface SliderProps extends Omit<
     /** Around the handle that is focused or pressed */
     primary50?: string
     text?: string
-    /** The track, and the line around the field */
+    /** The part of the track that is not filled, `border` when left out */
+    track?: string
+    /** The line around the field */
     border?: string
     handle?: string
     inputBackground?: string
@@ -137,6 +139,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         primary20: colors?.primary20,
         primary50: colors?.primary50,
         text: colors?.text,
+        sliderTrack: colors?.track,
         border: colors?.border,
         sliderHandle: colors?.handle,
         inputBackground: colors?.inputBackground,
@@ -218,12 +221,12 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
             p="0"
             selectors={{
               '&::-webkit-slider-runnable-track': {
-                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--border, light-dark(#E4E4E4, #434343)) 0)',
+                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E4E4E4, #434343))) 0)',
                 borderRadius: '100px',
                 h: '6px',
               },
               '&::-moz-range-track': {
-                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--border, light-dark(#E4E4E4, #434343)) 0)',
+                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E4E4E4, #434343))) 0)',
                 borderRadius: '100px',
                 h: '6px',
               },

@@ -165,6 +165,7 @@ describe('Slider', () => {
       primary20: 'navy',
       primary50: 'teal',
       text: 'black',
+      track: 'khaki',
     }
     const { container } = render(
       <Volume
