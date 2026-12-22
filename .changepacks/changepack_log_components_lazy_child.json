@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "`Tooltip` and `SelectTrigger` with `asChild` wait for a child that is still loading. A server component hands such an element over as a lazy one, whose props they read before it was there: the page failed to render, now and then",
-  "date": "2026-12-22T00:00:00.000Z"
-}
