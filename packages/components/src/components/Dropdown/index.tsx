@@ -42,7 +42,10 @@ const foldUp = keyframes({
 const LEAVE = 150
 /** The tallest a list gets where options are 50px high: five and a half of them, so that it shows there are more */
 const MAX_HEIGHT = 282
-
+/** The same for the options of a compact dropdown: 40px high and 4px apart */
+const COMPACT_MAX_HEIGHT = 246
+/** Pixels between a compact field and its list */
+const COMPACT_GAP = 4
 /** The least room between a list and the edge of the area it shows in */
 const MARGIN = 8
 
@@ -63,9 +66,11 @@ export interface DropdownProps extends Omit<
   required?: boolean
   error?: boolean
   errorMessage?: string
-  /** As wide as what is around it when left out */
+  /** Whether it is small, for a value as short as a number, with its list apart from it */
+  compact?: boolean
+  /** As wide as what is around it when left out, or 60px where it is compact */
   width?: number | string
-  /** Pixels, 50 when left out */
+  /** Pixels, 50 when left out, or 40 where it is compact */
   height?: number
   classNames?: {
     container?: string
@@ -111,8 +116,9 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       disabled,
       error = false,
       errorMessage,
-      width = '100%',
-      height = 50,
+      compact = false,
+      width = compact ? 60 : '100%',
+      height = compact ? 40 : 50,
       id: idProp,
       className,
       classNames,
@@ -133,7 +139,10 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
     const buttonRef = useRef<HTMLButtonElement>(null)
     const selectRef = useRef<HTMLSelectElement>(null)
     const listRef = useRef<HTMLUListElement>(null)
-    const [place, setPlace] = useState<Place>({ up: false, room: MAX_HEIGHT })
+    const maxHeight = compact ? COMPACT_MAX_HEIGHT : MAX_HEIGHT
+    // 1px is the line around the field, which is outside of it
+    const gap = compact ? COMPACT_GAP : 1
+    const [place, setPlace] = useState<Place>({ up: false, room: maxHeight })
 
     const change = (next: string) => {
       setInnerValue(next)
@@ -155,13 +164,13 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       const button = buttonRef.current
       const element = listRef.current
       if (!open || !button || !element) return
-      const wanted = Math.min(element.scrollHeight, MAX_HEIGHT)
+      const wanted = Math.min(element.scrollHeight, maxHeight)
       const measure = () => {
         const field = button.getBoundingClientRect()
         const area = visibleArea(element)
         const roomIn = ({ top, bottom }: { top: number; bottom: number }) => ({
-          above: field.top - top - MARGIN,
-          below: bottom - field.bottom - MARGIN,
+          above: field.top - top - gap - MARGIN,
+          below: bottom - field.bottom - gap - MARGIN,
         })
         let room = roomIn(area)
         // Where a card or a scrolling area would cut it off, it goes above everything
@@ -195,12 +204,12 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         window.removeEventListener('resize', measure)
         window.removeEventListener('scroll', follow, true)
       }
-    }, [open])
+    }, [gap, maxHeight, open])
 
     // The option it opened at, until another one is moved to
     const openedAtRef = useRef<number>(undefined)
     const byPointerRef = useRef(false)
-    const listHeight = Math.min(place.room, MAX_HEIGHT)
+    const listHeight = Math.min(place.room, maxHeight)
     // Scrolls the list alone: `scrollIntoView` would scroll the page too
     useBrowserLayoutEffect(() => {
       const element = listRef.current
@@ -346,7 +355,11 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 : 'var(--border, light-dark(#E4E4E4, #434343))'
           }
           borderRadius={
-            open ? (place.up ? '0 0 6px 6px' : '6px 6px 0 0') : '6px'
+            open && !compact
+              ? place.up
+                ? '0 0 6px 6px'
+                : '6px 6px 0 0'
+              : '6px'
           }
           boxShadow={
             open && !error
@@ -393,8 +406,9 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             // Firefox presses the button here, whatever the key did when it went down
             if (event.key === ' ') event.preventDefault()
           }}
+          pl={compact ? '9px' : '11px'}
           pos="relative"
-          px="11px"
+          pr={compact ? '3px' : '11px'}
           py="0"
           role="combobox"
           styleOrder={1}
@@ -416,7 +430,11 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             _motionReduce={{ transition: 'none' }}
             as="span"
             color={
-              disabled ? 'inherit' : 'var(--text, light-dark(#272727, #F6F6F6))'
+              disabled
+                ? 'inherit'
+                : compact
+                  ? 'var(--caption, #787878)'
+                  : 'var(--text, light-dark(#272727, #F6F6F6))'
             }
             display="flex"
             flexShrink="0"
@@ -426,7 +444,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
             }
           >
-            <IconArrow />
+            <IconArrow small={compact} />
           </Box>
         </Button>
         {(open || leaving) && (
@@ -446,53 +464,75 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             as="ul"
             bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
             border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
-            borderRadius={place.up ? '8px 8px 0 0' : '0 0 8px 8px'}
+            borderRadius={
+              compact ? '8px' : place.up ? '8px 8px 0 0' : '0 0 8px 8px'
+            }
             // Next to the line around the field, which is 1px outside of it
-            borderWidth={place.up ? '1px 1px 0' : '0 1px 1px'}
-            bottom={place.up ? 'calc(100% + 1px)' : 'auto'}
+            borderWidth={compact ? '1px' : place.up ? '1px 1px 0' : '0 1px 1px'}
+            bottom={place.up ? 'calc(100% + var(--dropdownGap))' : 'auto'}
             boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
             className={classNames?.list}
             data-side={place.up ? 'top' : 'bottom'}
             id={`${id}-list`}
-            left="0"
+            left={compact ? 'auto' : '0'}
             listStyle="none"
             m="0"
-            maxH={[
-              'min(271px, var(--dropdownRoom))',
-              null,
-              null,
-              null,
-              'min(282px, var(--dropdownRoom))',
-            ]}
+            maxH={
+              compact
+                ? 'min(246px, var(--dropdownRoom))'
+                : [
+                    'min(271px, var(--dropdownRoom))',
+                    null,
+                    null,
+                    null,
+                    'min(282px, var(--dropdownRoom))',
+                  ]
+            }
+            minW={compact ? 'max(100%, 70px)' : 'auto'}
             // Focus stays on the field
             onMouseDown={(event) => event.preventDefault()}
             overflowY="auto"
             overscrollBehavior="contain"
-            p={place.up ? '7px 7px 6px' : '6px 7px 7px'}
+            p={compact ? '3px' : place.up ? '7px 7px 6px' : '6px 7px 7px'}
             pointerEvents={leaving ? 'none' : 'auto'}
             pos="absolute"
+            // The list may be wider than the field, which tends to be at the end of a row
+            right={compact ? '0' : 'auto'}
             role="listbox"
             style={
               place.field && {
                 position: 'fixed',
-                left: place.field.left,
-                right: 'auto',
-                width: place.field.width,
+                ...(compact
+                  ? {
+                      left: 'auto',
+                      right:
+                        document.documentElement.clientWidth -
+                        place.field.right,
+                      minWidth: Math.max(place.field.width, 70),
+                    }
+                  : {
+                      left: place.field.left,
+                      right: 'auto',
+                      width: place.field.width,
+                    }),
                 ...(place.up
                   ? {
                       top: 'auto',
                       bottom:
                         document.documentElement.clientHeight -
                         place.field.top +
-                        1,
+                        gap,
                     }
-                  : { top: place.field.bottom + 1, bottom: 'auto' }),
+                  : { top: place.field.bottom + gap, bottom: 'auto' }),
               }
             }
             styleOrder={1}
-            styleVars={{ dropdownRoom: `${place.room}px` }}
-            top={place.up ? 'auto' : 'calc(100% + 1px)'}
-            w="100%"
+            styleVars={{
+              dropdownGap: `${gap}px`,
+              dropdownRoom: `${place.room}px`,
+            }}
+            top={place.up ? 'auto' : 'calc(100% + var(--dropdownGap))'}
+            w={compact ? 'max-content' : '100%'}
             zIndex={1}
           >
             {options.map((option, index) => (
@@ -524,7 +564,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 id={optionId(index)}
                 letterSpacing={['-0.02em', null, null, null, '-0.03em']}
                 lineHeight="1.2"
-                minH={['48px', null, null, null, '50px']}
+                minH={compact ? '40px' : ['48px', null, null, null, '50px']}
+                mt={compact && index > 0 ? '4px' : '0'}
                 onClick={() => list.choose(index)}
                 onPointerMove={(event) => {
                   // A finger does not hover, and a list that scrolls under a mouse is not a move of it
@@ -535,7 +576,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                   list.setActive(index)
                 }}
                 overflowWrap="anywhere"
-                p="8px 10px"
+                p={compact ? '8px' : '8px 10px'}
                 role="option"
                 styleOrder={1}
               >

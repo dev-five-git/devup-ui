@@ -95,8 +95,11 @@ describe('Dropdown', () => {
     expect(render(<Fruit {...props} />).container).toMatchSnapshot()
   })
 
-  it('renders its list', () => {
-    const { container } = render(<Fruit defaultValue="apple" />)
+  it.each([
+    ['its list', {}],
+    ['a small one with its list apart', { compact: true }],
+  ])('renders %s', (_, props) => {
+    const { container } = render(<Fruit defaultValue="apple" {...props} />)
     fireEvent.click(field())
     expect(stableAnimations(container)).toMatchSnapshot()
   })
@@ -375,9 +378,9 @@ describe('Dropdown', () => {
   })
 
   it.each([
-    ['down where there is room', 100, 366, 'bottom', '610px'],
-    ['down, as tall as the room', 550, 160, 'bottom', '160px'],
-    ['up where there is more room', 600, 366, 'top', '592px'],
+    ['down where there is room', 100, 366, 'bottom', '609px'],
+    ['down, as tall as the room', 550, 159, 'bottom', '159px'],
+    ['up where there is more room', 600, 366, 'top', '591px'],
   ])('opens %s', (_, top, scrollHeight, side, room) => {
     const restore = layOut(top, scrollHeight)
     try {
@@ -416,9 +419,9 @@ describe('Dropdown', () => {
       if (own) Object.defineProperty(HTMLElement.prototype, 'showPopover', own)
       else Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
     })
-    const Card = () => (
+    const Card = (props: Partial<DropdownProps>) => (
       <section style={{ overflowY: 'hidden' }}>
-        <Fruit />
+        <Fruit {...props} />
       </section>
     )
 
@@ -433,7 +436,19 @@ describe('Dropdown', () => {
         top: '371px',
         width: '300px',
       })
-      expect(list()?.style.getPropertyValue('--dropdownRoom')).toBe('390px')
+      expect(list()?.style.getPropertyValue('--dropdownRoom')).toBe('389px')
+    })
+
+    it('lines a list wider than its field up with the end of it', () => {
+      field = new DOMRect(200, 320, 60, 40)
+      render(<Card compact />)
+      fireEvent.click(screen.getByRole('combobox'))
+      expect(list()?.style).toMatchObject({
+        left: 'auto',
+        minWidth: '70px',
+        right: `${document.documentElement.clientWidth - 260}px`,
+        top: '364px',
+      })
     })
 
     it('opens up at the bottom of the screen', () => {

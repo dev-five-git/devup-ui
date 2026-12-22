@@ -9,6 +9,7 @@ import {
   Dropdown,
   Input,
   Pagination,
+  PaginationBar,
   Search,
   Select,
   SelectContainer,
@@ -90,6 +91,11 @@ describe('buttons and fields with text take the font of the page', () => {
           type="input"
         />
       ),
+    ],
+    [
+      'PaginationBar',
+      3,
+      () => <PaginationBar classNames={{ pageSize: 'own' }} totalItems={5} />,
     ],
     [
       'Dropdown',

@@ -36,54 +36,56 @@ import demo30 from '../app/(detail)/components/[component]/pagination/demo/2_Man
 import demo31 from '../app/(detail)/components/[component]/pagination/demo/3_Variant'
 import demo32 from '../app/(detail)/components/[component]/pagination/demo/4_Input'
 import demo33 from '../app/(detail)/components/[component]/pagination/demo/5_Colors'
-import demo34 from '../app/(detail)/components/[component]/progress-bar/demo/1_Default'
-import demo35 from '../app/(detail)/components/[component]/progress-bar/demo/2_Step'
-import demo36 from '../app/(detail)/components/[component]/progress-bar/demo/3_ShowValue'
-import demo37 from '../app/(detail)/components/[component]/progress-bar/demo/4_Colors'
-import demo38 from '../app/(detail)/components/[component]/radio/demo/1_Default'
-import demo39 from '../app/(detail)/components/[component]/radio/demo/2_Variant'
-import demo40 from '../app/(detail)/components/[component]/radio/demo/3_Direction'
-import demo41 from '../app/(detail)/components/[component]/radio/demo/4_Disabled'
-import demo42 from '../app/(detail)/components/[component]/search/demo/1_Default'
-import demo43 from '../app/(detail)/components/[component]/search/demo/2_Filter'
-import demo44 from '../app/(detail)/components/[component]/search/demo/3_OnSearch'
-import demo45 from '../app/(detail)/components/[component]/search/demo/4_Disabled'
-import demo46 from '../app/(detail)/components/[component]/select/demo/1_Default'
-import demo47 from '../app/(detail)/components/[component]/select/demo/2_Radio'
-import demo48 from '../app/(detail)/components/[component]/select/demo/3_Checkbox'
-import demo49 from '../app/(detail)/components/[component]/select/demo/4_Options'
-import demo50 from '../app/(detail)/components/[component]/snackbar/demo/1_Default'
-import demo51 from '../app/(detail)/components/[component]/snackbar/demo/2_Action'
-import demo52 from '../app/(detail)/components/[component]/snackbar/demo/3_Duration'
-import demo53 from '../app/(detail)/components/[component]/snackbar/demo/4_Look'
-import demo54 from '../app/(detail)/components/[component]/snackbar/demo/5_Colors'
-import demo55 from '../app/(detail)/components/[component]/stepper/demo/1_Default'
-import demo56 from '../app/(detail)/components/[component]/stepper/demo/2_Type'
-import demo57 from '../app/(detail)/components/[component]/stepper/demo/3_MinMax'
-import demo58 from '../app/(detail)/components/[component]/tab/demo/1_Default'
-import demo59 from '../app/(detail)/components/[component]/tab/demo/2_Disabled'
-import demo60 from '../app/(detail)/components/[component]/tab/demo/3_Scroll'
-import demo61 from '../app/(detail)/components/[component]/tab/demo/4_Colors'
-import demo62 from '../app/(detail)/components/[component]/textarea/demo/1_Default'
-import demo63 from '../app/(detail)/components/[component]/textarea/demo/2_Error'
-import demo64 from '../app/(detail)/components/[component]/textarea/demo/3_Disabled'
-import demo65 from '../app/(detail)/components/[component]/textarea/demo/4_Colors'
-import demo66 from '../app/(detail)/components/[component]/textbox/demo/1_Default'
-import demo67 from '../app/(detail)/components/[component]/textbox/demo/2_Error'
-import demo68 from '../app/(detail)/components/[component]/textbox/demo/3_Disabled'
-import demo69 from '../app/(detail)/components/[component]/textbox/demo/4_Icon'
-import demo70 from '../app/(detail)/components/[component]/theme-button/demo/1_Default'
-import demo71 from '../app/(detail)/components/[component]/theme-button/demo/2_Size'
-import demo72 from '../app/(detail)/components/[component]/theme-button/demo/3_Labels'
-import demo73 from '../app/(detail)/components/[component]/theme-button/demo/4_Colors'
-import demo74 from '../app/(detail)/components/[component]/toggle/demo/1_Default'
-import demo75 from '../app/(detail)/components/[component]/toggle/demo/2_Variant'
-import demo76 from '../app/(detail)/components/[component]/toggle/demo/3_Disabled'
-import demo77 from '../app/(detail)/components/[component]/toggle/demo/4_Colors'
-import demo78 from '../app/(detail)/components/[component]/tooltip/demo/1_Default'
-import demo79 from '../app/(detail)/components/[component]/tooltip/demo/2_Placement'
-import demo80 from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton'
-import demo81 from '../app/(detail)/components/[component]/tooltip/demo/4_Colors'
+import demo34 from '../app/(detail)/components/[component]/pagination/demo/6_ItemsPerPage'
+import demo35 from '../app/(detail)/components/[component]/pagination/demo/7_Words'
+import demo36 from '../app/(detail)/components/[component]/progress-bar/demo/1_Default'
+import demo37 from '../app/(detail)/components/[component]/progress-bar/demo/2_Step'
+import demo38 from '../app/(detail)/components/[component]/progress-bar/demo/3_ShowValue'
+import demo39 from '../app/(detail)/components/[component]/progress-bar/demo/4_Colors'
+import demo40 from '../app/(detail)/components/[component]/radio/demo/1_Default'
+import demo41 from '../app/(detail)/components/[component]/radio/demo/2_Variant'
+import demo42 from '../app/(detail)/components/[component]/radio/demo/3_Direction'
+import demo43 from '../app/(detail)/components/[component]/radio/demo/4_Disabled'
+import demo44 from '../app/(detail)/components/[component]/search/demo/1_Default'
+import demo45 from '../app/(detail)/components/[component]/search/demo/2_Filter'
+import demo46 from '../app/(detail)/components/[component]/search/demo/3_OnSearch'
+import demo47 from '../app/(detail)/components/[component]/search/demo/4_Disabled'
+import demo48 from '../app/(detail)/components/[component]/select/demo/1_Default'
+import demo49 from '../app/(detail)/components/[component]/select/demo/2_Radio'
+import demo50 from '../app/(detail)/components/[component]/select/demo/3_Checkbox'
+import demo51 from '../app/(detail)/components/[component]/select/demo/4_Options'
+import demo52 from '../app/(detail)/components/[component]/snackbar/demo/1_Default'
+import demo53 from '../app/(detail)/components/[component]/snackbar/demo/2_Action'
+import demo54 from '../app/(detail)/components/[component]/snackbar/demo/3_Duration'
+import demo55 from '../app/(detail)/components/[component]/snackbar/demo/4_Look'
+import demo56 from '../app/(detail)/components/[component]/snackbar/demo/5_Colors'
+import demo57 from '../app/(detail)/components/[component]/stepper/demo/1_Default'
+import demo58 from '../app/(detail)/components/[component]/stepper/demo/2_Type'
+import demo59 from '../app/(detail)/components/[component]/stepper/demo/3_MinMax'
+import demo60 from '../app/(detail)/components/[component]/tab/demo/1_Default'
+import demo61 from '../app/(detail)/components/[component]/tab/demo/2_Disabled'
+import demo62 from '../app/(detail)/components/[component]/tab/demo/3_Scroll'
+import demo63 from '../app/(detail)/components/[component]/tab/demo/4_Colors'
+import demo64 from '../app/(detail)/components/[component]/textarea/demo/1_Default'
+import demo65 from '../app/(detail)/components/[component]/textarea/demo/2_Error'
+import demo66 from '../app/(detail)/components/[component]/textarea/demo/3_Disabled'
+import demo67 from '../app/(detail)/components/[component]/textarea/demo/4_Colors'
+import demo68 from '../app/(detail)/components/[component]/textbox/demo/1_Default'
+import demo69 from '../app/(detail)/components/[component]/textbox/demo/2_Error'
+import demo70 from '../app/(detail)/components/[component]/textbox/demo/3_Disabled'
+import demo71 from '../app/(detail)/components/[component]/textbox/demo/4_Icon'
+import demo72 from '../app/(detail)/components/[component]/theme-button/demo/1_Default'
+import demo73 from '../app/(detail)/components/[component]/theme-button/demo/2_Size'
+import demo74 from '../app/(detail)/components/[component]/theme-button/demo/3_Labels'
+import demo75 from '../app/(detail)/components/[component]/theme-button/demo/4_Colors'
+import demo76 from '../app/(detail)/components/[component]/toggle/demo/1_Default'
+import demo77 from '../app/(detail)/components/[component]/toggle/demo/2_Variant'
+import demo78 from '../app/(detail)/components/[component]/toggle/demo/3_Disabled'
+import demo79 from '../app/(detail)/components/[component]/toggle/demo/4_Colors'
+import demo80 from '../app/(detail)/components/[component]/tooltip/demo/1_Default'
+import demo81 from '../app/(detail)/components/[component]/tooltip/demo/2_Placement'
+import demo82 from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton'
+import demo83 from '../app/(detail)/components/[component]/tooltip/demo/4_Colors'
 
 export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['bottom-sheet/demo/1_Default.tsx', demo0],
@@ -120,52 +122,54 @@ export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['pagination/demo/3_Variant.tsx', demo31],
   ['pagination/demo/4_Input.tsx', demo32],
   ['pagination/demo/5_Colors.tsx', demo33],
-  ['progress-bar/demo/1_Default.tsx', demo34],
-  ['progress-bar/demo/2_Step.tsx', demo35],
-  ['progress-bar/demo/3_ShowValue.tsx', demo36],
-  ['progress-bar/demo/4_Colors.tsx', demo37],
-  ['radio/demo/1_Default.tsx', demo38],
-  ['radio/demo/2_Variant.tsx', demo39],
-  ['radio/demo/3_Direction.tsx', demo40],
-  ['radio/demo/4_Disabled.tsx', demo41],
-  ['search/demo/1_Default.tsx', demo42],
-  ['search/demo/2_Filter.tsx', demo43],
-  ['search/demo/3_OnSearch.tsx', demo44],
-  ['search/demo/4_Disabled.tsx', demo45],
-  ['select/demo/1_Default.tsx', demo46],
-  ['select/demo/2_Radio.tsx', demo47],
-  ['select/demo/3_Checkbox.tsx', demo48],
-  ['select/demo/4_Options.tsx', demo49],
-  ['snackbar/demo/1_Default.tsx', demo50],
-  ['snackbar/demo/2_Action.tsx', demo51],
-  ['snackbar/demo/3_Duration.tsx', demo52],
-  ['snackbar/demo/4_Look.tsx', demo53],
-  ['snackbar/demo/5_Colors.tsx', demo54],
-  ['stepper/demo/1_Default.tsx', demo55],
-  ['stepper/demo/2_Type.tsx', demo56],
-  ['stepper/demo/3_MinMax.tsx', demo57],
-  ['tab/demo/1_Default.tsx', demo58],
-  ['tab/demo/2_Disabled.tsx', demo59],
-  ['tab/demo/3_Scroll.tsx', demo60],
-  ['tab/demo/4_Colors.tsx', demo61],
-  ['textarea/demo/1_Default.tsx', demo62],
-  ['textarea/demo/2_Error.tsx', demo63],
-  ['textarea/demo/3_Disabled.tsx', demo64],
-  ['textarea/demo/4_Colors.tsx', demo65],
-  ['textbox/demo/1_Default.tsx', demo66],
-  ['textbox/demo/2_Error.tsx', demo67],
-  ['textbox/demo/3_Disabled.tsx', demo68],
-  ['textbox/demo/4_Icon.tsx', demo69],
-  ['theme-button/demo/1_Default.tsx', demo70],
-  ['theme-button/demo/2_Size.tsx', demo71],
-  ['theme-button/demo/3_Labels.tsx', demo72],
-  ['theme-button/demo/4_Colors.tsx', demo73],
-  ['toggle/demo/1_Default.tsx', demo74],
-  ['toggle/demo/2_Variant.tsx', demo75],
-  ['toggle/demo/3_Disabled.tsx', demo76],
-  ['toggle/demo/4_Colors.tsx', demo77],
-  ['tooltip/demo/1_Default.tsx', demo78],
-  ['tooltip/demo/2_Placement.tsx', demo79],
-  ['tooltip/demo/3_IconButton.tsx', demo80],
-  ['tooltip/demo/4_Colors.tsx', demo81],
+  ['pagination/demo/6_ItemsPerPage.tsx', demo34],
+  ['pagination/demo/7_Words.tsx', demo35],
+  ['progress-bar/demo/1_Default.tsx', demo36],
+  ['progress-bar/demo/2_Step.tsx', demo37],
+  ['progress-bar/demo/3_ShowValue.tsx', demo38],
+  ['progress-bar/demo/4_Colors.tsx', demo39],
+  ['radio/demo/1_Default.tsx', demo40],
+  ['radio/demo/2_Variant.tsx', demo41],
+  ['radio/demo/3_Direction.tsx', demo42],
+  ['radio/demo/4_Disabled.tsx', demo43],
+  ['search/demo/1_Default.tsx', demo44],
+  ['search/demo/2_Filter.tsx', demo45],
+  ['search/demo/3_OnSearch.tsx', demo46],
+  ['search/demo/4_Disabled.tsx', demo47],
+  ['select/demo/1_Default.tsx', demo48],
+  ['select/demo/2_Radio.tsx', demo49],
+  ['select/demo/3_Checkbox.tsx', demo50],
+  ['select/demo/4_Options.tsx', demo51],
+  ['snackbar/demo/1_Default.tsx', demo52],
+  ['snackbar/demo/2_Action.tsx', demo53],
+  ['snackbar/demo/3_Duration.tsx', demo54],
+  ['snackbar/demo/4_Look.tsx', demo55],
+  ['snackbar/demo/5_Colors.tsx', demo56],
+  ['stepper/demo/1_Default.tsx', demo57],
+  ['stepper/demo/2_Type.tsx', demo58],
+  ['stepper/demo/3_MinMax.tsx', demo59],
+  ['tab/demo/1_Default.tsx', demo60],
+  ['tab/demo/2_Disabled.tsx', demo61],
+  ['tab/demo/3_Scroll.tsx', demo62],
+  ['tab/demo/4_Colors.tsx', demo63],
+  ['textarea/demo/1_Default.tsx', demo64],
+  ['textarea/demo/2_Error.tsx', demo65],
+  ['textarea/demo/3_Disabled.tsx', demo66],
+  ['textarea/demo/4_Colors.tsx', demo67],
+  ['textbox/demo/1_Default.tsx', demo68],
+  ['textbox/demo/2_Error.tsx', demo69],
+  ['textbox/demo/3_Disabled.tsx', demo70],
+  ['textbox/demo/4_Icon.tsx', demo71],
+  ['theme-button/demo/1_Default.tsx', demo72],
+  ['theme-button/demo/2_Size.tsx', demo73],
+  ['theme-button/demo/3_Labels.tsx', demo74],
+  ['theme-button/demo/4_Colors.tsx', demo75],
+  ['toggle/demo/1_Default.tsx', demo76],
+  ['toggle/demo/2_Variant.tsx', demo77],
+  ['toggle/demo/3_Disabled.tsx', demo78],
+  ['toggle/demo/4_Colors.tsx', demo79],
+  ['tooltip/demo/1_Default.tsx', demo80],
+  ['tooltip/demo/2_Placement.tsx', demo81],
+  ['tooltip/demo/3_IconButton.tsx', demo82],
+  ['tooltip/demo/4_Colors.tsx', demo83],
 ]
