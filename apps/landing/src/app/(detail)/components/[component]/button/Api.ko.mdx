@@ -28,7 +28,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'size',
       description: '버튼의 크기',
-      type: "`'sm' | 'md' | 'lg'`",
+      type: "`'sm' | 'md' | 'lg' | 'xl'`",
       default: "`'md'`",
     },
     {
@@ -36,6 +36,30 @@ import { PropsTable } from '@/components/PropsTable'
       description: 'ReactNode 형태로 전달하는 버튼의 아이콘',
       type: '`React.ReactNode`',
       default: '`undefined`',
+    },
+    {
+      property: 'loading',
+      description: '기다리는 중인지 여부. 스피너가 나오고 누를 수 없습니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'loadingSpinner',
+      description: '기다리는 동안 보여 줄 스피너의 모양',
+      type: "`'whole' | 'partial'`",
+      default: "`'whole'`",
+    },
+    {
+      property: 'disableWhileLoading',
+      description: '기다리는 동안 누를 수 없게 할지 여부',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'loadingLabel',
+      description: '기다리는 동안 보조 기술이 읽을 문구',
+      type: '`string`',
+      default: "`'Loading'`",
     },
     {
       property: 'ellipsis',

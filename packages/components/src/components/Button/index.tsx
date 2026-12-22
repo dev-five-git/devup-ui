@@ -1,13 +1,18 @@
+'use client'
+
 import {
   Box,
   Button as DevupButton,
   Center,
   css,
   type DevupThemeTypography,
+  Flex,
 } from '@devup-ui/react'
 import { clsx } from 'clsx'
-import { forwardRef } from 'react'
+import { forwardRef, useEffect, useRef } from 'react'
 
+import { announce } from '../../utils/announce'
+import { mergeRefs } from '../../utils/dom'
 import { pageFont } from '../../utils/pageFont'
 import { IconSpinner } from './IconSpinner'
 
@@ -23,7 +28,8 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   }
   typography?: keyof DevupThemeTypography
   danger?: boolean
-  size?: 'sm' | 'md' | 'lg'
+  /** `xl` is the large one of a form, as to sign in */
+  size?: 'sm' | 'md' | 'lg' | 'xl'
   icon?: React.ReactNode
   ellipsis?: boolean
   loading?: boolean
@@ -57,49 +63,56 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) {
     const blocked = !!disabled || (loading && disableWhileLoading)
+    // It keeps its colors while it waits, unless it is disabled anyway
+    const waiting = loading && blocked && !disabled
+    const buttonRef = useRef<HTMLButtonElement>(null)
+    useEffect(() => {
+      if (loading) return announce(buttonRef.current!, loadingLabel)
+    }, [loading, loadingLabel])
     return (
       <DevupButton
-        ref={ref}
+        ref={mergeRefs(ref, buttonRef)}
+        // A color of `primary` that is given has a hover of its own. That of the design comes out of its `primary`
         _active={
           {
             primary: {
-              bg: `color-mix(in srgb, var(--primary, #674DC7) 100%, #000 30%)`,
+              bg: 'light-dark(hsl(from var(--primary, #674DC7) calc(h - 1) calc(s * 0.9) calc(l * 0.728)), hsl(from var(--primary, #8163E1) calc(h - 2) calc(s * 0.67) calc(l * 0.722)))',
             },
             default: {
               bg: {
-                true: 'var(--error, #D52B2E)',
-                false: `color-mix(in srgb, var(--primary, #674DC7) 20%, #FFF 80%)`,
+                true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+                false:
+                  'light-dark(var(--buttonActive, var(--secondary, #E3E0F2)), var(--primary, #8163E1))',
               }[danger.toString()],
-              border: {
-                true: '1px solid var(--error, #D52B2E)',
-                false: '1px solid var(--primary, #674DC7)',
+              borderColor: {
+                true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+                false: 'var(--primary, light-dark(#674DC7, #8163E1))',
               }[danger.toString()],
-              color: 'var(--text, #272727)',
+              color: {
+                true: 'light-dark(#FFF, #272727)',
+                false: 'var(--text, light-dark(#272727, #F6F6F6))',
+              }[danger.toString()],
             },
           }[variant]
         }
-        _disabled={
-          {
-            primary: {
-              color: '#D6D7DE',
-              bgColor: '#F0F0F3',
-              cursor: 'not-allowed',
-            },
-            default: {
-              color: '#D6D7DE',
-              bgColor: '#F0F0F3',
-              cursor: 'not-allowed',
-              borderColor: 'var(--border, #E4E4E4)',
-            },
-          }[variant]
-        }
+        // A fieldset disables it as well, which its props do not tell
+        _disabled={{
+          bg:
+            !waiting && 'var(--inputDisabledBg, light-dark(#F0F0F3, #414244))',
+          borderColor:
+            !waiting && 'var(--border, light-dark(#E4E4E4, #434343))',
+          color:
+            !waiting &&
+            'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+          cursor: 'not-allowed',
+        }}
         _focusVisible={{
           outline: '2px solid',
           outlineColor: {
-            primary: 'var(--primaryFocus, #9385D3)',
+            primary: 'var(--primaryFocus, light-dark(#9385D3, #927CE4))',
             default: {
-              true: 'var(--error, #D52B2E)',
-              false: 'var(--primaryFocus, #9385D3)',
+              true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+              false: 'var(--primaryFocus, light-dark(#9385D3, #927CE4))',
             }[danger.toString()],
           }[variant],
         }}
@@ -109,99 +122,44 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             selectors: {
               '&:hover:not(:active, :disabled)': {
                 primary: {
-                  bg: `color-mix(in srgb, var(--primary, #674DC7) 100%, #000 15%)`,
+                  bg: 'light-dark(hsl(from var(--primary, #674DC7) calc(h - 2) calc(s * 0.985) calc(l * 0.834)), hsl(from var(--primary, #8163E1) calc(h - 11) calc(s * 0.535) calc(l * 0.917)))',
                 },
                 default: {
                   borderColor: {
-                    true: 'var(--error, #D52B2E)',
-                    false: 'var(--primary, #674DC7)',
+                    true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+                    false: 'var(--primary, light-dark(#674DC7, #8163E1))',
                   }[danger.toString()],
+                  // Not that of the theme in dark, through which what is behind it would show
                   bg:
                     !danger &&
-                    `color-mix(in srgb, var(--primary, #674DC7) 10%, #FFF 90%)`,
+                    'light-dark(var(--buttonHover, var(--primaryBg, #F4F3FA)), color-mix(in srgb, var(--primary, #8163E1) 10%, var(--inputBackground, var(--inputBg, #2E2E2E)) 90%))',
                 },
               }[variant],
             },
           },
         }}
-        _themeDark={{
-          _active: {
-            primary: {
-              bg: `color-mix(in srgb, var(--primary, #8163E1) 100%, #FFF 30%);`,
-            },
-            default: {
-              bg: {
-                true: 'var(--error, #FF5B5E)',
-                false: 'var(--primary, #8163E1)',
-              }[danger.toString()],
-              color: 'var(--text, #F6F6F6)',
-            },
-          }[variant],
-          _disabled: {
-            primary: {
-              color: '#373737',
-              bgColor: '#47474A',
-              borderColor: 'transparent',
-            },
-            default: {
-              color: '#373737',
-              bgColor: '#47474A',
-              borderColor: 'transparent',
-            },
-          }[variant],
-          _media: {
-            '(hover: hover)': {
-              selectors: {
-                '&:hover:not(:active, :disabled)': {
-                  primary: {
-                    bg: `color-mix(in srgb, var(--primary, #8163E1) 100%, #FFF 15%);`,
-                    outlineColor: `var(--primary, #8163E1)`,
-                  },
-                  default: {
-                    borderColor: {
-                      true: 'var(--error, #FF5B5E)',
-                      false: 'var(--primary, #8163E1)',
-                    }[danger.toString()],
-                    bg:
-                      !danger &&
-                      `color-mix(in srgb, var(--primary, #8163E1) 10%, var(--inputBackground, var(--inputBg, #2E2E2E)) 90%)`,
-                  },
-                }[variant],
-              },
-            },
-          },
-          _focusVisible: {
-            outlineColor: {
-              primary: 'var(--primaryFocus, #927CE4)',
-              default: {
-                true: 'var(--error, #FF5B5E)',
-                false: 'var(--primaryFocus, #927CE4)',
-              }[danger.toString()],
-            }[variant],
-          },
-          bg: {
-            primary: 'var(--primary, #8163E1)',
-            default: 'var(--inputBackground, var(--inputBg, #2E2E2E))',
-          }[variant],
-        }}
+        _motionReduce={{ transition: 'none' }}
         aria-busy={loading || undefined}
         aria-disabled={blocked || undefined}
         bg={
           {
-            primary: 'var(--primary, #674DC7)',
-            default: 'var(--inputBackground, var(--inputBg, #FFF))',
+            primary: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            default:
+              'var(--inputBackground, var(--inputBg, light-dark(#FFF, #2E2E2E)))',
           }[variant]
         }
-        border={
-          {
-            primary: 'none',
-            default: '1px solid var(--border, #E4E4E4)',
-          }[variant]
-        }
+        borderColor="var(--border, light-dark(#E4E4E4, #434343))"
         borderRadius={
           {
             primary: '8px',
             default: '10px',
+          }[variant]
+        }
+        borderStyle="solid"
+        borderWidth={
+          {
+            primary: '0',
+            default: '1px',
           }[variant]
         }
         boxSizing="border-box"
@@ -210,35 +168,49 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           {
             primary: '#FFF',
             default: {
-              true: 'var(--error, #D52B2E)',
-              false: 'var(--text, #272727)',
+              true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+              false: 'var(--text, light-dark(#272727, #F6F6F6))',
             }[danger.toString()],
           }[variant]
         }
         cursor="pointer"
         disabled={blocked}
         fontSize={
-          {
-            default: ['14px', null, null, null, '15px'],
-            primary: ['15px', null, null, null, '16px'],
-          }[variant]
+          size === 'xl'
+            ? ['16px', null, null, null, '18px']
+            : {
+                default: ['14px', null, null, null, '15px'],
+                primary: ['15px', null, null, null, '16px'],
+              }[variant]
         }
-        fontWeight={700}
+        fontWeight={{ default: 600, primary: 700 }[variant]}
         letterSpacing={
           {
             default: ['-0.02em', null, null, null, '-0.03em'],
             primary: ['0px', null, null, null, '-0.01em'],
           }[variant]
         }
+        opacity={waiting && 0.5}
         outlineOffset="2px"
-        pos="relative"
-        px={
-          {
-            false: { sm: '12px', md: '16px', lg: '20px' }[size],
-            true: { sm: '24px', md: '28px', lg: '32px' }[size],
-          }[(!!(icon || loading)).toString()]
+        pl={
+          icon && !loading
+            ? { sm: '4px', md: '8px', lg: '12px', xl: '16px' }[size]
+            : { sm: '12px', md: '16px', lg: '20px', xl: '24px' }[size]
         }
-        py={{ sm: '8px', md: '10px', lg: '12px' }[size]}
+        pos="relative"
+        pr={
+          icon && !loading
+            ? { sm: '16px', md: '20px', lg: '24px', xl: '28px' }[size]
+            : { sm: '12px', md: '16px', lg: '20px', xl: '24px' }[size]
+        }
+        py={
+          size === 'xl'
+            ? {
+                default: ['14px', null, null, null, '15px'],
+                primary: ['15px', null, null, null, '16px'],
+              }[variant]
+            : { sm: '8px', md: '10px', lg: '12px' }[size]
+        }
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
@@ -247,30 +219,49 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           border: colors?.border,
           inputBackground: colors?.inputBackground,
           primaryFocus: colors?.primaryFocus,
+          // Those of the theme belong to its own `primary`
+          buttonHover:
+            colors?.primary &&
+            'color-mix(in srgb, var(--primary) 7%, #FFF 93%)',
+          buttonActive:
+            colors?.primary &&
+            'color-mix(in srgb, var(--primary) 18%, #FFF 82%)',
         }}
         transition=".25s"
         type={type}
         typography={typography}
         {...props}
       >
-        <Box maxW="100%" mx="auto" pos="relative" w="fit-content">
+        <Flex
+          alignItems="center"
+          gap={loading ? '8px' : { default: '4px', primary: '6px' }[variant]}
+          justifyContent="center"
+          maxW="100%"
+          // As tall on a narrow screen, where its text is smaller. A height that is given wins
+          minH={
+            size === 'xl'
+              ? ['20px', null, null, null, '22px']
+              : variant === 'default' && '18px'
+          }
+          mx="auto"
+          styleOrder={1}
+          w="fit-content"
+        >
           {(icon || loading) && (
             <Center
-              boxSize="24px"
-              left="4px"
-              pos="absolute"
+              aria-hidden={loading || undefined}
+              boxSize={loading ? '20px' : '24px'}
+              flexShrink="0"
+              // The text says how tall the button is
+              my="-4px"
               role="presentation"
               selectors={{ '&>svg': { color: 'inherit' } }}
-              // Its spinner would have the color of its background, which a primary one keeps
-              // while it is not disabled
+              styleOrder={1}
+              // Its spinner would have the color of its background
               styleVars={{
                 primary:
-                  loading && !blocked && variant === 'primary'
-                    ? '#FFFFFF'
-                    : undefined,
+                  loading && variant === 'primary' ? '#FFFFFF' : undefined,
               }}
-              top="50%"
-              transform="translate(-100%, -50%)"
             >
               {loading ? <IconSpinner type={loadingSpinner} /> : icon}
             </Center>
@@ -287,24 +278,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             }
             lineHeight="1.2"
             minH="1.2em"
-            transform={!!(icon || loading) && 'translateX(8px)'}
+            minW="0"
+            styleOrder={1}
           >
             {children}
           </Box>
-          {loading && (
-            <Box
-              as="span"
-              clipPath="inset(50%)"
-              h="1px"
-              overflow="hidden"
-              pos="absolute"
-              role="status"
-              w="1px"
-            >
-              {loadingLabel}
-            </Box>
-          )}
-        </Box>
+        </Flex>
       </DevupButton>
     )
   },

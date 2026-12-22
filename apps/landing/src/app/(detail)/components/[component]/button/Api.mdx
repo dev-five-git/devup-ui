@@ -28,7 +28,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'size',
       description: 'The size of the button',
-      type: "`'sm' | 'md' | 'lg'`",
+      type: "`'sm' | 'md' | 'lg' | 'xl'`",
       default: "`'md'`",
     },
     {
@@ -36,6 +36,31 @@ import { PropsTable } from '@/components/PropsTable'
       description: 'Icon of the button passed in as a form of ReactNode',
       type: '`React.ReactNode`',
       default: '`undefined`',
+    },
+    {
+      property: 'loading',
+      description:
+        'Whether the button waits for something. It has a spinner, and cannot be pressed',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'loadingSpinner',
+      description: 'The spinner while it is loading',
+      type: "`'whole' | 'partial'`",
+      default: "`'whole'`",
+    },
+    {
+      property: 'disableWhileLoading',
+      description: 'Whether it cannot be pressed while it is loading',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'loadingLabel',
+      description: 'What is read to assistive technology while it is loading',
+      type: '`string`',
+      default: "`'Loading'`",
     },
     {
       property: 'ellipsis',
