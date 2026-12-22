@@ -30,6 +30,10 @@ jobs:
   native-build:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
+    # `actions` to see what an earlier attempt of the run collected
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -58,6 +62,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Keep the native packages an earlier attempt collected
+        id: keep
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/keep-native-packs.sh
       - uses: actions/setup-node@v7
         with:
           node-version: '*'
@@ -93,7 +103,6 @@ jobs:
           NATIVE_TARGET: ${{ matrix.target }}
         run: |
           set -euo pipefail
-          test "$GITHUB_RUN_ATTEMPT" = 1 # Never replace original payloads on release-only retries.
           test ! -e "$CARGO_TARGET_DIR"
           if [[ "$RUNNER_OS" == macOS ]]; then export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"; fi
           if [[ "$NATIVE_SUFFIX" == win32-arm64-msvc ]]; then node -e "require('node:assert/strict').equal(process.arch,'arm64')"; fi
@@ -101,17 +110,23 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then flags+=(--zigbuild); fi
           node e2e/binding/package/provenance.mjs "$NATIVE_TARGET" "$RUNNER_TEMP/native-build-$NATIVE_SUFFIX/payload" "$GITHUB_RUN_ID/1" ${flags[@]+"${flags[@]}"}
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && steps.keep.outcome == 'success'
         with:
           name: native-build-${{ matrix.suffix }}-${{ github.run_id }}
           path: ${{ runner.temp }}/native-build-${{ matrix.suffix }}/*
           if-no-files-found: error
+          # What a failed or cancelled attempt left behind
+          overwrite: true
           retention-days: 7
 
   native-packs:
     needs: [native-build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # `actions` to see what an earlier attempt of the run collected
+    permissions:
+      contents: read
+      actions: read
     env:
       GIT_CONFIG_COUNT: "1"
       GIT_CONFIG_KEY_0: core.autocrlf
@@ -125,6 +140,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Keep the native packages an earlier attempt collected
+        id: keep
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/keep-native-packs.sh
       - uses: actions/setup-node@v7
         with:
           node-version: '*'
@@ -140,7 +161,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$GITHUB_RUN_ATTEMPT" = 1
           mkdir "$RUNNER_TEMP/native-artifacts"
           for suffix in $(node --input-type=module -e "import {targets} from './e2e/binding/package/matrix.mjs'; console.log(targets.map(r=>r.suffix).join(' '))"); do
             mv "$RUNNER_TEMP/native-inputs/native-build-$suffix-$GITHUB_RUN_ID/payload" "$RUNNER_TEMP/native-artifacts/$suffix"
@@ -150,7 +170,7 @@ jobs:
           node e2e/binding/package/collect.mjs "$RUNNER_TEMP/native-artifacts" "$RUNNER_TEMP/native-bundle" "$GITHUB_RUN_ID/1"
           mkdir "$RUNNER_TEMP/native-controls"
           cp -R "$RUNNER_TEMP/native-artifacts/linux-x64-gnu" "$RUNNER_TEMP/native-controls/linux-x64-gnu"
-          NATIVE_PROOF_ARTIFACTS="$RUNNER_TEMP/native-controls" NATIVE_PROOF_BUNDLE="$RUNNER_TEMP/native-bundle" node --test e2e/binding/package/package.test.mjs e2e/binding/package/publish.test.mjs e2e/binding/package/elf.test.mjs
+          NATIVE_PROOF_ARTIFACTS="$RUNNER_TEMP/native-controls" NATIVE_PROOF_BUNDLE="$RUNNER_TEMP/native-bundle" node --test e2e/binding/package/package.test.mjs e2e/binding/package/publish.test.mjs e2e/binding/package/elf.test.mjs e2e/binding/package/keep-packs.test.mjs
           sha256sum "$RUNNER_TEMP/native-bundle/"*.tgz "$RUNNER_TEMP/native-bundle/bundle.json" | tee "$RUNNER_TEMP/native-bundle/SHA256SUMS"
           du -b "$RUNNER_TEMP/native-bundle/"*
       - uses: actions/upload-artifact@v7
@@ -161,11 +181,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && steps.keep.outcome == 'success'
         with:
           name: native-pack-evidence-${{ github.run_id }}
           path: ${{ runner.temp }}/native-pack-evidence/*
           if-no-files-found: error
+          overwrite: true
           retention-days: 7
 
   native-consumer:
