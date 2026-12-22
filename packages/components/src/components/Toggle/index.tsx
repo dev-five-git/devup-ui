@@ -71,6 +71,18 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
           outline: '2px solid $primary',
           outlineOffset: '2px',
         }}
+        // A touch leaves hover behind
+        _media={{
+          '(hover: hover)': {
+            selectors: {
+              '&:hover:not([aria-disabled=true]):not(:disabled)': {
+                bg: resultValue
+                  ? `var(--primaryHoverBg, light-dark(color-mix(in srgb, var(--primary) 100%, #000 15%), color-mix(in srgb, var(--primary) 100%, #FFF 15%)))`
+                  : 'var(--hoverBg, light-dark(#C3C2C8, #696A6F))',
+              },
+            },
+          },
+        }}
         aria-checked={resultValue}
         aria-disabled={disabled}
         aria-label={ariaLabel}
@@ -101,11 +113,6 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
             cursor: 'not-allowed',
             bg: 'var(--disabledBg, light-dark(#D6D7DE, #373737))',
           },
-          '&:hover:not([aria-disabled=true]):not(:disabled)': {
-            bg: resultValue
-              ? `var(--primaryHoverBg, light-dark(color-mix(in srgb, var(--primary) 100%, #000 15%), color-mix(in srgb, var(--primary) 100%, #FFF 15%)))`
-              : 'var(--hoverBg, light-dark(#C3C2C8, #696A6F))',
-          },
         }}
         style={style}
         styleVars={{
@@ -121,12 +128,15 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
         w={isDefault ? '50px' : '40px'}
       >
         <Box
-          _groupHover={
-            !isDefault && {
-              outline: '4px solid',
-              outlineColor: `var(--switchHoverOutline, light-dark(color-mix(in srgb, var(--primary) 20%, transparent), color-mix(in srgb, var(--primary) 50%, transparent)))`,
-            }
-          }
+          _media={{
+            '(hover: hover)': {
+              _groupHover: !isDefault &&
+                !disabled && {
+                  outline: '4px solid',
+                  outlineColor: `var(--switchHoverOutline, light-dark(color-mix(in srgb, var(--primary) 20%, transparent), color-mix(in srgb, var(--primary) 50%, transparent)))`,
+                },
+            },
+          }}
           backgroundColor="#fff"
           borderRadius="100%"
           boxSize="20px"
@@ -145,7 +155,10 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
             switchHoverOutline: colors?.switchHoverOutline,
           }}
           top={!isDefault && '-6px'}
-          transform={resultValue && 'translateX(calc(100% + 2px))'}
+          transform={
+            resultValue &&
+            (isDefault ? 'translateX(calc(100% + 2px))' : 'translateX(100%)')
+          }
           transition=".25s"
         />
       </Box>

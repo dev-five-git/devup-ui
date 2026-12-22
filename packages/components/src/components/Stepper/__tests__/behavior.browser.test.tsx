@@ -70,13 +70,71 @@ describe('Stepper values', () => {
     expect(decrease(container)).toBeDisabled()
   })
 
-  it('takes a typed number into the bounds', () => {
-    const { container } = render(<Parts max={10} />)
+  it.each([
+    [0, 10, undefined, '0'],
+    [1, 10, undefined, '1'],
+    [0, 10, 42, '10'],
+  ])('starts within %d and %d', (min, max, start, shown) => {
+    const { container } = render(
+      <Parts defaultValue={start} max={max} min={min} />,
+    )
+    expect(value(container)).toBe(shown)
+    const input = container.querySelector('input')
+    expect(input).toHaveAttribute('min', String(min))
+    expect(input).toHaveAttribute('max', String(max))
+  })
+
+  it.each<[string, number, string[], string[], string, number[]]>([
+    ['past the last', 0, ['4', '42'], ['4', '42'], '10', [4, 10]],
+    ['before the first', 0, ['', '-4'], ['', '-4'], '0', [0]],
+    [
+      'through one before the first',
+      5,
+      ['', '1', '10'],
+      ['', '1', '10'],
+      '10',
+      [10],
+    ],
+    ['nothing', 0, [''], [''], '3', []],
+  ])(
+    'takes what is typed into the bounds as it is done: %s',
+    (_, min, typed, seen, settled, told) => {
+      const onValueChange = mock()
+      const { container } = render(
+        <Parts
+          defaultValue={Math.max(3, min)}
+          max={10}
+          min={min}
+          onValueChange={onValueChange}
+        />,
+      )
+      const input = container.querySelector('input')!
+      const shown = typed.map((text) => {
+        fireEvent.change(input, { target: { value: text } })
+        return input.value
+      })
+      expect(shown).toEqual(seen)
+      fireEvent.blur(input)
+      expect(value(container)).toBe(settled)
+      expect(onValueChange.mock.calls.flat()).toEqual(told)
+    },
+  )
+
+  it('is done with Enter as well, but for a handler that prevents it', () => {
+    const { container } = render(
+      <Stepper max={10}>
+        <StepperInput
+          onKeyDown={(event) => event.shiftKey && event.preventDefault()}
+        />
+      </Stepper>,
+    )
     const input = container.querySelector('input')!
-
     fireEvent.change(input, { target: { value: '42' } })
-
-    expect(value(container)).toBe('10')
+    fireEvent.keyDown(input, { key: '4' })
+    fireEvent.keyDown(input, { key: 'Enter', shiftKey: true })
+    expect(input.value).toBe('42')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(input.value).toBe('10')
   })
 })
 
