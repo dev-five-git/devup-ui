@@ -1,3 +1,49 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Label` props extend the label HTML attributes, which go to the `label` element along with the ref, with or without `help`.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'help',
+      description:
+        'Explains the field in a tooltip, opened from an info icon next to the label',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'helpLabel',
+      description: 'The accessible name of the info icon',
+      type: '`string`',
+      default: '`Help`',
+    },
+    {
+      property: 'helpPlacement',
+      description:
+        'Where the tooltip appears around the info icon, as the `placement` of `Tooltip`',
+      type: '`TooltipPlacement`',
+      default: '`top`',
+    },
+    {
+      property: 'typography',
+      description: 'The theme typography of the label',
+      type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description:
+        'Custom class names for the row with the info icon and for the icon',
+      type: '```{<br>  container?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables for the label',
+      type: '```{<br>  text?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

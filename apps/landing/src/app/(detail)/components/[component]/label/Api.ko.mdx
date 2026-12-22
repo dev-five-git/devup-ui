@@ -1,3 +1,48 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Label` props는 label HTML 속성을 확장합니다. `help`가 있든 없든 이 속성과 ref는 `label` 요소에 전달됩니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'help',
+      description: '필드를 설명하는 툴팁. 레이블 옆 정보 아이콘에서 열립니다',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'helpLabel',
+      description: '정보 아이콘의 접근 가능한 이름',
+      type: '`string`',
+      default: '`Help`',
+    },
+    {
+      property: 'helpPlacement',
+      description:
+        '정보 아이콘 주위 어디에 툴팁이 나타날지. `Tooltip`의 `placement`와 같습니다',
+      type: '`TooltipPlacement`',
+      default: '`top`',
+    },
+    {
+      property: 'typography',
+      description: '레이블에 적용할 테마 타이포그래피',
+      type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description:
+        '정보 아이콘이 있는 행과 아이콘에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  container?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '레이블의 사용자 정의 색상 변수',
+      type: '```{<br>  text?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

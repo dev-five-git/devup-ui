@@ -4,6 +4,7 @@ describe('export', () => {
   it('should export components', async () => {
     const index = await import('../index')
     expect({ ...index }).toEqual({
+      Label: expect.any(Object),
       Tooltip: expect.any(Object),
       Button: expect.any(Object),
       Input: expect.any(Object),
