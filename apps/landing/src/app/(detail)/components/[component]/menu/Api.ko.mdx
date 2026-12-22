@@ -1,3 +1,112 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Menu` props는 nav HTML 속성을 확장합니다. 한 페이지에 내비게이션이 둘 이상인 경우가 많으니 `aria-label`로 이름을 지정하세요. 폭은 놓인 자리를 채웁니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'groups',
+      description: '항목의 묶음. 제목은 있어도 되고 없어도 됩니다',
+      type: '`MenuGroup[]`',
+      default: '-',
+    },
+    {
+      property: 'current',
+      description: '사용자가 보고 있는 페이지의 `href`',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'linkAs',
+      description: '링크를 그리는 요소나 컴포넌트. 라우터의 `Link` 등',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        '누른 링크의 `href`로 호출됩니다. 새 탭으로 열 때는 호출되지 않습니다. `event.preventDefault()`를 부르면 브라우저가 이동하지 않습니다',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  group?: string<br>  title?: string<br>  item?: string<br>  badge?: string<br>  subItem?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  pressed?: string<br>  text?: string<br>  caption?: string<br>  line?: string<br>  border?: string<br>  background?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### MenuGroup
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'title',
+      description: '묶음의 제목',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description:
+        '묶음의 항목. `href`가 있는 페이지이거나, 하위 `items`가 펼쳐지는 이름입니다',
+      type: '`MenuItem[]`',
+      default: '-',
+    },
+  ]}
+/>
+
+###### MenuItem
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: '항목의 이름',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'icon',
+      description: '이름 앞의 24px 아이콘. 글자색을 따릅니다',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'href',
+      description: '항목이 이동할 주소',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'badge',
+      description:
+        '`href`가 있는 항목 끝의 숫자. 100부터 `99+`이고 0이면 보이지 않습니다',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description: '`href` 대신, 항목 아래에 펼쳐지는 페이지',
+      type: '`{ label: ReactNode, href: string }[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultOpen',
+      description:
+        '처음부터 펼쳐 둘지 여부. 현재 페이지가 든 항목은 항상 펼쳐집니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
