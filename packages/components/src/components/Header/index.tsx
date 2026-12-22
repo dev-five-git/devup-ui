@@ -12,6 +12,7 @@ import {
   useState,
 } from 'react'
 
+import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { ThemeButton } from '../ThemeButton'
 import { fitItems } from './fit'
@@ -84,6 +85,8 @@ const GAP = 20
 const THEME = 24
 /** Milliseconds after which its background comes and goes with a motion, and not with the page */
 const SETTLE = 100
+/** Milliseconds that takes, with all colors on it */
+const MOTION = 200
 
 const widthOf = (element: Element | null) =>
   element?.getBoundingClientRect().width ?? 0
@@ -122,6 +125,19 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
   const clear = overlay && !scrolled && !barOpen
   const menuLabel = labels?.menu ?? 'Main'
 
+  // Colors change at once but for then, such as those of another theme
+  const [wasClear, setWasClear] = useState(clear)
+  const [moving, setMoving] = useState(false)
+  if (wasClear !== clear) {
+    setWasClear(clear)
+    setMoving(settled && !prefersReducedMotion())
+  }
+  useEffect(() => {
+    if (!moving) return
+    const timer = setTimeout(() => setMoving(false), MOTION)
+    return () => clearTimeout(timer)
+  }, [clear, moving])
+
   // What is at the top of the page tells whether it is there, whatever scrolls it
   useBrowserLayoutEffect(() => {
     const top = topRef.current
@@ -158,7 +174,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
         GAP +
         widthOf(endRef.current) +
         (themeButton ? THEME : 0) +
-        (themeButton && endRef.current ? GAP : 0)
+        (endRef.current ? (themeButton ? 2 : 1) * GAP : 0)
       const next = fitItems(
         row.clientWidth - taken,
         names.reduce((sum, name) => sum + name, 0),
@@ -205,7 +221,6 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
       )}
       <Box
         ref={ref}
-        _motionReduce={{ transition: 'none' }}
         as="header"
         backdropFilter={clear ? 'none' : 'blur(10px)'}
         bg={
@@ -219,7 +234,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
             : '0 2px 15px light-dark(#0000001A, #FFFFFF1A)'
         }
         // Not the text of what opens from it, which has a background of its own
-        color={clear ? '#FFFFFF' : 'var(--text, light-dark(#272727, #F6F6F6))'}
+        color="var(--headerColor)"
         data-clear={clear || undefined}
         mb={overlay ? ['-60px', null, null, null, '-80px'] : '0'}
         pos="sticky"
@@ -232,18 +247,18 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
           containerBackground: colors?.panelBackground,
           headerActive: colors?.active,
           headerBackground: colors?.background,
+          headerColor: clear
+            ? '#FFFFFF'
+            : 'var(--text, light-dark(#272727, #F6F6F6))',
           headerHover: clear ? '0.7' : undefined,
+          headerMotion: moving ? `${MOTION}ms` : '0s',
           // One with the pages under an item while they show
           headerOpacity: `${barOpen ? 100 : Math.min(Math.max(opacity, 80), 100)}%`,
           headerPrimary: clear ? '#FFFFFF' : undefined,
           headerSide: `${fit.side}px`,
         }}
         top="0"
-        transition={
-          settled
-            ? 'background-color 200ms, box-shadow 200ms, color 200ms'
-            : 'none'
-        }
+        transition="backdrop-filter var(--headerMotion), background-color var(--headerMotion), box-shadow var(--headerMotion), color var(--headerMotion)"
         zIndex={10}
         {...props}
       >
@@ -259,7 +274,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
             null,
             null,
             null,
-            'clamp(40px, calc(40px + (100vw - 1280px) / 4), 200px)',
+            'clamp(40px, calc(40px + (100vw - 1520px) / 2.5), 200px)',
           ]}
           styleOrder={1}
         >
@@ -280,6 +295,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
                 ref={endRef}
                 alignItems="center"
                 flexShrink="0"
+                ml={fit.fits ? ['0', null, null, null, '20px'] : '0'}
                 styleOrder={1}
               >
                 {end}
@@ -299,6 +315,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
                       : undefined
                   }
                   labels={themeLabels}
+                  style={{ transition: 'color var(--headerMotion)' }}
                 />
               </Box>
             )}

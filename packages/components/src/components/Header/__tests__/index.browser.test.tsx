@@ -275,7 +275,7 @@ describe('Header', () => {
       render(<Row end={<i>End</i>} />)
       expect(side()).toBe('50px')
       // 80 for the row, 100 for the logo and for the end, 20 between them and the rest, and 24 for the theme
-      row = 344 + 150 + 6 * 30
+      row = 364 + 150 + 6 * 30
       act(() => measure())
       expect(side()).toBe('30px')
       act(() => measure())
@@ -283,7 +283,7 @@ describe('Header', () => {
 
       const nav = screen.getAllByRole('navigation', { hidden: true })[0]!
       const fitting = nav.className
-      row = 344 + 150 + 6 * 15
+      row = 364 + 150 + 6 * 15
       act(() => measure())
       expect(side()).toBe('16px')
       expect(nav.className).not.toBe(fitting)
@@ -380,6 +380,31 @@ describe('Header', () => {
     unmount()
     globalThis.IntersectionObserver = own
   })
+
+  it.each<[string, boolean, string[]]>([
+    ['200ms', false, ['0s', '200ms', '200ms', '0s']],
+    ['no time where motion is reduced', true, ['0s', '0s', '0s', '0s']],
+  ])(
+    'takes %s to get a background, but none as the page opens',
+    (_, reduced, times) => {
+      spyOn(window, 'matchMedia').mockReturnValue({
+        matches: reduced,
+      } as MediaQueryList)
+      const motion = () => header().style.getPropertyValue('--headerMotion')
+      render(<Site overlay />)
+      const press = () => fireEvent.click(name('Products'), { detail: 0 })
+      press()
+      const seen = [motion()]
+      pass(100)
+      press()
+      seen.push(motion())
+      pass(199)
+      seen.push(motion())
+      pass(1)
+      seen.push(motion())
+      expect(seen).toEqual(times)
+    },
+  )
 
   it.each([
     [undefined, '80%'],

@@ -34,10 +34,12 @@ const MARGIN = 8
 interface BarItemProps extends ComponentProps<'a'> {
   as: ElementType
   chosen: boolean
+  /** Whether the pages under it show */
+  open?: boolean
 }
 
 /** What can be pressed in the bar */
-function BarItem({ as, chosen, ...props }: BarItemProps) {
+function BarItem({ as, chosen, open = false, ...props }: BarItemProps) {
   return (
     <Box
       _after={
@@ -49,6 +51,7 @@ function BarItem({ as, chosen, ...props }: BarItemProps) {
           left: '0',
           pos: 'absolute',
           right: '0',
+          transition: 'background-color var(--headerMotion)',
         }
       }
       _focusVisible={{
@@ -70,10 +73,11 @@ function BarItem({ as, chosen, ...props }: BarItemProps) {
       bg="transparent"
       border="none"
       boxSizing="border-box"
+      // Not inherited, which would lag behind the color of the header as that changes
       color={
-        chosen
+        chosen || open
           ? 'var(--headerPrimary, var(--primary, light-dark(#674DC7, #8163E1)))'
-          : 'inherit'
+          : 'var(--headerColor)'
       }
       cursor="pointer"
       display="flex"
@@ -87,6 +91,7 @@ function BarItem({ as, chosen, ...props }: BarItemProps) {
       py="0"
       styleOrder={1}
       textDecoration="none"
+      transition="color var(--headerMotion)"
       w="100%"
       whiteSpace="nowrap"
       {...props}
@@ -222,6 +227,7 @@ function Branch({
         onPointerDown={(event) => {
           pointerRef.current = event.pointerType
         }}
+        open={open}
         type="button"
       >
         {item.label}
