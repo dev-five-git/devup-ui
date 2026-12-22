@@ -284,10 +284,10 @@ describe('Tab', () => {
     })
 
     it.each([
-      ['first', -120],
+      ['first', -136],
       ['second', 0],
-      ['third', 70],
-    ])('scrolls to the selected %s tab and 40px more', (value, scrolled) => {
+      ['third', 86],
+    ])('scrolls to the selected %s tab and 56px more', (value, scrolled) => {
       expect(row(value).scrollLeft).toBe(scrolled)
     })
 
@@ -297,13 +297,13 @@ describe('Tab', () => {
       fireEvent.keyDown(list.children[1], { key: 'ArrowRight' })
       expect(list.children[2]).toHaveFocus()
       expect(list.children[2]).toHaveAttribute('aria-selected', 'false')
-      expect(list.scrollLeft).toBe(70)
+      expect(list.scrollLeft).toBe(86)
     })
 
     it.each([
-      [0, '0px', '24px'],
-      [50, '24px', '24px'],
-      [100, '24px', '0px'],
+      [0, '0px', '48px'],
+      [50, '48px', '48px'],
+      [100, '48px', '0px'],
     ])('fades the sides with more tabs, scrolled %dpx', (x, before, after) => {
       const list = row('second')
       Object.defineProperties(list, {
@@ -315,6 +315,18 @@ describe('Tab', () => {
 
       expect(list.getAttribute('style')).toContain(`--tabFadeBefore: ${before}`)
       expect(list.getAttribute('style')).toContain(`--tabFadeAfter: ${after}`)
+    })
+
+    it('is in place at first and scrolls as the style says after that', () => {
+      const scrollTo = spyOn(HTMLElement.prototype, 'scrollTo')
+      const list = row('second')
+      expect(scrollTo).toHaveBeenLastCalledWith({
+        behavior: 'instant',
+        left: 0,
+      })
+
+      fireEvent.click(list.children[2])
+      expect(scrollTo).toHaveBeenLastCalledWith({ behavior: 'auto', left: 86 })
     })
 
     it('fades nothing when every tab fits', () => {
@@ -332,6 +344,97 @@ describe('Tab', () => {
       } finally {
         globalThis.ResizeObserver = ResizeObserver
       }
+    })
+  })
+
+  describe('the underline', () => {
+    const boxes: Record<string, [left: number, width: number]> = {
+      Profile: [0, 80],
+      Account: [160, 100],
+      Team: [260, 50],
+    }
+    const progress = { current: null as number | null }
+    const animate = mock(() => ({
+      effect: { getComputedTiming: () => ({ progress: progress.current }) },
+    }))
+    const original = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'animate',
+    )
+    beforeEach(() => {
+      progress.current = null
+      animate.mockClear()
+      Object.assign(HTMLElement.prototype, { animate })
+      spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+        function (this: HTMLElement) {
+          const [left, width] = boxes[this.textContent ?? ''] ?? [0, 400]
+          return new DOMRect(left, 0, width, 40)
+        },
+      )
+    })
+    afterEach(() => {
+      if (original) {
+        Object.defineProperty(HTMLElement.prototype, 'animate', original)
+      } else Reflect.deleteProperty(HTMLElement.prototype, 'animate')
+      mock.restore()
+    })
+    const slides = () =>
+      (animate.mock.calls as unknown as [{ transform: string[] }][]).map(
+        ([keyframes]) => keyframes.transform[0],
+      )
+
+    it('slides from the last tab to the selected one', () => {
+      const { getByRole } = render(<Tabs defaultValue="profile" />)
+      expect(animate).not.toHaveBeenCalled()
+
+      fireEvent.click(getByRole('tab', { name: 'Account' }))
+      expect(animate.mock.contexts).toEqual([
+        getByRole('tab', { name: 'Account' }),
+      ])
+      expect(animate).toHaveBeenLastCalledWith(
+        { transform: ['translateX(-160px) scaleX(0.8)', 'none'] },
+        { duration: 200, easing: 'ease-out', pseudoElement: '::after' },
+      )
+    })
+
+    it('goes on from where it is when another tab is selected on its way', () => {
+      const { getByRole } = render(<Tabs defaultValue="profile" />)
+
+      fireEvent.click(getByRole('tab', { name: 'Account' }))
+      progress.current = 0.5
+      fireEvent.click(getByRole('tab', { name: 'Team' }))
+      // Halfway from 0 to 160 and from 80 to 100 wide
+      expect(slides()[1]).toBe('translateX(-180px) scaleX(1.8)')
+    })
+
+    it('starts at the last tab once it has arrived', () => {
+      const { getByRole } = render(<Tabs defaultValue="profile" />)
+
+      fireEvent.click(getByRole('tab', { name: 'Account' }))
+      fireEvent.click(getByRole('tab', { name: 'Team' }))
+      expect(slides()[1]).toBe('translateX(-100px) scaleX(2)')
+    })
+
+    it('does not slide with reduced motion', () => {
+      spyOn(window, 'matchMedia').mockImplementation(
+        (query) =>
+          ({
+            matches: query.includes('reduce'),
+            media: query,
+          }) as MediaQueryList,
+      )
+      const { getByRole } = render(<Tabs defaultValue="profile" />)
+
+      fireEvent.click(getByRole('tab', { name: 'Account' }))
+      expect(animate).not.toHaveBeenCalled()
+    })
+
+    it('does not slide to or from no tab', () => {
+      const { rerender } = render(<Tabs value="profile" />)
+
+      rerender(<Tabs value="none" />)
+      rerender(<Tabs value="account" />)
+      expect(animate).not.toHaveBeenCalled()
     })
   })
 

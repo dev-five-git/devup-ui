@@ -16,6 +16,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 
 interface TabContextValue {
   value: string | undefined
@@ -101,28 +102,76 @@ export interface TabListProps extends Omit<ComponentProps<'div'>, 'role'> {
 }
 
 const FOCUSABLE_TAB = '[role="tab"]:not(:disabled)'
-/** Pixels kept beside a tab scrolled into view, where the next one shows */
-const PEEK = 40
+/** Pixels kept beside a tab scrolled into view: the fade, and room for the focus ring */
+const PEEK = 56
 
 /** Scrolls the row to a tab, and only the row: `scrollIntoView` would move the page too */
-function reveal(tab: HTMLElement) {
-  const list = tab.closest('[role="tablist"]')
-  if (!list) return
+function reveal(list: Element, tab: Element, behavior?: ScrollBehavior) {
   const row = list.getBoundingClientRect()
   const { left, right } = tab.getBoundingClientRect()
   const before = left - PEEK - row.left
   const after = right + PEEK - row.right
-  if (before < 0) list.scrollLeft += before
-  else if (after > 0) list.scrollLeft += after
+  // Also when it is in view: the row may be on its way to another tab
+  list.scrollTo?.({
+    behavior,
+    left: list.scrollLeft + (before < 0 ? before : Math.max(after, 0)),
+  })
+}
+
+/** The underline of the selected tab, and where it set off from: pixels to the right of the tab, and wider than it */
+interface Underline {
+  tab: HTMLElement
+  x: number
+  wider: number
+  motion?: Animation
+}
+
+/** Slides the underline to a tab from where it is, which is between two tabs when it has not arrived yet */
+function slideUnderline(from: Underline, tab: HTMLElement): Underline {
+  const start = from.tab.getBoundingClientRect()
+  const end = tab.getBoundingClientRect()
+  const still = { tab, x: 0, wider: 0 }
+  // Without a layout there is nowhere to slide from
+  if (!start.width || !end.width) return still
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    return still
+  }
+  const ahead = 1 - (from.motion?.effect?.getComputedTiming().progress ?? 1)
+  const x = start.left + from.x * ahead - end.left
+  const width = start.width + from.wider * ahead
+  const motion = tab.animate?.(
+    { transform: [`translateX(${x}px) scaleX(${width / end.width})`, 'none'] },
+    { duration: 200, easing: 'ease-out', pseudoElement: '::after' },
+  )
+  return { tab, x, wider: width - end.width, motion }
 }
 
 /** The row of tabs; arrow keys, Home and End move between them, and a side with more tabs to scroll to fades out */
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(
   function TabList({ onKeyDown, colors, children, ...props }, ref) {
-    const { activation } = useTab()
+    const { activation, value } = useTab()
     const listRef = useRef<HTMLDivElement>(null)
+    const underlineRef = useRef<Underline>(undefined)
     const [moreBefore, setMoreBefore] = useState(false)
     const [moreAfter, setMoreAfter] = useState(false)
+
+    // Before the new tab is painted with its underline
+    useBrowserLayoutEffect(() => {
+      const from = underlineRef.current
+      const list = listRef.current
+      const tab = list?.querySelector<HTMLElement>(
+        '[role="tab"][aria-selected="true"]',
+      )
+      if (!list || !tab) {
+        underlineRef.current = undefined
+        return
+      }
+      underlineRef.current = from
+        ? slideUnderline(from, tab)
+        : { tab, x: 0, wider: 0 }
+      // The first tab is in its place at once
+      reveal(list, tab, from ? 'auto' : 'instant')
+    }, [value])
 
     useEffect(() => {
       const list = listRef.current
@@ -166,13 +215,14 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
       if (next === undefined) return
       event.preventDefault()
       tabs[next].focus()
-      reveal(tabs[next])
+      reveal(event.currentTarget, tabs[next])
       if (activation === 'automatic') tabs[next].click()
     }
 
     return (
       <Flex
         ref={mergeRefs(ref, listRef)}
+        _motionReduce={{ scrollBehavior: 'auto' }}
         aria-orientation="horizontal"
         maskImage="linear-gradient(to right, transparent, #000 var(--tabFadeBefore), #000 calc(100% - var(--tabFadeAfter)), transparent)"
         my="-2px"
@@ -180,15 +230,16 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         overflowX="auto"
         p="2px"
         role="tablist"
-        scrollPaddingInline="40px"
+        scrollBehavior="smooth"
+        scrollPaddingInline="56px"
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
           tabText: colors?.text,
           inputDisabledText: colors?.disabledText,
           primaryFocus: colors?.focus,
-          tabFadeBefore: moreBefore ? '24px' : '0px',
-          tabFadeAfter: moreAfter ? '24px' : '0px',
+          tabFadeBefore: moreBefore ? '48px' : '0px',
+          tabFadeAfter: moreAfter ? '48px' : '0px',
         }}
         {...props}
       >
@@ -255,19 +306,14 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
   function TabTrigger({ value, disabled, onClick, children, ...props }, ref) {
     const { value: selectedValue, select, selectFirst, baseId } = useTab()
     const selected = value === selectedValue
-    const tabRef = useRef<HTMLButtonElement>(null)
 
     useEffect(() => {
       if (!disabled) selectFirst(value)
     }, [disabled, selectFirst, value])
 
-    useEffect(() => {
-      if (selected && tabRef.current) reveal(tabRef.current)
-    }, [selected])
-
     return (
       <Button
-        ref={mergeRefs(ref, tabRef)}
+        ref={ref}
         _after={{
           bg: 'currentColor',
           content: '""',
@@ -277,6 +323,7 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
           pos: 'absolute',
           right: '0',
           top: '100%',
+          transformOrigin: 'left',
         }}
         _disabled={{
           color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
