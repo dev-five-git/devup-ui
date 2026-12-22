@@ -1,123 +1,18 @@
 'use client'
 
-import { Box, Button, Flex } from '@devup-ui/react'
-import { type ComponentProps, forwardRef } from 'react'
+import { forwardRef } from 'react'
 
-import type { SnackbarAction, SnackbarType } from '../../contexts/useSnackbar'
-import { IconType } from './IconType'
+import { SnackbarCard, type SnackbarProps } from './SnackbarCard'
 
+export type { SnackbarProps } from './SnackbarCard'
 export {
   SnackbarProvider,
   type SnackbarProviderProps,
 } from './SnackbarProvider'
 
-export interface SnackbarProps extends Omit<ComponentProps<'div'>, 'role'> {
-  type?: SnackbarType
-  /** A button after the message */
-  action?: SnackbarAction
-  classNames?: {
-    icon?: string
-    message?: string
-    action?: string
-  }
-  colors?: {
-    background?: string
-    text?: string
-    action?: string
-    /** The circle of the icon */
-    icon?: string
-  }
-}
-
 /** The look of a snackbar: an icon for its type, a message and at most one button. `useSnackbar` shows it at the edge of the screen */
 export const Snackbar = forwardRef<HTMLDivElement, SnackbarProps>(
-  function Snackbar(
-    { type = 'success', action, children, classNames, colors, ...props },
-    ref,
-  ) {
-    return (
-      <Flex
-        ref={ref}
-        alignItems="center"
-        bg="var(--snackBg, #29292CCC)"
-        borderRadius="10px"
-        boxSizing="border-box"
-        color="var(--snackText, #FFFFFF)"
-        fontSize={['15px', null, null, null, '16px']}
-        fontWeight="400"
-        gap="13px"
-        letterSpacing="-0.01em"
-        lineHeight="24px"
-        maxW="580px"
-        pl="10px"
-        pr={action ? ['10px', null, null, null, '12px'] : '20px'}
-        py={['10px', null, null, null, '16px']}
-        role={type === 'error' ? 'alert' : 'status'}
-        styleOrder={1}
-        styleVars={{
-          snackBg: colors?.background,
-          snackText: colors?.text,
-          snackLink: colors?.action,
-          snackIcon: colors?.icon,
-        }}
-        w="100%"
-        {...props}
-      >
-        <Flex
-          className={classNames?.icon}
-          color={
-            {
-              success: 'var(--snackIcon, #3CCB97)',
-              error: 'var(--snackIcon, #E85950)',
-              warning: 'var(--snackIcon, #EAA638)',
-            }[type]
-          }
-          flexShrink="0"
-          styleOrder={1}
-        >
-          <IconType type={type} />
-        </Flex>
-        <Box
-          className={classNames?.message}
-          flex="1"
-          minW="0"
-          overflowWrap="anywhere"
-          styleOrder={1}
-          whiteSpace="pre-line"
-        >
-          {children}
-        </Box>
-        {action && (
-          <Button
-            // Room to press around the short text
-            _before={{ content: '""', inset: '-8px', pos: 'absolute' }}
-            _focusVisible={{
-              outline:
-                '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-              outlineOffset: '4px',
-            }}
-            bg="transparent"
-            border="none"
-            borderRadius="2px"
-            className={classNames?.action}
-            color="var(--snackLink, light-dark(#B2B0EF, #7C8EE1))"
-            cursor="pointer"
-            flexShrink="0"
-            fontSize="14px"
-            fontWeight="600"
-            letterSpacing="-0.02em"
-            lineHeight="1.2"
-            onClick={action.onClick}
-            p="0"
-            pos="relative"
-            styleOrder={1}
-            type="button"
-            whiteSpace="nowrap"
-          >
-            {action.label}
-          </Button>
-        )}
-      </Flex>
-    )
+  function Snackbar(props, ref) {
+    return <SnackbarCard ref={ref} {...props} />
   },
 )

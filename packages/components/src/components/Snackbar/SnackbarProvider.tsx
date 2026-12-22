@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Flex, keyframes } from '@devup-ui/react'
+import { Box, Flex } from '@devup-ui/react'
 import {
   type ReactNode,
   useCallback,
@@ -16,13 +16,8 @@ import {
 } from '../../contexts/useSnackbar'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { Snackbar, type SnackbarProps } from '.'
+import { SnackbarCard, type SnackbarProps } from './SnackbarCard'
 
-const enter = keyframes({
-  from: { opacity: 0, transform: 'translateY(8px)' },
-  to: { opacity: 1, transform: 'none' },
-})
-const leave = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
 /** Milliseconds a closed snackbar takes to fade */
 const LEAVE = 150
 
@@ -249,32 +244,22 @@ function Shown({
 
   return (
     <Box data-snackbar={id} maxW="580px" styleOrder={1} w="100%">
-      <Box
-        _motionReduce={{ animation: 'none' }}
-        animation={
-          leaving
-            ? `${leave} 150ms ease-in forwards`
-            : `${enter} 200ms ease-out`
-        }
-        pointerEvents={leaving ? 'none' : 'auto'}
-        styleOrder={1}
-      >
-        <Snackbar
-          action={
-            action && {
-              label: action.label,
-              onClick: () => {
-                action.onClick()
-                onClose(id)
-              },
-            }
+      <SnackbarCard
+        action={
+          action && {
+            label: action.label,
+            onClick: () => {
+              action.onClick()
+              onClose(id)
+            },
           }
-          colors={colors}
-          type={type}
-        >
-          {message}
-        </Snackbar>
-      </Box>
+        }
+        colors={colors}
+        motion={leaving ? 'leave' : 'enter'}
+        type={type}
+      >
+        {message}
+      </SnackbarCard>
     </Box>
   )
 }
