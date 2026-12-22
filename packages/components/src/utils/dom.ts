@@ -1,4 +1,11 @@
-import { type ReactElement, type Ref, type RefCallback, version } from 'react'
+import {
+  Children,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  type RefCallback,
+  version,
+} from 'react'
 
 /** One ref callback giving the node to every ref it is given, in React 18 and 19 alike; none when there is no ref to give it to */
 export function mergeRefs<T>(
@@ -29,6 +36,17 @@ export function joinIds(
 ): string | undefined {
   const joined = ids.filter(Boolean).join(' ')
   return joined || undefined
+}
+
+/**
+ * The one child a component reads the type and the props of, once it is there. A server component
+ * hands over an element whose code is still loading as a lazy one, which has neither.
+ */
+export function loadedChild<T extends ReactNode>(child: T): T {
+  // The one public way to a lazy child: it suspends until the child is loaded
+  // eslint-disable-next-line @eslint-react/no-children-to-array
+  const loaded = Children.toArray(child)
+  return loaded.length === 1 ? (loaded[0] as T) : child
 }
 
 /** The ref of an element, which React 19 keeps in its props and React 18 beside them */
