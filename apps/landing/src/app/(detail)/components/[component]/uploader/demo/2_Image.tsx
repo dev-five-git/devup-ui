@@ -7,7 +7,7 @@ import { Uploader } from '@devup-ui/components'
 export default function Image() {
   return (
     <Uploader
-      accept=".jpg,.png,.webp,.svg"
+      accept=".jpg,.jpeg,.png,.webp,.svg"
       aria-label="Photos"
       defaultFiles={[
         { id: '1', name: 'banner.webp', src: '/top-banner.webp' },
