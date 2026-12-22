@@ -12,6 +12,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type ChevronTo, IconChevron } from './IconChevron'
@@ -417,7 +418,7 @@ function PageField({
           border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
           borderRadius="6px"
           boxSizing="border-box"
-          className={clsx(pageFont, className)}
+          className={clsx(pageFont, iosText, className)}
           color="var(--text, light-dark(#272727, #F6F6F6))"
           disabled={disabled}
           fontSize="14px"

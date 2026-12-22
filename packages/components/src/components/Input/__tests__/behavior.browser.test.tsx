@@ -212,12 +212,13 @@ describe('Input looks', () => {
     expect(getByRole('button')).toHaveAccessibleName(name)
   })
 
+  // By width of the screen, and a larger one on iPhones and iPads
   it.each([
-    [undefined, 2],
-    ['inlineLabelS', 0],
+    [undefined, 3, 2],
+    ['inlineLabelS', 0, 0],
   ])(
     'sets its own size of text with the typography %p',
-    (typography, sizes) => {
+    (typography, sizes, placeholders) => {
       const { getByRole } = render(
         <Input typography={typography as keyof DevupThemeTypography} />,
       )
@@ -229,7 +230,7 @@ describe('Input looks', () => {
       ).toHaveLength(sizes)
       expect(
         classes(field, 'font-size-').filter((item) => /placeholder/.test(item)),
-      ).toHaveLength(sizes)
+      ).toHaveLength(placeholders)
     },
   )
 

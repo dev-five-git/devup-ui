@@ -4,18 +4,18 @@ import type { ReactNode } from 'react'
 interface FieldErrorProps {
   id: string
   className?: string
-  /** For a field too narrow to break it in */
-  oneLine?: boolean
+  /** For a field too narrow to break it in: it is as wide as the place the field is in */
+  wide?: boolean
   /** In a row that takes the room under the field for it */
   inRow?: boolean
   children: ReactNode
 }
 
-/** What is wrong with a field, under it. It takes room there, and breaks rather than widen the field */
+/** What is wrong with a field, under it. It takes room there, and breaks at the width of the field */
 export function FieldError({
   id,
   className,
-  oneLine,
+  wide,
   inRow,
   children,
 }: FieldErrorProps) {
@@ -28,13 +28,13 @@ export function FieldError({
       id={id}
       letterSpacing="-0.02em"
       lineHeight="1.2"
-      minW={inRow ? '0' : '100%'}
+      maxW="100%"
+      minW={wide || inRow ? '0' : '100%'}
       mt={inRow ? '0' : ['6px', null, null, null, '8px']}
       overflowWrap="anywhere"
       role="alert"
       styleOrder={1}
-      w={inRow ? 'auto' : '0'}
-      whiteSpace={oneLine ? 'nowrap' : 'normal'}
+      w={wide || inRow ? 'auto' : '0'}
     >
       {children}
     </Text>

@@ -21,7 +21,7 @@ const searchButton = css({
   borderRadius: '6px',
   fontSize: '15px',
   fontWeight: 600,
-  h: ['38px', null, null, null, '40px'],
+  h: '40px',
   letterSpacing: '-0.03em',
   lineHeight: '1.2',
   px: '20px',

@@ -1,6 +1,8 @@
 import { Box, Input } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { Fragment, type KeyboardEvent, useRef } from 'react'
 
+import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type Day, partsOf, today } from './dates'
@@ -108,6 +110,7 @@ export function DateField({
               color: disabled
                 ? 'inherit'
                 : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
+              fontSize: ['14px', null, null, null, '15px'],
               opacity: 1,
             }}
             aria-describedby={describedBy}
@@ -119,7 +122,7 @@ export function DateField({
             border="none"
             borderRadius="4px"
             boxSizing="border-box"
-            className={pageFont}
+            className={clsx(pageFont, iosText)}
             color="inherit"
             data-part={segment}
             disabled={disabled}

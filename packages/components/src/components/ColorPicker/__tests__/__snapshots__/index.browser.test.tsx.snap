@@ -15,9 +15,9 @@ exports[`ColorPicker renders nothing yet 1`] = `
             #
           </span>
           <span class="align-items-0-center--1 display-0-grid--1 flex-0-1--1 min-width-0-0--1 grid-template-columns-0-auto--1">
-            <span aria-hidden="true" class="grid-area-0-1_s__sl__s_1--1 height-0-0--1 visibility-0-hidden--1 white-space-0-pre--1">
+            <span aria-hidden="true" class="font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 grid-area-0-1_s__sl__s_1--1 height-0-0--1 visibility-0-hidden--1 white-space-0-pre--1">
             </span>
-            <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" id="color" class="devup-page-font background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-100_pc_--1 text-align-0-left--1 width-0-0--1" type="text" value="">
+            <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" id="color" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-100_pc_--1 text-align-0-left--1 width-0-0--1" type="text" value="">
           </span>
         </label>
       </div>
@@ -41,10 +41,10 @@ exports[`ColorPicker renders a color 1`] = `
             #
           </span>
           <span class="align-items-0-center--1 display-0-grid--1 flex-0-1--1 min-width-0-0--1 grid-template-columns-0-auto--1">
-            <span aria-hidden="true" class="grid-area-0-1_s__sl__s_1--1 height-0-0--1 visibility-0-hidden--1 white-space-0-pre--1">
+            <span aria-hidden="true" class="font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 grid-area-0-1_s__sl__s_1--1 height-0-0--1 visibility-0-hidden--1 white-space-0-pre--1">
               774CC5
             </span>
-            <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" id="color" class="devup-page-font background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-100_pc_--1 text-align-0-left--1 width-0-0--1" type="text" value="774CC5">
+            <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" id="color" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-100_pc_--1 text-align-0-left--1 width-0-0--1" type="text" value="774CC5">
           </span>
         </label>
       </div>
@@ -68,10 +68,10 @@ exports[`ColorPicker renders nothing to do 1`] = `
             #
           </span>
           <span class="align-items-0-center--1 display-0-grid--1 flex-0-1--1 min-width-0-0--1 grid-template-columns-0-auto--1">
-            <span aria-hidden="true" class="grid-area-0-1_s__sl__s_1--1 height-0-0--1 visibility-0-hidden--1 white-space-0-pre--1">
+            <span aria-hidden="true" class="font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 grid-area-0-1_s__sl__s_1--1 height-0-0--1 visibility-0-hidden--1 white-space-0-pre--1">
               774CC5
             </span>
-            <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" disabled="" id="color" class="devup-page-font background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-100_pc_--1 text-align-0-left--1 width-0-0--1" type="text" value="774CC5">
+            <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" disabled="" id="color" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-100_pc_--1 text-align-0-left--1 width-0-0--1" type="text" value="774CC5">
           </span>
         </label>
       </div>
@@ -95,10 +95,10 @@ exports[`ColorPicker renders its panel 1`] = `
             #
           </span>
           <span class="align-items-0-center--1 display-0-grid--1 flex-0-1--1 min-width-0-0--1 grid-template-columns-0-auto--1">
-            <span aria-hidden="true" class="grid-area-0-1_s__sl__s_1--1 height-0-0--1 visibility-0-hidden--1 white-space-0-pre--1">
+            <span aria-hidden="true" class="font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 grid-area-0-1_s__sl__s_1--1 height-0-0--1 visibility-0-hidden--1 white-space-0-pre--1">
               774CC580
             </span>
-            <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" id="color" class="devup-page-font background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-100_pc_--1 text-align-0-left--1 width-0-0--1" type="text" value="774CC580">
+            <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" id="color" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-100_pc_--1 text-align-0-left--1 width-0-0--1" type="text" value="774CC580">
           </span>
         </label>
       </div>
@@ -117,8 +117,8 @@ exports[`ColorPicker renders its panel 1`] = `
             </div>
           </div>
           <div class="display-0-flex--0 gap-0-4px--1">
-            <div class="display-0-flex--0 border-color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_a__c_focus-within-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-0-1px_s_solid_s_var_lp_--popupBorder_cm_var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp__rp_--1 border-radius-0-4px--1 box-sizing-0-border-box--1 flex-shrink-0-0--1 height-0-27px--1 position-0-relative--1 width-0-58px--1">
-              <select aria-label="Format" class="devup-page-font appearance-0-none--1 background-0-transparent--1 border-0-none--1 color-0-inherit--1 cursor-0-pointer--1 font-size-0-inherit--1 letter-spacing-0-inherit--1 outline-0-none--1 padding-left-0-7px--1 padding-right-0-20px--1 padding-bottom-0-0--1 padding-top-0-0--1 width-0-100_pc_--1">
+            <div class="display-0-flex--0 border-color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_a__c_focus-within-1 width-0-64px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-0-1px_s_solid_s_var_lp_--popupBorder_cm_var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp__rp_--1 border-radius-0-4px--1 box-sizing-0-border-box--1 flex-shrink-0-0--1 height-0-27px--1 position-0-relative--1 width-0-58px--1">
+              <select aria-label="Format" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 appearance-0-none--1 background-0-transparent--1 border-0-none--1 color-0-inherit--1 cursor-0-pointer--1 font-size-0-inherit--1 letter-spacing-0-inherit--1 outline-0-none--1 padding-left-0-7px--1 padding-right-0-20px--1 padding-bottom-0-0--1 padding-top-0-0--1 width-0-100_pc_--1">
                 <option>
                   HEX
                 </option>
@@ -139,12 +139,12 @@ exports[`ColorPicker renders its panel 1`] = `
                 #
               </span>
               <span class="align-items-0-center--1 display-0-grid--1 flex-0-1--1 min-width-0-0--1 grid-template-columns-0-minmax_lp_0_pc__cm_1fr_rp_--1">
-                <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" class="devup-page-font background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-0--1 text-align-0-left--1 width-0-100_pc_--1" type="text" value="774CC5">
+                <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Color code" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-0--1 text-align-0-left--1 width-0-100_pc_--1" type="text" value="774CC5">
               </span>
             </div>
             <div class="display-0-flex--0 border-color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_a__c_focus-within-1 align-items-0-center--1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-0-1px_s_solid_s_var_lp_--popupBorder_cm_var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp__rp_--1 border-radius-0-4px--1 box-sizing-0-border-box--1 flex-shrink-0-0--1 height-0-27px--1 padding-right-0-5px--1 padding-left-0-5px--1 width-0-51px--1">
               <span class="align-items-0-center--1 display-0-grid--1 flex-0-1--1 min-width-0-0--1 grid-template-columns-0-minmax_lp_0_pc__cm_1fr_rp_--1">
-                <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Opacity" inputmode="numeric" class="devup-page-font background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-0--1 text-align-0-center--1 width-0-100_pc_--1" type="text" value="50%">
+                <input autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Opacity" inputmode="numeric" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-transparent--1 border-0-none--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 grid-area-0-1_s__sl__s_1--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 min-width-0-0--1 text-align-0-center--1 width-0-100_pc_--1" type="text" value="50%">
               </span>
             </div>
           </div>

@@ -195,10 +195,13 @@ const stepperValueClass = css({
 const stepperFieldClass = css({
   styleOrder: 2,
   fontSize: '13.3333px',
-  h: 'auto',
+  h: '42px',
   letterSpacing: 'normal',
   lineHeight: 'normal',
-  p: '12px',
+  px: '12px',
+  py: '0',
+  // Room for four digits of the larger text it has there
+  _supports: { '(-webkit-touch-callout: none)': { px: '8px' } },
 })
 
 /** The props a read-only value can take: the ones every element has, not those only an input has */
