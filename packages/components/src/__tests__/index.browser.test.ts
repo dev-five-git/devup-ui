@@ -9,6 +9,7 @@ describe('export', () => {
       Dropdown: expect.any(Object),
       Label: expect.any(Object),
       Pagination: expect.any(Object),
+      PaginationBar: expect.any(Object),
       Snackbar: expect.any(Object),
       SnackbarProvider: expect.any(Function),
       useSnackbar: expect.any(Function),

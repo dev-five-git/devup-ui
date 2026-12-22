@@ -74,3 +74,63 @@ import { PropsTable } from '@/components/PropsTable'
     },
   ]}
 />
+
+###### PaginationBar
+
+A `Pagination` between the items on the page and a choice of how many of them a page has. It takes the props of `Pagination` except `totalPages`, which it works out. `className` and the ref go to the element around all three. From 1280px the choice opens a list, and below it a `BottomSheet`.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'totalItems',
+      description: 'How many items there are on all pages',
+      type: '`number`',
+      default: '-',
+    },
+    {
+      property: 'pageSize',
+      description: 'How many items a page has, for a controlled bar',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultPageSize',
+      description:
+        'How many items a page has at first, for an uncontrolled bar',
+      type: '`number`',
+      default: '`10`',
+    },
+    {
+      property: 'onPageSizeChange',
+      description:
+        'Called with the number the user picks, before `onPageChange` where that moves to another page',
+      type: '`(pageSize: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'pageSizes',
+      description: 'The numbers to pick from',
+      type: '`number[]`',
+      default: '`[10, 20, 50, 100]`',
+    },
+    {
+      property: 'pageSizeLabel',
+      description: 'Says what the numbers are for',
+      type: '`string`',
+      default: '`Items per page`',
+    },
+    {
+      property: 'formatRange',
+      description:
+        'Tells which items are on the page; all are 0 where there are none',
+      type: '`(first: number, last: number, totalItems: number) => string`',
+      default: '`1-10 of 315`',
+    },
+    {
+      property: 'classNames',
+      description: 'Those of `Pagination`, and more for inner elements',
+      type: '```{<br>  range?: string<br>  pageSizeLabel?: string<br>  pageSize?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

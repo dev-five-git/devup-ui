@@ -1,13 +1,17 @@
 import type { ComponentProps } from 'react'
 
-export function IconArrow(props: ComponentProps<'svg'>) {
+export function IconArrow({
+  small = false,
+  ...props
+}: ComponentProps<'svg'> & { small?: boolean }) {
+  const size = small ? 16 : 24
   return (
     <svg
       aria-hidden
       fill="none"
-      height="24"
-      viewBox="0 0 24 24"
-      width="24"
+      height={size}
+      viewBox={small ? '2 2 20 20' : '0 0 24 24'}
+      width={size}
       xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
