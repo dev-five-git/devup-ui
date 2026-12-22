@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react'
 
-import { elementRef, joinIds, mergeRefs } from '../../utils/dom'
+import { elementRef, joinIds, loadedChild, mergeRefs } from '../../utils/dom'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { IconClose } from './IconClose'
 import {
@@ -86,7 +86,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
     },
     ref,
   ) {
-    const Trigger = children.type
+    const child = loadedChild(children)
+    const Trigger = child.type
     const generatedId = useId()
     const id = idProp ?? generatedId
     const [innerOpen, setInnerOpen] = useState(defaultOpen)
@@ -191,10 +192,10 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
         w="fit-content"
       >
         <Trigger
-          {...children.props}
-          ref={elementRef(children)}
+          {...child.props}
+          ref={elementRef(child)}
           aria-describedby={joinIds(
-            children.props['aria-describedby'],
+            child.props['aria-describedby'],
             !disabled && id,
           )}
         />
