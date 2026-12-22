@@ -1,3 +1,4 @@
+import { ThemeButton } from '@devup-ui/components'
 import { Box, Center, css, Flex } from '@devup-ui/react'
 import type { Locale } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
@@ -17,7 +18,6 @@ import { Menu } from './Menu'
 import { MobMenu } from './MobMenu'
 import { MobMenuButton } from './MobMenuButton'
 import { MobMenuWrapper } from './MobMenuWrapper'
-import { ThemeSwitch } from './ThemeSwitch'
 function HeaderIconWrap({ children }: { children: React.ReactNode }) {
   return (
     <Center
@@ -63,9 +63,10 @@ export async function Header({ locale }: { locale: Locale }) {
         </HeaderIconWrap>
       </Flex>
       <Flex alignItems="center" px="10px">
-        <HeaderIconWrap>
-          <ThemeSwitch />
-        </HeaderIconWrap>
+        <ThemeButton
+          colors={{ text: 'var(--title)' }}
+          labels={{ dark: t('toDark'), light: t('toLight') }}
+        />
       </Flex>
     </Flex>
   )

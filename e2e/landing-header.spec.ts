@@ -175,7 +175,9 @@ test.describe('Landing Page - Header & Navigation', () => {
         document.documentElement.getAttribute('data-theme'),
       )
 
-      await page.getByRole('button', { name: 'Toggle color theme' }).click()
+      await page
+        .getByRole('button', { name: /^Switch to (dark|light) mode$/u })
+        .click()
 
       await waitForStyleSettle(page)
 

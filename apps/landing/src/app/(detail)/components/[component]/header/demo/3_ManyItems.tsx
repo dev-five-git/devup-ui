@@ -1,0 +1,66 @@
+'use client'
+
+import { Header } from '@devup-ui/components'
+import { Box, css } from '@devup-ui/react'
+import { useState } from 'react'
+
+const ITEMS = [
+  { href: '/docs', label: 'Documentation' },
+  {
+    items: [
+      { href: '/products/payments', label: 'Payments' },
+      { href: '/products/invoices', label: 'Invoices' },
+      {
+        href: '/products/reports',
+        label: 'Reports for accountants, by month and by country',
+      },
+    ],
+    label: 'Products',
+  },
+  {
+    items: [
+      { href: '/solutions/shops', label: 'Shops' },
+      { href: '/solutions/schools', label: 'Schools' },
+    ],
+    label: 'Solutions',
+  },
+  { href: '/customers', label: 'Customer stories' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/community', label: 'Community' },
+  {
+    items: [
+      { href: '/company/team', label: 'Team' },
+      { href: '/company/careers', label: 'Careers' },
+    ],
+    label: 'Company',
+  },
+]
+
+/**
+ * **Many items**
+ * Items move closer to each other as there are more of them, and where they still do not fit they go to a panel, as on a screen narrower than 1280px. In the panel one item unfolds at a time.
+ */
+export default function ManyItems() {
+  const [current, setCurrent] = useState('/products/invoices')
+
+  return (
+    <Box
+      border="1px solid $border"
+      h="160px"
+      isolation="isolate"
+      overflowY="auto"
+    >
+      <Header
+        classNames={{ bar: css({ px: '10px' }) }}
+        current={current}
+        items={ITEMS}
+        logo={<b>Devfive</b>}
+        onNavigate={(href, event) => {
+          event.preventDefault()
+          setCurrent(href)
+        }}
+      />
+      <Box h="240px" />
+    </Box>
+  )
+}
