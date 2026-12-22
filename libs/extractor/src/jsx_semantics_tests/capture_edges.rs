@@ -68,3 +68,54 @@ fn unrelated_react_call_when_it_receives_a_compile_only_component_is_not_a_facto
         "{message}"
     );
 }
+
+// A branch not taken gives no values, so a style reading a nested branch's
+// value is read only where its own branch ran (#1186)
+#[rstest]
+#[case("region ? 0 : continuous ? `${x}px` : `${y}px`")]
+#[case("region ? continuous ? `${x}px` : `${y}px` : 0")]
+#[case("region ? 0 : continuous ? `${x}px` : y")]
+#[case("region ? 0 : continuous ? x : y")]
+#[case("region ? 0 : x")]
+#[case("region ? 0 : continuous && `${x}px`")]
+#[case("region ? 0 : other ? 1 : continuous ? `${x}px` : `${y}px`")]
+#[case("region ? `${x}px` : continuous ? `${x}px` : `${y}px`")]
+#[serial]
+fn nested_conditional_when_its_branch_is_not_taken_reads_no_value(#[case] value: &str) {
+    let source =
+        format!("{BOX}export const a=({{region,continuous,other,x,y}})=><Box left={{{value}}}/>;");
+    for region in [true, false] {
+        for continuous in [true, false] {
+            let actual = evaluate(
+                &source,
+                &format!("a({{region:{region},continuous:{continuous},other:false,x:1,y:2}})"),
+            );
+            assert!(actual.element["props"]["className"].is_string());
+        }
+    }
+}
+
+// The value of the branch that ran is the one the variable is given, and a
+// branch giving a class of its own gives the variable none (#1186)
+#[test]
+#[serial]
+fn nested_conditional_when_a_branch_runs_sets_its_value_only() {
+    let source = format!(
+        "{BOX}export const a=({{region,continuous,x,y}})=><Box left={{region ? 0 : continuous ? `${{x}}px` : `${{y}}px`}}/>;"
+    );
+    let left = |region: bool, continuous: bool| {
+        let actual = evaluate(
+            &source,
+            &format!("a({{region:{region},continuous:{continuous},x:1,y:2}})"),
+        );
+        let style = actual.element["props"]["style"].clone();
+        style
+            .as_object()
+            .and_then(|style| style.values().next().cloned())
+            .unwrap_or(serde_json::Value::Null)
+    };
+    assert_eq!(left(true, true), serde_json::Value::Null);
+    assert_eq!(left(true, false), serde_json::Value::Null);
+    assert_eq!(left(false, true), "1px");
+    assert_eq!(left(false, false), "2px");
+}
