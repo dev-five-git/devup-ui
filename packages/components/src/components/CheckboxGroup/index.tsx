@@ -72,12 +72,19 @@ function CheckboxGroupWithRef<T extends CheckboxValue>(
           : ['column', null, 'row']
       }
       flexWrap="wrap"
-      gap={
-        direction
-          ? { row: '30px', column: '16px' }[direction]
-          : ['16px', null, '30px']
-      }
+      gap="16px 30px"
       role="group"
+      selectors={{
+        // Easier to press than a line of text is, over the box as well and short of the options next to it
+        '& > * > label + label': { isolation: 'isolate', pos: 'relative' },
+        '& > * > label + label::before': {
+          content: '""',
+          inset: '-7.6px 0 -7.6px -18px',
+          pos: 'absolute',
+          // Under a link in the text
+          zIndex: -1,
+        },
+      }}
       styleOrder={1}
     >
       {options.map((option) => (

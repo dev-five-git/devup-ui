@@ -100,13 +100,7 @@ function RadioGroupWithRef<T extends RadioValue>(
           : ['column', null, 'row']
       }
       flexWrap={variant === 'button' ? undefined : 'wrap'}
-      gap={
-        variant === 'button'
-          ? 0
-          : direction
-            ? { row: '30px', column: '16px' }[direction]
-            : ['16px', null, '30px']
-      }
+      gap={variant === 'button' ? 0 : '16px 30px'}
       // As wide as the widest of them, and at least 100px where there is room
       gridAutoColumns={
         variant === 'button'
@@ -115,6 +109,21 @@ function RadioGroupWithRef<T extends RadioValue>(
       }
       gridAutoFlow={variant === 'button' ? 'column' : undefined}
       role="radiogroup"
+      selectors={
+        variant === 'button'
+          ? undefined
+          : {
+              // Easier to press than a line of text is, and short of the options next to it
+              '& > label': { isolation: 'isolate', pos: 'relative' },
+              '& > label::before': {
+                content: '""',
+                inset: '-7px 0',
+                pos: 'absolute',
+                // Under a link in the text
+                zIndex: -1,
+              },
+            }
+      }
       style={styles?.container}
       styleOrder={1}
       w={variant === 'button' ? ['100%', null, 'fit-content'] : undefined}

@@ -61,7 +61,8 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
   const isButton = variant === 'button'
   return (
     <Box
-      alignItems={isButton ? undefined : 'center'}
+      // Beside the first line of a longer text
+      alignItems={isButton ? undefined : 'flex-start'}
       aria-disabled={disabled}
       as="label"
       cursor={isButton ? undefined : 'pointer'}
@@ -279,6 +280,8 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           fontSize={['14px', null, null, null, '15px']}
           letterSpacing={['-0.02em', null, null, null, '-0.03em']}
           lineHeight="1.2"
+          // The middle of its first line is that of the radio, 18px tall
+          mt="calc((18px - 1lh) / 2)"
           selectors={{
             '[data-radio-input]:checked:not(:disabled) + &': {
               color:
