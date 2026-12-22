@@ -219,6 +219,54 @@ describe('Confirm', () => {
     }
   })
 
+  it('takes focus on a message only while it scrolls', () => {
+    const height = { current: 100 }
+    const { ResizeObserver } = globalThis
+    const sizes = (['clientHeight', 'scrollHeight'] as const).map(
+      (name) =>
+        [
+          name,
+          Object.getOwnPropertyDescriptor(HTMLElement.prototype, name),
+        ] as const,
+    )
+    let resize = () => {}
+    const disconnect = mock()
+    globalThis.ResizeObserver = class {
+      constructor(callback: () => void) {
+        resize = callback
+      }
+      observe() {}
+      unobserve() {}
+      disconnect = disconnect
+    } as unknown as typeof ResizeObserver
+    Object.defineProperties(HTMLElement.prototype, {
+      clientHeight: { configurable: true, get: () => height.current },
+      scrollHeight: { configurable: true, get: () => 300 },
+    })
+    try {
+      const { unmount } = render(<Page>Terms</Page>)
+      const message = screen.getByText('Terms')
+      expect(message).toHaveAttribute('tabindex', '0')
+      expect(message).not.toContainElement(screen.getByText('Delete it?'))
+
+      height.current = 300
+      act(() => resize())
+      expect(message).not.toHaveAttribute('tabindex')
+
+      unmount()
+      expect(disconnect).toHaveBeenCalledTimes(1)
+      Reflect.deleteProperty(globalThis, 'ResizeObserver')
+      render(<Page>Terms</Page>)
+      expect(screen.getByText('Terms')).not.toHaveAttribute('tabindex')
+    } finally {
+      globalThis.ResizeObserver = ResizeObserver
+      for (const [name, own] of sizes) {
+        if (own) Object.defineProperty(HTMLElement.prototype, name, own)
+        else Reflect.deleteProperty(HTMLElement.prototype, name)
+      }
+    }
+  })
+
   it.each(['wheel', 'touchmove'])(
     'keeps %s from scripts that scroll the page',
     (type) => {

@@ -11,7 +11,7 @@ const TERMS = Array.from(
 
 /**
  * **Long Text**
- * A message taller than the screen scrolls between the icon and the buttons.
+ * A message taller than the screen scrolls between the title and the buttons.
  */
 export default function LongText() {
   const [open, setOpen] = useState(false)

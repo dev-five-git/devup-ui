@@ -113,6 +113,8 @@ const Dialog = forwardRef<
   const id = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const firstRef = useRef<HTMLButtonElement>(null)
+  const messageRef = useRef<HTMLDivElement>(null)
+  const [scrolls, setScrolls] = useState(false)
   const dismiss = onCancel ?? onConfirm
 
   useBrowserLayoutEffect(() => {
@@ -139,6 +141,18 @@ const Dialog = forwardRef<
       if (before instanceof HTMLElement) before.focus({ preventScroll: true })
     }
   }, [])
+
+  useEffect(() => {
+    const message = messageRef.current
+    if (!message) return
+    const measure = () =>
+      setScrolls(message.scrollHeight > message.clientHeight)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(message)
+    return () => observer.disconnect()
+  }, [children])
 
   const button = css({
     flex: ['1 0 calc(50% - 5px)', null, null, null, '0 0 auto'],
@@ -234,8 +248,6 @@ const Dialog = forwardRef<
           lineHeight="1.2"
           minH="0"
           overflowWrap="anywhere"
-          overflowY="auto"
-          overscrollBehavior="contain"
           styleOrder={1}
           textAlign={['center', null, null, null, 'left']}
           w="100%"
@@ -244,6 +256,7 @@ const Dialog = forwardRef<
           <Box
             className={classNames?.title}
             color="var(--title, light-dark(#1A1A1A, #FAFAFA))"
+            flexShrink="0"
             fontSize={['15px', null, null, null, '16px']}
             fontWeight="700"
             id={`${id}title`}
@@ -254,13 +267,25 @@ const Dialog = forwardRef<
           </Box>
           {children && (
             <Box
+              ref={messageRef}
+              _focusVisible={{
+                outline:
+                  '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+                outlineOffset: '4px',
+              }}
+              borderRadius="2px"
               className={classNames?.message}
               color="var(--text, light-dark(#272727, #F6F6F6))"
               fontSize={['14px', null, null, null, '15px']}
               fontWeight="400"
               id={`${id}message`}
               letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+              minH="0"
+              overflowY="auto"
+              overscrollBehavior="contain"
               styleOrder={1}
+              // Keys scroll what has focus, and not every browser gives it to what scrolls
+              tabIndex={scrolls ? 0 : undefined}
             >
               {children}
             </Box>
