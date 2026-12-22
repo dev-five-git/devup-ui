@@ -1,4 +1,12 @@
-import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock,
+  spyOn,
+} from 'bun:test'
 import { fireEvent, render } from 'bun-test-env-dom'
 import { createRef } from 'react'
 
@@ -250,36 +258,91 @@ describe('Tab', () => {
   })
 
   describe('in a row longer than the screen', () => {
-    const left: Record<string, number> = { first: -80, second: 10, third: 90 }
-    afterEach(() => {
-      mock.restore()
-    })
-
-    it.each([
-      ['first', -82],
-      ['second', 0],
-      ['third', 32],
-    ])('scrolls the row to the selected %s tab', (value, scrolled) => {
-      spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
-        function (this: HTMLElement) {
-          const x = left[this.textContent ?? '']
-          return x === undefined
-            ? new DOMRect(0, 0, 100, 40)
-            : new DOMRect(x, 0, 40, 40)
-        },
-      )
-      const { getByRole } = render(
-        <Tab defaultValue={value}>
+    const left: Record<string, number> = { first: -80, second: 80, third: 190 }
+    const row = (value: string, activation?: TabProps['activation']) =>
+      render(
+        <Tab activation={activation} defaultValue={value}>
           <TabList>
             <TabTrigger value="first">first</TabTrigger>
             <TabTrigger value="second">second</TabTrigger>
             <TabTrigger value="third">third</TabTrigger>
           </TabList>
         </Tab>,
+      ).getByRole('tablist')
+    beforeEach(() => {
+      spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+        function (this: HTMLElement) {
+          const x = left[this.textContent ?? '']
+          return x === undefined
+            ? new DOMRect(0, 0, 200, 40)
+            : new DOMRect(x, 0, 40, 40)
+        },
       )
-
-      expect(getByRole('tablist').scrollLeft).toBe(scrolled)
     })
+    afterEach(() => {
+      mock.restore()
+    })
+
+    it.each([
+      ['first', -120],
+      ['second', 0],
+      ['third', 70],
+    ])('scrolls to the selected %s tab and 40px more', (value, scrolled) => {
+      expect(row(value).scrollLeft).toBe(scrolled)
+    })
+
+    it('scrolls to the tab a key focuses without selecting it', () => {
+      const list = row('second', 'manual')
+
+      fireEvent.keyDown(list.children[1], { key: 'ArrowRight' })
+      expect(list.children[2]).toHaveFocus()
+      expect(list.children[2]).toHaveAttribute('aria-selected', 'false')
+      expect(list.scrollLeft).toBe(70)
+    })
+
+    it.each([
+      [0, '0px', '24px'],
+      [50, '24px', '24px'],
+      [100, '24px', '0px'],
+    ])('fades the sides with more tabs, scrolled %dpx', (x, before, after) => {
+      const list = row('second')
+      Object.defineProperties(list, {
+        clientWidth: { value: 200 },
+        scrollWidth: { value: 300 },
+      })
+      list.scrollLeft = x
+      fireEvent.scroll(list)
+
+      expect(list.getAttribute('style')).toContain(`--tabFadeBefore: ${before}`)
+      expect(list.getAttribute('style')).toContain(`--tabFadeAfter: ${after}`)
+    })
+
+    it('fades nothing when every tab fits', () => {
+      const style = row('second').getAttribute('style')
+
+      expect(style).toContain('--tabFadeBefore: 0px')
+      expect(style).toContain('--tabFadeAfter: 0px')
+    })
+
+    it('renders where there is no ResizeObserver', () => {
+      const { ResizeObserver } = globalThis
+      Reflect.deleteProperty(globalThis, 'ResizeObserver')
+      try {
+        expect(row('second').children).toHaveLength(3)
+      } finally {
+        globalThis.ResizeObserver = ResizeObserver
+      }
+    })
+  })
+
+  it('selects a tab outside a row', () => {
+    const { getByRole } = render(
+      <Tab defaultValue="a">
+        <TabTrigger value="a">A</TabTrigger>
+      </Tab>,
+    )
+
+    expect(getByRole('tab')).toHaveAttribute('aria-selected', 'true')
   })
 
   it('takes colors, native props and refs', () => {

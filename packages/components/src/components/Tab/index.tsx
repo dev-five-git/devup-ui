@@ -101,13 +101,52 @@ export interface TabListProps extends Omit<ComponentProps<'div'>, 'role'> {
 }
 
 const FOCUSABLE_TAB = '[role="tab"]:not(:disabled)'
-/** Pixels around the tabs for the underline and the focus ring, which the scrolling row would cut off */
-const RING = 2
+/** Pixels kept beside a tab scrolled into view, where the next one shows */
+const PEEK = 40
 
-/** The row of tabs; arrow keys, Home and End move between them */
+/** Scrolls the row to a tab, and only the row: `scrollIntoView` would move the page too */
+function reveal(tab: HTMLElement) {
+  const list = tab.closest('[role="tablist"]')
+  if (!list) return
+  const row = list.getBoundingClientRect()
+  const { left, right } = tab.getBoundingClientRect()
+  const before = left - PEEK - row.left
+  const after = right + PEEK - row.right
+  if (before < 0) list.scrollLeft += before
+  else if (after > 0) list.scrollLeft += after
+}
+
+/** The row of tabs; arrow keys, Home and End move between them, and a side with more tabs to scroll to fades out */
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(
-  function TabList({ onKeyDown, colors, ...props }, ref) {
+  function TabList({ onKeyDown, colors, children, ...props }, ref) {
     const { activation } = useTab()
+    const listRef = useRef<HTMLDivElement>(null)
+    const [moreBefore, setMoreBefore] = useState(false)
+    const [moreAfter, setMoreAfter] = useState(false)
+
+    useEffect(() => {
+      const list = listRef.current
+      if (!list) return
+      const update = () => {
+        const { clientWidth, scrollLeft, scrollWidth } = list
+        // Scroll positions can stop a fraction of a pixel short of the end, and
+        // go below 0 where a row pulled past its start bounces back
+        setMoreBefore(scrollLeft > 1)
+        setMoreAfter(scrollWidth - clientWidth > Math.max(scrollLeft, 0) + 1)
+      }
+      update()
+      list.addEventListener('scroll', update, { passive: true })
+      // The row and its tabs change size with the screen and as fonts load
+      const observer =
+        typeof ResizeObserver === 'undefined'
+          ? undefined
+          : new ResizeObserver(update)
+      for (const element of [list, ...list.children]) observer?.observe(element)
+      return () => {
+        list.removeEventListener('scroll', update)
+        observer?.disconnect()
+      }
+    }, [children])
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event)
@@ -127,28 +166,34 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
       if (next === undefined) return
       event.preventDefault()
       tabs[next].focus()
+      reveal(tabs[next])
       if (activation === 'automatic') tabs[next].click()
     }
 
     return (
       <Flex
-        ref={ref}
+        ref={mergeRefs(ref, listRef)}
         aria-orientation="horizontal"
+        maskImage="linear-gradient(to right, transparent, #000 var(--tabFadeBefore), #000 calc(100% - var(--tabFadeAfter)), transparent)"
         my="-2px"
         onKeyDown={handleKeyDown}
         overflowX="auto"
         p="2px"
         role="tablist"
-        scrollPaddingInline="2px"
+        scrollPaddingInline="40px"
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
           tabText: colors?.text,
           inputDisabledText: colors?.disabledText,
           primaryFocus: colors?.focus,
+          tabFadeBefore: moreBefore ? '24px' : '0px',
+          tabFadeAfter: moreAfter ? '24px' : '0px',
         }}
         {...props}
-      />
+      >
+        {children}
+      </Flex>
     )
   },
 )
@@ -216,16 +261,8 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
       if (!disabled) selectFirst(value)
     }, [disabled, selectFirst, value])
 
-    // Scrolls the row to the selected tab, and only the row: `scrollIntoView` would move the page too
     useEffect(() => {
-      const tab = tabRef.current?.getBoundingClientRect()
-      const list = tabRef.current?.closest('[role="tablist"]')
-      if (!selected || !tab || !list) return
-      const row = list.getBoundingClientRect()
-      const before = tab.left - RING - row.left
-      const after = tab.right + RING - row.right
-      if (before < 0) list.scrollLeft += before
-      else if (after > 0) list.scrollLeft += after
+      if (selected && tabRef.current) reveal(tabRef.current)
     }, [selected])
 
     return (
