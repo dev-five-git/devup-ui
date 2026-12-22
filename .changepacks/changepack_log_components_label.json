@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Label` component: a `label` for a form field that can explain the field with `help`, a `Tooltip` opened from an info icon next to it that stays out of the name of the field",
+  "date": "2026-12-22T00:00:00.000Z"
+}
