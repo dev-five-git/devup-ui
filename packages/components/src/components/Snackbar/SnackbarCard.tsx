@@ -1,9 +1,11 @@
 'use client'
 
 import { Box, Button, Flex, keyframes } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { type ComponentProps, forwardRef } from 'react'
 
 import type { SnackbarAction, SnackbarType } from '../../contexts/useSnackbar'
+import { pageFont } from '../../utils/pageFont'
 import { IconType } from './IconType'
 
 const enter = keyframes({
@@ -112,7 +114,7 @@ export const SnackbarCard = forwardRef<
           bg="transparent"
           border="none"
           borderRadius="2px"
-          className={classNames?.action}
+          className={clsx(pageFont, classNames?.action)}
           color="var(--snackLink, light-dark(#B2B0EF, #7C8EE1))"
           cursor="pointer"
           flexShrink="0"

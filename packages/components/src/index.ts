@@ -1,9 +1,17 @@
+export { BottomSheet } from './components/BottomSheet'
 export { Button } from './components/Button'
 export { Checkbox } from './components/Checkbox'
+export { ColorPicker } from './components/ColorPicker'
 export { Confirm } from './components/Confirm'
+export { DatePicker } from './components/DatePicker'
+export { Dropdown } from './components/Dropdown'
+export { Footer } from './components/Footer'
+export { Header } from './components/Header'
 export { Input } from './components/Input'
 export { Label } from './components/Label'
+export { Menu } from './components/Menu'
 export { Pagination } from './components/Pagination'
+export { PaginationBar } from './components/Pagination/PaginationBar'
 export { ProgressBar } from './components/ProgressBar'
 export { Radio } from './components/Radio'
 export { RadioGroup } from './components/RadioGroup'
@@ -15,6 +23,7 @@ export {
   SelectOption,
   SelectTrigger,
 } from './components/Select'
+export { Slider } from './components/Slider'
 export { Snackbar, SnackbarProvider } from './components/Snackbar'
 export {
   Stepper,
@@ -29,6 +38,7 @@ export { Textarea } from './components/Textarea'
 export { ThemeButton } from './components/ThemeButton'
 export { Toggle } from './components/Toggle'
 export { Tooltip } from './components/Tooltip'
+export { Uploader, type UploaderFile } from './components/Uploader'
 export { SelectContext, useSelect } from './contexts/useSelect'
 export { useSnackbar } from './contexts/useSnackbar'
 export type { SelectType, SelectValue } from './types/select'

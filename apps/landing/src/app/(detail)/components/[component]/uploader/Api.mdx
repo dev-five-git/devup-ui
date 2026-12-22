@@ -1,3 +1,170 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Uploader` props extend the div HTML attributes, which go to the box around it along with the ref. `id` goes to its button, for a `Label`.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'type',
+      description:
+        'Whether to show the names of files, or pictures of them too',
+      type: "`'file' | 'image'`",
+      default: "`'file'`",
+    },
+    {
+      property: 'files',
+      description: 'The files there are, for a controlled uploader',
+      type: '`UploaderFile[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultFiles',
+      description: 'The files there are at first, for an uncontrolled uploader',
+      type: '`UploaderFile[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'onFilesChange',
+      description:
+        'Called with all files as the user adds or removes some, those that cannot be uploaded among them',
+      type: '`(files: UploaderFile[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onAdd',
+      description:
+        'Called with the files the user adds that can be uploaded. Start to send them here',
+      type: '`(files: UploaderFile[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onRemove',
+      description:
+        'Called with the file the user removes. Stop sending it here',
+      type: '`(file: UploaderFile) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'accept',
+      description:
+        'What can be picked, as `accept` of a file input. It counts for files that are dropped too',
+      type: '`string`',
+      default: '`image/*` for images',
+    },
+    {
+      property: 'maxSize',
+      description: 'The most bytes a file can have',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'multiple',
+      description: 'Whether there can be more than one file',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'maxFiles',
+      description: 'The most files there can be, with `multiple`',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'hint',
+      description:
+        'Tells what can be picked. Made of `accept` and `maxSize` when left out',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'error',
+      description: 'What is wrong with the files as a whole',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether files can neither be added nor removed',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: 'Sends the files with a form',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'Whether a form asks for a file before it is sent',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description:
+        'Words for the button, the box and what is wrong with a file',
+      type: '```{<br>  drop?: string<br>  pick?: string<br>  add?: string<br>  remove?: (name: string) => string<br>  wrongType?: string<br>  tooLarge?: (maxSize: string) => string<br>  tooMany?: (maxFiles: number) => string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  zone?: string<br>  button?: string<br>  list?: string<br>  item?: string<br>  message?: string<br>  count?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  background?: string<br>  itemBackground?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### UploaderFile
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'id',
+      description:
+        'Tells it from the others. Files the user adds get one by themselves',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'name',
+      description: 'The name of the file',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'file',
+      description: 'What the user picked',
+      type: '`File`',
+      default: '`undefined`',
+    },
+    {
+      property: 'src',
+      description: 'The address of a picture that is uploaded already',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'progress',
+      description:
+        'How much of it is sent, from 0 to 1, or `unknown`. Leave it out once it is done',
+      type: "`number | 'unknown'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'error',
+      description: 'Why it is not uploaded',
+      type: '`string`',
+      default: '`undefined`',
+    },
+  ]}
+/>

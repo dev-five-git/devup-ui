@@ -191,11 +191,12 @@ describe('Pagination', () => {
     /** Lays rows out as 34px for each place, in the width given */
     function layOut(width: { current: number }) {
       const places = (list: HTMLElement) =>
-        [...list.children].filter(
-          (item) =>
-            (item as HTMLElement).style.display === 'block' ||
-            !item.className.includes('display-0-none'),
-        ).length * 34
+        [...list.children].filter((item) => {
+          const { display } = (item as HTMLElement).style
+          return display
+            ? display === 'block'
+            : !item.className.includes('display-0-none')
+        }).length * 34
       Object.defineProperties(HTMLElement.prototype, {
         clientWidth: {
           configurable: true,
@@ -230,6 +231,19 @@ describe('Pagination', () => {
         if (own) Object.defineProperty(HTMLElement.prototype, name, own)
         else Reflect.deleteProperty(HTMLElement.prototype, name)
       }
+    })
+
+    it.each([
+      [280, '<< < 6 7 8 > >>'],
+      // The ends go where three numbers do not fit beside them
+      [237, '< 6 7 8 >'],
+      [10, '< 6 7 8 >'],
+    ])('shows what fits in %ppx', (width, shown) => {
+      layOut({ current: width })
+      const { container } = render(
+        <Pagination defaultPage={7} totalPages={30} />,
+      )
+      expect(row(container)).toBe(shown)
     })
 
     it.each([

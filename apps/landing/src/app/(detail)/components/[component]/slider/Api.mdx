@@ -1,3 +1,77 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Slider` props extend the input HTML attributes, which go to the `input` element of the track along with the ref. Name it by a `Label` or an `aria-label`.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'min',
+      description: 'The least value',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'max',
+      description: 'The greatest value',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'step',
+      description: 'The distance between two values',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'value',
+      description: 'The value, for a controlled slider',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'The value at first, for an uncontrolled slider',
+      type: '`number`',
+      default: '`min`',
+    },
+    {
+      property: 'onChange',
+      description:
+        'Called with every value on the way as the user moves the handle, and with the one typed',
+      type: '`(value: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showInput',
+      description: 'Whether there is a field to type the value into',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'showRange',
+      description: 'Whether the ends are written beside the track',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'inputLabel',
+      description: 'The accessible name of the field',
+      type: '`string`',
+      default: '`Value`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  container?: string<br>  input?: string<br>  min?: string<br>  max?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primary20?: string<br>  primary50?: string<br>  text?: string<br>  track?: string<br>  border?: string<br>  handle?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  disabledPrimary?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

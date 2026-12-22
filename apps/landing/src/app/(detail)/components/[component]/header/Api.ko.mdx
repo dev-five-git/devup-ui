@@ -1,3 +1,122 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Header` props는 header HTML 속성을 확장합니다. 스크롤되는 영역의 맨 위에 붙고 폭은 그 영역을 채웁니다. 1280px부터는 항목을 한 줄로 보여 주고, 그보다 좁으면 버튼을 눌러 여는 창에 보여 줍니다. 창은 화면 전체를 덮고, 768px부터는 오른쪽에 360px 폭으로 열립니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'items',
+      description:
+        '항목. `href`가 있는 페이지이거나, 하위 `items`가 열리는 이름입니다',
+      type: '`HeaderItem[]`',
+      default: '-',
+    },
+    {
+      property: 'logo',
+      description: '맨 앞의 로고. 첫 페이지로 가는 링크로 감싸세요',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'overlayLogo',
+      description:
+        '`overlay`로 배경이 없는 동안 `logo` 대신 보여 줄 로고. 로고가 이미지일 때 씁니다',
+      type: '`ReactNode`',
+      default: '`logo`',
+    },
+    {
+      property: 'current',
+      description: '사용자가 보고 있는 페이지의 `href`',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'linkAs',
+      description: '링크를 그리는 요소나 컴포넌트. 라우터의 `Link` 등',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        '누른 링크의 `href`로 호출됩니다. 새 탭으로 열 때는 호출되지 않습니다. `event.preventDefault()`를 부르면 브라우저가 이동하지 않습니다',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'themeButton',
+      description: '라이트·다크 테마 버튼을 보여 줄지 여부',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'end',
+      description: '항목 뒤, 테마 버튼 앞에 더 넣을 내용',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'overlay',
+      description:
+        '페이지를 머리글 뒤에서 시작할지 여부. 스크롤하거나 항목을 열기 전까지 글자는 흰색이고 배경이 없습니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'opacity',
+      description:
+        '배경이 뒤 화면을 가리는 정도. 80~100이고, 하위 페이지가 열려 있는 동안은 100입니다',
+      type: '`number`',
+      default: '`80`',
+    },
+    {
+      property: 'labels',
+      description:
+        '화면 낭독기에서 읽는 이름. 내비게이션, 창을 열고 닫는 버튼, 테마별 테마 버튼의 이름입니다',
+      type: '```{<br>  menu?: string<br>  open?: string<br>  close?: string<br>  dark?: string<br>  light?: string<br>}```',
+      default:
+        '```{<br>  menu: "Main"<br>  open: "Open the menu"<br>  close: "Close the menu"<br>  dark: "Switch to dark mode"<br>  light: "Switch to light mode"<br>}```',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  bar?: string<br>  item?: string<br>  subItem?: string<br>  panel?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  active?: string<br>  primaryBackground?: string<br>  text?: string<br>  background?: string<br>  panelBackground?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+테마의 `secondary`는 선택·누름 배경이고 그 위에 `primary` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.active`로 넘깁니다.
+
+###### HeaderItem
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: '항목의 이름',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'href',
+      description: '항목이 이동할 주소',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description: '`href` 대신, 항목 아래에 열리는 페이지',
+      type: '`{ label: ReactNode, href: string }[]`',
+      default: '`undefined`',
+    },
+  ]}
+/>

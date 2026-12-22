@@ -4,9 +4,18 @@ describe('export', () => {
   it('should export components', async () => {
     const index = await import('../index')
     expect({ ...index }).toEqual({
+      BottomSheet: expect.any(Object),
+      ColorPicker: expect.any(Object),
       Confirm: expect.any(Object),
+      DatePicker: expect.any(Object),
+      Dropdown: expect.any(Object),
+      Footer: expect.any(Object),
+      Header: expect.any(Object),
       Label: expect.any(Object),
+      Menu: expect.any(Object),
       Pagination: expect.any(Object),
+      PaginationBar: expect.any(Object),
+      Slider: expect.any(Object),
       Snackbar: expect.any(Object),
       SnackbarProvider: expect.any(Function),
       useSnackbar: expect.any(Function),
@@ -16,6 +25,7 @@ describe('export', () => {
       TabTrigger: expect.any(Object),
       ThemeButton: expect.any(Object),
       Tooltip: expect.any(Object),
+      Uploader: expect.any(Object),
       Button: expect.any(Object),
       Input: expect.any(Object),
       ProgressBar: expect.any(Object),

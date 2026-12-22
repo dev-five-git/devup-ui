@@ -100,12 +100,12 @@ export async function ComponentDoc({
           {t('examples')}
         </Text>
         <Flex flexWrap="wrap" gap="16px">
-          <Box flex="1" minW="300px" w="calc(50% - 8px)">
+          <Box flex="1" minW="min(300px, 100%)" w="calc(50% - 8px)">
             {c.slice(0, m).map(([Demo, src]) => (
               <MdxCard key={src} demo={<Demo />} src={src} />
             ))}
           </Box>
-          <Box flex="1" minW="300px" w="calc(50% - 8px)">
+          <Box flex="1" minW="min(300px, 100%)" w="calc(50% - 8px)">
             {c.slice(m).map(([Demo, src]) => (
               <MdxCard key={src} demo={<Demo />} src={src} />
             ))}

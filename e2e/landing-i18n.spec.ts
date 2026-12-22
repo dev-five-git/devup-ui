@@ -31,7 +31,7 @@ test('English remains the default and Korean overview is translated', async ({
     page.getByRole('navigation', { name: '주요 메뉴' }).getByText('문서'),
   ).toBeVisible()
   await expect(
-    page.getByRole('button', { name: '색상 테마 전환' }),
+    page.getByRole('button', { name: /^(다크|라이트) 모드로 바꾸기$/u }),
   ).toBeVisible()
   await expect(page.getByPlaceholder('문서 검색...')).toBeVisible()
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -218,11 +218,6 @@ test('Korean component pages translate their prose and keep API names', async ({
   ).toBeVisible()
   await expect(page.getByRole('columnheader', { name: '기본값' })).toBeVisible()
   await expect(page.getByText('코드 보기').first()).toBeVisible()
-
-  await page.goto('/ko/components/slider')
-  await expect(page.getByText('준비 중', { exact: true })).toBeVisible()
-  await page.goto('/components/slider')
-  await expect(page.getByText('Coming Soon', { exact: true })).toBeVisible()
 })
 
 test('untranslated Korean routes fall back to English without JavaScript', async ({

@@ -1,0 +1,95 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`BottomSheet renders something to read 1`] = `
+"<div>
+  <button>
+    Outside
+  </button>
+  <dialog aria-describedby="id" tabindex="-1" aria-label="Sheet" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp__s__a__c__c_backdrop-1 background-0-var_lp_--sheetBackdrop_cm__h_00000080_rp_-_a__c__c_backdrop-1 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1E1E1E_rp__rp_--1 border-0-none--1 border-radius-0-30px_s_30px_s_0_s_0--1 box-shadow-0-0_s_-2px_s_4px_s_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp_--1 box-sizing-0-border-box--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 display-0-flex--1 flex-direction-0-column--1 height-0-fit-content--1 inset-0-auto_s_0_s_0--1 margin-0-0_s_auto--1 max-height-0-calc_lp_100dvh_s_-_s_48px_rp_--1 max-width-0-480px--1 outline-0-none--1 overflow-0-hidden--1 position-0-fixed--1 padding-top-0-0--1 padding-right-0-0--1 padding-left-0-0--1 transform-0-translateY_lp_var_lp_--sheetDrag_cm_0_rp__rp_--1 width-0-100_pc_--1 animation-0-name_s_240ms_s_ease-out-_a__c__c_backdrop-1 animation-0-name_s_240ms_s_ease-out--1 padding-bottom-0-calc_lp_24px_s__pl__s_env_lp_safe-area-inset-bottom_rp__rp_--1 pointer-events-0-auto--1" open="">
+    <div class=" cursor-0-grab--1 flex-shrink-0-0--1 min-height-0-50px--1 position-0-relative--1 touch-action-0-none--1">
+      <button aria-label="Close" type="button" class=" outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--4px-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-12px--1 cursor-0-inherit--1 display-0-flex--1 height-0-32px--1 justify-content-0-center--1 left-0-50_pc_--1 padding-0-9px_s_16px_s_0--1 position-0-absolute--1 top-0-0--1 transform-0-translateX_lp_-50_pc__rp_--1">
+        <span class="background-0-var_lp_--toggleBg_cm_light-dark_lp__h_E4E4E4_cm__h_383838_rp__rp_--1 border-radius-0-100px--1 display-0-block--1 height-0-4px--1 width-0-60px--1">
+        </span>
+      </button>
+    </div>
+    <div class=" display-0-flex--0 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 flex-direction-0-column--1 font-size-0-15px--1 gap-0-20px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 min-height-0-0--1 margin-bottom-0--2px--1 margin-top-0--2px--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-right-0---1 padding-left-0---1 padding-bottom-0-2px--1 padding-top-0-2px--1" style="--padding-right-0-: 20px; --padding-left-0-: 20px;">
+      <div id="id">
+        Body
+      </div>
+    </div>
+  </dialog>
+</div>"
+`;
+
+exports[`BottomSheet renders a button 1`] = `
+"<div>
+  <button>
+    Outside
+  </button>
+  <dialog aria-describedby="id" tabindex="-1" aria-label="Sheet" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp__s__a__c__c_backdrop-1 background-0-var_lp_--sheetBackdrop_cm__h_00000080_rp_-_a__c__c_backdrop-1 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1E1E1E_rp__rp_--1 border-0-none--1 border-radius-0-30px_s_30px_s_0_s_0--1 box-shadow-0-0_s_-2px_s_4px_s_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp_--1 box-sizing-0-border-box--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 display-0-flex--1 flex-direction-0-column--1 height-0-fit-content--1 inset-0-auto_s_0_s_0--1 margin-0-0_s_auto--1 max-height-0-calc_lp_100dvh_s_-_s_48px_rp_--1 max-width-0-480px--1 outline-0-none--1 overflow-0-hidden--1 position-0-fixed--1 padding-top-0-0--1 padding-right-0-0--1 padding-left-0-0--1 transform-0-translateY_lp_var_lp_--sheetDrag_cm_0_rp__rp_--1 width-0-100_pc_--1 animation-0-name_s_240ms_s_ease-out-_a__c__c_backdrop-1 animation-0-name_s_240ms_s_ease-out--1 padding-bottom-0-calc_lp_10px_s__pl__s_env_lp_safe-area-inset-bottom_rp__rp_--1 pointer-events-0-auto--1" open="">
+    <div class=" cursor-0-grab--1 flex-shrink-0-0--1 min-height-0-50px--1 position-0-relative--1 touch-action-0-none--1">
+      <button aria-label="Close" type="button" class=" outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--4px-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-12px--1 cursor-0-inherit--1 display-0-flex--1 height-0-32px--1 justify-content-0-center--1 left-0-50_pc_--1 padding-0-9px_s_16px_s_0--1 position-0-absolute--1 top-0-0--1 transform-0-translateX_lp_-50_pc__rp_--1">
+        <span class="background-0-var_lp_--toggleBg_cm_light-dark_lp__h_E4E4E4_cm__h_383838_rp__rp_--1 border-radius-0-100px--1 display-0-block--1 height-0-4px--1 width-0-60px--1">
+        </span>
+      </button>
+    </div>
+    <div class=" display-0-flex--0 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 flex-direction-0-column--1 font-size-0-15px--1 gap-0-20px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 min-height-0-0--1 margin-bottom-0--2px--1 margin-top-0--2px--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-right-0---1 padding-left-0---1 padding-bottom-0-2px--1 padding-top-0-2px--1" style="--padding-right-0-: 20px; --padding-left-0-: 20px;">
+      <div id="id">
+        Body
+      </div>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--1 flex-shrink-0-0--1 gap-0-10px--1 padding-right-0-20px--1 padding-left-0-20px--1 padding-top-0-20px--1">
+      <button type="button" class="devup-page-font outline-0-2px_s_solid-_a__c_focus-visible-1 box-sizing-0-border-box--1 cursor-0-pointer--1 font-weight-0-700--1 outline-offset-0-2px--1 position-0-relative--1 transition-0-_d_25s--1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_674DC7_rp__s_100_pc__cm__h_000_s_30_pc__rp_-_a__c_active-1 color-0-_h_D6D7DE-_a__c_disabled-1 background-color-0-_h_F0F0F3-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 outline-color-0-var_lp_--primaryFocus_cm__h_9385D3_rp_-_a__c_focus-visible-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_674DC7_rp__s_100_pc__cm__h_000_s_15_pc__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_cm__c_disabled_rp_-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_8163E1_rp__s_100_pc__cm__h_FFF_s_30_pc__rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_active-1 color-0-_h_373737-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 background-color-0-_h_47474A-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 border-color-0-transparent-_c_root_lb_data-theme_eq_dark_rb__s__a__c_disabled-1 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_8163E1_rp__s_100_pc__cm__h_FFF_s_15_pc__rp_-_at_media_lp_hover_c_hover_rp__s__c_root_lb_data-theme_eq_dark_rb__s__a__c_hover_c_not_lp__c_active_cm__c_disabled_rp_-1 outline-color-0-var_lp_--primary_cm__h_8163E1_rp_-_at_media_lp_hover_c_hover_rp__s__c_root_lb_data-theme_eq_dark_rb__s__a__c_hover_c_not_lp__c_active_cm__c_disabled_rp_-1 outline-color-0-var_lp_--primaryFocus_cm__h_927CE4_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a__c_focus-visible-1 background-0-var_lp_--primary_cm__h_8163E1_rp_-_c_root_lb_data-theme_eq_dark_rb__s__a_-1 background-0-var_lp_--primary_cm__h_674DC7_rp_--1 border-0-none--1 border-radius-0-8px--1 color-0-_h_FFF--1 font-size-0-15px--1 font-size-4-16px--1 letter-spacing-0-0--1 letter-spacing-4--_d_01em--1 padding-right-0-20px--1 padding-left-0-20px--1 padding-bottom-0-12px--1 padding-top-0-12px--1 ">
+        <div class="max-width-0-100_pc_--255 margin-right-0-auto--255 margin-left-0-auto--255 position-0-relative--255 width-0-fit-content--255">
+          <div class=" line-height-0-1_d_2--255 min-height-0-1_d_2em--255 ">
+            Apply
+          </div>
+        </div>
+      </button>
+      <button type="button" class="devup-page-font outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-8px--1 color-0-var_lp_--caption_cm__h_787878_rp_--1 cursor-0-pointer--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_2--1 min-height-0-33px--1 padding-0-8px_s_0--1">
+        Not now
+      </button>
+    </div>
+  </dialog>
+</div>"
+`;
+
+exports[`BottomSheet renders things to pick from 1`] = `
+"<div>
+  <button>
+    Outside
+  </button>
+  <dialog aria-labelledby="id" tabindex="-1" aria-label="Sheet" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp__s__a__c__c_backdrop-1 background-0-var_lp_--sheetBackdrop_cm__h_00000080_rp_-_a__c__c_backdrop-1 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1E1E1E_rp__rp_--1 border-0-none--1 border-radius-0-30px_s_30px_s_0_s_0--1 box-shadow-0-0_s_-2px_s_4px_s_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp_--1 box-sizing-0-border-box--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 display-0-flex--1 flex-direction-0-column--1 height-0-fit-content--1 inset-0-auto_s_0_s_0--1 margin-0-0_s_auto--1 max-height-0-calc_lp_100dvh_s_-_s_48px_rp_--1 max-width-0-480px--1 outline-0-none--1 overflow-0-hidden--1 position-0-fixed--1 padding-top-0-0--1 padding-right-0-0--1 padding-left-0-0--1 transform-0-translateY_lp_var_lp_--sheetDrag_cm_0_rp__rp_--1 width-0-100_pc_--1 animation-0-name_s_240ms_s_ease-out-_a__c__c_backdrop-1 animation-0-name_s_240ms_s_ease-out--1 padding-bottom-0-calc_lp_10px_s__pl__s_env_lp_safe-area-inset-bottom_rp__rp_--1 pointer-events-0-auto--1" open="">
+    <div class=" cursor-0-grab--1 flex-shrink-0-0--1 min-height-0-50px--1 position-0-relative--1 touch-action-0-none--1">
+      <button aria-label="Close" type="button" class=" outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--4px-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-12px--1 cursor-0-inherit--1 display-0-flex--1 height-0-32px--1 justify-content-0-center--1 left-0-50_pc_--1 padding-0-9px_s_16px_s_0--1 position-0-absolute--1 top-0-0--1 transform-0-translateX_lp_-50_pc__rp_--1">
+        <span class="background-0-var_lp_--toggleBg_cm_light-dark_lp__h_E4E4E4_cm__h_383838_rp__rp_--1 border-radius-0-100px--1 display-0-block--1 height-0-4px--1 width-0-60px--1">
+        </span>
+      </button>
+      <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1A1A1A_cm__h_FAFAFA_rp__rp_--1 font-size-0-16px--1 font-weight-0-700--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 padding-0-46px_s_36px_s_28px--1 text-align-0-center--1 user-select-0-none--1">
+        Items per page
+      </div>
+    </div>
+    <div class=" display-0-flex--0 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 flex-direction-0-column--1 font-size-0-15px--1 gap-0-20px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 min-height-0-0--1 margin-bottom-0--2px--1 margin-top-0--2px--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-right-0---1 padding-left-0---1 padding-bottom-0-2px--1 padding-top-0-2px--1" style="--padding-right-0-: 36px; --padding-left-0-: 36px;">
+      <ul class="display-0-flex--0 flex-direction-0-column--1 gap-0-10px--1 list-style-0-none--1 margin-0-0--1 padding-0-0--1">
+        <li>
+          <button aria-current="true" data-option="" type="button" class="devup-page-font color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-0-1px_s_solid--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-block--1 line-height-0-24px--1 min-height-0-50px--1 padding-0-12px_s_16px--1 width-0-100_pc_--1 background-0-var_lp_--selectedBackground_cm_var_lp_--secondary_cm_light-dark_lp__h_E3E0F2_cm__h_272331_rp__rp__rp_--1 border-color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 font-size-0-16px--1 font-weight-0-700--1 letter-spacing-0-0--1">
+            10
+          </button>
+        </li>
+        <li>
+          <button data-option="" type="button" class="devup-page-font color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-0-1px_s_solid--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-block--1 line-height-0-24px--1 min-height-0-50px--1 padding-0-12px_s_16px--1 width-0-100_pc_--1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 font-size-0-15px--1 font-weight-0-400--1 letter-spacing-0--_d_01em--1">
+            20
+          </button>
+        </li>
+        <li>
+          <button data-option="" type="button" disabled="" class="devup-page-font color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-0-1px_s_solid--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-block--1 line-height-0-24px--1 min-height-0-50px--1 padding-0-12px_s_16px--1 width-0-100_pc_--1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 font-size-0-15px--1 font-weight-0-400--1 letter-spacing-0--_d_01em--1">
+            50
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div class="flex-shrink-0-0--1 height-0-8px--1">
+    </div>
+  </dialog>
+</div>"
+`;

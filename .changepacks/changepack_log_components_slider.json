@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Slider` component: a native range input with a filled track, a field for the exact number and its two ends, each of which can be left out",
+  "date": "2026-12-22T00:00:00.000Z"
+}

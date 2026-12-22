@@ -744,6 +744,54 @@
         "rsbuild-devup-ui": [253, 341, 54],
         "tailwind-turbo": [287, 1878, 28]
       }
+    },
+    {
+      "sha": "be88bff86ce9de9f1d45fc9486c210d22744748c",
+      "run": "51054273071",
+      "committedAt": "2026-12-22T12:12:04.000Z",
+      "measuredAt": "2026-12-22T13:08:55.269Z",
+      "policy": {
+        "rounds": 6,
+        "warmupRounds": 1,
+        "edits": 6,
+        "warmupEdits": 2
+      },
+      "gate": "pass",
+      "regressions": [],
+      "rows": {
+        "devup-ui-turbo": [246, 1547, 37],
+        "tailwind": [248, 3613, 157],
+        "devup-ui": [249, 3517, 162],
+        "vite-tailwind": [219, 413, 27],
+        "vite-devup-ui": [212, 403, 30],
+        "rsbuild-tailwind": [279, 356, 54],
+        "rsbuild-devup-ui": [229, 309, 53],
+        "tailwind-turbo": [247, 1633, 27]
+      }
+    },
+    {
+      "sha": "9bdc0411bfa5a27195a2a8a9de4d34c375097a80",
+      "run": "51064959448",
+      "committedAt": "2026-12-22T13:05:59.000Z",
+      "measuredAt": "2026-12-22T14:09:07.854Z",
+      "policy": {
+        "rounds": 6,
+        "warmupRounds": 1,
+        "edits": 6,
+        "warmupEdits": 2
+      },
+      "gate": "pass",
+      "regressions": [],
+      "rows": {
+        "devup-ui-turbo": [287, 1742, 36],
+        "tailwind": [288, 3975, 167],
+        "devup-ui": [287, 3904, 172],
+        "vite-tailwind": [242, 454, 27],
+        "vite-devup-ui": [231, 443, 31],
+        "rsbuild-tailwind": [312, 401, 53],
+        "rsbuild-devup-ui": [250, 339, 53],
+        "tailwind-turbo": [285, 1861, 27]
+      }
     }
   ]
 }

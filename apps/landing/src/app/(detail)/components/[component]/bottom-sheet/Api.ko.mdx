@@ -1,3 +1,85 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`BottomSheet` props는 dialog HTML 속성을 확장하며, 이 속성과 ref는 `dialog` 요소에 전달됩니다. 열려 있는 동안 뒤 화면은 조작하거나 스크롤할 수 없고, 닫히면 포커스가 원래 자리로 돌아갑니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: '시트를 보여 줄지 여부',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'onClose',
+      description:
+        '바깥, Esc, 취소 글자, 손잡이를 누르거나 손잡이를 아래로 끌면 호출됩니다',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'title',
+      description: '시트의 이름. 생략하면 `aria-label`을 넣어 주세요',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'children',
+      description: '시트의 본문. 시트의 설명이 됩니다',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'options',
+      description: '하나를 고르는 목록',
+      type: '```{<br>  value: string<br>  label: ReactNode<br>  disabled?: boolean<br>}[]```',
+      default: '`undefined`',
+    },
+    {
+      property: 'value',
+      description: '지금 선택된 항목의 값',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onSelect',
+      description: '사용자가 고른 항목의 값으로 호출됩니다',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'action',
+      description: '아래쪽 버튼',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'cancelLabel',
+      description: '맨 아래에서 시트를 닫는 글자',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'handleLabel',
+      description: '손잡이의 화면 낭독기 이름. 손잡이는 시트를 닫는 버튼입니다',
+      type: '`string`',
+      default: '`Close`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  handle?: string<br>  title?: string<br>  content?: string<br>  option?: string<br>  action?: string<br>  cancel?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  background?: string<br>  handle?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  border?: string<br>  caption?: string<br>  optionBackground?: string<br>  selectedBackground?: string<br>  backdrop?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+테마의 `secondary`는 선택·누름 배경이고 그 위에 `primary` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.selectedBackground`로 넘깁니다.

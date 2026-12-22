@@ -1,8 +1,4 @@
 {
-  "ComingSoon": {
-    "description": "이 섹션은 현재 준비 중입니다.",
-    "title": "준비 중"
-  },
   "ComponentPage": {
     "copy": "복사",
     "description": "{name} 컴포넌트",
@@ -59,7 +55,8 @@
     "searchPlaceholder": "문서 검색...",
     "showcase": "쇼케이스",
     "team": "팀",
-    "toggleTheme": "색상 테마 전환"
+    "toDark": "다크 모드로 바꾸기",
+    "toLight": "라이트 모드로 바꾸기"
   },
   "Home": {
     "benchmarksCaption": "Next.js {next} 콜드 빌드, {samples}회 측정 중앙값 (GitHub Actions <runLink>실행 {id}</runLink>, 커밋 <commitLink>{commit}</commitLink>)",

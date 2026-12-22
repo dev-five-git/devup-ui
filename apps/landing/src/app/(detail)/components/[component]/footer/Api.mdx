@@ -1,3 +1,231 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Footer` props extend the footer HTML attributes. Its parts are there once they have something in them: `links` in a row, then `languages`, `social` and `familySites` in another, then the company. Where it is narrower than 1280px it takes the form for a phone.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'logo',
+      description: 'At the start. A picture for a dark background',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'children',
+      description:
+        'The company: its name, number and address. Lines of a string stay lines, and break where a `|` is',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'highlight',
+      description: 'What stands out under the logo, such as where to write to',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'policies',
+      description: 'Links such as the privacy policy',
+      type: '`FooterPolicy[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'copyright',
+      description: 'The last line',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'contact',
+      description: 'How to reach the company',
+      type: '`FooterContact`',
+      default: '`undefined`',
+    },
+    {
+      property: 'awards',
+      description:
+        'What the company was given: a picture, or its address, and what it is for. From the oldest to the newest, of which the last six show',
+      type: '`{ image: ReactNode, label: ReactNode }[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'menus',
+      description:
+        'The pages of the site in columns, in place of `highlight`, `contact` and `awards`',
+      type: '`{ title: string, items: FooterLink[] }[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'links',
+      description:
+        'Links in a row over everything, which fold where they do not fit',
+      type: '`FooterLink[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'linksDivider',
+      description: 'What is between `links`',
+      type: '`"none" | "line" | "dot"`',
+      default: "`'none'`",
+    },
+    {
+      property: 'languages',
+      description: 'The languages of the site',
+      type: '`{ value: string, label: string }[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'language',
+      description: 'The `value` of the language it is in',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onLanguageChange',
+      description: 'Called with the `value` of another language that is chosen',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'social',
+      description: 'Other places of the company, which open in a new tab',
+      type: '`FooterSocial[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'familySites',
+      description: 'Other sites of the company, which open in a new tab',
+      type: '`FooterLink[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'linkAs',
+      description:
+        'What draws a link of the site, such as the `Link` of a router',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        'Called with the `href` of a link of the site that is pressed, unless it opens in a new tab. `event.preventDefault()` keeps the browser from going there',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'labels',
+      description:
+        'Words on buttons and before the contact, and names for screen readers',
+      type: '```{<br>  links?: string<br>  menus?: string<br>  language?: string<br>  familySites?: string<br>  hours?: string<br>  tel?: string<br>  email?: string<br>}```',
+      default:
+        '```{<br>  links: "Policies and information"<br>  menus: "Site map"<br>  language: "Language"<br>  familySites: "Family sites"<br>  hours: "Hours"<br>  tel: "Tel"<br>  email: "E-mail"<br>}```',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  links?: string<br>  bar?: string<br>  body?: string<br>  menu?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  link?: string<br>  menuTitle?: string<br>  award?: string<br>  line?: string<br>  familySite?: string<br>  familySiteHover?: string<br>  familySiteText?: string<br>  primaryFocus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### FooterLink, FooterPolicy
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: 'The name of the link',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'href',
+      description: 'Where it goes',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'strong',
+      description: 'Whether it stands out, for `policies`',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### FooterContact
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'title',
+      description: 'The name of what it reaches, such as a customer center',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'hours',
+      description: 'When it is open',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'note',
+      description: 'Such as the days it is closed',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'tel',
+      description: 'A phone number, which calls',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'email',
+      description: 'An address, which writes',
+      type: '`string`',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### FooterSocial
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'href',
+      description: 'Where it goes',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'type',
+      description: 'A place with an icon that is known',
+      type: '`facebook`, `instagram`, `kakao`, `x`, `youtube`, `blog`, `home`, `link`',
+      default: '`undefined`',
+    },
+    {
+      property: 'icon',
+      description: 'An icon of 32px, in place of `type`',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description: 'What screen readers say',
+      type: '`string`',
+      default: 'The name of `type`',
+    },
+  ]}
+/>

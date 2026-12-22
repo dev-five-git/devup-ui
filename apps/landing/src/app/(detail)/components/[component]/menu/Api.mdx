@@ -1,3 +1,115 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Menu` props extend the nav HTML attributes. Name it with `aria-label`, since a page tends to have more than one navigation. It is as wide as what is around it.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'groups',
+      description: 'The groups of items, each with a title or without',
+      type: '`MenuGroup[]`',
+      default: '-',
+    },
+    {
+      property: 'current',
+      description: 'The `href` of the page the user is on',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'linkAs',
+      description: 'What draws a link, such as the `Link` of a router',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        'Called with the `href` of a link that is pressed, unless it opens in a new tab. `event.preventDefault()` keeps the browser from going there',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  group?: string<br>  title?: string<br>  item?: string<br>  badge?: string<br>  subItem?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  pressed?: string<br>  text?: string<br>  caption?: string<br>  line?: string<br>  border?: string<br>  background?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+`secondary` of the theme is the background of what is chosen or pressed, with `primary` text on it, so it has to be a faint color (a dark one in dark mode). For another color, pass `colors.pressed`.
+
+###### MenuGroup
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'title',
+      description: 'Names the group',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description:
+        'The items of the group: a page with an `href`, or a name with `items` of its own that unfold',
+      type: '`MenuItem[]`',
+      default: '-',
+    },
+  ]}
+/>
+
+###### MenuItem
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: 'The name of the item',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'icon',
+      description: 'An icon of 24px before the name, in the color of the text',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'href',
+      description: 'Where the item goes',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'badge',
+      description:
+        'A number at the end, for an item with an `href`. `99+` from 100, and nothing for 0',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description:
+        'The pages that unfold under the item, in place of an `href`',
+      type: '`{ label: ReactNode, href: string }[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultOpen',
+      description:
+        'Whether the item starts unfolded, as the one with the current page does',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>

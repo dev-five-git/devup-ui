@@ -1,9 +1,11 @@
 'use client'
 
 import { Box, type DevupThemeTypography, Text } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { type ComponentProps, forwardRef, useId } from 'react'
 
 import { joinIds } from '../../utils/dom'
+import { pageFont } from '../../utils/pageFont'
 
 interface TextareaProps extends ComponentProps<'textarea'> {
   typography?: keyof DevupThemeTypography
@@ -58,7 +60,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           error: colors?.error,
           text: colors?.text,
           border: colors?.border,
-          background: colors?.background,
+          textareaBackground: colors?.background,
           placeholder: colors?.placeholder,
           focusRing: colors?.focusRing,
           disabledBackground: colors?.disabledBackground,
@@ -70,11 +72,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           _disabled={{
             _placeholder: {
-              color: 'var(--disabledText, light-dark(#D6D7DE, #373737))',
+              color:
+                'var(--disabledText, var(--inputDisabledText, light-dark(#D6D7DE, #373737)))',
             },
-            bg: 'var(--disabledBackground, light-dark(#F0F0F3, #414244))',
+            bg: 'var(--disabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
             borderColor: 'var(--border, light-dark(#E4E4E4, #434343))',
-            color: 'var(--disabledText, light-dark(#D6D7DE, #373737))',
+            color:
+              'var(--disabledText, var(--inputDisabledText, light-dark(#D6D7DE, #373737)))',
             cursor: 'not-allowed',
             opacity: 0.5,
           }}
@@ -84,28 +88,35 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               '0 0 0 3px var(--focusRing, light-dark(rgba(103, 77, 199, 0.15), rgba(129, 99, 225, 0.25)))',
             outline: 'none',
           }}
-          _hover={
-            !disabled && {
-              borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
-            }
-          }
+          // A touch leaves hover behind
+          _media={{
+            '(hover: hover)': {
+              _hover: !disabled &&
+                !error && {
+                  borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+                },
+            },
+          }}
           _placeholder={{
-            color: 'var(--placeholder, light-dark(#A9A8AB, #CBCBCB))',
+            color:
+              'var(--placeholder, var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB)))',
           }}
           aria-describedby={joinIds(describedBy, showsError && errorMessageId)}
           aria-invalid={error || undefined}
           as="textarea"
-          bg="var(--background, light-dark(#FFFFFF, #2E2E2E))"
+          // Not the background of the page, which a theme has as well
+          bg="var(--textareaBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
           borderColor="var(--border, light-dark(#E4E4E4, #434343))"
           borderRadius="8px"
           borderStyle="solid"
           borderWidth="1px"
-          className={`${className || ''} ${classNames?.textarea || ''}`.trim()}
+          className={clsx(pageFont, className, classNames?.textarea)}
           color="var(--text, light-dark(#272727, #F6F6F6))"
           disabled={disabled}
-          fontSize={['16px', null, null, null, '14px']}
+          // Left to a typography that is given, which is under these
+          fontSize={!typography && ['16px', null, null, null, '14px']}
           id={id}
-          lineHeight="1.5"
+          lineHeight={!typography && '1.5'}
           minH="80px"
           p="12px"
           rows={rows}

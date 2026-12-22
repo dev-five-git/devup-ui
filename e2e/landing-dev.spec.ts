@@ -86,9 +86,14 @@ for (const [route, target] of routes) {
     await expect(
       page.locator('vite-error-overlay, nextjs-portal [data-nextjs-dialog]'),
     ).toHaveCount(0)
-    const theme = page.getByRole('button', {
-      name: target.startsWith('/ko') ? '색상 테마 전환' : 'Toggle color theme',
-    })
+    // The first one is in the header of the site, and pages may show more
+    const theme = page
+      .getByRole('button', {
+        name: target.startsWith('/ko')
+          ? /^(다크|라이트) 모드로 바꾸기$/u
+          : /^Switch to (dark|light) mode$/u,
+      })
+      .first()
     const initialTheme = await page.locator('html').getAttribute('data-theme')
     await theme.click()
     await expect(page.locator('html')).toHaveAttribute(

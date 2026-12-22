@@ -20,6 +20,10 @@ interface CheckboxProps extends Omit<
   }
 }
 
+/** Whether it is text, which has several parts where there is a value in it */
+const isText = (child: React.ReactNode) =>
+  child === null || typeof child !== 'object'
+
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   function Checkbox(
     {
@@ -44,7 +48,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     }
 
     return (
-      <Flex alignItems="center" gap="8px">
+      <Flex alignItems="center">
         <label
           className={css({
             position: 'relative',
@@ -67,19 +71,24 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             _checked={{
               bg: 'var(--primary, light-dark(#6159D4, #6670F9))',
               border: 'none',
-              _hover: !disabled && {
-                bg: 'light-dark(color-mix(in srgb, var(--primary, #6159D4) 100%, #000 15%), color-mix(in srgb, var(--primary, #6670F9) 100%, #FFF 15%))',
-              },
               _disabled: { bg: 'light-dark(#F0F0F3, #47474A)' },
             }}
             _disabled={{ bg: 'light-dark( #F0F0F3, #47474A)' }}
-            _hover={
-              !disabled && {
-                bg: 'light-dark(color-mix(in srgb, var(--primary, #6159D4) 10%, #FFF 90%), color-mix(in srgb, var(--primary, #6670F9) 20%, #000 80%))',
-                border:
-                  '1px solid var(--primary, light-dark(#6159D4, #6670F9))',
-              }
-            }
+            // A touch leaves hover behind
+            _media={{
+              '(hover: hover)': {
+                selectors: {
+                  '&:hover:not(:active, :checked, :disabled)': {
+                    bg: 'light-dark(color-mix(in srgb, var(--primary, #6159D4) 10%, #FFF 90%), color-mix(in srgb, var(--primary, #6670F9) 20%, #000 80%))',
+                    border:
+                      '1px solid var(--primary, light-dark(#6159D4, #6670F9))',
+                  },
+                  '&:checked:hover:not(:disabled)': {
+                    bg: 'light-dark(color-mix(in srgb, var(--primary, #6159D4) 100%, #000 15%), color-mix(in srgb, var(--primary, #6670F9) 100%, #FFF 15%))',
+                  },
+                },
+              },
+            }}
             accentColor="var(--primary, light-dark(#6159D4, #6670F9))"
             appearance="none"
             bg="var(--inputBg, light-dark(#FFF, #2E2E2E))"
@@ -118,7 +127,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               pointerEvents="none"
               props={{
                 color: disabled
-                  ? 'light-dark(#D6D7DE, #47474A)'
+                  ? 'var(--caption, #787878)'
                   : 'var(--checkIcon, #FFF)',
               }}
               styleVars={{ checkIcon: colors?.checkIcon }}
@@ -128,10 +137,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         </label>
 
         <label
-          className={css({ cursor: disabled ? 'not-allowed' : 'pointer' })}
+          className={css({
+            cursor: disabled ? 'not-allowed' : 'pointer',
+            // Not a gap, which would take no press
+            pl: '8px',
+          })}
           htmlFor={generateId}
         >
-          {typeof children === 'string' ? (
+          {[children].flat().every(isText) ? (
             <Text
               color={
                 disabled

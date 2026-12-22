@@ -91,3 +91,27 @@ describe('Button loading', () => {
     expect(container.querySelector('button')).toBeDisabled()
   })
 })
+
+describe('Button spinner', () => {
+  it.each([
+    ['primary', false, '#FFFFFF'],
+    ['primary', true, ''],
+    ['default', false, ''],
+  ] as const)(
+    'of a %s one that is disabled (%p) has the color %p',
+    (variant, disableWhileLoading, color) => {
+      const { getByRole } = render(
+        <Button
+          disableWhileLoading={disableWhileLoading}
+          loading
+          variant={variant}
+        >
+          Save
+        </Button>,
+      )
+      expect(
+        getByRole('presentation').style.getPropertyValue('--primary'),
+      ).toBe(color)
+    },
+  )
+})

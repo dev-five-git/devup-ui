@@ -5,8 +5,10 @@ import {
   css,
   type DevupThemeTypography,
 } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { forwardRef } from 'react'
 
+import { pageFont } from '../../utils/pageFont'
 import { IconSpinner } from './IconSpinner'
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -66,11 +68,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             default: {
               bg: {
                 true: 'var(--error, #D52B2E)',
-                false: `color-mix(in srgb, var(--primary, #8163E1) 20%, #FFF 80%)`,
+                false: `color-mix(in srgb, var(--primary, #674DC7) 20%, #FFF 80%)`,
               }[danger.toString()],
               border: {
                 true: '1px solid var(--error, #D52B2E)',
-                false: '1px solid var(--primary, #8163E1)',
+                false: '1px solid var(--primary, #674DC7)',
               }[danger.toString()],
               color: 'var(--text, #272727)',
             },
@@ -96,27 +98,32 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           outlineColor: {
             primary: 'var(--primaryFocus, #9385D3)',
             default: {
-              true: 'var(--error, #FF5B5E)',
+              true: 'var(--error, #D52B2E)',
               false: 'var(--primaryFocus, #9385D3)',
             }[danger.toString()],
           }[variant],
         }}
-        _hover={
-          {
-            primary: {
-              bg: `color-mix(in srgb, var(--primary, #674DC7) 100%, #000 15%)`,
+        // A touch leaves hover behind
+        _media={{
+          '(hover: hover)': {
+            selectors: {
+              '&:hover:not(:active, :disabled)': {
+                primary: {
+                  bg: `color-mix(in srgb, var(--primary, #674DC7) 100%, #000 15%)`,
+                },
+                default: {
+                  borderColor: {
+                    true: 'var(--error, #D52B2E)',
+                    false: 'var(--primary, #674DC7)',
+                  }[danger.toString()],
+                  bg:
+                    !danger &&
+                    `color-mix(in srgb, var(--primary, #674DC7) 10%, #FFF 90%)`,
+                },
+              }[variant],
             },
-            default: {
-              borderColor: {
-                true: 'var(--error, #D52B2E)',
-                false: 'var(--primary, #8163E1)',
-              }[danger.toString()],
-              bg:
-                !danger &&
-                `color-mix(in srgb, var(--primary, #8163E1) 10%, #FFF 90%)`,
-            },
-          }[variant]
-        }
+          },
+        }}
         _themeDark={{
           _active: {
             primary: {
@@ -142,41 +149,47 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               borderColor: 'transparent',
             },
           }[variant],
-          _hover: {
-            primary: {
-              bg: `color-mix(in srgb, var(--primary, #8163E1) 100%, #FFF 15%);`,
-              outlineColor: `var(--primary, #674DC7)`,
+          _media: {
+            '(hover: hover)': {
+              selectors: {
+                '&:hover:not(:active, :disabled)': {
+                  primary: {
+                    bg: `color-mix(in srgb, var(--primary, #8163E1) 100%, #FFF 15%);`,
+                    outlineColor: `var(--primary, #8163E1)`,
+                  },
+                  default: {
+                    borderColor: {
+                      true: 'var(--error, #FF5B5E)',
+                      false: 'var(--primary, #8163E1)',
+                    }[danger.toString()],
+                    bg:
+                      !danger &&
+                      `color-mix(in srgb, var(--primary, #8163E1) 10%, var(--inputBackground, var(--inputBg, #2E2E2E)) 90%)`,
+                  },
+                }[variant],
+              },
             },
-            default: {
-              borderColor: {
-                true: 'var(--error, #FF5B5E)',
-                false: 'var(--primary, #8163E1)',
-              }[danger.toString()],
-              bg:
-                !danger &&
-                `color-mix(in srgb, var(--primary, #674DC7) 10%, var(--inputBackground, #2E2E2E) 90%)`,
-            },
-          }[variant],
+          },
           _focusVisible: {
             outlineColor: {
               primary: 'var(--primaryFocus, #927CE4)',
               default: {
-                true: 'var(--error, #D52B2E)',
+                true: 'var(--error, #FF5B5E)',
                 false: 'var(--primaryFocus, #927CE4)',
               }[danger.toString()],
             }[variant],
           },
           bg: {
             primary: 'var(--primary, #8163E1)',
-            default: 'var(--inputBackground, #2E2E2E)',
+            default: 'var(--inputBackground, var(--inputBg, #2E2E2E))',
           }[variant],
         }}
         aria-busy={loading || undefined}
         aria-disabled={blocked || undefined}
         bg={
           {
-            primary: 'var(--primary, #8163E1)',
-            default: 'var(--inputBackground, #FFF)',
+            primary: 'var(--primary, #674DC7)',
+            default: 'var(--inputBackground, var(--inputBg, #FFF))',
           }[variant]
         }
         border={
@@ -192,7 +205,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           }[variant]
         }
         boxSizing="border-box"
-        className={className}
+        className={clsx(pageFont, className)}
         color={
           {
             primary: '#FFF',
@@ -248,6 +261,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               pos="absolute"
               role="presentation"
               selectors={{ '&>svg': { color: 'inherit' } }}
+              // Its spinner would have the color of its background, which a primary one keeps
+              // while it is not disabled
+              styleVars={{
+                primary:
+                  loading && !blocked && variant === 'primary'
+                    ? '#FFFFFF'
+                    : undefined,
+              }}
               top="50%"
               transform="translate(-100%, -50%)"
             >

@@ -8,9 +8,11 @@ import {
   Input as DevupInput,
   Text,
 } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
 import { clearInput, joinIds, mergeRefs } from '../../utils/dom'
+import { pageFont } from '../../utils/pageFont'
 
 export interface InputProps extends Omit<ComponentProps<'input'>, 'type'> {
   type?: Exclude<ComponentProps<'input'>['type'], 'file'>
@@ -137,24 +139,33 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           _placeholder: {
             color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
           },
-          bg: 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))',
+          bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
           border: '1px solid var(--border, light-dark(#E4E4E4, #434343))',
           color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
         }}
         _focus={{
-          bg: 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))',
-          border: '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+          bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+          border: error
+            ? '1px solid var(--error, light-dark(#D52B2E, #FF5B5E))'
+            : '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
           outline: 'none',
         }}
-        _hover={{
-          border: '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+        // A touch leaves hover behind
+        _media={{
+          '(hover: hover)': {
+            _hover: !error &&
+              !disabled && {
+                border:
+                  '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+              },
+          },
         }}
         _placeholder={{
           color: 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
         }}
         aria-describedby={joinIds(describedBy, showsError && errorMessageId)}
         aria-invalid={error || undefined}
-        bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
+        bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
         borderColor={
           error
             ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
@@ -163,7 +174,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         borderRadius="8px"
         borderStyle="solid"
         borderWidth="1px"
-        className={`${className || ''} ${classNames?.input || ''}`.trim()}
+        className={clsx(pageFont, className, classNames?.input)}
+        color="var(--text, light-dark(#272727, #F6F6F6))"
         disabled={disabled}
         id={id}
         onChange={handleChange}
