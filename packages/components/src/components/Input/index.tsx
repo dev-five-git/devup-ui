@@ -8,9 +8,11 @@ import {
   Input as DevupInput,
   Text,
 } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
 import { clearInput, joinIds, mergeRefs } from '../../utils/dom'
+import { pageFont } from '../../utils/pageFont'
 
 export interface InputProps extends Omit<ComponentProps<'input'>, 'type'> {
   type?: Exclude<ComponentProps<'input'>['type'], 'file'>
@@ -163,7 +165,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         borderRadius="8px"
         borderStyle="solid"
         borderWidth="1px"
-        className={`${className || ''} ${classNames?.input || ''}`.trim()}
+        className={clsx(pageFont, className, classNames?.input)}
         disabled={disabled}
         id={id}
         onChange={handleChange}

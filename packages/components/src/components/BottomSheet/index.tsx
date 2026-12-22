@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Button as DevupButton, Flex, keyframes } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -18,6 +19,7 @@ import {
   useModal,
   useScrolls,
 } from '../../utils/modal'
+import { pageFont } from '../../utils/pageFont'
 import { Button } from '../Button'
 import { useDragToClose } from './useDragToClose'
 
@@ -360,10 +362,9 @@ const Sheet = forwardRef<
               bg="transparent"
               border="none"
               borderRadius="8px"
-              className={classNames?.cancel}
+              className={clsx(pageFont, classNames?.cancel)}
               color="var(--caption, #787878)"
               cursor="pointer"
-              fontFamily="inherit"
               fontSize="14px"
               fontWeight="600"
               letterSpacing="-0.02em"
@@ -397,6 +398,7 @@ function isOutside(event: MouseEvent<HTMLDialogElement>) {
 }
 
 function Option({
+  className,
   selected,
   ...props
 }: ComponentProps<'button'> & { selected: boolean }) {
@@ -423,6 +425,7 @@ function Option({
       }
       borderRadius="8px"
       boxSizing="border-box"
+      className={clsx(pageFont, className)}
       color={
         selected
           ? 'var(--primary, light-dark(#674DC7, #8163E1))'
@@ -431,7 +434,6 @@ function Option({
       cursor="pointer"
       data-option=""
       display="block"
-      fontFamily="inherit"
       fontSize={selected ? '16px' : '15px'}
       fontWeight={selected ? 700 : 400}
       letterSpacing={selected ? '0' : '-0.01em'}

@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Button, Flex, Input } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -11,6 +12,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type ChevronTo, IconChevron } from './IconChevron'
 import { clampPage, FEWER_PAGES, MANY_PAGES, PAGES, pagesAround } from './pages'
@@ -261,6 +263,7 @@ function Item({
 /** An arrow or a page number */
 function PageButton({
   arrow = false,
+  className,
   variant,
   ...props
 }: ComponentProps<'button'> & {
@@ -315,6 +318,7 @@ function PageButton({
       }
       borderRadius={variant === 'circle' ? '100px' : '8px'}
       boxSizing="border-box"
+      className={clsx(pageFont, className)}
       color={
         selected
           ? clear
@@ -390,7 +394,7 @@ function PageField({
           border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
           borderRadius="6px"
           boxSizing="border-box"
-          className={className}
+          className={clsx(pageFont, className)}
           color="var(--text, light-dark(#272727, #F6F6F6))"
           disabled={disabled}
           fontSize="14px"
