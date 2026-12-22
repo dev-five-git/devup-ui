@@ -13,7 +13,7 @@ exports[`BottomSheet renders something to read 1`] = `
       </button>
     </div>
     <div class=" display-0-flex--0 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 flex-direction-0-column--1 font-size-0-15px--1 gap-0-20px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 min-height-0-0--1 margin-bottom-0--2px--1 margin-top-0--2px--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-right-0---1 padding-left-0---1 padding-bottom-0-2px--1 padding-top-0-2px--1" style="--padding-right-0-: 20px; --padding-left-0-: 20px;">
-      <div id="id">
+      <div id="id" class="word-break-0-keep-all--1">
         Body
       </div>
     </div>
@@ -34,7 +34,7 @@ exports[`BottomSheet renders a button 1`] = `
       </button>
     </div>
     <div class=" display-0-flex--0 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 flex-direction-0-column--1 font-size-0-15px--1 gap-0-20px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 min-height-0-0--1 margin-bottom-0--2px--1 margin-top-0--2px--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-right-0---1 padding-left-0---1 padding-bottom-0-2px--1 padding-top-0-2px--1" style="--padding-right-0-: 20px; --padding-left-0-: 20px;">
-      <div id="id">
+      <div id="id" class="word-break-0-keep-all--1">
         Body
       </div>
     </div>
@@ -65,7 +65,7 @@ exports[`BottomSheet renders things to pick from 1`] = `
         <span class="background-0-var_lp_--toggleBg_cm_light-dark_lp__h_E4E4E4_cm__h_383838_rp__rp_--1 border-radius-0-100px--1 display-0-block--1 height-0-4px--1 width-0-60px--1">
         </span>
       </button>
-      <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1A1A1A_cm__h_FAFAFA_rp__rp_--1 font-size-0-16px--1 font-weight-0-700--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 padding-0-46px_s_36px_s_28px--1 text-align-0-center--1 user-select-0-none--1">
+      <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1A1A1A_cm__h_FAFAFA_rp__rp_--1 font-size-0-16px--1 font-weight-0-700--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 padding-0-46px_s_36px_s_28px--1 text-align-0-center--1 user-select-0-none--1 word-break-0-keep-all--1">
         Items per page
       </div>
     </div>

@@ -189,6 +189,8 @@ const Dialog = forwardRef<
           textAlign={['center', null, null, null, 'left']}
           w="100%"
           whiteSpace="pre-line"
+          // Korean goes to the next line between words
+          wordBreak="keep-all"
         >
           <Box
             className={classNames?.title}

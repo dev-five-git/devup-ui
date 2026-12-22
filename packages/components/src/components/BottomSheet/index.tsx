@@ -278,6 +278,8 @@ const Sheet = forwardRef<
             styleOrder={1}
             textAlign="center"
             userSelect="none"
+            // Korean goes to the next line between words
+            wordBreak="keep-all"
           >
             {title}
           </Box>
@@ -307,7 +309,11 @@ const Sheet = forwardRef<
         styleOrder={1}
         tabIndex={scrolls && !options ? 0 : undefined}
       >
-        {children && <div id={`${id}content`}>{children}</div>}
+        {children && (
+          <Box id={`${id}content`} styleOrder={1} wordBreak="keep-all">
+            {children}
+          </Box>
+        )}
         {options && (
           <Flex
             as="ul"
