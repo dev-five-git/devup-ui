@@ -1,3 +1,229 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Footer` props는 footer HTML 속성을 확장합니다. 내용을 넣은 부분만 보입니다. 위에서부터 `links` 줄, `languages`·`social`·`familySites` 줄, 회사 정보 순서입니다. 폭이 1280px보다 좁으면 모바일 모양으로 바뀝니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'logo',
+      description: '맨 앞의 로고. 어두운 배경용 이미지를 쓰세요',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'children',
+      description:
+        '회사 정보. 상호, 사업자등록번호, 주소 등. 문자열로 넣으면 `\\n`에서 줄이 바뀌고, 좁은 곳에서는 `|`로 나눈 항목 단위로 줄이 바뀝니다',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'highlight',
+      description: '로고 아래 강조할 문구. 문의처 등',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'policies',
+      description: '개인정보 처리방침 같은 링크',
+      type: '`FooterPolicy[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'copyright',
+      description: '마지막 줄의 저작권 문구',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'contact',
+      description: '회사에 연락하는 방법',
+      type: '`FooterContact`',
+      default: '`undefined`',
+    },
+    {
+      property: 'awards',
+      description:
+        '수상 내역. 이미지나 이미지 주소, 설명을 넣습니다. 오래된 것부터 넣으세요. 6개까지 보이고, 넘으면 오래된 것부터 빠집니다',
+      type: '`{ image: ReactNode, label: ReactNode }[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'menus',
+      description:
+        '묶음별로 보여 줄 사이트 메뉴. `highlight`, `contact`, `awards` 대신 씁니다',
+      type: '`{ title: string, items: FooterLink[] }[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'links',
+      description: '맨 위 한 줄로 보여 줄 링크. 들어가지 않으면 접힙니다',
+      type: '`FooterLink[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'linksDivider',
+      description: '`links` 사이의 구분 표시',
+      type: '`"none" | "line" | "dot"`',
+      default: "`'none'`",
+    },
+    {
+      property: 'languages',
+      description: '사이트가 지원하는 언어',
+      type: '`{ value: string, label: string }[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'language',
+      description: '지금 언어의 `value`',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onLanguageChange',
+      description: '다른 언어를 고르면 그 `value`로 호출됩니다',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'social',
+      description: '회사의 SNS 등. 새 탭으로 열립니다',
+      type: '`FooterSocial[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'familySites',
+      description: '회사의 다른 사이트. 새 탭으로 열립니다',
+      type: '`FooterLink[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'linkAs',
+      description:
+        '사이트 안 링크를 그리는 요소나 컴포넌트. 라우터의 `Link` 등',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        '누른 사이트 안 링크의 `href`로 호출됩니다. 새 탭으로 열 때는 호출되지 않습니다. `event.preventDefault()`를 부르면 브라우저가 이동하지 않습니다',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'labels',
+      description: '버튼과 연락처 앞의 글자, 화면 낭독기에서 읽는 이름',
+      type: '```{<br>  links?: string<br>  menus?: string<br>  language?: string<br>  familySites?: string<br>  hours?: string<br>  tel?: string<br>  email?: string<br>}```',
+      default:
+        '```{<br>  links: "Policies and information"<br>  menus: "Site map"<br>  language: "Language"<br>  familySites: "Family sites"<br>  hours: "Hours"<br>  tel: "Tel"<br>  email: "E-mail"<br>}```',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  links?: string<br>  bar?: string<br>  body?: string<br>  menu?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  link?: string<br>  menuTitle?: string<br>  award?: string<br>  line?: string<br>  familySite?: string<br>  familySiteHover?: string<br>  familySiteText?: string<br>  primaryFocus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### FooterLink, FooterPolicy
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: '링크의 이름',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'href',
+      description: '이동할 주소',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'strong',
+      description: '강조할지 여부. `policies`에서 씁니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### FooterContact
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'title',
+      description: '고객센터 같은 연락처의 이름',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'hours',
+      description: '운영 시간',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'note',
+      description: '휴무일 같은 안내',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'tel',
+      description: '전화번호. 누르면 전화를 겁니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'email',
+      description: '이메일 주소. 누르면 메일을 씁니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### FooterSocial
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'href',
+      description: '이동할 주소',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'type',
+      description: '아이콘이 준비된 곳',
+      type: '`facebook`, `instagram`, `kakao`, `x`, `youtube`, `blog`, `home`, `link`',
+      default: '`undefined`',
+    },
+    {
+      property: 'icon',
+      description: '`type` 대신 쓸 32px 아이콘',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description: '화면 낭독기에서 읽는 이름',
+      type: '`string`',
+      default: '`type`의 이름',
+    },
+  ]}
+/>

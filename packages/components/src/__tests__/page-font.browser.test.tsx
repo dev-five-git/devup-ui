@@ -9,6 +9,7 @@ import {
   Confirm,
   DatePicker,
   Dropdown,
+  Footer,
   Header,
   Input,
   Menu,
@@ -115,6 +116,21 @@ describe('buttons and fields with text take the font of the page', () => {
         <Menu
           classNames={{ item: 'own' }}
           groups={[{ items: [{ items: [], label: 'Text' }] }]}
+        />
+      ),
+    ],
+    [
+      'Footer',
+      5,
+      () => (
+        <Footer
+          familySites={[{ href: '/', label: 'Site' }]}
+          languages={[{ label: 'Text', value: 'en' }]}
+          links={[{ href: '/', label: 'Text' }]}
+          menus={[
+            { items: [], title: 'One' },
+            { items: [], title: 'Two' },
+          ]}
         />
       ),
     ],

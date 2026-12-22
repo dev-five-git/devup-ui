@@ -24,10 +24,11 @@ interface FieldPopupProps {
   popup: FieldPopupState
   id: string
   label: string
-  /** Pixels */
-  width: number
+  /** Pixels, or as wide as the field */
+  width: number | 'field'
   /** Pixels */
   radius: number
+  role?: 'dialog' | 'group'
   className?: string
   children: ReactNode
 }
@@ -39,6 +40,7 @@ export function FieldPopup({
   label,
   width,
   radius,
+  role = 'dialog',
   className,
   children,
 }: FieldPopupProps) {
@@ -81,11 +83,12 @@ export function FieldPopup({
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="absolute"
       right="auto"
-      role="dialog"
+      role={role}
       style={
         place.field && {
           position: 'fixed',
           left: place.field.left - place.shift,
+          ...(width === 'field' && { width: place.field.width }),
           ...(place.up
             ? {
                 top: 'auto',
@@ -102,7 +105,7 @@ export function FieldPopup({
         popupRadius: `${radius}px`,
         popupRoom: Number.isFinite(place.room) ? `${place.room}px` : 'none',
         popupShift: `${place.shift}px`,
-        popupWidth: `${width}px`,
+        popupWidth: width === 'field' ? '100%' : `${width}px`,
       }}
       top={place.up ? 'auto' : 'calc(100% + 4px)'}
       w="var(--popupWidth)"

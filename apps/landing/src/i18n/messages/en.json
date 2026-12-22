@@ -1,8 +1,4 @@
 {
-  "ComingSoon": {
-    "description": "This section is currently under construction.",
-    "title": "Coming Soon"
-  },
   "ComponentPage": {
     "copy": "Copy",
     "description": "{name} component",
