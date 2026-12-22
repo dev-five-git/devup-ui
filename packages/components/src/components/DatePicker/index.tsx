@@ -97,7 +97,9 @@ export interface DatePickerProps extends Omit<
     /** Under the mouse */
     primaryBackground?: string
     primaryFocus?: string
-    /** Behind the part that is typed, and the year or month that is picked */
+    /** Behind the part that is typed */
+    primary20?: string
+    /** Behind the year or month that is picked */
     active?: string
     error?: string
     text?: string
@@ -180,6 +182,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       onChange?.(next)
     }
     const { typed, problem, write, leave, restore } = useTyped({
+      lastYear: partsOf(max)!.year,
       onChange: change,
       problemOf: (day): Problem | undefined =>
         day < min || day > max
@@ -287,6 +290,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           primary: colors?.primary,
           primaryBackground: colors?.primaryBackground,
           primaryFocus: colors?.primaryFocus,
+          primary20: colors?.primary20,
           dateActive: colors?.active,
           error: colors?.error,
           text: colors?.text,

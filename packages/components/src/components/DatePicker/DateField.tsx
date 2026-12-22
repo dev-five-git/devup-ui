@@ -102,7 +102,7 @@ export function DateField({
           )}
           <Input
             _focus={{
-              bg: 'var(--dateActive, light-dark(#E3E0F2, #272331))',
+              bg: 'var(--primary20, light-dark(#614FC433, #7D6DD833))',
             }}
             _placeholder={{
               color: disabled

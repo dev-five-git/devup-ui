@@ -45,15 +45,19 @@ describe('digitsOf', () => {
 })
 
 describe('settled', () => {
-  it.each<[Segment, string, string]>([
-    ['month', '1', '01'],
-    ['day', '3', '03'],
-    ['day', '', ''],
-    ['year', '26', '2026'],
-    ['year', '202', '0202'],
-    ['year', '2026', '2026'],
-  ])('leaves %s with "%s" as "%s"', (segment, text, left) => {
-    expect(settled(segment, text)).toBe(left)
+  it.each<[Segment, string, string, number | undefined]>([
+    ['month', '1', '01', undefined],
+    ['day', '3', '03', undefined],
+    ['day', '', '', undefined],
+    ['year', '26', '2026', undefined],
+    ['year', '26', '2026', 2026],
+    ['year', '27', '1927', 2026],
+    ['year', '99', '1999', 2026],
+    ['year', '99', '2099', 2100],
+    ['year', '202', '0202', 2026],
+    ['year', '2026', '2026', 2024],
+  ])('leaves %s with "%s" as "%s", up to %p', (segment, text, left, last) => {
+    expect(settled(segment, text, last)).toBe(left)
   })
 })
 

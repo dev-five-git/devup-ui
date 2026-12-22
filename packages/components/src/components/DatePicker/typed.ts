@@ -25,10 +25,16 @@ export function digitsOf(segment: Segment, text: string): string {
     : digits
 }
 
-/** What a part holds once it is left: `3` is `03`, and a year is of this century where it has two digits */
-export function settled(segment: Segment, text: string): string {
+/** What a part holds once it is left: `3` is `03`, and `26` is 2026, or `99` is 1999 where 2099 is past the last year there is */
+export function settled(
+  segment: Segment,
+  text: string,
+  lastYear = 9999,
+): string {
   if (!text) return ''
-  if (segment === 'year' && text.length === 2) return `20${text}`
+  if (segment === 'year' && text.length === 2) {
+    return Number(`20${text}`) > lastYear ? `19${text}` : `20${text}`
+  }
   return text.padStart(LENGTH[segment], '0')
 }
 

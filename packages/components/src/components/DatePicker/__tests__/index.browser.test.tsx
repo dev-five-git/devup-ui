@@ -120,6 +120,18 @@ describe('DatePicker', () => {
       expect(onChange).toHaveBeenCalledWith('2024-01-21')
     })
 
+    it('takes two digits for the year of a birthday', () => {
+      const onChange = mock()
+      render(<DatePicker max="2024-11-09" onChange={onChange} />)
+      part('Year').focus()
+      type('Year', '99')
+      press('-')
+      expect(part('Month')).toHaveFocus()
+      type('Month', '12')
+      type('Day', '31')
+      expect(onChange.mock.calls).toEqual([['1999-12-31']])
+    })
+
     it.each<[string, string, 'Year' | 'Month' | 'Day', string, string]>([
       ['up', '2024-11-21', 'Month', 'ArrowUp', '2024-12-21'],
       ['down', '2024-11-21', 'Year', 'ArrowDown', '2023-11-21'],
@@ -574,6 +586,7 @@ describe('DatePicker', () => {
       inputDisabledText: 'khaki',
       inputPlaceholder: 'beige',
       primary: 'blue',
+      primary20: 'navy',
       primaryBackground: 'azure',
       primaryFocus: 'teal',
       text: 'black',

@@ -16,6 +16,8 @@ export type Problem = 'missing' | 'range' | 'unavailable'
 
 interface UseTypedOptions {
   value: Day
+  /** The last year there is to pick */
+  lastYear: number
   /** Why a day cannot be picked, if so */
   problemOf: (day: Day) => Problem | undefined
   /** Called with the day once a whole one is written, or with nothing once nothing is */
@@ -23,7 +25,12 @@ interface UseTypedOptions {
 }
 
 /** What is written in the parts of a field, which is its value only once it is a day that can be picked */
-export function useTyped({ value, problemOf, onChange }: UseTypedOptions) {
+export function useTyped({
+  value,
+  lastYear,
+  problemOf,
+  onChange,
+}: UseTypedOptions) {
   const [typed, setTyped] = useState(() => typedOf(value))
   const [problem, setProblem] = useState<Problem>()
   const [lastValue, setLastValue] = useState(value)
@@ -58,7 +65,7 @@ export function useTyped({ value, problemOf, onChange }: UseTypedOptions) {
     write,
     /** Fills up the part that is left, and brings the value back where the field is left without a day of its own */
     leave: (segment: Segment, outside: boolean) => {
-      const text = settled(segment, typed[segment])
+      const text = settled(segment, typed[segment], lastYear)
       const next = { ...typed, [segment]: text }
       if (text !== typed[segment]) write(next)
       if (!outside || isBlank(next)) return
