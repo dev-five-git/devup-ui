@@ -130,33 +130,85 @@ fn push_one_sided_conditional<'a>(
 ) {
     for p in gen_style(ast_builder, styles, scope) {
         if let ObjectPropertyKind::ObjectProperty(p) = p {
-            let value = p.value.clone_in(ast_builder.allocator());
-            let undefined = Expression::new_unary_expression(
-                SPAN,
-                oxc_ast::ast::UnaryOperator::Void,
-                Expression::new_numeric_literal(SPAN, 0.0, None, ast_builder),
-                ast_builder,
-            );
-            let (consequent, alternate) = if value_when_true {
-                (value, undefined)
-            } else {
-                (undefined, value)
-            };
             properties.push(ObjectPropertyKind::new_object_property(
                 SPAN,
                 p.key.clone_in(ast_builder.allocator()),
-                Expression::new_conditional_expression(
-                    SPAN,
-                    condition.clone_in(ast_builder.allocator()),
-                    consequent,
-                    alternate,
-                    ast_builder,
-                ),
+                guarded(ast_builder, condition, &p.value, value_when_true),
                 false,
                 ast_builder,
             ));
         }
     }
+}
+
+/// `value` read only on its side of `condition`: `condition ? value : undefined`
+/// (`value_when_true`) or `condition ? undefined : value`
+fn guarded<'a>(
+    ast_builder: &AstBuilder<'a>,
+    condition: &Expression<'a>,
+    value: &Expression<'a>,
+    value_when_true: bool,
+) -> Expression<'a> {
+    let value = value.clone_in(ast_builder.allocator());
+    let undefined = Expression::new_unary_expression(
+        SPAN,
+        oxc_ast::ast::UnaryOperator::Void,
+        Expression::new_numeric_literal(SPAN, 0.0, None, ast_builder),
+        ast_builder,
+    );
+    let (consequent, alternate) = if value_when_true {
+        (value, undefined)
+    } else {
+        (undefined, value)
+    };
+    Expression::new_conditional_expression(
+        SPAN,
+        condition.clone_in(ast_builder.allocator()),
+        consequent,
+        alternate,
+        ast_builder,
+    )
+}
+
+/// Whether `code` is one name, which reading cannot throw
+fn is_name(code: &str) -> bool {
+    code.chars()
+        .all(|character| character.is_alphanumeric() || matches!(character, '_' | '$'))
+}
+
+/// Whether reading `value` cannot throw where its branch did not run: a
+/// name, a name converted to a unit, or a choice between such by one.
+/// Anything else reads the values a nested branch captured, which are there
+/// only when that branch ran.
+fn reads_a_name(value: &Expression<'_>) -> bool {
+    match value {
+        Expression::Identifier(identifier) => is_name(identifier.name.as_str()),
+        Expression::CallExpression(call) => call
+            .arguments
+            .iter()
+            .all(|argument| argument.as_expression().is_some_and(reads_a_name)),
+        Expression::ConditionalExpression(conditional) => {
+            reads_a_name(&conditional.test)
+                && reads_a_name(&conditional.consequent)
+                && reads_a_name(&conditional.alternate)
+        }
+        Expression::UnaryExpression(unary) => unary.argument.is_literal(),
+        _ => false,
+    }
+}
+
+/// The value of a variable only one side of `condition` sets: the value
+/// itself where reading it is always safe, else the value read on its side
+fn one_side<'a>(
+    ast_builder: &AstBuilder<'a>,
+    condition: &Expression<'a>,
+    value: &Expression<'a>,
+    value_when_true: bool,
+) -> Expression<'a> {
+    if reads_a_name(value) {
+        return value.clone_in(ast_builder.allocator());
+    }
+    guarded(ast_builder, condition, value, value_when_true)
 }
 
 fn gen_style<'a>(
@@ -259,7 +311,7 @@ fn gen_style<'a>(
                     properties.push(ObjectPropertyKind::new_object_property(
                         SPAN,
                         p.key.clone_in(ast_builder.allocator()),
-                        p.value.clone_in(ast_builder.allocator()),
+                        one_side(ast_builder, condition, &p.value, true),
                         false,
                         ast_builder,
                     ));
@@ -276,7 +328,7 @@ fn gen_style<'a>(
                     properties.push(ObjectPropertyKind::new_object_property(
                         SPAN,
                         q.key.clone_in(ast_builder.allocator()),
-                        q.value.clone_in(ast_builder.allocator()),
+                        one_side(ast_builder, condition, &q.value, false),
                         false,
                         ast_builder,
                     ));
@@ -405,6 +457,40 @@ mod tests {
         let code = expression_to_code(&generated);
 
         assert!(code.contains("enabled?void 0:fallbackColor"));
+    }
+
+    // A variable one side only sets is read on that side when it reads what
+    // a nested branch captured; names, and choices between names, are read
+    // as they are
+    #[test]
+    #[serial]
+    fn test_gen_styles_guards_one_sided_reads_of_captured_values() {
+        let allocator = Allocator::default();
+        let builder = AstBuilder::new(&allocator);
+        let styles = [ExtractStyleProp::Conditional {
+            condition: Expression::new_identifier(SPAN, "enabled", &builder),
+            consequent: Some(Box::new(ExtractStyleProp::StaticArray(vec![
+                dynamic_style("color", "packet[`1`][`1`]"),
+                dynamic_style("width", "plain"),
+            ]))),
+            alternate: Some(Box::new(ExtractStyleProp::StaticArray(vec![
+                dynamic_style("margin", "packet[`2`][`1`]"),
+                ExtractStyleProp::Conditional {
+                    condition: Expression::new_identifier(SPAN, "inner", &builder),
+                    consequent: None,
+                    alternate: Some(Box::new(dynamic_style("height", "tall"))),
+                },
+            ]))),
+        }];
+
+        let generated = gen_styles(&builder, &styles, None).unwrap();
+        let code = expression_to_code(&generated);
+
+        assert!(code.contains("enabled?packet[`1`][`1`]:void 0"));
+        assert!(code.contains("enabled?void 0:packet[`2`][`1`]"));
+        assert!(code.contains(":plain"));
+        assert!(code.contains(":inner?void 0:tall"));
+        assert!(!code.contains("enabled?void 0:inner"));
     }
 
     #[test]
