@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `Pagination` component: arrows around five page numbers, or three where the row is narrow, or around a field for the page, in the `square`, `circle` and `clear` variants, with buttons for the first and the last page when there are more than 20",
-  "date": "2026-12-22T00:00:00.000Z"
-}
