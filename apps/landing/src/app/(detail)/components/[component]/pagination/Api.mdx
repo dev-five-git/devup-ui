@@ -75,6 +75,8 @@ import { PropsTable } from '@/components/PropsTable'
   ]}
 />
 
+`secondary` of the theme is the background of what is chosen or pressed, with `primary` text on it, so it has to be a faint color (a dark one in dark mode). For another color, pass `colors.selectedBackground`.
+
 ###### PaginationBar
 
 A `Pagination` between the items on the page and a choice of how many of them a page has. It takes the props of `Pagination` except `totalPages`, which it works out. `className` and the ref go to the element around all three. From 1280px the choice opens a list, and below it a `BottomSheet`.
