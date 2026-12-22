@@ -28,7 +28,7 @@ describe('Search', () => {
     const none = render(<Search icon={null} />)
     expect(none.container.querySelector('[aria-hidden]')).toBeNull()
     expect(none.container.querySelector('input')).toHaveClass(
-      'padding-left-0-12px--1',
+      'padding-left-0-11px--1',
     )
   })
 

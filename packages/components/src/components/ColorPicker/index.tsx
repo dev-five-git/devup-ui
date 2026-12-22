@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, css, Flex, Text } from '@devup-ui/react'
+import { Box, css, Flex } from '@devup-ui/react'
 import {
   type ComponentProps,
   forwardRef,
@@ -11,6 +11,7 @@ import {
 } from 'react'
 
 import { joinIds, mergeRefs } from '../../utils/dom'
+import { FieldError } from '../../utils/FieldError'
 import { FieldPopup } from '../../utils/FieldPopup'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
@@ -146,13 +147,13 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
         {...props}
         ref={mergeRefs(ref, popup.rootRef)}
         className={className}
-        display="inline-block"
+        display="inline-flex"
+        flexDirection="column"
         maxW="100%"
         onBlur={(event) => {
           onBlur?.(event)
           popup.handleBlur(event)
         }}
-        pos="relative"
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
@@ -167,211 +168,206 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           inputDisabledText: colors?.inputDisabledText,
         }}
       >
-        {/* Sends the color with a form, and asks for one that is missing */}
-        <input
-          ref={formRef}
-          aria-hidden
-          className={css({
-            border: 'none',
-            boxSize: '100%',
-            inset: '0',
-            opacity: 0,
-            p: '0',
-            pointerEvents: 'none',
-            pos: 'absolute',
-            styleOrder: 1,
-          })}
-          disabled={disabled}
-          form={form}
-          name={name}
-          onChange={(event) => {
-            // The browser fills it in
-            if (readHex(event.target.value)) change(event.target.value)
-          }}
-          onFocus={() => document.getElementById(id)?.focus()}
-          required={required}
-          tabIndex={-1}
-          type="text"
-          value={value}
-        />
-        <Flex ref={popup.fieldRef} gap="8px" pos="relative" styleOrder={1}>
-          <Box
-            ref={popup.buttonRef}
-            _focusVisible={{
-              outline:
-                '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-            }}
-            _media={{
-              '(hover: hover)': {
-                _hover: !disabled &&
-                  !error && { borderColor: 'transparent', boxShadow: ring },
-              },
-            }}
-            aria-controls={
-              popup.open && !popup.touch ? `${id}-panel` : undefined
-            }
-            aria-expanded={popup.open}
-            aria-haspopup="dialog"
-            aria-label={value ? `${words.open}, ${value}` : words.open}
-            as="button"
-            bg={
-              disabled
-                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
-                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
-            }
-            border="1px solid"
-            borderColor={
-              error
-                ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-                : 'var(--border, light-dark(#E4E4E4, #434343))'
-            }
-            borderRadius="6px"
-            boxSize="42px"
-            boxSizing="border-box"
-            className={classNames?.button}
-            cursor={disabled ? 'not-allowed' : 'pointer'}
+        <Box pos="relative" styleOrder={1}>
+          {/* Sends the color with a form, and asks for one that is missing */}
+          <input
+            ref={formRef}
+            aria-hidden
+            className={css({
+              border: 'none',
+              boxSize: '100%',
+              inset: '0',
+              opacity: 0,
+              p: '0',
+              pointerEvents: 'none',
+              pos: 'absolute',
+              styleOrder: 1,
+            })}
             disabled={disabled}
-            flexShrink="0"
-            onClick={() => {
-              setStart(
-                readCss(getComputedStyle(swatchRef.current!).color) ?? PRIMARY,
-              )
-              popup.toggle()
+            form={form}
+            name={name}
+            onChange={(event) => {
+              // The browser fills it in
+              if (readHex(event.target.value)) change(event.target.value)
             }}
-            p="5px"
-            styleOrder={1}
-            type="button"
-          >
+            onFocus={() => document.getElementById(id)?.focus()}
+            required={required}
+            tabIndex={-1}
+            type="text"
+            value={value}
+          />
+          <Flex ref={popup.fieldRef} gap="8px" pos="relative" styleOrder={1}>
             <Box
-              ref={swatchRef}
-              as="span"
-              borderRadius="4px"
-              boxSize="100%"
-              display="block"
-              opacity={disabled ? 0.5 : 1}
-              // Its own color is not seen, but tells the main one of the theme
-              style={{
-                background: overChecks(value),
-                color: 'var(--primary, #674DC7)',
+              ref={popup.buttonRef}
+              _focusVisible={{
+                outline:
+                  '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
               }}
-              styleOrder={1}
-            />
-          </Box>
-          <Flex
-            _focusWithin={
-              !error && { borderColor: 'transparent', boxShadow: ring }
-            }
-            _media={{
-              '(hover: hover)': {
-                _hover: !disabled &&
-                  !error && { borderColor: 'transparent', boxShadow: ring },
-              },
-            }}
-            alignItems="center"
-            as="label"
-            bg={
-              disabled
-                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
-                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
-            }
-            border="1px solid"
-            borderColor={
-              error
-                ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-                : 'var(--border, light-dark(#E4E4E4, #434343))'
-            }
-            borderRadius="6px"
-            boxSizing="border-box"
-            color={text}
-            cursor={disabled ? 'not-allowed' : 'text'}
-            fontSize={['14px', null, null, null, '15px']}
-            gap="8px"
-            h="42px"
-            letterSpacing={['-0.02em', null, null, null, '-0.03em']}
-            minW={alpha ? '112px' : '92px'}
-            px="11px"
-            styleOrder={1}
-          >
-            <Box aria-hidden as="span" opacity="0.4" styleOrder={1}>
-              #
-            </Box>
-            <ColorText
-              aria-describedby={joinIds(
-                describedBy,
-                showsError && `${id}-error`,
-              )}
-              aria-invalid={error || undefined}
-              aria-label={words.code}
-              aria-required={required || undefined}
-              className={classNames?.input}
+              _media={{
+                '(hover: hover)': {
+                  _hover: !disabled &&
+                    !error && { borderColor: 'transparent', boxShadow: ring },
+                },
+              }}
+              aria-controls={
+                popup.open && !popup.touch ? `${id}-panel` : undefined
+              }
+              aria-expanded={popup.open}
+              aria-haspopup="dialog"
+              aria-label={value ? `${words.open}, ${value}` : words.open}
+              as="button"
+              bg={
+                disabled
+                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+                  : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+              }
+              border="1px solid"
+              borderColor={
+                error
+                  ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
+                  : 'var(--border, light-dark(#E4E4E4, #434343))'
+              }
+              borderRadius="6px"
+              boxSize="42px"
+              boxSizing="border-box"
+              className={classNames?.button}
+              cursor={disabled ? 'not-allowed' : 'pointer'}
               disabled={disabled}
-              hug
-              id={id}
-              onText={(typed, done) => {
-                if (!typed.trim()) {
-                  if (value) change('')
-                  return true
-                }
-                const next = readHex(typed)
-                if (!next || (!done && !isFull(typed, alpha))) return false
-                const code = `#${hexOf(next, alpha)}`
-                if (code !== value) change(code)
-                return true
+              flexShrink="0"
+              onClick={() => {
+                setStart(
+                  readCss(getComputedStyle(swatchRef.current!).color) ??
+                    PRIMARY,
+                )
+                popup.toggle()
               }}
-              value={value.slice(1)}
-            />
+              p="5px"
+              styleOrder={1}
+              type="button"
+            >
+              <Box
+                ref={swatchRef}
+                as="span"
+                borderRadius="4px"
+                boxSize="100%"
+                display="block"
+                opacity={disabled ? 0.5 : 1}
+                // Its own color is not seen, but tells the main one of the theme
+                style={{
+                  background: overChecks(value),
+                  color: 'var(--primary, #674DC7)',
+                }}
+                styleOrder={1}
+              />
+            </Box>
+            <Flex
+              _focusWithin={
+                !error && { borderColor: 'transparent', boxShadow: ring }
+              }
+              _media={{
+                '(hover: hover)': {
+                  _hover: !disabled &&
+                    !error && { borderColor: 'transparent', boxShadow: ring },
+                },
+              }}
+              alignItems="center"
+              as="label"
+              bg={
+                disabled
+                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+                  : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+              }
+              border="1px solid"
+              borderColor={
+                error
+                  ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
+                  : 'var(--border, light-dark(#E4E4E4, #434343))'
+              }
+              borderRadius="6px"
+              boxSizing="border-box"
+              color={text}
+              cursor={disabled ? 'not-allowed' : 'text'}
+              fontSize={['14px', null, null, null, '15px']}
+              gap="8px"
+              h="42px"
+              letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+              minW={alpha ? '112px' : '92px'}
+              px="11px"
+              styleOrder={1}
+            >
+              <Box aria-hidden as="span" opacity="0.4" styleOrder={1}>
+                #
+              </Box>
+              <ColorText
+                aria-describedby={joinIds(
+                  describedBy,
+                  showsError && `${id}-error`,
+                )}
+                aria-invalid={error || undefined}
+                aria-label={words.code}
+                aria-required={required || undefined}
+                className={classNames?.input}
+                disabled={disabled}
+                hug
+                id={id}
+                onText={(typed, done) => {
+                  if (!typed.trim()) {
+                    if (value) change('')
+                    return true
+                  }
+                  const next = readHex(typed)
+                  if (!next || (!done && !isFull(typed, alpha))) return false
+                  const code = `#${hexOf(next, alpha)}`
+                  if (code !== value) change(code)
+                  return true
+                }}
+                value={value.slice(1)}
+              />
+            </Flex>
           </Flex>
-        </Flex>
-        {!popup.touch && (popup.open || popup.leaving) && (
-          <FieldPopup
+          {!popup.touch && (popup.open || popup.leaving) && (
+            <FieldPopup
+              className={classNames?.panel}
+              id={`${id}-panel`}
+              label={words.title}
+              popup={popup}
+              radius={6}
+              width={240}
+            >
+              <ColorPanel
+                key={popup.count}
+                alpha={alpha}
+                labels={words}
+                onChange={change}
+                start={start}
+                touch={false}
+                value={value}
+              />
+            </FieldPopup>
+          )}
+          <ColorDialog
+            key={popup.count}
+            alpha={alpha}
             className={classNames?.panel}
-            id={`${id}-panel`}
-            label={words.title}
-            popup={popup}
-            radius={6}
-            width={240}
-          >
-            <ColorPanel
-              key={popup.count}
-              alpha={alpha}
-              labels={words}
-              onChange={change}
-              start={start}
-              touch={false}
-              value={value}
-            />
-          </FieldPopup>
-        )}
-        <ColorDialog
-          key={popup.count}
-          alpha={alpha}
-          className={classNames?.panel}
-          labels={words}
-          onCancel={popup.closeToButton}
-          onConfirm={(next) => {
-            if (next !== value) change(next)
-            popup.closeToButton()
-          }}
-          open={popup.open && popup.touch}
-          start={start}
-          value={value}
-        />
+            labels={words}
+            onCancel={popup.closeToButton}
+            onConfirm={(next) => {
+              if (next !== value) change(next)
+              popup.closeToButton()
+            }}
+            open={popup.open && popup.touch}
+            start={start}
+            value={value}
+          />
+        </Box>
         {showsError && (
-          <Text
-            bottom="-8px"
+          <FieldError
             className={classNames?.errorMessage}
-            color="var(--error, light-dark(#D52B2E, #FF5B5E))"
-            fontSize="12px"
             id={`${id}-error`}
-            left="0"
-            pos="absolute"
-            role="alert"
-            styleOrder={1}
-            transform="translateY(100%)"
-            whiteSpace="nowrap"
+            oneLine
           >
             {errorMessage}
-          </Text>
+          </FieldError>
         )}
       </Box>
     )

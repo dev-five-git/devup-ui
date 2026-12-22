@@ -21,7 +21,7 @@ describe('Input', () => {
     const { container } = render(<Input allowClear />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('input')).toHaveClass(
-      'padding-right-0-36px--1',
+      'padding-right-0-41px--1',
     )
   })
 
@@ -29,7 +29,7 @@ describe('Input', () => {
     const { container } = render(<Input allowClear={false} />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('input')).not.toHaveClass(
-      'padding-right-0-36px--1',
+      'padding-right-0-41px--1',
     )
   })
 
@@ -140,7 +140,7 @@ describe('Input', () => {
   it('should pass props to ClearButton component', async () => {
     const { container } = render(<ClearButton />)
     expect(container).toMatchSnapshot()
-    const clearButton = container.querySelector('[aria-label="clear-button"]')
+    const clearButton = container.querySelector('[aria-label="Clear"]')
     expect(clearButton).toBeInTheDocument()
   })
 
@@ -148,7 +148,7 @@ describe('Input', () => {
     const { container } = render(<Input disabled icon={<GlassIcon />} />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('[aria-hidden="true"]')).toHaveClass(
-      'color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1',
+      'opacity-0-_d_3--1',
     )
   })
 
@@ -167,7 +167,7 @@ describe('Input', () => {
     const { container } = render(<Input onClear={onClear} />)
 
     await userEvent.type(container.querySelector('input')!, 'test')
-    fireEvent.click(container.querySelector('[aria-label="clear-button"]')!)
+    fireEvent.click(container.querySelector('[aria-label="Clear"]')!)
     expect(onClear).toHaveBeenCalled()
     expect(container.querySelector('input')!.value).toBe('')
   })
@@ -196,10 +196,8 @@ describe('Controlled Input', () => {
   it('should clear value when clear button is clicked', () => {
     // Use Input with defaultValue since fireEvent.change doesn't trigger React's onChange in Happy-DOM
     const { container } = render(<Input defaultValue="test" />)
-    expect(
-      container.querySelector('[aria-label="clear-button"]'),
-    ).toBeInTheDocument()
-    fireEvent.click(container.querySelector('[aria-label="clear-button"]')!)
+    expect(container.querySelector('[aria-label="Clear"]')).toBeInTheDocument()
+    fireEvent.click(container.querySelector('[aria-label="Clear"]')!)
     expect(container.querySelector('input')!.value).toBe('')
   })
 })

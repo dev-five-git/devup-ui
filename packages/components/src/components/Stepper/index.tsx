@@ -191,6 +191,16 @@ const stepperValueClass = css({
   },
 })
 
+// Smaller than an Input is by itself
+const stepperFieldClass = css({
+  styleOrder: 2,
+  fontSize: '13.3333px',
+  h: 'auto',
+  letterSpacing: 'normal',
+  lineHeight: 'normal',
+  p: '12px',
+})
+
 /** The props a read-only value can take: the ones every element has, not those only an input has */
 function outputProps(props: StepperInputProps) {
   return Object.fromEntries(
@@ -236,7 +246,7 @@ const StepperInput = forwardRef<HTMLElement, StepperInputProps>(
     return (
       <Input
         aria-label="Stepper value"
-        className={clsx(stepperValueClass, className)}
+        className={clsx(stepperValueClass, stepperFieldClass, className)}
         data-value={value}
         max={max}
         min={min}

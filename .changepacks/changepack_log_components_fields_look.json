@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Minor"
+  },
+  "note": "Draw `Input`, `Search` and `Textarea` after the Figma Product system, as the newer fields are: an `Input` is 50px tall and 48px on a narrow screen, its corners are 6px and its text has a size of its own. A `Textarea` without `rows` is at least 200px tall, and 280px on a narrow screen, and it has a ring with focus only with `colors.focusRing`. The message of an error takes room under `Input`, `Textarea`, `Dropdown`, `DatePicker` and `ColorPicker` instead of lying over what follows. `labels.clear` names the clear button, which was called `clear-button`",
+  "date": "2026-12-22T00:00:00.000Z"
+}

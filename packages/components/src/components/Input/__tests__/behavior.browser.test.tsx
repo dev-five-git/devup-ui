@@ -1,3 +1,4 @@
+import type { DevupThemeTypography } from '@devup-ui/react'
 import { describe, expect, it, mock } from 'bun:test'
 import { fireEvent, render, userEvent } from 'bun-test-env-dom'
 import { createRef, useState } from 'react'
@@ -196,5 +197,63 @@ describe('Textarea accessible name and description', () => {
         .querySelector('textarea')
         ?.getAttribute('aria-describedby'),
     ).toBe(loud.container.querySelector('[role=alert]')?.id)
+  })
+})
+
+describe('Input looks', () => {
+  const classes = (element: Element | null, name: string) =>
+    [...element!.classList].filter((item) => item.startsWith(name))
+
+  it.each([
+    [undefined, 'Clear'],
+    [{ clear: '지우기' }, '지우기'],
+  ])('names its clear button with %p', (labels, name) => {
+    const { getByRole } = render(<Input defaultValue="a" labels={labels} />)
+    expect(getByRole('button')).toHaveAccessibleName(name)
+  })
+
+  it.each([
+    [undefined, 2],
+    ['inlineLabelS', 0],
+  ])(
+    'sets its own size of text with the typography %p',
+    (typography, sizes) => {
+      const { getByRole } = render(
+        <Input typography={typography as keyof DevupThemeTypography} />,
+      )
+      const field = getByRole('textbox')
+      expect(
+        classes(field, 'font-size-').filter(
+          (item) => !/placeholder/.test(item),
+        ),
+      ).toHaveLength(sizes)
+      expect(
+        classes(field, 'font-size-').filter((item) => /placeholder/.test(item)),
+      ).toHaveLength(sizes)
+    },
+  )
+
+  it.each([
+    [false, 1],
+    [true, 0],
+  ])('has a background with focus with an error of %p: %p', (error, count) => {
+    const { getByRole } = render(<Input error={error} />)
+    expect(
+      classes(getByRole('textbox'), 'background-').filter((item) =>
+        item.includes('_focus'),
+      ),
+    ).toHaveLength(count)
+  })
+
+  it('has its message after the field, not over what is under it', () => {
+    const { container, getByRole } = render(
+      <Input error errorMessage="Wrong" />,
+    )
+    const message = getByRole('alert')
+    expect(message.parentElement).toBe(container.firstElementChild as Element)
+    expect(message.previousElementSibling).toContainElement(
+      getByRole('textbox'),
+    )
+    expect(classes(message, 'position-')).toEqual([])
   })
 })

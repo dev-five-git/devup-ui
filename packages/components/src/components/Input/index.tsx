@@ -6,12 +6,12 @@ import {
   Center,
   DevupThemeTypography,
   Input as DevupInput,
-  Text,
 } from '@devup-ui/react'
 import { clsx } from 'clsx'
 import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
 import { clearInput, joinIds, mergeRefs } from '../../utils/dom'
+import { FieldError } from '../../utils/FieldError'
 import { pageFont } from '../../utils/pageFont'
 
 export interface InputProps extends Omit<ComponentProps<'input'>, 'type'> {
@@ -27,6 +27,8 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'type'> {
     errorMessage?: string
   }
   onClear?: () => void
+  /** Names of what has no text */
+  labels?: { clear?: string }
   colors?: {
     primary?: string
     error?: string
@@ -61,6 +63,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     classNames,
     readOnly,
     onClear,
+    labels,
     id,
     'aria-describedby': describedBy,
     ...props
@@ -95,8 +98,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <Box
       className={classNames?.container}
-      display="inline-block"
-      pos="relative"
+      display="inline-flex"
+      flexDirection="column"
       selectors={{ '&, & *': { boxSizing: 'border-box' } }}
       styleVars={{
         primary: colors?.primary,
@@ -114,107 +117,120 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         negative20: colors?.negative20,
       }}
     >
-      {icon && (
-        <Center
-          aria-hidden
-          boxSize="24px"
-          className={classNames?.icon}
-          color={
-            disabled
-              ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
-              : 'var(--iconBold, light-dark(#8D8C9A, #666577))'
-          }
-          left="12px"
-          pos="absolute"
-          styleOrder={1}
-          top="50%"
-          transform="translateY(-50%)"
-        >
-          {icon}
-        </Center>
-      )}
-      <DevupInput
-        ref={mergeRefs(ref, inputRef)}
-        _disabled={{
-          _placeholder: {
+      <Box pos="relative" styleOrder={1}>
+        {icon && (
+          <Center
+            aria-hidden
+            boxSize="24px"
+            className={classNames?.icon}
+            color="var(--iconBold, light-dark(#8D8C9A, #666577))"
+            left="12px"
+            opacity={disabled ? 0.3 : 1}
+            pos="absolute"
+            styleOrder={1}
+            top="50%"
+            transform="translateY(-50%)"
+          >
+            {icon}
+          </Center>
+        )}
+        <DevupInput
+          ref={mergeRefs(ref, inputRef)}
+          _disabled={{
+            _placeholder: {
+              color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+            },
+            bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
+            border: '1px solid var(--border, light-dark(#E4E4E4, #434343))',
             color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
-          },
-          bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
-          border: '1px solid var(--border, light-dark(#E4E4E4, #434343))',
-          color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
-        }}
-        _focus={{
-          bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
-          border: error
-            ? '1px solid var(--error, light-dark(#D52B2E, #FF5B5E))'
-            : '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
-          outline: 'none',
-        }}
-        // A touch leaves hover behind
-        _media={{
-          '(hover: hover)': {
-            _hover: !error &&
-              !disabled && {
-                border:
-                  '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
-              },
-          },
-        }}
-        _placeholder={{
-          color: 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
-        }}
-        aria-describedby={joinIds(describedBy, showsError && errorMessageId)}
-        aria-invalid={error || undefined}
-        bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-        borderColor={
-          error
-            ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-            : 'var(--border, light-dark(#E4E4E4, #434343))'
-        }
-        borderRadius="8px"
-        borderStyle="solid"
-        borderWidth="1px"
-        className={clsx(pageFont, className, classNames?.input)}
-        color="var(--text, light-dark(#272727, #F6F6F6))"
-        disabled={disabled}
-        id={id}
-        onChange={handleChange}
-        pl={icon ? '36px' : '12px'}
-        pr={allowClear ? '36px' : '12px'}
-        py="12px"
-        readOnly={readOnly}
-        styleOrder={1}
-        transition="all 0.1s ease-in-out"
-        typography={typography}
-        value={innerValue}
-        {...props}
-      />
-      {clearButtonVisible && <ClearButton onClick={handleClear} />}
-      {showsError && (
-        <Text
-          bottom="-8px"
-          className={classNames?.errorMessage}
-          color="var(--error, light-dark(#D52B2E, #FF5B5E))"
-          id={errorMessageId}
-          left="0"
-          pos="absolute"
-          role="alert"
+          }}
+          _focus={{
+            bg: !error && [
+              null,
+              null,
+              null,
+              null,
+              'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+            ],
+            border: error
+              ? '1px solid var(--error, light-dark(#D52B2E, #FF5B5E))'
+              : '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+            // Only seen where the system has colors of its own, which hide that of the border
+            outline: '2px solid transparent',
+          }}
+          // A touch leaves hover behind
+          _media={{
+            '(hover: hover)': {
+              _hover: !error &&
+                !disabled && {
+                  border:
+                    '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+                },
+            },
+          }}
+          _placeholder={{
+            color: 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
+            fontSize: !typography && ['13px', null, null, null, '14px'],
+            letterSpacing: !typography && '-0.02em',
+          }}
+          aria-describedby={joinIds(describedBy, showsError && errorMessageId)}
+          aria-invalid={error || undefined}
+          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
+          borderColor={
+            error
+              ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
+              : 'var(--border, light-dark(#E4E4E4, #434343))'
+          }
+          borderRadius="6px"
+          borderStyle="solid"
+          borderWidth="1px"
+          caretColor="var(--primary, light-dark(#674DC7, #8163E1))"
+          className={clsx(pageFont, className, classNames?.input)}
+          color="var(--text, light-dark(#272727, #F6F6F6))"
+          disabled={disabled}
+          display="block"
+          // Left to a typography that is given, which is under these
+          fontSize={!typography && ['14px', null, null, null, '15px']}
+          h={['48px', null, null, null, '50px']}
+          id={id}
+          letterSpacing={
+            !typography && ['-0.02em', null, null, null, '-0.03em']
+          }
+          lineHeight={!typography && '1.2'}
+          onChange={handleChange}
+          pl={icon ? '45px' : '11px'}
+          pr={allowClear ? '41px' : '11px'}
+          py="9px"
+          readOnly={readOnly}
           styleOrder={1}
-          transform="translateY(100%)"
-          typography="inputPlaceholder"
-        >
+          transition="all 0.1s ease-in-out"
+          typography={typography}
+          value={innerValue}
+          {...props}
+        />
+        {clearButtonVisible && (
+          <ClearButton aria-label={labels?.clear} onClick={handleClear} />
+        )}
+      </Box>
+      {showsError && (
+        <FieldError className={classNames?.errorMessage} id={errorMessageId}>
           {errorMessage}
-        </Text>
+        </FieldError>
       )}
     </Box>
   )
 })
 
-export function ClearButton(props: ComponentProps<'button'>) {
+export function ClearButton({
+  'aria-label': label = 'Clear',
+  ...props
+}: ComponentProps<'button'>) {
   return (
     <Button
+      // Larger to press than it looks
+      _before={{ content: '""', inset: '-6px', pos: 'absolute' }}
       alignItems="center"
-      aria-label="clear-button"
+      aria-label={label}
       bg="var(--negative20, light-dark(#0003, #FFF6))"
       border="none"
       borderRadius="50%"
@@ -234,24 +250,16 @@ export function ClearButton(props: ComponentProps<'button'>) {
     >
       <svg
         fill="none"
-        height="24"
-        viewBox="0 0 24 24"
-        width="24"
+        height="16"
+        viewBox="0 0 16 16"
+        width="16"
         xmlns="http://www.w3.org/2000/svg"
       >
         <path
-          d="M18 6L6 18"
+          d="M11.333 4.667L4.667 11.333M4.667 4.667L11.333 11.333"
           stroke="currentColor"
           strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-        />
-        <path
-          d="M6 6L18 18"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
+          strokeWidth="1.333"
         />
       </svg>
     </Button>

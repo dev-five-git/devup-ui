@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Button, css, keyframes, Text } from '@devup-ui/react'
+import { Box, Button, css, keyframes } from '@devup-ui/react'
 import { clsx } from 'clsx'
 import {
   type ComponentProps,
@@ -12,6 +12,7 @@ import {
 } from 'react'
 
 import { joinIds, mergeRefs } from '../../utils/dom'
+import { FieldError } from '../../utils/FieldError'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
@@ -211,9 +212,9 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
     return (
       <Box
         className={classNames?.container}
-        display="inline-block"
+        display="inline-flex"
+        flexDirection="column"
         maxW="100%"
-        pos="relative"
         selectors={{ '&, & *': { boxSizing: 'border-box' } }}
         styleOrder={1}
         styleVars={{
@@ -232,323 +233,316 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         }}
         w="var(--dropdownWidth)"
       >
-        {/* Sends the value with a form, asks for one that is missing and takes one the browser fills in */}
-        <select
-          ref={selectRef}
-          aria-hidden
-          className={css({
-            border: 'none',
-            boxSize: '100%',
-            inset: '0',
-            opacity: 0,
-            p: '0',
-            pointerEvents: 'none',
-            pos: 'absolute',
-          })}
-          disabled={disabled}
-          form={form}
-          name={name}
-          onChange={(event) => change(event.target.value)}
-          onFocus={() => buttonRef.current?.focus()}
-          required={required}
-          tabIndex={-1}
-          value={value}
-        >
-          <option value="" />
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {labelOf(option)}
-            </option>
-          ))}
-        </select>
-        <Button
-          {...props}
-          ref={mergeRefs(ref, buttonRef)}
-          _focusVisible={{
-            // Open, the line around the field and its list shows where focus is
-            outline: open
-              ? 'none'
-              : '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-          }}
-          _media={{
-            '(hover: hover)': {
-              _hover: !disabled &&
-                !error && {
-                  borderColor: 'transparent',
-                  boxShadow:
-                    '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
-                },
-            },
-          }}
-          alignItems="center"
-          aria-activedescendant={
-            open && list.active >= 0 ? optionId(list.active) : undefined
-          }
-          aria-controls={open ? `${id}-list` : undefined}
-          aria-describedby={joinIds(describedBy, showsError && `${id}-error`)}
-          aria-expanded={open}
-          aria-haspopup="listbox"
-          aria-invalid={error || undefined}
-          aria-required={required || undefined}
-          bg={
-            disabled
-              ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
-              : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
-          }
-          border="1px solid"
-          borderColor={
-            error
-              ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-              : open
-                ? 'transparent'
-                : 'var(--border, light-dark(#E4E4E4, #434343))'
-          }
-          borderRadius={
-            open && !compact
-              ? place.up
-                ? '0 0 6px 6px'
-                : '6px 6px 0 0'
-              : '6px'
-          }
-          boxShadow={
-            open && !error
-              ? '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))'
-              : 'none'
-          }
-          className={clsx(pageFont, className)}
-          color={
-            disabled
-              ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
-              : chosen
-                ? 'var(--text, light-dark(#272727, #F6F6F6))'
-                : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
-          }
-          cursor={disabled ? 'not-allowed' : 'pointer'}
-          disabled={disabled}
-          display="flex"
-          fontSize={['14px', null, null, null, '15px']}
-          fontWeight="400"
-          gap="10px"
-          h="var(--dropdownHeight)"
-          id={id}
-          justifyContent="space-between"
-          letterSpacing={['-0.02em', null, null, null, '-0.03em']}
-          lineHeight="1.2"
-          onBlur={(event) => {
-            onBlur?.(event)
-            list.close()
-          }}
-          onClick={(event) => {
-            onClick?.(event)
-            if (event.defaultPrevented) return
-            // Safari does not focus a button that is pressed
-            event.currentTarget.focus()
-            if (open) list.close()
-            else list.show()
-          }}
-          onKeyDown={(event) => {
-            onKeyDown?.(event)
-            if (!event.defaultPrevented) list.onKeyDown(event)
-          }}
-          onKeyUp={(event) => {
-            onKeyUp?.(event)
-            // Firefox presses the button here, whatever the key did when it went down
-            if (event.key === ' ') event.preventDefault()
-          }}
-          pl={compact ? '9px' : '11px'}
-          pos="relative"
-          pr={compact ? '3px' : '11px'}
-          py="0"
-          role="combobox"
-          styleOrder={1}
-          textAlign="left"
-          type="button"
-          w="100%"
-        >
-          <Box
-            as="span"
-            minW="0"
-            overflow="hidden"
-            styleOrder={1}
-            textOverflow="ellipsis"
-            whiteSpace="nowrap"
+        <Box pos="relative" styleOrder={1}>
+          {/* Sends the value with a form, asks for one that is missing and takes one the browser fills in */}
+          <select
+            ref={selectRef}
+            aria-hidden
+            className={css({
+              border: 'none',
+              boxSize: '100%',
+              inset: '0',
+              opacity: 0,
+              p: '0',
+              pointerEvents: 'none',
+              pos: 'absolute',
+            })}
+            disabled={disabled}
+            form={form}
+            name={name}
+            onChange={(event) => change(event.target.value)}
+            onFocus={() => buttonRef.current?.focus()}
+            required={required}
+            tabIndex={-1}
+            value={value}
           >
-            {chosen ? labelOf(chosen) : placeholder}
-          </Box>
-          <Box
-            _motionReduce={{ transition: 'none' }}
-            as="span"
+            <option value="" />
+            {options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {labelOf(option)}
+              </option>
+            ))}
+          </select>
+          <Button
+            {...props}
+            ref={mergeRefs(ref, buttonRef)}
+            _focusVisible={{
+              // Open, the line around the field and its list shows where focus is
+              outline: open
+                ? 'none'
+                : '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+            }}
+            _media={{
+              '(hover: hover)': {
+                _hover: !disabled &&
+                  !error && {
+                    borderColor: 'transparent',
+                    boxShadow:
+                      '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
+                  },
+              },
+            }}
+            alignItems="center"
+            aria-activedescendant={
+              open && list.active >= 0 ? optionId(list.active) : undefined
+            }
+            aria-controls={open ? `${id}-list` : undefined}
+            aria-describedby={joinIds(describedBy, showsError && `${id}-error`)}
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            aria-invalid={error || undefined}
+            aria-required={required || undefined}
+            bg={
+              disabled
+                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+            }
+            border="1px solid"
+            borderColor={
+              error
+                ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
+                : open
+                  ? 'transparent'
+                  : 'var(--border, light-dark(#E4E4E4, #434343))'
+            }
+            borderRadius={
+              open && !compact
+                ? place.up
+                  ? '0 0 6px 6px'
+                  : '6px 6px 0 0'
+                : '6px'
+            }
+            boxShadow={
+              open && !error
+                ? '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))'
+                : 'none'
+            }
+            className={clsx(pageFont, className)}
             color={
               disabled
-                ? 'inherit'
-                : compact
-                  ? 'var(--caption, #787878)'
-                  : 'var(--text, light-dark(#272727, #F6F6F6))'
+                ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                : chosen
+                  ? 'var(--text, light-dark(#272727, #F6F6F6))'
+                  : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
             }
+            cursor={disabled ? 'not-allowed' : 'pointer'}
+            disabled={disabled}
             display="flex"
-            flexShrink="0"
-            styleOrder={1}
-            transform={open ? 'rotate(180deg)' : 'none'}
-            transition={
-              open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
-            }
-          >
-            <IconArrow small={compact} />
-          </Box>
-        </Button>
-        {(open || leaving) && (
-          <Box
-            ref={listRef}
-            _motionReduce={{ animation: 'none' }}
-            animation={
-              place.up
-                ? leaving
-                  ? `${foldUp} 150ms ease-in forwards`
-                  : `${unfoldUp} 200ms ease-out`
-                : leaving
-                  ? `${foldDown} 150ms ease-in forwards`
-                  : `${unfoldDown} 200ms ease-out`
-            }
-            aria-labelledby={id}
-            as="ul"
-            bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-            border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
-            borderRadius={
-              compact ? '8px' : place.up ? '8px 8px 0 0' : '0 0 8px 8px'
-            }
-            // Next to the line around the field, which is 1px outside of it
-            borderWidth={compact ? '1px' : place.up ? '1px 1px 0' : '0 1px 1px'}
-            bottom={place.up ? 'calc(100% + var(--dropdownGap))' : 'auto'}
-            boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
-            className={classNames?.list}
-            data-side={place.up ? 'top' : 'bottom'}
-            id={`${id}-list`}
-            left={compact ? 'auto' : '0'}
-            listStyle="none"
-            m="0"
-            maxH={
-              compact
-                ? 'min(246px, var(--dropdownRoom))'
-                : [
-                    'min(271px, var(--dropdownRoom))',
-                    null,
-                    null,
-                    null,
-                    'min(282px, var(--dropdownRoom))',
-                  ]
-            }
-            minW={compact ? 'max(100%, 70px)' : 'auto'}
-            // Focus stays on the field
-            onMouseDown={(event) => event.preventDefault()}
-            overflowY="auto"
-            overscrollBehavior="contain"
-            p={compact ? '3px' : place.up ? '7px 7px 6px' : '6px 7px 7px'}
-            pointerEvents={leaving ? 'none' : 'auto'}
-            pos="absolute"
-            // The list may be wider than the field, which tends to be at the end of a row
-            right={compact ? '0' : 'auto'}
-            role="listbox"
-            style={
-              place.field && {
-                position: 'fixed',
-                ...(compact
-                  ? {
-                      left: 'auto',
-                      right:
-                        document.documentElement.clientWidth -
-                        place.field.right,
-                      minWidth: Math.max(place.field.width, 70),
-                    }
-                  : {
-                      left: place.field.left,
-                      right: 'auto',
-                      width: place.field.width,
-                    }),
-                ...(place.up
-                  ? {
-                      top: 'auto',
-                      bottom:
-                        document.documentElement.clientHeight -
-                        place.field.top +
-                        gap,
-                    }
-                  : { top: place.field.bottom + gap, bottom: 'auto' }),
-              }
-            }
-            styleOrder={1}
-            styleVars={{
-              dropdownGap: `${gap}px`,
-              dropdownRoom: `${place.room}px`,
+            fontSize={['14px', null, null, null, '15px']}
+            fontWeight="400"
+            gap="10px"
+            h="var(--dropdownHeight)"
+            id={id}
+            justifyContent="space-between"
+            letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+            lineHeight="1.2"
+            onBlur={(event) => {
+              onBlur?.(event)
+              list.close()
             }}
-            top={place.up ? 'auto' : 'calc(100% + var(--dropdownGap))'}
-            w={compact ? 'max-content' : '100%'}
-            zIndex={1}
-          >
-            {options.map((option, index) => (
-              <Box
-                key={option.value}
-                alignItems="center"
-                aria-disabled={option.disabled || undefined}
-                aria-selected={option.value === value}
-                as="li"
-                bg={
-                  index === list.active
-                    ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
-                    : 'transparent'
-                }
-                borderRadius="8px"
-                className={classNames?.option}
-                color={
-                  option.disabled
-                    ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
-                    : option.value === value
-                      ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-                      : 'var(--text, light-dark(#272727, #F6F6F6))'
-                }
-                cursor={option.disabled ? 'not-allowed' : 'pointer'}
-                data-active={index === list.active || undefined}
-                display="flex"
-                fontSize={['14px', null, null, null, '15px']}
-                fontWeight={option.value === value ? 700 : 400}
-                id={optionId(index)}
-                letterSpacing={['-0.02em', null, null, null, '-0.03em']}
-                lineHeight="1.2"
-                minH={compact ? '40px' : ['48px', null, null, null, '50px']}
-                mt={compact && index > 0 ? '4px' : '0'}
-                onClick={() => list.choose(index)}
-                onPointerMove={(event) => {
-                  // A finger does not hover, and a list that scrolls under a mouse is not a move of it
-                  if (event.pointerType === 'touch' || option.disabled) return
-                  if (!event.movementX && !event.movementY) return
-                  if (index === list.active) return
-                  byPointerRef.current = true
-                  list.setActive(index)
-                }}
-                overflowWrap="anywhere"
-                p={compact ? '8px' : '8px 10px'}
-                role="option"
-                styleOrder={1}
-              >
-                {labelOf(option)}
-              </Box>
-            ))}
-          </Box>
-        )}
-        {showsError && (
-          <Text
-            bottom="-8px"
-            className={classNames?.errorMessage}
-            color="var(--error, light-dark(#D52B2E, #FF5B5E))"
-            fontSize="12px"
-            id={`${id}-error`}
-            left="0"
-            pos="absolute"
-            role="alert"
+            onClick={(event) => {
+              onClick?.(event)
+              if (event.defaultPrevented) return
+              // Safari does not focus a button that is pressed
+              event.currentTarget.focus()
+              if (open) list.close()
+              else list.show()
+            }}
+            onKeyDown={(event) => {
+              onKeyDown?.(event)
+              if (!event.defaultPrevented) list.onKeyDown(event)
+            }}
+            onKeyUp={(event) => {
+              onKeyUp?.(event)
+              // Firefox presses the button here, whatever the key did when it went down
+              if (event.key === ' ') event.preventDefault()
+            }}
+            pl={compact ? '9px' : '11px'}
+            pos="relative"
+            pr={compact ? '3px' : '11px'}
+            py="0"
+            role="combobox"
             styleOrder={1}
-            transform="translateY(100%)"
+            textAlign="left"
+            type="button"
+            w="100%"
           >
+            <Box
+              as="span"
+              minW="0"
+              overflow="hidden"
+              styleOrder={1}
+              textOverflow="ellipsis"
+              whiteSpace="nowrap"
+            >
+              {chosen ? labelOf(chosen) : placeholder}
+            </Box>
+            <Box
+              _motionReduce={{ transition: 'none' }}
+              as="span"
+              color={
+                disabled
+                  ? 'inherit'
+                  : compact
+                    ? 'var(--caption, #787878)'
+                    : 'var(--text, light-dark(#272727, #F6F6F6))'
+              }
+              display="flex"
+              flexShrink="0"
+              styleOrder={1}
+              transform={open ? 'rotate(180deg)' : 'none'}
+              transition={
+                open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
+              }
+            >
+              <IconArrow small={compact} />
+            </Box>
+          </Button>
+          {(open || leaving) && (
+            <Box
+              ref={listRef}
+              _motionReduce={{ animation: 'none' }}
+              animation={
+                place.up
+                  ? leaving
+                    ? `${foldUp} 150ms ease-in forwards`
+                    : `${unfoldUp} 200ms ease-out`
+                  : leaving
+                    ? `${foldDown} 150ms ease-in forwards`
+                    : `${unfoldDown} 200ms ease-out`
+              }
+              aria-labelledby={id}
+              as="ul"
+              bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
+              border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
+              borderRadius={
+                compact ? '8px' : place.up ? '8px 8px 0 0' : '0 0 8px 8px'
+              }
+              // Next to the line around the field, which is 1px outside of it
+              borderWidth={
+                compact ? '1px' : place.up ? '1px 1px 0' : '0 1px 1px'
+              }
+              bottom={place.up ? 'calc(100% + var(--dropdownGap))' : 'auto'}
+              boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
+              className={classNames?.list}
+              data-side={place.up ? 'top' : 'bottom'}
+              id={`${id}-list`}
+              left={compact ? 'auto' : '0'}
+              listStyle="none"
+              m="0"
+              maxH={
+                compact
+                  ? 'min(246px, var(--dropdownRoom))'
+                  : [
+                      'min(271px, var(--dropdownRoom))',
+                      null,
+                      null,
+                      null,
+                      'min(282px, var(--dropdownRoom))',
+                    ]
+              }
+              minW={compact ? 'max(100%, 70px)' : 'auto'}
+              // Focus stays on the field
+              onMouseDown={(event) => event.preventDefault()}
+              overflowY="auto"
+              overscrollBehavior="contain"
+              p={compact ? '3px' : place.up ? '7px 7px 6px' : '6px 7px 7px'}
+              pointerEvents={leaving ? 'none' : 'auto'}
+              pos="absolute"
+              // The list may be wider than the field, which tends to be at the end of a row
+              right={compact ? '0' : 'auto'}
+              role="listbox"
+              style={
+                place.field && {
+                  position: 'fixed',
+                  ...(compact
+                    ? {
+                        left: 'auto',
+                        right:
+                          document.documentElement.clientWidth -
+                          place.field.right,
+                        minWidth: Math.max(place.field.width, 70),
+                      }
+                    : {
+                        left: place.field.left,
+                        right: 'auto',
+                        width: place.field.width,
+                      }),
+                  ...(place.up
+                    ? {
+                        top: 'auto',
+                        bottom:
+                          document.documentElement.clientHeight -
+                          place.field.top +
+                          gap,
+                      }
+                    : { top: place.field.bottom + gap, bottom: 'auto' }),
+                }
+              }
+              styleOrder={1}
+              styleVars={{
+                dropdownGap: `${gap}px`,
+                dropdownRoom: `${place.room}px`,
+              }}
+              top={place.up ? 'auto' : 'calc(100% + var(--dropdownGap))'}
+              w={compact ? 'max-content' : '100%'}
+              zIndex={1}
+            >
+              {options.map((option, index) => (
+                <Box
+                  key={option.value}
+                  alignItems="center"
+                  aria-disabled={option.disabled || undefined}
+                  aria-selected={option.value === value}
+                  as="li"
+                  bg={
+                    index === list.active
+                      ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
+                      : 'transparent'
+                  }
+                  borderRadius="8px"
+                  className={classNames?.option}
+                  color={
+                    option.disabled
+                      ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                      : option.value === value
+                        ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                        : 'var(--text, light-dark(#272727, #F6F6F6))'
+                  }
+                  cursor={option.disabled ? 'not-allowed' : 'pointer'}
+                  data-active={index === list.active || undefined}
+                  display="flex"
+                  fontSize={['14px', null, null, null, '15px']}
+                  fontWeight={option.value === value ? 700 : 400}
+                  id={optionId(index)}
+                  letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+                  lineHeight="1.2"
+                  minH={compact ? '40px' : ['48px', null, null, null, '50px']}
+                  mt={compact && index > 0 ? '4px' : '0'}
+                  onClick={() => list.choose(index)}
+                  onPointerMove={(event) => {
+                    // A finger does not hover, and a list that scrolls under a mouse is not a move of it
+                    if (event.pointerType === 'touch' || option.disabled) return
+                    if (!event.movementX && !event.movementY) return
+                    if (index === list.active) return
+                    byPointerRef.current = true
+                    list.setActive(index)
+                  }}
+                  overflowWrap="anywhere"
+                  p={compact ? '8px' : '8px 10px'}
+                  role="option"
+                  styleOrder={1}
+                >
+                  {labelOf(option)}
+                </Box>
+              ))}
+            </Box>
+          )}
+        </Box>
+        {showsError && (
+          <FieldError className={classNames?.errorMessage} id={`${id}-error`}>
             {errorMessage}
-          </Text>
+          </FieldError>
         )}
       </Box>
     )

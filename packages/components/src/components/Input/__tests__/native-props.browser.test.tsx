@@ -14,16 +14,14 @@ describe('Input native props', () => {
     const { container } = render(<Input defaultValue="test" readOnly />)
 
     expect(
-      container.querySelector('[aria-label="clear-button"]'),
+      container.querySelector('[aria-label="Clear"]'),
     ).not.toBeInTheDocument()
   })
 
   it('should show the clear button when a value is provided without readOnly', () => {
     const { container } = render(<Input defaultValue="test" />)
 
-    expect(
-      container.querySelector('[aria-label="clear-button"]'),
-    ).toBeInTheDocument()
+    expect(container.querySelector('[aria-label="Clear"]')).toBeInTheDocument()
     expect(container.querySelector('input')).not.toHaveAttribute('readonly')
   })
 })

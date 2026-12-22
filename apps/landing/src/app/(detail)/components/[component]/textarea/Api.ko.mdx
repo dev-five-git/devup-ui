@@ -27,9 +27,10 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'rows',
-      description: '표시할 텍스트 행 수',
+      description:
+        '표시할 텍스트 행 수. 넣지 않으면 높이는 200px 이상이고, 좁은 화면에서는 280px 이상입니다',
       type: '`number`',
-      default: '`3`',
+      default: '`undefined`',
     },
     {
       property: 'classNames',
