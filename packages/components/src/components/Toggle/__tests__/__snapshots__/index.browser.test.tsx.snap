@@ -130,15 +130,15 @@ exports[`Toggle should Toggle snapshot 12`] = `
 
 exports[`Toggle does nothing by a press on its labels when disabled 1`] = `
 "<div>
-  <div class=" align-items-0-center--1 display-0-inline-flex--1 gap-0-8px--1 opacity-0-_d_5--1">
-    <span aria-hidden="true" class=" font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 user-select-0-none--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-not-allowed--1">
+  <div class=" align-items-0-center--1 display-0-inline-flex--1 opacity-0-_d_5--1">
+    <span aria-hidden="true" class=" align-items-0-center--1 align-self-0-stretch--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 user-select-0-none--1  color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-not-allowed--1  padding-right-0-8px--1">
       OFF
     </span>
     <div aria-checked="false" aria-disabled="true" data-group="true" role="switch" tabindex="-1" class=" outline-offset-0-2px-_a__c_focus-visible-255 box-sizing-0-border-box--255 cursor-0-pointer--255 flex-shrink-0-0--255 position-0-relative--255 cursor-0-not-allowed-_a__lb_aria-disabled_eq_true_rb_-255 test-id-0-toggle-wrapper--255 transition-0-_d_25s--255   outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-255 background-0-var_lp_--hoverBg_cm_var_lp_--inputIcon_cm_light-dark_lp__h_C3C2C8_cm__h_696A6F_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__lb_aria-disabled_eq_true_rb__rp__c_not_lp__c_disabled_rp_-255 background-clip-0-border-box-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__lb_aria-disabled_eq_true_rb__rp__c_not_lp__c_disabled_rp_-255 background-clip-0-border-box--255 background-0-var_lp_--bg_cm_var_lp_--toggleBg_cm_light-dark_lp__h_E4E4E4_cm__h_383838_rp__rp__rp_--255 border-radius-0-500px--255 height-0-28px--255 padding-0-4px--255  background-clip-0-border-box-_a__lb_aria-disabled_eq_true_rb_-255   width-0-50px--255">
       <div class=" display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-color-0-_h_FFF--255 border-radius-0-100_pc_--255 height-0-20px--255 width-0-20px--255 color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--255 position-0-absolute--255 transition-0-_d_25s--255    ">
       </div>
     </div>
-    <span aria-hidden="true" class=" font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 user-select-0-none--1 color-0-var_lp_--caption_cm__h_787878_rp_--1 cursor-0-not-allowed--1">
+    <span aria-hidden="true" class=" align-items-0-center--1 align-self-0-stretch--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 user-select-0-none--1  color-0-var_lp_--caption_cm__h_787878_rp_--1 cursor-0-not-allowed--1 padding-left-0-8px--1 ">
       ON
     </span>
   </div>

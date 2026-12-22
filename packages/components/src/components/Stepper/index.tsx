@@ -29,10 +29,13 @@ const stepButton = css({
   p: '0',
   boxSize: '28px',
   borderRadius: '4px',
-  _active: {
-    bg: 'var(--primary, light-dark(#674DC7, #8163E1))',
-    // Dark on it in light, it could hardly be seen
-    color: 'light-dark(#FFF, var(--text, #F6F6F6))',
+  selectors: {
+    // A browser takes one that is disabled as pressed as well
+    '&:active:not(:disabled)': {
+      bg: 'var(--primary, light-dark(#674DC7, #8163E1))',
+      // Dark on it in light, it could hardly be seen
+      color: 'light-dark(#FFF, var(--text, #F6F6F6))',
+    },
   },
   _disabled: {
     color: 'var(--base10, var(--negative10, light-dark(#0000001A, #FFFFFF1A)))',
@@ -179,6 +182,8 @@ type StepperInputProps = ComponentPropsWithoutRef<typeof Input>
 const notEditableClass = css({
   p: '0',
   border: 'none',
+  // The button after it stays where it is as it changes
+  fontVariantNumeric: 'tabular-nums',
   w: 'fit-content',
   h: 'fit-content',
   styleOrder: 3,
