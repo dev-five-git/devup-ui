@@ -76,10 +76,12 @@ extra lock-consistency gate or manual Update Versions step.
 
 Artifacts retain seven days. A release-only retry reuses `native-packs-<run-id>`
 and original producer identity `<run-id>/1`, regardless of release run_attempt.
-Do not rerun build/collector in that run: they reject attempts after1 and cannot
-overwrite original payloads. A missing/expired or incomplete bundle needs a new
-fresh workflow run; older source intents fail closed rather than using current
-images. No retry may silently replace a partially published release's payloads.
+Once a run has that artifact, its build and collector reject every rerun
+(`.github/scripts/keep-native-packs.sh`) and cannot overwrite original payloads;
+before that, as after an approval or a cancelled attempt, a rerun builds them. An
+expired or incomplete bundle needs a new fresh workflow run; older source intents
+fail closed rather than using current images. No retry may silently replace a
+partially published release's payloads.
 
 Before first automated0.1.1, the owner will publish0.0.0 placeholders for all
 nine exact npm names, then configure direct npm publish permission/Trusted
