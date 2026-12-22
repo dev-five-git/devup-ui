@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Fix what components did wrong: a `Stepper` takes a number with a minus or of more digits as it is typed, and settles it within its bounds when it is done; an option of a `Select` opens a list of its own by a press or keys; an `Input` keeps the border of its error under a mouse and with focus; a press between a `Checkbox` and its text counts; and no component keeps its hover after a touch",
+  "date": "2026-12-22T00:00:00.000Z"
+}

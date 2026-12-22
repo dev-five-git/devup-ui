@@ -86,11 +86,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               '0 0 0 3px var(--focusRing, light-dark(rgba(103, 77, 199, 0.15), rgba(129, 99, 225, 0.25)))',
             outline: 'none',
           }}
-          _hover={
-            !disabled && {
-              borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
-            }
-          }
+          // A touch leaves hover behind
+          _media={{
+            '(hover: hover)': {
+              _hover: !disabled &&
+                !error && {
+                  borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+                },
+            },
+          }}
           _placeholder={{
             color: 'var(--placeholder, light-dark(#A9A8AB, #CBCBCB))',
           }}

@@ -52,10 +52,11 @@ function Stepper({
   max = 100,
   type = 'input',
 }: StepperProps) {
-  const [value, setValue] = useState(defaultValue ?? 0)
+  const within = (number: number) => Math.min(Math.max(number, min), max)
+  const [value, setValue] = useState(() => within(defaultValue ?? 0))
 
   const handleChange = (nextValue: number) => {
-    const sanitized = Math.min(Math.max(nextValue, min), max)
+    const sanitized = within(nextValue)
     if (valueProp === undefined) setValue(sanitized)
     onValueChange?.(sanitized)
   }
@@ -113,9 +114,12 @@ const StepperDecreaseButton = forwardRef<
     >
       <IconMinus
         className={css({
-          color: disabled
-            ? 'var(--base10, light-dark(#0000001A,#FFFFFF1A))'
-            : 'var(--text, light-dark(#272727, #F6F6F6))',
+          // As large as the button with the line around it
+          m: '-1px',
+          color:
+            disabled || disabledProp
+              ? 'var(--base10, light-dark(#0000001A,#FFFFFF1A))'
+              : 'var(--text, light-dark(#272727, #F6F6F6))',
         })}
       />
     </Button>
@@ -153,9 +157,12 @@ const StepperIncreaseButton = forwardRef<
     >
       <IconPlus
         className={css({
-          color: disabled
-            ? 'var(--base10, light-dark(#0000001A,#FFFFFF1A))'
-            : 'var(--text, light-dark(#272727, #F6F6F6))',
+          // As large as the button with the line around it
+          m: '-1px',
+          color:
+            disabled || disabledProp
+              ? 'var(--base10, light-dark(#0000001A,#FFFFFF1A))'
+              : 'var(--text, light-dark(#272727, #F6F6F6))',
         })}
       />
     </Button>
@@ -200,9 +207,18 @@ function outputProps(props: StepperInputProps) {
 
 /** The ref is the `<input>`, or the `<output>` of a `type="text"` stepper */
 const StepperInput = forwardRef<HTMLElement, StepperInputProps>(
-  function StepperInput({ className, onChange, ...props }, ref) {
+  function StepperInput(
+    { className, onChange, onBlur, onKeyDown, ...props },
+    ref,
+  ) {
     const stepper = useStepper()
-    const { value, type } = stepper
+    const { value, type, min, max } = stepper
+    // What is typed while it is no number within the bounds, as on the way to one: "-", or "1" of "15" from 5 on
+    const [draft, setDraft] = useState<string>()
+    const settle = () => {
+      setDraft(undefined)
+      if (draft) stepper.setValue(Number(draft))
+    }
 
     if (type === 'text')
       return (
@@ -222,16 +238,31 @@ const StepperInput = forwardRef<HTMLElement, StepperInputProps>(
         aria-label="Stepper value"
         className={clsx(stepperValueClass, className)}
         data-value={value}
+        max={max}
+        min={min}
         {...props}
         ref={ref as React.Ref<HTMLInputElement>}
         allowClear={false}
+        onBlur={(e) => {
+          onBlur?.(e)
+          settle()
+        }}
         onChange={(e) => {
           onChange?.(e)
-          if (!e.defaultPrevented) stepper.setValue(Number(e.target.value))
+          if (e.defaultPrevented) return
+          const { value: text } = e.target
+          const number = Number(text)
+          const settled = text !== '' && number >= min && number <= max
+          setDraft(settled ? undefined : text)
+          if (settled) stepper.setValue(number)
+        }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e)
+          if (e.key === 'Enter' && !e.defaultPrevented) settle()
         }}
         type="number"
         // Fix prefix 0 issue
-        value={value.toString()}
+        value={draft ?? value.toString()}
       />
     )
   },

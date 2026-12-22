@@ -42,7 +42,7 @@ describe('Button', () => {
     )
     expect(container).toMatchSnapshot()
     expect(container.querySelector('button')).toHaveClass(
-      'background-0-var_lp_--primary_cm__h_8163E1_rp_--1',
+      'background-0-var_lp_--primary_cm__h_674DC7_rp_--1',
     )
   })
 

@@ -145,11 +145,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         }}
         _focus={{
           bg: 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))',
-          border: '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+          border: error
+            ? '1px solid var(--error, light-dark(#D52B2E, #FF5B5E))'
+            : '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
           outline: 'none',
         }}
-        _hover={{
-          border: '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+        // A touch leaves hover behind
+        _media={{
+          '(hover: hover)': {
+            _hover: !error &&
+              !disabled && {
+                border:
+                  '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+              },
+          },
         }}
         _placeholder={{
           color: 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',

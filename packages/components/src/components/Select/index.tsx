@@ -197,15 +197,26 @@ interface SelectTriggerProps extends ComponentProps<typeof Button> {
 
 type TriggerHandler = (e: React.SyntheticEvent<HTMLElement>) => void
 
-/** Runs the handlers in order, stopping once one prevents the event */
+/**
+ * Runs the handlers in order, stopping once one prevents the event. An option that opens a list of
+ * its own gives its value before the event
+ */
 function composeHandlers(...handlers: (TriggerHandler | undefined)[]) {
-  return (e: React.SyntheticEvent<HTMLElement>) => {
+  return (...args: unknown[]) => {
+    const e = args.at(-1) as React.SyntheticEvent<HTMLElement>
     for (const handler of handlers) {
       if (e.defaultPrevented) return
       handler?.(e)
     }
   }
 }
+
+/** The keys that open a list, which an option in another list has others for */
+const opensList = (e: React.KeyboardEvent<HTMLElement>) =>
+  (e.currentTarget.closest('[role=listbox]')
+    ? ['ArrowRight']
+    : ['ArrowDown', 'ArrowUp']
+  ).includes(e.key)
 
 export const SelectTrigger = forwardRef<HTMLElement, SelectTriggerProps>(
   function SelectTrigger(
@@ -226,7 +237,7 @@ export const SelectTrigger = forwardRef<HTMLElement, SelectTriggerProps>(
       setOpen(!open)
     }
     const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
-      if (open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
+      if (open || !opensList(e)) return
       e.preventDefault()
       setOpen(true)
     }
@@ -381,11 +392,14 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
     }, [open, listboxId])
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      // A list in this one has taken it
+      if (e.defaultPrevented) return
+      const listbox = e.currentTarget
       const options = Array.from(
-        e.currentTarget.querySelectorAll<HTMLElement>(
+        listbox.querySelectorAll<HTMLElement>(
           '[role=option]:not([aria-disabled=true])',
         ),
-      )
+      ).filter((option) => option.closest('[role=listbox]') === listbox)
       const index = options.findIndex(
         (option) => option === document.activeElement,
       )
@@ -401,7 +415,8 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         options[(next + options.length) % options.length]?.focus()
         return
       }
-      if (e.key === 'Escape') {
+      const inner = !!listbox.parentElement?.closest('[role=listbox]')
+      if (e.key === 'Escape' || (inner && e.key === 'ArrowLeft')) {
         e.preventDefault()
         setOpen(false)
         ref.current
@@ -441,12 +456,9 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
             <Button
               className={css({
                 textAlign: 'end',
-                bg: 'var(--primary, light-dark(#674DC7, #8163E1))',
-                borderRadius: '8px',
                 w: 'fit-content',
                 px: '30px',
                 py: '10px',
-                color: '#FFF',
                 typography: 'buttonS',
               })}
               onClick={() => setOpen(false)}
@@ -476,7 +488,15 @@ interface SelectOptionProps extends Omit<
 
 export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
   function SelectOption(
-    { disabled, onClick, children, value, showCheck = true, ...props },
+    {
+      disabled,
+      onClick,
+      onKeyDown,
+      children,
+      value,
+      showCheck = true,
+      ...props
+    },
     forwardedRef,
   ) {
     const { setOpen, setValue, value: selectedValue, type, ref } = useSelect()
@@ -489,12 +509,14 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
         ?.focus()
     }
 
-    const handleClick = (e?: React.MouseEvent<HTMLDivElement>) => {
+    // One that opens a list of its own, which stays open
+    const opens = !!props['aria-haspopup']
+    const handleClick = (e?: React.SyntheticEvent<HTMLDivElement>) => {
       // A custom handler replaces the value update, but choosing the option
       // still closes the list and returns focus to the trigger
-      if (onClick) onClick(value, e)
+      if (onClick) onClick(value, e as React.MouseEvent<HTMLDivElement>)
       else if (typeof value === 'string') setValue(value)
-      handleClose()
+      if (!opens) handleClose()
     }
 
     const isSelected = {
@@ -509,11 +531,14 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
     return (
       <Flex
         ref={forwardedRef}
-        _hover={
-          changesOnHover && {
-            bg: 'var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D))',
-          }
-        }
+        // A touch leaves hover behind
+        _media={{
+          '(hover: hover)': {
+            _hover: changesOnHover && {
+              bg: 'var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D))',
+            },
+          },
+        }}
         alignItems="center"
         aria-disabled={disabled}
         aria-selected={!!isSelected}
@@ -522,7 +547,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
           disabled
             ? 'var(--selectDisabled, light-dark(#C4C5D1, #45464D))'
             : isSelected
-              ? 'var(--primary, light-dark(#674DC7, #8163E1)'
+              ? 'var(--primary, light-dark(#674DC7, #8163E1))'
               : 'var(--title, light-dark(#1A1A1A,#FAFAFA))'
         }
         cursor={changesOnHover ? 'pointer' : 'default'}
@@ -536,11 +561,13 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
           }[type]
         }
         h="40px"
-        onClick={disabled ? undefined : (e) => handleClick(e)}
+        onClick={disabled ? undefined : handleClick}
         onKeyDown={(e) => {
-          if (disabled || (e.key !== 'Enter' && e.key !== ' ')) return
+          onKeyDown?.(e)
+          if (disabled || e.defaultPrevented) return
+          if (e.key !== 'Enter' && e.key !== ' ') return
+          handleClick(opens ? e : undefined)
           e.preventDefault()
-          handleClick()
         }}
         px="10px"
         role="option"
@@ -557,7 +584,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
                   disabled
                     ? 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))'
                     : isSelected
-                      ? 'var(--primary, light-dark(#674DC7, #8163E1)'
+                      ? 'var(--primary, light-dark(#674DC7, #8163E1))'
                       : 'var(--border, light-dark(#E4E4E4, #434343))'
                 }
                 borderRadius="4px"
@@ -617,7 +644,7 @@ export const SelectDivider = forwardRef<
   return (
     <Box
       ref={ref}
-      bg="var(--border, light-dark(#E4E4E4,#434343)"
+      bg="var(--border, light-dark(#E4E4E4,#434343))"
       h="1px"
       styleOrder={1}
       w="100%"

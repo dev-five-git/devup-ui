@@ -360,3 +360,92 @@ describe('SelectOption onClick', () => {
     expect(container.querySelector('[role=listbox]')).toBeInTheDocument()
   })
 })
+
+describe('A list in an option of a Select', () => {
+  const Nested = (props: Partial<React.ComponentProps<typeof Select>>) => (
+    <Select {...props} defaultOpen>
+      <SelectTrigger>Pick</SelectTrigger>
+      <SelectContainer>
+        <SelectOption value="a">A</SelectOption>
+        <Select type="radio">
+          <SelectTrigger asChild>
+            <SelectOption value="more">More</SelectOption>
+          </SelectTrigger>
+          <SelectContainer>
+            <SelectOption value="x">X</SelectOption>
+            <SelectOption value="y">Y</SelectOption>
+          </SelectContainer>
+        </Select>
+        <SelectOption value="b">B</SelectOption>
+      </SelectContainer>
+    </Select>
+  )
+  const option = (container: HTMLElement, value: string) =>
+    container.querySelector<HTMLElement>(`[data-value=${value}]`)
+  const focused = () => document.activeElement?.getAttribute('data-value')
+
+  it.each<[string, (element: HTMLElement) => void]>([
+    ['a press', (element) => fireEvent.click(element)],
+    ['Enter', (element) => fireEvent.keyDown(element, { key: 'Enter' })],
+    ['Space', (element) => fireEvent.keyDown(element, { key: ' ' })],
+    [
+      'ArrowRight',
+      (element) => fireEvent.keyDown(element, { key: 'ArrowRight' }),
+    ],
+  ])('opens by %s, and stays open', (_, open) => {
+    const { container } = render(<Nested />)
+    expect(option(container, 'x')).toBeNull()
+    open(option(container, 'more')!)
+    expect(option(container, 'more')).toHaveAttribute('aria-expanded', 'true')
+    expect(option(container, 'x')).toBeInTheDocument()
+    expect(focused()).toBe('x')
+  })
+
+  it('has keys of its own, apart from those of the list around it', () => {
+    const { container } = render(<Nested />)
+    const press = (key: string) => {
+      fireEvent.keyDown(document.activeElement!, { key })
+      return focused()
+    }
+    expect(focused()).toBe('a')
+    expect(press('ArrowDown')).toBe('more')
+    expect(press('ArrowDown')).toBe('b')
+    expect(press('ArrowUp')).toBe('more')
+    expect(press('ArrowRight')).toBe('x')
+    expect(press('ArrowDown')).toBe('y')
+    expect(press('ArrowDown')).toBe('x')
+    expect(press('ArrowLeft')).toBe('more')
+    expect(option(container, 'x')).toBeNull()
+    expect(press('ArrowLeft')).toBe('more')
+    press('ArrowRight')
+    expect(press('Escape')).toBe('more')
+    expect(option(container, 'x')).toBeNull()
+    expect(option(container, 'a')).toBeInTheDocument()
+  })
+
+  it('closes with the option chosen in it, which the list around it is not told', () => {
+    const onChange = mock()
+    const { container } = render(<Nested onChange={onChange} />)
+    fireEvent.click(option(container, 'more')!)
+    fireEvent.click(option(container, 'y')!)
+    expect(option(container, 'y')).toBeNull()
+    expect(option(container, 'a')).toBeInTheDocument()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('leaves an option to its key handler that prevents the event', () => {
+    const onChange = mock()
+    const { container } = render(
+      <Select defaultOpen onChange={onChange}>
+        <SelectTrigger>Pick</SelectTrigger>
+        <SelectContainer>
+          <SelectOption onKeyDown={(event) => event.preventDefault()} value="a">
+            A
+          </SelectOption>
+        </SelectContainer>
+      </Select>,
+    )
+    fireEvent.keyDown(option(container, 'a')!, { key: 'Enter' })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})

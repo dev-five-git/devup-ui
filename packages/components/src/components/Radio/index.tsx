@@ -95,6 +95,17 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           _focusVisible={{
             outline: '1px solid var(--border, var(--primary))',
           }}
+          // A touch leaves hover behind
+          _media={{
+            '(hover: hover)': {
+              selectors: {
+                '&:hover:not(:disabled,:checked)': {
+                  border: '1px solid var(--hoverBorder, var(--primary))',
+                  bg: 'var(--hoverBg, light-dark(color-mix(in srgb, var(--primary) 10%, white 90%), color-mix(in srgb, var(--primary) 10%, black 90%)))',
+                },
+              },
+            },
+          }}
           appearance="none"
           bg="light-dark(#fff, #2E2E2E)"
           border="1px solid"
@@ -113,11 +124,6 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
               border: '3px solid',
               borderColor: 'var(--checkedBg, light-dark(#fff, #2E2E2E))',
               boxShadow: '0 0 0 1px var(--checkedBorder, var(--primary))',
-            },
-            // hover
-            '&:hover:not(:disabled,:checked)': {
-              border: '1px solid var(--hoverBorder, var(--primary))',
-              bg: 'var(--hoverBg, light-dark(color-mix(in srgb, var(--primary) 10%, white 90%), color-mix(in srgb, var(--primary) 10%, black 90%)))',
             },
             // disabled
             '&:is(:disabled, [aria-disabled=true])': {
@@ -150,6 +156,17 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           _disabled={{
             cursor: 'not-allowed',
           }}
+          // A touch leaves hover behind
+          _media={{
+            '(hover: hover)': {
+              selectors: {
+                '&:hover:not([aria-disabled=true])': {
+                  bg: `var(--hoverBg, light-dark(color-mix(in srgb, var(--primary) 10%, white 90%), color-mix(in srgb, var(--primary) 10%, black 90%)))`,
+                  borderColor: 'var(--hoverBorder, var(--primary))',
+                },
+              },
+            },
+          }}
           aria-disabled={disabled}
           bg="var(--bg, light-dark(#fff, #2E2E2E))"
           border="1px solid"
@@ -176,11 +193,6 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
             '[data-radio-input]:focus-visible + &': {
               outline: '2px solid var(--checkedBorder, var(--primary))',
               outlineOffset: '-2px',
-            },
-            // hover
-            '&:hover:not([aria-disabled=true])': {
-              bg: `var(--hoverBg, light-dark(color-mix(in srgb, var(--primary) 10%, white 90%), color-mix(in srgb, var(--primary) 10%, black 90%)))`,
-              borderColor: 'var(--hoverBorder, var(--primary))',
             },
             // disabled
             '[data-radio-input]:disabled + &': {
