@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Minor"
+  },
+  "note": "Draw `Checkbox`, `Radio` and `RadioGroup` after the Figma Product system: a `Checkbox` is 18px large, the text of both has a size of its own, and one that is disabled shows whether it is checked. Buttons of a `RadioGroup` are 50px tall and as wide as each other. `CheckboxGroup` puts several checkboxes together. An option of a `RadioGroup` can be `disabled`, and without a `direction` the group is a column below 768px, where it was a row",
+  "date": "2026-12-22T00:00:00.000Z"
+}

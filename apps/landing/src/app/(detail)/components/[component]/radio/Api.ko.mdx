@@ -72,7 +72,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'options',
       description: '라디오 그룹의 옵션 배열',
-      type: '```{ value: string | number | boolean; label: React.ReactNode }[]```',
+      type: '```{ value: string | number | boolean; label: React.ReactNode; disabled?: boolean }[]```',
       default: '-',
     },
     {
@@ -101,9 +101,17 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'direction',
-      description: '라디오 그룹의 배치 방향',
+      description:
+        '라디오 그룹의 배치 방향. 넣지 않으면 768px부터 가로, 그보다 좁으면 세로입니다. 버튼형은 항상 가로입니다',
       type: "`'row' | 'column'`",
-      default: "`'row'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description:
+        '그룹의 접근 가능한 이름. 화면에 제목이 있으면 `aria-labelledby`를 쓰세요',
+      type: '`string`',
+      default: '`undefined`',
     },
     {
       property: 'variant',

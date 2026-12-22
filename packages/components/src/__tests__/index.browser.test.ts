@@ -48,6 +48,7 @@ describe('export', () => {
       useSelect: expect.any(Function),
       Toggle: expect.any(Object),
       Checkbox: expect.any(Object),
+      CheckboxGroup: expect.any(Object),
     })
   })
 })

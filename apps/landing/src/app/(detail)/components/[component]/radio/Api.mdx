@@ -74,7 +74,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'options',
       description: 'Array of options for the radio group',
-      type: '```{ value: string | number | boolean; label: React.ReactNode }[]```',
+      type: '```{ value: string | number | boolean; label: React.ReactNode; disabled?: boolean }[]```',
       default: '-',
     },
     {
@@ -103,9 +103,17 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'direction',
-      description: 'The layout direction of the radio group',
+      description:
+        'The layout direction of the radio group. Without it, a row from 768px and a column below. Buttons are always in a row',
       type: "`'row' | 'column'`",
-      default: "`'row'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description:
+        'The accessible name of the group. Use `aria-labelledby` where a title of it is on the page',
+      type: '`string`',
+      default: '`undefined`',
     },
     {
       property: 'variant',

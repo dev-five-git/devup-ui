@@ -17,8 +17,10 @@ export interface RadioGroupProps<T extends RadioValue> {
   options: {
     value: T
     label: React.ReactNode
+    disabled?: boolean
   }[]
   disabled?: boolean
+  /** In a row from 768px and in a column below without it. Buttons are always in a row */
   direction?: 'row' | 'column'
   variant?: 'default' | 'button'
   style?: React.CSSProperties
@@ -29,6 +31,8 @@ export interface RadioGroupProps<T extends RadioValue> {
   name?: string
   /** The accessible name of the group */
   label?: string
+  /** The id of what names the group on the page */
+  'aria-labelledby'?: string
   className?: string
   colors?: {
     primary?: string
@@ -57,7 +61,7 @@ function RadioGroupWithRef<T extends RadioValue>(
   {
     disabled,
     options,
-    direction = 'row',
+    direction,
     variant = 'default',
     style,
     value,
@@ -69,6 +73,7 @@ function RadioGroupWithRef<T extends RadioValue>(
     styles,
     name,
     label,
+    'aria-labelledby': labelledBy,
   }: RadioGroupProps<T>,
   ref: ForwardedRef<HTMLDivElement>,
 ) {
@@ -86,20 +91,44 @@ function RadioGroupWithRef<T extends RadioValue>(
       ref={ref}
       aria-disabled={disabled}
       aria-label={label}
+      aria-labelledby={labelledBy}
       className={classNames?.container}
-      flexDir={variant === 'button' ? 'row' : direction}
-      gap={variant === 'button' ? 0 : direction === 'row' ? '30px' : '16px'}
+      display={variant === 'button' ? 'grid' : 'flex'}
+      flexDirection={
+        direction
+          ? { row: 'row', column: 'column' }[direction]
+          : ['column', null, 'row']
+      }
+      flexWrap={variant === 'button' ? undefined : 'wrap'}
+      gap={
+        variant === 'button'
+          ? 0
+          : direction
+            ? { row: '30px', column: '16px' }[direction]
+            : ['16px', null, '30px']
+      }
+      // As wide as the widest of them, and at least 100px where there is room
+      gridAutoColumns={
+        variant === 'button'
+          ? ['minmax(0, 1fr)', null, 'minmax(100px, 1fr)']
+          : undefined
+      }
+      gridAutoFlow={variant === 'button' ? 'column' : undefined}
       role="radiogroup"
       style={styles?.container}
+      styleOrder={1}
+      w={variant === 'button' ? ['100%', null, 'fit-content'] : undefined}
     >
-      {options.map(({ value: optionValue, label }, idx) => {
+      {options.map((option, idx) => {
+        const { value: optionValue, label } = option
+        const blocked = disabled || option.disabled
         const stringValue = String(optionValue)
         const props = {
           checked: resultValue === optionValue,
-          disabled,
+          disabled: blocked,
           name: name ?? generatedId,
           value: stringValue,
-          onChange: () => !disabled && handleChange(optionValue),
+          onChange: () => !blocked && handleChange(optionValue),
           className,
           classNames,
           styles,

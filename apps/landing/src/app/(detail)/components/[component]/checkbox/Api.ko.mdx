@@ -44,3 +44,69 @@ import { PropsTable } from '@/components/PropsTable'
     },
   ]}
 />
+
+###### CheckboxGroup API
+
+`CheckboxGroup`은 여러 체크박스를 묶어 선택한 값의 목록을 관리합니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: '체크박스 옵션 목록',
+      type: '```{ value: string | number; label: React.ReactNode; disabled?: boolean }[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: '선택한 값의 목록(제어)',
+      type: '`(string | number)[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '처음에 선택할 값의 목록(비제어)',
+      type: '`(string | number)[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '선택이 바뀔 때 선택한 값의 목록과 함께 호출되는 콜백. 옵션 순서대로입니다',
+      type: '`(value: (string | number)[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: '모두 비활성화할지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'direction',
+      description:
+        '배치 방향. 넣지 않으면 768px부터 가로, 그보다 좁으면 세로입니다',
+      type: "`'row' | 'column'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'name',
+      description: '폼에서 쓸 이름',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description:
+        '묶음의 접근 가능한 이름. 화면에 제목이 있으면 `aria-labelledby`를 쓰세요',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수(Checkbox와 같음)',
+      type: '`CheckboxColors`',
+      default: '`undefined`',
+    },
+  ]}
+/>
