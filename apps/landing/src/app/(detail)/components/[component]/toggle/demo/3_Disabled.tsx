@@ -3,7 +3,7 @@ import { Flex } from '@devup-ui/react'
 
 /**
  * **Disabled**
- * Use `disabled` prop to prevent user interaction. The toggle will have a muted appearance and cannot be toggled.
+ * Use `disabled` prop to prevent user interaction. The toggle is faded and cannot be toggled.
  */
 export default function Disabled() {
   return (

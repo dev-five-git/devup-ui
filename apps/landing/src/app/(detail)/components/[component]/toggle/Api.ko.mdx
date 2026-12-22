@@ -37,6 +37,12 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'default'`",
     },
     {
+      property: 'labels',
+      description: '꺼짐과 켜짐을 나타내는 글자. 각각 왼쪽과 오른쪽에 놓입니다',
+      type: '`{ off?: React.ReactNode; on?: React.ReactNode }`',
+      default: '`undefined`',
+    },
+    {
       property: 'className',
       description: '토글 컨테이너에 추가할 클래스 이름',
       type: '`string`',
@@ -51,7 +57,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'classNames',
       description: '내부 요소에 적용할 사용자 정의 클래스 이름',
-      type: '```{<br>  toggle?: string<br>}```',
+      type: '```{<br>  toggle?: string<br>  container?: string<br>  label?: string<br>}```',
       default: '`undefined`',
     },
     {
@@ -63,7 +69,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '토글의 사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  bg?: string<br>  hoverBg?: string<br>  primaryHoverBg?: string<br>  disabledBg?: string<br>  switchHoverOutline?: string<br>  switchShadow?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  bg?: string<br>  hoverBg?: string<br>  primaryHoverBg?: string<br>  disabledBg?: string<br>  switchHoverOutline?: string<br>  switchShadow?: string<br>  text?: string<br>  caption?: string<br>}```',
       default: '`undefined`',
     },
   ]}

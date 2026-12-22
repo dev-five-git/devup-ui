@@ -25,6 +25,33 @@ type StepperContextType = {
 
 const StepperContext = createContext<StepperContextType | null>(null)
 
+const stepButton = css({
+  p: '0',
+  boxSize: '28px',
+  borderRadius: '4px',
+  _active: {
+    bg: 'var(--primary, light-dark(#674DC7, #8163E1))',
+    // Dark on it in light, it could hardly be seen
+    color: 'light-dark(#FFF, var(--text, #F6F6F6))',
+  },
+  _disabled: {
+    color: 'var(--base10, var(--negative10, light-dark(#0000001A, #FFFFFF1A)))',
+  },
+  // A touch leaves hover behind
+  _media: {
+    '(hover: hover)': {
+      selectors: {
+        '&:hover:not(:active, :disabled)': {
+          bg: 'var(--secondary, light-dark(#E3E0F2, #272331))',
+        },
+      },
+    },
+  },
+})
+
+// As large as the button with the line around it
+const stepIcon = css({ m: '-1px', color: 'inherit' })
+
 export const useStepper = () => {
   const context = useContext(StepperContext)
   if (!context) {
@@ -81,8 +108,15 @@ const StepperContainer = forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<'div'>
 >(function StepperContainer(props, ref) {
+  const readOnly = useContext(StepperContext)?.type === 'text'
   return (
-    <Flex ref={ref} alignItems="center" gap="8px" styleOrder={1} {...props} />
+    <Flex
+      ref={ref}
+      alignItems="center"
+      gap={readOnly ? '20px' : '8px'}
+      styleOrder={1}
+      {...props}
+    />
   )
 })
 
@@ -99,11 +133,7 @@ const StepperDecreaseButton = forwardRef<
   return (
     <Button
       aria-label="Decrease button"
-      className={css({
-        p: '0',
-        boxSize: '28px',
-        borderRadius: '4px',
-      })}
+      className={stepButton}
       {...props}
       ref={ref}
       disabled={disabled || disabledProp}
@@ -112,16 +142,7 @@ const StepperDecreaseButton = forwardRef<
         if (!e.defaultPrevented) stepper.setValue(value - 1)
       }}
     >
-      <IconMinus
-        className={css({
-          // As large as the button with the line around it
-          m: '-1px',
-          color:
-            disabled || disabledProp
-              ? 'var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))'
-              : 'var(--text, light-dark(#272727, #F6F6F6))',
-        })}
-      />
+      <IconMinus className={stepIcon} />
     </Button>
   )
 })
@@ -139,14 +160,7 @@ const StepperIncreaseButton = forwardRef<
   return (
     <Button
       aria-label="Increase button"
-      className={css({
-        p: '0',
-        boxSize: '28px',
-        borderRadius: '4px',
-        selectors: {
-          '&>div>div': {},
-        },
-      })}
+      className={stepButton}
       {...props}
       ref={ref}
       disabled={disabled || disabledProp}
@@ -155,16 +169,7 @@ const StepperIncreaseButton = forwardRef<
         if (!e.defaultPrevented) stepper.setValue(value + 1)
       }}
     >
-      <IconPlus
-        className={css({
-          // As large as the button with the line around it
-          m: '-1px',
-          color:
-            disabled || disabledProp
-              ? 'var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))'
-              : 'var(--text, light-dark(#272727, #F6F6F6))',
-        })}
-      />
+      <IconPlus className={stepIcon} />
     </Button>
   )
 })
@@ -182,6 +187,10 @@ const notEditableClass = css({
 const stepperValueClass = css({
   styleOrder: 2,
   w: '60px',
+  color: 'var(--text, light-dark(#272727, #F6F6F6))',
+  fontSize: ['14px', null, null, null, '15px'],
+  letterSpacing: ['-0.02em', null, null, null, '-0.03em'],
+  lineHeight: '1.2',
   textAlign: 'center',
   borderRadius: '6px',
   selectors: {
@@ -194,10 +203,9 @@ const stepperValueClass = css({
 // Smaller than an Input is by itself
 const stepperFieldClass = css({
   styleOrder: 2,
-  fontSize: '13.3333px',
+  // Firefox shows arrows of its own otherwise
+  appearance: 'textfield',
   h: '42px',
-  letterSpacing: 'normal',
-  lineHeight: 'normal',
   px: '12px',
   py: '0',
   // Room for four digits of the larger text it has there

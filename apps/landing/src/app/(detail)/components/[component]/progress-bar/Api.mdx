@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`ProgressBar` props extend the div HTML attributes (except `children` and `role`). It renders a `progressbar` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`.
+`ProgressBar` props extend the div HTML attributes (except `children` and `role`). It renders a `progressbar` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, and for steps `aria-valuetext`, as `3/6`.
 
 <PropsTable
   componentProps={[
@@ -17,7 +17,7 @@ import { PropsTable } from '@/components/PropsTable'
       description:
         'The value that means done; the number of steps for the `step` variant',
       type: '`number`',
-      default: '`100`',
+      default: '`100`, or `6` for steps',
     },
     {
       property: 'variant',
