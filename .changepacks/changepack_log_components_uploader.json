@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Uploader` component: files or pictures that are dropped or picked, checked by type, size and number, with how far each is sent and what is wrong with it. It is sent, asked for and reset with a form",
+  "date": "2026-12-22T00:00:00.000Z"
+}

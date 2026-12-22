@@ -24,6 +24,7 @@ import {
   TabList,
   TabTrigger,
   Textarea,
+  Uploader,
 } from '../index'
 import { pageFont } from '../utils/pageFont'
 
@@ -114,6 +115,7 @@ describe('buttons and fields with text take the font of the page', () => {
         />
       ),
     ],
+    ['Uploader', 1, () => <Uploader classNames={{ button: 'own' }} />],
     ['Slider', 1, () => <Slider classNames={{ input: 'own' }} />],
     [
       'Snackbar',

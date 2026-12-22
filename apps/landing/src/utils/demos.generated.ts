@@ -94,6 +94,12 @@ import demo88 from '../app/(detail)/components/[component]/tooltip/demo/1_Defaul
 import demo89 from '../app/(detail)/components/[component]/tooltip/demo/2_Placement'
 import demo90 from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton'
 import demo91 from '../app/(detail)/components/[component]/tooltip/demo/4_Colors'
+import demo92 from '../app/(detail)/components/[component]/uploader/demo/1_Default'
+import demo93 from '../app/(detail)/components/[component]/uploader/demo/2_Image'
+import demo94 from '../app/(detail)/components/[component]/uploader/demo/3_Single'
+import demo95 from '../app/(detail)/components/[component]/uploader/demo/4_States'
+import demo96 from '../app/(detail)/components/[component]/uploader/demo/5_Disabled'
+import demo97 from '../app/(detail)/components/[component]/uploader/demo/6_Colors'
 
 export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['bottom-sheet/demo/1_Default.tsx', demo0],
@@ -188,4 +194,10 @@ export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['tooltip/demo/2_Placement.tsx', demo89],
   ['tooltip/demo/3_IconButton.tsx', demo90],
   ['tooltip/demo/4_Colors.tsx', demo91],
+  ['uploader/demo/1_Default.tsx', demo92],
+  ['uploader/demo/2_Image.tsx', demo93],
+  ['uploader/demo/3_Single.tsx', demo94],
+  ['uploader/demo/4_States.tsx', demo95],
+  ['uploader/demo/5_Disabled.tsx', demo96],
+  ['uploader/demo/6_Colors.tsx', demo97],
 ]
