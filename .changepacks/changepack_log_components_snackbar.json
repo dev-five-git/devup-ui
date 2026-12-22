@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add `Snackbar`, `SnackbarProvider` and `useSnackbar`: success, error and warning messages with an optional button, stacked at the bottom of the screen five at most, that go after 4 seconds, or 8 with a button, and wait while the pointer or focus is on them",
-  "date": "2026-12-22T00:00:00.000Z"
-}

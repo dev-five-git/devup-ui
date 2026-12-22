@@ -21,7 +21,7 @@ import {
 
 import { SelectContext, useSelect } from '../../contexts/useSelect'
 import { SelectType, SelectValue } from '../../types/select'
-import { elementRef, mergeRefs } from '../../utils/dom'
+import { elementRef, loadedChild, mergeRefs } from '../../utils/dom'
 import { Button } from '../Button'
 import { IconCheck } from './IconCheck'
 
@@ -224,10 +224,11 @@ export const SelectTrigger = forwardRef<HTMLElement, SelectTriggerProps>(
     ref,
   ) {
     const { open, setOpen, listboxId, triggerId, setTriggerId } = useSelect()
-    const asChildId = isValidElement<{ id?: string }>(children)
-      ? children.props.id
+    const child = asChild ? loadedChild(children) : undefined
+    const childId = isValidElement<{ id?: string }>(child)
+      ? child.props.id
       : undefined
-    const id = props.id ?? (asChild ? asChildId : undefined) ?? triggerId
+    const id = props.id ?? childId ?? triggerId
     // The listbox is named by the trigger, whatever id the caller gave it
     useEffect(() => {
       if (id !== triggerId) setTriggerId(id)
@@ -242,13 +243,13 @@ export const SelectTrigger = forwardRef<HTMLElement, SelectTriggerProps>(
     }
 
     if (asChild) {
-      if (!isValidElement<Record<string, unknown>>(children)) {
+      if (!isValidElement<Record<string, unknown>>(child)) {
         throw new Error('SelectTrigger with asChild requires a single element')
       }
 
-      const Comp = children.type
-      const childRef = elementRef(children)
-      const childProps = children.props as {
+      const Comp = child.type
+      const childRef = elementRef(child)
+      const childProps = child.props as {
         className?: string
         onClick?: TriggerHandler
         onKeyDown?: TriggerHandler
