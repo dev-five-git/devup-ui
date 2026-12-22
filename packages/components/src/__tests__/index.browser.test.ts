@@ -6,6 +6,7 @@ describe('export', () => {
     expect({ ...index }).toEqual({
       BottomSheet: expect.any(Object),
       Confirm: expect.any(Object),
+      Dropdown: expect.any(Object),
       Label: expect.any(Object),
       Pagination: expect.any(Object),
       Snackbar: expect.any(Object),

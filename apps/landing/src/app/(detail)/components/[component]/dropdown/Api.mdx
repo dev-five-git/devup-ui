@@ -1,3 +1,89 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Dropdown` props extend the button HTML attributes, which go to the `button` element of the field along with the ref.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: 'What there is to choose from',
+      type: '```{<br>  value: string<br>  label?: string<br>  disabled?: boolean<br>}[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: 'The value of the option chosen, for a controlled dropdown',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'The value chosen at first, for an uncontrolled dropdown',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description: 'Called with the value of the option the user chooses',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'placeholder',
+      description: 'Shows while nothing is chosen',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description:
+        'Whether a form around it asks for a choice before it is sent',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: 'The name its value is sent under with a form',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'error',
+      description: 'Whether to show the error state',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description: 'Shows under the field in the error state, and describes it',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description: 'Its width, as wide as what is around it when left out',
+      type: '`number | string`',
+      default: '`100%`',
+    },
+    {
+      property: 'height',
+      description: 'Its height in pixels',
+      type: '`number`',
+      default: '`50`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  container?: string<br>  list?: string<br>  option?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
