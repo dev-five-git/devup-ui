@@ -21,6 +21,7 @@ describe('export', () => {
       TabTrigger: expect.any(Object),
       ThemeButton: expect.any(Object),
       Tooltip: expect.any(Object),
+      Uploader: expect.any(Object),
       Button: expect.any(Object),
       Input: expect.any(Object),
       ProgressBar: expect.any(Object),
