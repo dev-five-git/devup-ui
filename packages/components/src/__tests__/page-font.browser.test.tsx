@@ -14,6 +14,7 @@ import {
   Select,
   SelectContainer,
   SelectTrigger,
+  Slider,
   Snackbar,
   Stepper,
   StepperContainer,
@@ -102,6 +103,7 @@ describe('buttons and fields with text take the font of the page', () => {
       1,
       () => <Dropdown {...own} options={[]} placeholder="Text" />,
     ],
+    ['Slider', 1, () => <Slider classNames={{ input: 'own' }} />],
     [
       'Snackbar',
       1,
@@ -140,7 +142,7 @@ describe('buttons and fields with text take the font of the page', () => {
     const { baseElement } = render(element())
     const texts = [
       ...baseElement.querySelectorAll<HTMLInputElement>(
-        'button, input, textarea',
+        'button, input:not([type=range]), textarea',
       ),
     ].filter((field) => field.textContent.trim() || field.value)
 

@@ -1,3 +1,76 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Slider` props는 input HTML 속성을 확장하며, 이 속성과 ref는 막대의 `input` 요소에 전달됩니다. `Label`이나 `aria-label`로 이름을 지정하세요.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'min',
+      description: '최솟값',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'max',
+      description: '최댓값',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'step',
+      description: '값 사이의 간격',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'value',
+      description: '값 (제어 컴포넌트)',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '처음 값 (비제어 컴포넌트)',
+      type: '`number`',
+      default: '`min`',
+    },
+    {
+      property: 'onChange',
+      description: '손잡이를 옮기는 동안의 모든 값과, 입력한 값으로 호출됩니다',
+      type: '`(value: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showInput',
+      description: '값을 입력하는 칸을 보여 줄지 여부',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'showRange',
+      description: '막대 양옆에 최솟값과 최댓값을 보여 줄지 여부',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'inputLabel',
+      description: '입력칸의 화면 낭독기 이름',
+      type: '`string`',
+      default: '`Value`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  container?: string<br>  input?: string<br>  min?: string<br>  max?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  primary20?: string<br>  primary50?: string<br>  text?: string<br>  border?: string<br>  handle?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  disabledPrimary?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

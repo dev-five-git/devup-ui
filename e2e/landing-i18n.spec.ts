@@ -219,9 +219,9 @@ test('Korean component pages translate their prose and keep API names', async ({
   await expect(page.getByRole('columnheader', { name: '기본값' })).toBeVisible()
   await expect(page.getByText('코드 보기').first()).toBeVisible()
 
-  await page.goto('/ko/components/slider')
+  await page.goto('/ko/components/color-picker')
   await expect(page.getByText('준비 중', { exact: true })).toBeVisible()
-  await page.goto('/components/slider')
+  await page.goto('/components/color-picker')
   await expect(page.getByText('Coming Soon', { exact: true })).toBeVisible()
 })
 
