@@ -1,3 +1,76 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Pagination` props extend the nav HTML attributes, which go to the `nav` element along with the ref. Name it with `aria-label`; it is `Pagination` when left out.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'totalPages',
+      description: 'How many pages there are',
+      type: '`number`',
+      default: '-',
+    },
+    {
+      property: 'page',
+      description: 'The current page, from 1, for a controlled pagination',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultPage',
+      description: 'The page shown at first',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'onPageChange',
+      description: 'Called with the page the user moves to',
+      type: '`(page: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'type',
+      description: 'Whether to move with page numbers or by typing the page',
+      type: "`'pages' | 'input'`",
+      default: "`'pages'`",
+    },
+    {
+      property: 'variant',
+      description: 'The look of the buttons',
+      type: "`'square' | 'circle' | 'clear'`",
+      default: "`'square'`",
+    },
+    {
+      property: 'disabled',
+      description: 'Whether the user cannot move',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description: 'The accessible names of the arrows and of the field',
+      type: '```{<br>  first?: string<br>  previous?: string<br>  next?: string<br>  last?: string<br>  input?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'getPageLabel',
+      description: 'The accessible name of a page number',
+      type: '`(page: number) => string`',
+      default: "`(page) => 'Page ' + page`",
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  list?: string<br>  button?: string<br>  input?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  text?: string<br>  border?: string<br>  caption?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  selectedBackground?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

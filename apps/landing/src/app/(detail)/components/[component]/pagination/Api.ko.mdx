@@ -1,3 +1,76 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Pagination` props는 nav HTML 속성을 확장하며, 이 속성과 ref는 `nav` 요소에 전달됩니다. `aria-label`로 이름을 지정하세요. 생략하면 `Pagination`입니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'totalPages',
+      description: '전체 페이지 수',
+      type: '`number`',
+      default: '-',
+    },
+    {
+      property: 'page',
+      description: '현재 페이지. 1부터 시작합니다(제어 방식)',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultPage',
+      description: '처음에 보여 줄 페이지',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'onPageChange',
+      description: '사용자가 이동하면 그 페이지와 함께 호출됩니다',
+      type: '`(page: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'type',
+      description: '페이지 번호로 이동할지, 페이지를 직접 입력할지',
+      type: "`'pages' | 'input'`",
+      default: "`'pages'`",
+    },
+    {
+      property: 'variant',
+      description: '버튼의 모양',
+      type: "`'square' | 'circle' | 'clear'`",
+      default: "`'square'`",
+    },
+    {
+      property: 'disabled',
+      description: '이동할 수 없게 할지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description: '화살표와 입력칸의 접근 가능한 이름',
+      type: '```{<br>  first?: string<br>  previous?: string<br>  next?: string<br>  last?: string<br>  input?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'getPageLabel',
+      description: '페이지 번호의 접근 가능한 이름',
+      type: '`(page: number) => string`',
+      default: "`(page) => 'Page ' + page`",
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  list?: string<br>  button?: string<br>  input?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  text?: string<br>  border?: string<br>  caption?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  selectedBackground?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
