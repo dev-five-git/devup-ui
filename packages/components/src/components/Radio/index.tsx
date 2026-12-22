@@ -1,4 +1,4 @@
-import { Box, Input, Text } from '@devup-ui/react'
+import { Box, css, Input, Text } from '@devup-ui/react'
 import { forwardRef } from 'react'
 
 type RadioProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {
@@ -39,6 +39,20 @@ type RadioProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {
       }
   )
 
+// Easier to press than a line of text is. In the layer of what a group has for it
+const pressArea = css({
+  isolation: 'isolate',
+  pos: 'relative',
+  styleOrder: 1,
+  _before: {
+    content: '""',
+    inset: '-3px 0',
+    pos: 'absolute',
+    // Under a link in the text
+    zIndex: -1,
+  },
+})
+
 export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
   {
     className,
@@ -65,6 +79,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
       alignItems={isButton ? undefined : 'flex-start'}
       aria-disabled={disabled}
       as="label"
+      className={isButton ? undefined : pressArea}
       cursor={isButton ? undefined : 'pointer'}
       display={isButton ? undefined : 'inline-flex'}
       gap={isButton ? undefined : 2}
@@ -210,6 +225,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           minH="50px"
           // One line between two of them, that of the one over the other
           ml={isButton && !firstButton ? '-1px' : 0}
+          overflowWrap="anywhere"
           pos="relative"
           px="11px"
           py="9px"
@@ -258,6 +274,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           textAlign="center"
           transition="background-color 0.25s, border-color 0.25s"
           w="100%"
+          wordBreak="keep-all"
         >
           {children}
         </Box>
@@ -282,6 +299,8 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           lineHeight="1.2"
           // The middle of its first line is that of the radio, 18px tall
           mt="calc((18px - 1lh) / 2)"
+          // Lines end between words, and within one that is too long for a line
+          overflowWrap="anywhere"
           selectors={{
             '[data-radio-input]:checked:not(:disabled) + &': {
               color:
@@ -308,6 +327,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
             disabledBg: colors?.disabledBg,
             disabledColor: colors?.disabledColor,
           }}
+          wordBreak="keep-all"
         >
           {children}
         </Text>

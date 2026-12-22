@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, css, Flex, Input, Text } from '@devup-ui/react'
+import clsx from 'clsx'
 import { ComponentProps, forwardRef, useId, useState } from 'react'
 
 import { CheckIcon } from './CheckIcon'
@@ -23,6 +24,20 @@ interface CheckboxProps extends Omit<
 /** Whether it is text, which has several parts where there is a value in it */
 const isText = (child: React.ReactNode) =>
   child === null || typeof child !== 'object'
+
+// Easier to press than a line of text is, over the box as well. In the layer of what a group has for it
+const pressArea = css({
+  isolation: 'isolate',
+  pos: 'relative',
+  styleOrder: 1,
+  _before: {
+    content: '""',
+    inset: '-3.6px 0 -3.6px -18px',
+    pos: 'absolute',
+    // Under a link in the text
+    zIndex: -1,
+  },
+})
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   function Checkbox(
@@ -155,11 +170,17 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         </label>
 
         <label
-          className={css({
-            cursor: disabled ? 'not-allowed' : 'pointer',
-            // Not a gap, which would take no press
-            pl: '8px',
-          })}
+          className={clsx(
+            css({
+              cursor: disabled ? 'not-allowed' : 'pointer',
+              // Lines end between words, and within one that is too long for a line
+              overflowWrap: 'anywhere',
+              // Not a gap, which would take no press
+              pl: '8px',
+              wordBreak: 'keep-all',
+            }),
+            pressArea,
+          )}
           htmlFor={generateId}
         >
           {isPlain ? (

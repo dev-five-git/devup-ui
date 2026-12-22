@@ -75,15 +75,8 @@ function CheckboxGroupWithRef<T extends CheckboxValue>(
       gap="16px 30px"
       role="group"
       selectors={{
-        // Easier to press than a line of text is, over the box as well and short of the options next to it
-        '& > * > label + label': { isolation: 'isolate', pos: 'relative' },
-        '& > * > label + label::before': {
-          content: '""',
-          inset: '-7.6px 0 -7.6px -18px',
-          pos: 'absolute',
-          // Under a link in the text
-          zIndex: -1,
-        },
+        // Taller to press than one alone, short of the options next to it
+        '& > * > label + label::before': { inset: '-7.6px 0 -7.6px -18px' },
       }}
       styleOrder={1}
     >

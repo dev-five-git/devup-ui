@@ -113,15 +113,8 @@ function RadioGroupWithRef<T extends RadioValue>(
         variant === 'button'
           ? undefined
           : {
-              // Easier to press than a line of text is, and short of the options next to it
-              '& > label': { isolation: 'isolate', pos: 'relative' },
-              '& > label::before': {
-                content: '""',
-                inset: '-7px 0',
-                pos: 'absolute',
-                // Under a link in the text
-                zIndex: -1,
-              },
+              // Taller to press than one alone, short of the options next to it
+              '& > label::before': { inset: '-7px 0' },
             }
       }
       style={styles?.container}

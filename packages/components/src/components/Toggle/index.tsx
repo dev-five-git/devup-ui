@@ -75,6 +75,12 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
   const label = (text: React.ReactNode, on: boolean) =>
     text !== undefined && (
       <Text
+        // As tall to press as the bar of a switch with it is
+        _before={
+          !isDefault && { content: '""', inset: '-4px 0', pos: 'absolute' }
+        }
+        alignItems="center"
+        alignSelf="stretch"
         // The switch says whether it is on
         aria-hidden
         className={classNames?.label}
@@ -84,10 +90,15 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
             : 'var(--caption, #787878)'
         }
         cursor={disabled ? 'not-allowed' : 'pointer'}
+        display="flex"
         fontSize={['14px', null, null, null, '15px']}
         letterSpacing={['-0.02em', null, null, null, '-0.03em']}
         lineHeight="1.2"
         onClick={() => !disabled && on !== resultValue && handleToggle(!on)}
+        // Not a gap, which would take no press
+        pl={on && '8px'}
+        pos="relative"
+        pr={!on && '8px'}
         styleOrder={1}
         styleVars={{ text: colors?.text, caption: colors?.caption }}
         userSelect="none"
@@ -253,7 +264,6 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
           alignItems="center"
           className={classNames?.container}
           display="inline-flex"
-          gap="8px"
           opacity={disabled ? 0.5 : 1}
           styleOrder={1}
         >
