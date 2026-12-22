@@ -15,7 +15,7 @@ import { joinIds, mergeRefs } from '../../utils/dom'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { visibleArea } from '../Tooltip/place'
+import { usePopupPlace } from '../../utils/usePopupPlace'
 import { IconArrow } from './IconArrow'
 import { type DropdownOption, labelOf, useListbox } from './useListbox'
 
@@ -46,8 +46,6 @@ const MAX_HEIGHT = 282
 const COMPACT_MAX_HEIGHT = 246
 /** Pixels between a compact field and its list */
 const COMPACT_GAP = 4
-/** The least room between a list and the edge of the area it shows in */
-const MARGIN = 8
 
 export interface DropdownProps extends Omit<
   ComponentProps<'button'>,
@@ -92,15 +90,6 @@ export interface DropdownProps extends Omit<
   }
 }
 
-interface Place {
-  /** Whether the list opens up */
-  up: boolean
-  /** Pixels it may be tall */
-  room: number
-  /** The field on the screen, for a list above everything rather than in the page */
-  field?: DOMRect
-}
-
 /** A field for one of many options, which unfold under it */
 export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
   function Dropdown(
@@ -142,7 +131,6 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
     const maxHeight = compact ? COMPACT_MAX_HEIGHT : MAX_HEIGHT
     // 1px is the line around the field, which is outside of it
     const gap = compact ? COMPACT_GAP : 1
-    const [place, setPlace] = useState<Place>({ up: false, room: maxHeight })
 
     const change = (next: string) => {
       setInnerValue(next)
@@ -157,54 +145,14 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
     const showsError = error && !!errorMessage
     const optionId = (index: number) => `${id}-option-${index}`
 
-    // Opens up where there is more room than below, and is no taller than the room there is
-    const closeRef = useRef(list.close)
-    closeRef.current = list.close
-    useBrowserLayoutEffect(() => {
-      const button = buttonRef.current
-      const element = listRef.current
-      if (!open || !button || !element) return
-      const wanted = Math.min(element.scrollHeight, maxHeight)
-      const measure = () => {
-        const field = button.getBoundingClientRect()
-        const area = visibleArea(element)
-        const roomIn = ({ top, bottom }: { top: number; bottom: number }) => ({
-          above: field.top - top - gap - MARGIN,
-          below: bottom - field.bottom - gap - MARGIN,
-        })
-        let room = roomIn(area)
-        // Where a card or a scrolling area would cut it off, it goes above everything
-        const cut = Math.max(room.above, room.below) < wanted
-        if (cut) {
-          if (field.bottom < area.top || field.top > area.bottom) {
-            closeRef.current()
-            return
-          }
-          room = roomIn({
-            top: 0,
-            bottom: document.documentElement.clientHeight,
-          })
-          element.popover = 'manual'
-          if (!element.matches(':popover-open')) element.showPopover?.()
-        }
-        const up = room.below < wanted && room.above > room.below
-        setPlace({
-          up,
-          room: Math.max(up ? room.above : room.below, 0),
-          field: cut ? field : undefined,
-        })
-      }
-      const follow = (event: Event) => {
-        if (element.popover && event.target !== element) measure()
-      }
-      measure()
-      window.addEventListener('resize', measure)
-      window.addEventListener('scroll', follow, true)
-      return () => {
-        window.removeEventListener('resize', measure)
-        window.removeEventListener('scroll', follow, true)
-      }
-    }, [gap, maxHeight, open])
+    const place = usePopupPlace({
+      open,
+      fieldRef: buttonRef,
+      popupRef: listRef,
+      gap,
+      maxHeight,
+      onLost: list.close,
+    })
 
     // The option it opened at, until another one is moved to
     const openedAtRef = useRef<number>(undefined)

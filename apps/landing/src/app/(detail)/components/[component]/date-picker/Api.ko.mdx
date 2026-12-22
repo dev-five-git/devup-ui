@@ -1,3 +1,115 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`DatePicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 이어지도록 첫 칸에 전달됩니다. 마우스를 쓰지 않는 기기에서는 달력에서 고른 날짜를 확인해야 적용됩니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        '날짜 (제어 컴포넌트). `2024-11-21` 모양이고, 없으면 빈 문자열입니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '처음 날짜 (비제어 컴포넌트)',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '고르거나 다 입력한 날짜로 호출됩니다. 비우면 빈 문자열로 호출됩니다',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: '고를 수 있는 첫 날짜',
+      type: '`string`',
+      default: "`'1900-01-01'`",
+    },
+    {
+      property: 'max',
+      description: '고를 수 있는 마지막 날짜',
+      type: '`string`',
+      default: "`'2100-12-31'`",
+    },
+    {
+      property: 'isDateDisabled',
+      description: '그 사이에 고를 수 없는 날짜인지 알려 주는 함수',
+      type: '`(day: string) => boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'locale',
+      description: '요일과 달 이름의 언어',
+      type: '`string`',
+      default: "`'en'`",
+    },
+    {
+      property: 'weekStart',
+      description: '한 주가 시작하는 요일. 0은 일요일, 1은 월요일입니다',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'name',
+      description: '폼으로 보낼 때의 이름',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: '폼을 보내기 전에 날짜가 있어야 하는지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: '비활성 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: '오류 상태인지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        '오류 메시지. 없는 날짜나 고를 수 없는 날짜를 입력하면 `labels`의 문구가 대신 보입니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description: '입력칸의 폭',
+      type: '`number | string`',
+      default: "`'100%'`",
+    },
+    {
+      property: 'labels',
+      description: '버튼과 오류에 쓸 문구, 화면 낭독기 이름',
+      type: '```{<br>  day?: string<br>  month?: string<br>  year?: string<br>  open?: string<br>  calendar?: string<br>  previousMonth?: string<br>  nextMonth?: string<br>  cancel?: string<br>  confirm?: string<br>  back?: string<br>  missing?: string<br>  outOfRange?: (min: string, max: string) => string<br>  unavailable?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  field?: string<br>  calendar?: string<br>  day?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  active?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

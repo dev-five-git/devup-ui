@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `DatePicker` component: a date that is typed part by part or picked in a calendar, with a first and a last day, days that cannot be picked, and the names of days and months in any language. It tells of dates there are not, and is sent, asked for and reset with a form",
+  "date": "2026-12-22T00:00:00.000Z"
+}

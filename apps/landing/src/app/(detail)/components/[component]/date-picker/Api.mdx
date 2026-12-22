@@ -1,3 +1,115 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`DatePicker` props extend the div HTML attributes, which go to the box around it along with the ref. `id` goes to its first part, for a `Label`. Without a mouse, a day in the calendar counts once it is confirmed.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        'The day, for a controlled picker: `2024-11-21`, or an empty string for none',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'The day at first, for an uncontrolled picker',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        'Called with the day that is picked or typed, or with an empty string once it is cleared',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: 'The first day there is to pick',
+      type: '`string`',
+      default: "`'1900-01-01'`",
+    },
+    {
+      property: 'max',
+      description: 'The last day there is to pick',
+      type: '`string`',
+      default: "`'2100-12-31'`",
+    },
+    {
+      property: 'isDateDisabled',
+      description: 'Tells whether a day between them cannot be picked',
+      type: '`(day: string) => boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'locale',
+      description: 'The language of the names of days and months',
+      type: '`string`',
+      default: "`'en'`",
+    },
+    {
+      property: 'weekStart',
+      description: 'The day weeks start on: 0 for Sunday, 1 for Monday',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'name',
+      description: 'Sends the day with a form',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'Whether a form asks for a day before it is sent',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether the day is kept as it is',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: 'Whether something is wrong with it',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        'What is wrong. A date that is typed and cannot be picked has a message of `labels` in place of it',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description: 'The width of the field',
+      type: '`number | string`',
+      default: "`'100%'`",
+    },
+    {
+      property: 'labels',
+      description: 'Words for buttons and errors, and names for screen readers',
+      type: '```{<br>  day?: string<br>  month?: string<br>  year?: string<br>  open?: string<br>  calendar?: string<br>  previousMonth?: string<br>  nextMonth?: string<br>  cancel?: string<br>  confirm?: string<br>  back?: string<br>  missing?: string<br>  outOfRange?: (min: string, max: string) => string<br>  unavailable?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  field?: string<br>  calendar?: string<br>  day?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  active?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
