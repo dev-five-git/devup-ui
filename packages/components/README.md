@@ -53,8 +53,8 @@ npm install @devup-ui/webpack-plugin
 
 `@devup-ui/components` ships ready-made components (`Button`, `Checkbox`,
 `Confirm`, `Input`, `Label`, `Pagination`, `ProgressBar`, `Radio`, `RadioGroup`,
-`Search`, `Select`, `Snackbar`, `Stepper`, `Tab`, `Textarea`, `Toggle`,
-`Tooltip`).
+`Search`, `Select`, `Snackbar`, `Stepper`, `Tab`, `Textarea`, `ThemeButton`,
+`Toggle`, `Tooltip`).
 Their styles are compiled by the Devup UI build plugin like your own code; the
 plugins compile `@devup-ui/*` packages in `node_modules` by default.
 

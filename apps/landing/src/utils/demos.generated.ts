@@ -61,14 +61,18 @@ import demo55 from '../app/(detail)/components/[component]/textbox/demo/1_Defaul
 import demo56 from '../app/(detail)/components/[component]/textbox/demo/2_Error'
 import demo57 from '../app/(detail)/components/[component]/textbox/demo/3_Disabled'
 import demo58 from '../app/(detail)/components/[component]/textbox/demo/4_Icon'
-import demo59 from '../app/(detail)/components/[component]/toggle/demo/1_Default'
-import demo60 from '../app/(detail)/components/[component]/toggle/demo/2_Variant'
-import demo61 from '../app/(detail)/components/[component]/toggle/demo/3_Disabled'
-import demo62 from '../app/(detail)/components/[component]/toggle/demo/4_Colors'
-import demo63 from '../app/(detail)/components/[component]/tooltip/demo/1_Default'
-import demo64 from '../app/(detail)/components/[component]/tooltip/demo/2_Placement'
-import demo65 from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton'
-import demo66 from '../app/(detail)/components/[component]/tooltip/demo/4_Colors'
+import demo59 from '../app/(detail)/components/[component]/theme-button/demo/1_Default'
+import demo60 from '../app/(detail)/components/[component]/theme-button/demo/2_Size'
+import demo61 from '../app/(detail)/components/[component]/theme-button/demo/3_Labels'
+import demo62 from '../app/(detail)/components/[component]/theme-button/demo/4_Colors'
+import demo63 from '../app/(detail)/components/[component]/toggle/demo/1_Default'
+import demo64 from '../app/(detail)/components/[component]/toggle/demo/2_Variant'
+import demo65 from '../app/(detail)/components/[component]/toggle/demo/3_Disabled'
+import demo66 from '../app/(detail)/components/[component]/toggle/demo/4_Colors'
+import demo67 from '../app/(detail)/components/[component]/tooltip/demo/1_Default'
+import demo68 from '../app/(detail)/components/[component]/tooltip/demo/2_Placement'
+import demo69 from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton'
+import demo70 from '../app/(detail)/components/[component]/tooltip/demo/4_Colors'
 
 export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['button/demo/1_Variants.tsx', demo0],
@@ -130,12 +134,16 @@ export const DEMOS: readonly (readonly [string, ComponentType])[] = [
   ['textbox/demo/2_Error.tsx', demo56],
   ['textbox/demo/3_Disabled.tsx', demo57],
   ['textbox/demo/4_Icon.tsx', demo58],
-  ['toggle/demo/1_Default.tsx', demo59],
-  ['toggle/demo/2_Variant.tsx', demo60],
-  ['toggle/demo/3_Disabled.tsx', demo61],
-  ['toggle/demo/4_Colors.tsx', demo62],
-  ['tooltip/demo/1_Default.tsx', demo63],
-  ['tooltip/demo/2_Placement.tsx', demo64],
-  ['tooltip/demo/3_IconButton.tsx', demo65],
-  ['tooltip/demo/4_Colors.tsx', demo66],
+  ['theme-button/demo/1_Default.tsx', demo59],
+  ['theme-button/demo/2_Size.tsx', demo60],
+  ['theme-button/demo/3_Labels.tsx', demo61],
+  ['theme-button/demo/4_Colors.tsx', demo62],
+  ['toggle/demo/1_Default.tsx', demo63],
+  ['toggle/demo/2_Variant.tsx', demo64],
+  ['toggle/demo/3_Disabled.tsx', demo65],
+  ['toggle/demo/4_Colors.tsx', demo66],
+  ['tooltip/demo/1_Default.tsx', demo67],
+  ['tooltip/demo/2_Placement.tsx', demo68],
+  ['tooltip/demo/3_IconButton.tsx', demo69],
+  ['tooltip/demo/4_Colors.tsx', demo70],
 ]

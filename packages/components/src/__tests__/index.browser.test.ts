@@ -14,6 +14,7 @@ describe('export', () => {
       TabList: expect.any(Object),
       TabPanel: expect.any(Object),
       TabTrigger: expect.any(Object),
+      ThemeButton: expect.any(Object),
       Tooltip: expect.any(Object),
       Button: expect.any(Object),
       Input: expect.any(Object),

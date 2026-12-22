@@ -26,6 +26,7 @@ export {
 } from './components/Stepper'
 export { Tab, TabList, TabPanel, TabTrigger } from './components/Tab'
 export { Textarea } from './components/Textarea'
+export { ThemeButton } from './components/ThemeButton'
 export { Toggle } from './components/Toggle'
 export { Tooltip } from './components/Tooltip'
 export { SelectContext, useSelect } from './contexts/useSelect'
