@@ -1,7 +1,19 @@
-import { describe, expect, it } from 'bun:test'
-import { fireEvent, render } from 'bun-test-env-dom'
+import { afterEach, beforeEach, describe, expect, it, jest } from 'bun:test'
+import { act, fireEvent, render } from 'bun-test-env-dom'
 
 import { Select, SelectContainer, SelectOption, SelectTrigger } from '../index'
+
+// A list fades out before it is gone
+const gone = () => act(() => jest.advanceTimersByTime(150))
+/** In a `describe` alone: tests of other files may run in the same place, some of them by the clock */
+const withFakeTimers = () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+}
 
 /** The name a screen reader gives an element: aria-labelledby, then aria-label, then its content */
 function nameOf(element: Element): string {
@@ -15,6 +27,7 @@ function nameOf(element: Element): string {
 }
 
 describe('Select accessible names', () => {
+  withFakeTimers()
   it('names an option by its content, not by a forced label', () => {
     const { container } = render(
       <Select defaultOpen id="s">
@@ -133,6 +146,7 @@ describe('Select accessible names', () => {
     expect(confirm).not.toHaveAttribute('aria-label')
     expect(confirm.textContent).toBe('Done')
     fireEvent.click(confirm)
+    gone()
     expect(container.querySelector('[role=listbox]')).toBeNull()
   })
 })

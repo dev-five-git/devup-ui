@@ -1,7 +1,16 @@
 import { css } from '@devup-ui/react'
-import { describe, expect, it, mock } from 'bun:test'
-import { fireEvent, render } from 'bun-test-env-dom'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+  mock,
+} from 'bun:test'
+import { act, fireEvent, render } from 'bun-test-env-dom'
 
+import { stableAnimations } from '../../../__tests__/stable-animations'
 import {
   Select,
   SelectContainer,
@@ -9,6 +18,18 @@ import {
   SelectOption,
   SelectTrigger,
 } from '..'
+
+// A list fades out before it is gone
+const gone = () => act(() => jest.advanceTimersByTime(150))
+/** In a `describe` alone: tests of other files may run in the same place, some of them by the clock */
+const withFakeTimers = () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+}
 
 const children = (
   <>
@@ -43,9 +64,10 @@ const children = (
 )
 
 describe('Select', () => {
+  withFakeTimers()
   it('should render', () => {
     const { container } = render(<Select id="select">{children}</Select>)
-    expect(container).toMatchSnapshot()
+    expect(stableAnimations(container)).toMatchSnapshot()
   })
 
   it('should throw error when used outside of Select context', () => {
@@ -451,7 +473,7 @@ describe('Select', () => {
         </SelectContainer>
       </Select>,
     )
-    expect(container).toMatchSnapshot()
+    expect(stableAnimations(container)).toMatchSnapshot()
   })
 
   it('should render with overflow screen', () => {
@@ -463,9 +485,8 @@ describe('Select', () => {
     const selectToggle = container.querySelector('[aria-haspopup="listbox"]')
     fireEvent.click(selectToggle!)
 
-    const selectContainer = container.querySelector(
-      '[role="listbox"]',
-    )! as HTMLDivElement
+    const selectContainer =
+      container.querySelector<HTMLElement>('[data-select-box]')!
 
     // happy-dom default viewport 1024x768
     // offsetHeight > 768px
@@ -477,7 +498,7 @@ describe('Select', () => {
     window.dispatchEvent(new Event('resize'))
     rerender(<Select id="select">{children}</Select>)
 
-    expect(container).toMatchSnapshot()
+    expect(stableAnimations(container)).toMatchSnapshot()
   })
 
   it('should change value when clicking on SelectOption without value prop', () => {
@@ -508,7 +529,7 @@ describe('Select', () => {
         </SelectContainer>
       </Select>,
     )
-    expect(container).toMatchSnapshot()
+    expect(stableAnimations(container)).toMatchSnapshot()
   })
   it('is a listbox operated by keyboard', () => {
     const onChange = mock()
@@ -554,11 +575,13 @@ describe('Select', () => {
     fireEvent.keyDown(c, { key: 'Enter' })
     expect(onChange).toHaveBeenCalledWith('c')
     expect(document.activeElement).toBe(trigger)
+    gone()
     expect(container.querySelector('[role=listbox]')).toBeNull()
     fireEvent.keyDown(trigger, { key: 'ArrowUp' })
     expect(document.activeElement).toBe(getAllByRole('option')[2])
     expect(getAllByRole('option')[2]).toHaveAttribute('aria-selected', 'true')
     fireEvent.keyDown(getByRole('listbox'), { key: 'Escape' })
+    gone()
     expect(container.querySelector('[role=listbox]')).toBeNull()
     expect(document.activeElement).toBe(trigger)
   })
@@ -607,6 +630,7 @@ describe('Select', () => {
     fireEvent.click(container.querySelector('[role=option]')!.parentElement!)
     expect(container.querySelector('[role=listbox]')).not.toBeNull()
     fireEvent.click(document.body)
+    gone()
     expect(container.querySelector('[role=listbox]')).toBeNull()
   })
 })

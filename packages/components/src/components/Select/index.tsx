@@ -5,6 +5,7 @@ import {
   css,
   type DevupThemeTypographyKeys,
   Flex,
+  keyframes,
   VStack,
 } from '@devup-ui/react'
 import clsx from 'clsx'
@@ -12,6 +13,7 @@ import {
   ComponentProps,
   ComponentPropsWithoutRef,
   forwardRef,
+  Fragment,
   isValidElement,
   useContext,
   useEffect,
@@ -23,10 +25,18 @@ import {
 import { SelectContext, useSelect } from '../../contexts/useSelect'
 import { SelectType, SelectValue } from '../../types/select'
 import { elementRef, loadedChild, mergeRefs } from '../../utils/dom'
+import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { Button } from '../Button'
 import { IconArrow } from './IconArrow'
 import { IconCheck } from './IconCheck'
+
+/** Milliseconds a list takes to go */
+const LEAVE = 150
+/** Pixels between a list and the end of the screen */
+const MARGIN = 10
+const fadeIn = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
+const fadeOut = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
 
 interface SelectProps extends Omit<
   ComponentPropsWithoutRef<'div'>,
@@ -112,11 +122,14 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(
       // Where it was as it was pressed: what closes a list in this one is gone by now
       if (ref.current && e.composedPath().includes(ref.current)) return
       onOpenChange?.(false)
+      // Outside of the list around it as well, it goes with that one
+      const around = parent?.ref.current
+      if (around && !e.composedPath().includes(around)) return
       if (openProp === undefined) setOpen(false)
     }
     document.addEventListener('click', handleOutsideClick)
     return () => document.removeEventListener('click', handleOutsideClick)
-  }, [isOpen, openProp, onOpenChange])
+  }, [isOpen, openProp, onOpenChange, parent?.ref])
 
   const handleOpenChange = (next: boolean) => {
     onOpenChange?.(next)
@@ -328,6 +341,23 @@ function focusTrigger(root: HTMLElement | null) {
   trigger?.focus()
 }
 
+/** Keeps the list of a box within the room there is, and lets it scroll there. What is over and under it stays */
+function fitList(box: HTMLElement, room: number) {
+  const { list, rest, whole } = measure(box)
+  const cut = whole > room
+  list.style.maxHeight = cut ? `${Math.max(room - rest, 0)}px` : ''
+  list.style.overflowY = cut ? 'auto' : ''
+}
+
+/** The list of a box, what is over and under it in pixels, and how tall the box is with all of its options */
+function measure(box: HTMLElement) {
+  // Those of the lists that open from it are after its own
+  const list = box.querySelector<HTMLElement>('[role=listbox]')!
+  const rest = box.offsetHeight - list.offsetHeight
+  const all = list.style.maxHeight ? list.scrollHeight : list.offsetHeight
+  return { list, rest, whole: rest + all }
+}
+
 interface SelectContainerProps extends ComponentPropsWithoutRef<'div'> {
   showConfirmButton?: boolean
   confirmButtonText?: string
@@ -370,10 +400,22 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
     // The name of the option this list is in place of the list around it for, where neither side has room for it
     const [title, setTitle] = useState<string>()
     const covers = title !== undefined
+    // The list around it takes it along as it goes
+    const parentOpen = parent?.open ?? true
+    const leaving = useLeaving(open, LEAVE)
+    // The two lists change places at once
+    const shown = open || (leaving && !(covers && parentOpen))
+    // Lists that were open in it are closed as it opens again, also on its way out
+    const [wasOpen, setWasOpen] = useState(open)
+    const [count, setCount] = useState(0)
+    if (wasOpen !== open) {
+      setWasOpen(open)
+      if (open) setCount(count + 1)
+    }
     // An effect rather than a callback ref returning cleanup, which React 18 ignores
     useEffect(() => {
       const el = containerRef.current
-      if (!open || !ref.current || !el) return
+      if (!shown || !ref.current || !el) return
       const combobox = ref.current
       const around = nested ? boxAround(combobox) : undefined
 
@@ -402,11 +444,14 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
           el.style.bottom = box.style.bottom
           el.style.left = box.style.left
           el.style.minWidth = `${box.offsetWidth}px`
+          const inset = Number.parseFloat(box.style.top || box.style.bottom)
+          fitList(el, window.innerHeight - inset - MARGIN)
           return
         }
+        fitList(el, window.innerHeight - MARGIN * 2)
         el.style.bottom = ''
         el.style.left = `${beside}px`
-        el.style.top = `${Math.max(Math.min(option.top + 4 + y, window.innerHeight - el.offsetHeight - 10), 0)}px`
+        el.style.top = `${Math.max(Math.min(option.top + 4 + y, window.innerHeight - el.offsetHeight - MARGIN), MARGIN)}px`
       }
 
       // 요소가 움직일 때마다(스크롤, 리사이즈 등) 위치를 갱신하도록 이벤트를 등록합니다.
@@ -421,8 +466,11 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         } = combobox.getBoundingClientRect()
 
         // The container is fixed to the viewport, so it collides with the viewport
-        const isOverflowBottom =
-          top + height + 10 + y + el.offsetHeight > window.innerHeight
+        const under = window.innerHeight - (top + height + 10 + y) - MARGIN
+        const over = top - 10 - MARGIN
+        // Where neither has room for all of it, on the side with more of it
+        const isOverflowBottom = measure(el).whole > under && over > under
+        fitList(el, isOverflowBottom ? over : under)
 
         const isOverflowRight = left + x + el.offsetWidth > window.innerWidth
 
@@ -453,12 +501,15 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         window.removeEventListener('resize', updatePosition)
         if (around) around.style.visibility = ''
       }
-    }, [open, ref, x, y, nested])
+      // The way back takes room from the list
+    }, [shown, ref, x, y, nested, covers])
 
     // Opening moves focus to the selected option, or the first one
     useEffect(() => {
       if (!open) return
       const listbox = document.getElementById(listboxId)
+      // A list that is open from it from the start has it
+      if (listbox?.contains(document.activeElement)) return
       const option =
         listbox?.querySelector<HTMLElement>(
           '[role=option][aria-selected=true]:not([aria-disabled=true])',
@@ -512,9 +563,15 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         setOpen(false)
     }
 
-    if (!open) return null
+    if (!shown) return null
     return (
       <VStack
+        _motionReduce={{ animation: 'none' }}
+        animation={
+          leaving
+            ? `${fadeOut} 150ms ease-in forwards`
+            : `${fadeIn} 200ms ease-out`
+        }
         bg="var(--inputBackground, var(--inputBg, light-dark(#FFF,#2E2E2E)))"
         border="1px solid var(--border, light-dark(#E4E4E4,#434343))"
         borderRadius="8px"
@@ -522,6 +579,8 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         boxShadow="0 2px 4px 0 var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))"
         boxSize="fit-content"
         data-select-box
+        // One in place of another, and one that goes along with the list around it
+        data-still={covers || !parentOpen || undefined}
         fontSize={!hasTypography && ['14px', null, null, null, '15px']}
         gap="6px"
         letterSpacing={
@@ -531,7 +590,9 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         minW="232px"
         // The line around it is a part of the 10px
         p="9px"
+        pointerEvents={leaving ? 'none' : undefined}
         pos="fixed"
+        selectors={{ '&[data-still]': { animation: 'none' } }}
         styleOrder={1}
         userSelect="none"
         zIndex={1}
@@ -579,10 +640,13 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
           aria-multiselectable={type === 'checkbox' || undefined}
           gap="6px"
           id={listboxId}
+          overscrollBehavior="contain"
           role="listbox"
+          // What does not fit scrolls, it does not get smaller
+          selectors={{ '& > *': { flexShrink: 0 } }}
           styleOrder={1}
         >
-          {children}
+          <Fragment key={count}>{children}</Fragment>
         </VStack>
         {showConfirmButton && type === 'checkbox' && (
           <Flex justifyContent="end" w="100%">
@@ -725,6 +789,8 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
         }}
         px="10px"
         role="option"
+        // Where the list beside it is from
+        selectors={{ '&[aria-expanded=true]': { bg: litUp } }}
         styleOrder={1}
         tabIndex={disabled ? undefined : -1}
         transition="background-color 0.1s ease-in-out"

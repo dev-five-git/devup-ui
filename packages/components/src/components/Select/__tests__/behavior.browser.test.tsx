@@ -1,8 +1,28 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+  mock,
+} from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
 import { createRef, type MouseEvent } from 'react'
 
 import { Select, SelectContainer, SelectOption, SelectTrigger } from '../index'
+
+// A list fades out before it is gone
+const gone = () => act(() => jest.advanceTimersByTime(150))
+/** In a `describe` alone: tests of other files may run in the same place, some of them by the clock */
+const withFakeTimers = () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+}
 
 function Menu(props: Partial<React.ComponentProps<typeof Select>>) {
   return (
@@ -17,6 +37,7 @@ function Menu(props: Partial<React.ComponentProps<typeof Select>>) {
 }
 
 describe('Select open state', () => {
+  withFakeTimers()
   it('tells the owner of a controlled select when a click outside closes it, and stays as the owner leaves it', () => {
     const onOpenChange = mock()
     const { container } = render(<Menu onOpenChange={onOpenChange} open />)
@@ -38,6 +59,7 @@ describe('Select open state', () => {
     fireEvent.click(document.body)
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
+    gone()
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
   })
 
@@ -80,6 +102,7 @@ describe('Select open state', () => {
 })
 
 describe('SelectContainer position', () => {
+  withFakeTimers()
   const sizes = (['offsetHeight', 'offsetWidth'] as const).map(
     (name) =>
       [
@@ -161,6 +184,7 @@ describe('SelectContainer position', () => {
 })
 
 describe('SelectTrigger asChild', () => {
+  withFakeTimers()
   it('opens the select as the child handles its own click, and honors a prevented event', () => {
     const onClick = mock((e: MouseEvent<HTMLElement>) => e.type)
     const { container } = render(
@@ -181,6 +205,7 @@ describe('SelectTrigger asChild', () => {
     expect(container.querySelector('[role=listbox]')).toBeInTheDocument()
 
     fireEvent.click(container.querySelector('button')!)
+    gone()
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
 
     const prevented = render(
@@ -310,6 +335,7 @@ describe('SelectTrigger asChild', () => {
 })
 
 describe('SelectOption onClick', () => {
+  withFakeTimers()
   it('closes the list and returns focus to the trigger while the handler replaces the value update', () => {
     const onClick = mock()
     const onChange = mock()
@@ -332,6 +358,8 @@ describe('SelectOption onClick', () => {
 
     expect(onClick).toHaveBeenCalledWith('a', expect.any(Object))
     expect(onChange).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(trigger)
+    gone()
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
     expect(document.activeElement).toBe(trigger)
   })
@@ -355,6 +383,7 @@ describe('SelectOption onClick', () => {
     })
 
     expect(onClick).toHaveBeenCalledWith('a', undefined)
+    gone()
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
   })
 
@@ -379,6 +408,7 @@ describe('SelectOption onClick', () => {
 })
 
 describe('A list in an option of a Select', () => {
+  withFakeTimers()
   const Nested = (props: Partial<React.ComponentProps<typeof Select>>) => (
     <Select {...props} defaultOpen>
       <SelectTrigger>Pick</SelectTrigger>
@@ -432,10 +462,12 @@ describe('A list in an option of a Select', () => {
     expect(press('ArrowDown')).toBe('y')
     expect(press('ArrowDown')).toBe('x')
     expect(press('ArrowLeft')).toBe('more')
+    gone()
     expect(option(container, 'x')).toBeNull()
     expect(press('ArrowLeft')).toBe('more')
     press('ArrowRight')
     expect(press('Escape')).toBe('more')
+    gone()
     expect(option(container, 'x')).toBeNull()
     expect(option(container, 'a')).toBeInTheDocument()
   })
@@ -445,6 +477,7 @@ describe('A list in an option of a Select', () => {
     const { container } = render(<Nested onChange={onChange} />)
     fireEvent.click(option(container, 'more')!)
     fireEvent.click(option(container, 'y')!)
+    gone()
     expect(option(container, 'y')).toBeNull()
     expect(option(container, 'a')).toBeNull()
     expect(onChange).not.toHaveBeenCalled()

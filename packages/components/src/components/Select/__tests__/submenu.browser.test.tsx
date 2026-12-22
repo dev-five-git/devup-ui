@@ -1,8 +1,29 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+  mock,
+  spyOn,
+} from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
 
 import { pageFont } from '../../../utils/pageFont'
 import { Select, SelectContainer, SelectOption, SelectTrigger } from '../index'
+
+const pass = (ms: number) => act(() => jest.advanceTimersByTime(ms))
+/** In a `describe` alone: tests of other files may run in the same place, some of them by the clock */
+const withFakeTimers = () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+    mock.restore()
+  })
+}
 
 type SelectProps = Partial<React.ComponentProps<typeof Select>>
 
@@ -35,6 +56,7 @@ const option = (container: HTMLElement, value: string) =>
   container.querySelector<HTMLElement>(`[data-value=${value}]`)
 
 describe('Where the list of an option opens', () => {
+  withFakeTimers()
   const names = [
     'offsetWidth',
     'offsetHeight',
@@ -107,7 +129,7 @@ describe('Where the list of an option opens', () => {
       { left: 30, top: 100 },
       [1000, 120],
       '240px',
-      '0px',
+      '10px',
     ],
   ])('is %s', (_, from, size, left, top) => {
     const { container, box } = open(from, size)
@@ -141,6 +163,18 @@ describe('Where the list of an option opens', () => {
     expect(document.activeElement).toBe(more(container))
   })
 
+  it('goes with the list under it, which stays hidden, by a press outside of both', () => {
+    const { container, box } = open({ left: 30, top: 100 }, [390, 800])
+    const [around] = boxes(container)
+    expect(box).toHaveAttribute('data-still')
+    fireEvent.click(document.body)
+    pass(149)
+    expect(boxes(container)).toEqual([around, box])
+    expect(around.style.visibility).toBe('hidden')
+    pass(1)
+    expect(boxes(container)).toHaveLength(0)
+  })
+
   it('moves beside its option as the window has room for it', () => {
     const { container, box } = open({ left: 30, top: 100 }, [390, 800])
     window.innerWidth = 1000
@@ -155,6 +189,7 @@ describe('Where the list of an option opens', () => {
 })
 
 describe('Choosing in the list of an option', () => {
+  withFakeTimers()
   it.each<[string, SelectProps, SelectProps, number]>([
     ['a menu in a menu', {}, {}, 0],
     ['one of several in a menu', {}, { type: 'radio' }, 0],
@@ -168,6 +203,7 @@ describe('Choosing in the list of an option', () => {
     fireEvent.click(more(container))
     fireEvent.click(option(container, 'x')!)
     expect(onChange).toHaveBeenCalledWith('x')
+    pass(150)
     expect(boxes(container)).toHaveLength(left)
     expect(document.activeElement).toBe(
       [
@@ -180,6 +216,7 @@ describe('Choosing in the list of an option', () => {
 })
 
 describe('Focus that leaves', () => {
+  withFakeTimers()
   const Confirmed = () => (
     <>
       <Select defaultOpen type="checkbox">
@@ -197,6 +234,7 @@ describe('Focus that leaves', () => {
     act(() => getByText('Done').focus())
     expect(boxes(container)).toHaveLength(1)
     act(() => getByText('Next').focus())
+    pass(150)
     expect(boxes(container)).toHaveLength(0)
     expect(document.activeElement).toBe(getByText('Next'))
   })
@@ -211,12 +249,14 @@ describe('Focus that leaves', () => {
     const { container, getByText } = render(<Confirmed />)
     expect(getByText('Done').closest('[role=listbox]')).toBeNull()
     fireEvent.click(getByText('Done'))
+    pass(150)
     expect(boxes(container)).toHaveLength(0)
     expect(document.activeElement).toBe(getByText('Pick').closest('button'))
   })
 })
 
 describe('What a list hands on', () => {
+  withFakeTimers()
   it('names the list, and gives the rest to the box around it', () => {
     const onBlur = mock()
     const onKeyDown = mock((e: React.KeyboardEvent) => e.preventDefault())
@@ -266,5 +306,148 @@ describe('What a list hands on', () => {
     expect(more(container).children).toHaveLength(1)
     expect(option(container, 'a')!.querySelector('svg')).toBeNull()
     expect(option(container, 'a')!.children).toHaveLength(1)
+  })
+})
+
+describe('How a list comes and goes', () => {
+  withFakeTimers()
+  it.each([
+    [false, 149],
+    [true, 0],
+  ])('fades, with reduced motion %p', (reduced, until) => {
+    spyOn(window, 'matchMedia').mockImplementation(
+      (query) => ({ matches: reduced, media: query }) as MediaQueryList,
+    )
+    const { container } = render(<Nested />)
+    const [box] = boxes(container)
+    expect(box.className).toContain('200ms')
+    fireEvent.click(document.body)
+    expect(box.className).toContain('150ms')
+    if (until) {
+      pass(until)
+      expect(boxes(container)).toEqual([box])
+    }
+    pass(reduced ? 0 : 1)
+    expect(boxes(container)).toHaveLength(0)
+  })
+
+  it('marks the option a list is open from, and fades that list alone', () => {
+    const { container } = render(<Nested />)
+    fireEvent.click(more(container))
+    expect(more(container)).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(more(container))
+    expect(more(container)).toHaveAttribute('aria-expanded', 'false')
+    const [around, box] = boxes(container)
+    expect(around.className).toContain('200ms')
+    expect(box.className).toContain('150ms')
+    expect(box).not.toHaveAttribute('data-still')
+    pass(150)
+    expect(boxes(container)).toEqual([around])
+  })
+
+  it('fades both as one, and starts over as it opens on its way out', () => {
+    const { container, getByText } = render(<Nested />)
+    fireEvent.click(more(container))
+    fireEvent.click(option(container, 'x')!)
+    const [around, box] = boxes(container)
+    expect(around.className).toContain('150ms')
+    expect(box).toHaveAttribute('data-still')
+
+    pass(100)
+    fireEvent.click(getByText('Pick'))
+    expect(around.className).toContain('200ms')
+    expect(boxes(container)).toEqual([around])
+    pass(1000)
+    expect(boxes(container)).toEqual([around])
+  })
+
+  it('tells the owner of a list in another one of a press outside of both', () => {
+    const onOpenChange = mock()
+    const { container } = render(
+      <Nested inner={{ onOpenChange, open: true }} />,
+    )
+    fireEvent.click(document.body)
+    expect(onOpenChange.mock.calls).toEqual([[false]])
+    pass(150)
+    expect(boxes(container)).toHaveLength(0)
+  })
+})
+
+describe('A list taller than the screen', () => {
+  withFakeTimers()
+  const names = [
+    'offsetHeight',
+    'scrollHeight',
+    'getBoundingClientRect',
+  ] as const
+  const own = Object.getOwnPropertyDescriptors(HTMLElement.prototype)
+  const height = window.innerHeight
+  /** The options are 900px tall, and the box has 60px more with the button under them */
+  const listHeight = (list: HTMLElement) =>
+    list.style.maxHeight ? Number.parseFloat(list.style.maxHeight) : 900
+  let top = 0
+
+  beforeEach(() => {
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get(this: HTMLElement) {
+        if (this.role === 'listbox' || this.getAttribute('role') === 'listbox')
+          return listHeight(this)
+        const list = this.querySelector<HTMLElement>('[role=listbox]')
+        return list ? listHeight(list) + 60 : 40
+      },
+    })
+    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+      configurable: true,
+      value: 900,
+    })
+    Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
+      configurable: true,
+      value: () =>
+        ({ x: 20, y: top, left: 20, top, width: 100, height: 40 }) as DOMRect,
+    })
+  })
+  // Sizes left on every element would lay out the tests that run after these
+  afterEach(() => {
+    for (const name of names) {
+      if (own[name])
+        Object.defineProperty(HTMLElement.prototype, name, own[name])
+      else Reflect.deleteProperty(HTMLElement.prototype, name)
+    }
+    window.innerHeight = height
+  })
+
+  it.each([
+    // 10px under the trigger and from the end of the screen
+    ['under its trigger', 100, '150px', '', 800 - 150 - 10 - 60],
+    ['over it, where there is more room', 600, '', '210px', 600 - 20 - 60],
+  ])('scrolls %s', (_, at, from, to, room) => {
+    top = at
+    window.innerHeight = 800
+    const { container, getByRole } = render(
+      <Select defaultOpen type="checkbox">
+        <SelectTrigger>Pick</SelectTrigger>
+        <SelectContainer confirmButtonText="Done" showConfirmButton>
+          <SelectOption value="a">A</SelectOption>
+        </SelectContainer>
+      </Select>,
+    )
+    const [box] = boxes(container)
+    const list = getByRole('listbox')
+    expect([box.style.top, box.style.bottom]).toEqual([from, to])
+    expect(list.style.maxHeight).toBe(`${room}px`)
+    expect(list.style.overflowY).toBe('auto')
+
+    // As its options scroll, it stays as it is
+    fireEvent.scroll(list)
+    expect(list.style.maxHeight).toBe(`${room}px`)
+    expect([box.style.top, box.style.bottom]).toEqual([from, to])
+
+    window.innerHeight = 3000
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(list.style.maxHeight).toBe('')
+    expect(list.style.overflowY).toBe('')
   })
 })

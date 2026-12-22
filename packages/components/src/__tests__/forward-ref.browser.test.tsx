@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { fireEvent, render } from 'bun-test-env-dom'
+import { act, fireEvent, render } from 'bun-test-env-dom'
 import { createRef } from 'react'
 
 import {
@@ -91,7 +91,7 @@ describe('forwardRef', () => {
     expect(ref.current).toBe(container.querySelector('[role=radiogroup]'))
   })
 
-  it('hands each select part its element and keeps the select working', () => {
+  it('hands each select part its element and keeps the select working', async () => {
     const root = createRef<HTMLDivElement>()
     const box = createRef<HTMLDivElement>()
     const option = createRef<HTMLDivElement>()
@@ -117,8 +117,10 @@ describe('forwardRef', () => {
     fireEvent.click(root.current!)
     expect(container.querySelector('[role=listbox]')).toBeInTheDocument()
     fireEvent.click(document.body)
-    expect(container.querySelector('[role=listbox]')).toBeNull()
+    // It fades out first
+    await act(() => new Promise((resolve) => setTimeout(resolve, 160)))
     expect(box.current).toBeNull()
+    expect(container.querySelector('[role=listbox]')).toBeNull()
   })
 
   it('hands each stepper part its element', () => {
