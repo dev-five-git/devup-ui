@@ -1,3 +1,30 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`ThemeButton` props는 button HTML 속성을 확장하며, 이 속성과 ref는 `button` 요소에 전달됩니다. `setTheme`으로 `light`와 `dark`를 전환하고, `onClick`에서 이벤트를 막으면 전환하지 않습니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'size',
+      description: '아이콘 크기. 16px, 24px, 32px입니다',
+      type: "`'sm' | 'md' | 'lg'`",
+      default: "`'md'`",
+    },
+    {
+      property: 'labels',
+      description:
+        '누르면 일어날 일을 스크린 리더에 알리는 이름. `dark`는 다크 테마로, `light`는 라이트 테마로 바꿀 때 쓰입니다',
+      type: '```{<br>  dark?: string<br>  light?: string<br>}```',
+      default:
+        "`{ dark: 'Switch to dark mode', light: 'Switch to light mode' }`",
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  text?: string<br>  primaryFocus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

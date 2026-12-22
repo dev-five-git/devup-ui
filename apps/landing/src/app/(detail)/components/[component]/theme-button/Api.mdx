@@ -1,3 +1,30 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`ThemeButton` props extend the button HTML attributes, which go to the `button` element along with the ref. It switches between `light` and `dark` with `setTheme`, unless `onClick` prevents the event.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'size',
+      description: 'The size of the icon: 16px, 24px or 32px',
+      type: "`'sm' | 'md' | 'lg'`",
+      default: "`'md'`",
+    },
+    {
+      property: 'labels',
+      description:
+        'What a press does, for screen readers: `dark` goes to the dark theme and `light` to the light one',
+      type: '```{<br>  dark?: string<br>  light?: string<br>}```',
+      default:
+        "`{ dark: 'Switch to dark mode', light: 'Switch to light mode' }`",
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  text?: string<br>  primaryFocus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
