@@ -6,6 +6,7 @@ import {
   BottomSheet,
   Button,
   Confirm,
+  DatePicker,
   Dropdown,
   Input,
   Menu,
@@ -115,6 +116,7 @@ describe('buttons and fields with text take the font of the page', () => {
         />
       ),
     ],
+    ['DatePicker', 3, () => <DatePicker defaultValue="2024-11-21" />],
     ['Uploader', 1, () => <Uploader classNames={{ button: 'own' }} />],
     ['Slider', 1, () => <Slider classNames={{ input: 'own' }} />],
     [
@@ -155,7 +157,7 @@ describe('buttons and fields with text take the font of the page', () => {
     const { baseElement } = render(element())
     const texts = [
       ...baseElement.querySelectorAll<HTMLInputElement>(
-        'button, input:not([type=range]), textarea',
+        'button, input:not([type=range], [aria-hidden]), textarea',
       ),
     ].filter((field) => field.textContent.trim() || field.value)
 
