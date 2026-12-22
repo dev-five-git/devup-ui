@@ -8,6 +8,7 @@ import {
   Confirm,
   Dropdown,
   Input,
+  Menu,
   Pagination,
   PaginationBar,
   Search,
@@ -102,6 +103,16 @@ describe('buttons and fields with text take the font of the page', () => {
       'Dropdown',
       1,
       () => <Dropdown {...own} options={[]} placeholder="Text" />,
+    ],
+    [
+      'Menu',
+      1,
+      () => (
+        <Menu
+          classNames={{ item: 'own' }}
+          groups={[{ items: [{ items: [], label: 'Text' }] }]}
+        />
+      ),
     ],
     ['Slider', 1, () => <Slider classNames={{ input: 'own' }} />],
     [
