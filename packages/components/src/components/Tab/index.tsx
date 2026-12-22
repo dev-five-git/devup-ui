@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Button, Flex } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import {
   type ComponentProps,
   createContext,
@@ -16,6 +17,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import { pageFont } from '../../utils/pageFont'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 
@@ -301,7 +303,10 @@ function holdBoldWidth(children: ReactNode) {
 
 /** One tab, which shows the panel with the same `value` */
 export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
-  function TabTrigger({ value, disabled, onClick, children, ...props }, ref) {
+  function TabTrigger(
+    { value, disabled, onClick, children, className, ...props },
+    ref,
+  ) {
     const { value: selectedValue, select, selectFirst, baseId } = useTab()
     const selected = value === selectedValue
 
@@ -339,6 +344,7 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
         bg="transparent"
         border="none"
         borderRadius="0"
+        className={clsx(pageFont, className)}
         color={
           selected
             ? 'var(--primary, light-dark(#674DC7, #8163E1))'

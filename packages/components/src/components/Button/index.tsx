@@ -5,8 +5,10 @@ import {
   css,
   type DevupThemeTypography,
 } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { forwardRef } from 'react'
 
+import { pageFont } from '../../utils/pageFont'
 import { IconSpinner } from './IconSpinner'
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -192,7 +194,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           }[variant]
         }
         boxSizing="border-box"
-        className={className}
+        className={clsx(pageFont, className)}
         color={
           {
             primary: '#FFF',

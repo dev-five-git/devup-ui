@@ -1,9 +1,11 @@
 'use client'
 
 import { Box, type DevupThemeTypography, Text } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { type ComponentProps, forwardRef, useId } from 'react'
 
 import { joinIds } from '../../utils/dom'
+import { pageFont } from '../../utils/pageFont'
 
 interface TextareaProps extends ComponentProps<'textarea'> {
   typography?: keyof DevupThemeTypography
@@ -100,7 +102,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           borderRadius="8px"
           borderStyle="solid"
           borderWidth="1px"
-          className={`${className || ''} ${classNames?.textarea || ''}`.trim()}
+          className={clsx(pageFont, className, classNames?.textarea)}
           color="var(--text, light-dark(#272727, #F6F6F6))"
           disabled={disabled}
           fontSize={['16px', null, null, null, '14px']}
