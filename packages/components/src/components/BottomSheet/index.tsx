@@ -129,6 +129,9 @@ const Sheet = forwardRef<
   const { dragged, handlers } = useDragToClose(dialogRef, onClose)
   const scrolls = useScrolls(contentRef, children)
   const inset = title || options ? '36px' : '20px'
+  // Text needs more room under it than options, which have borders
+  const endsInText = !!children && !options
+  const buttons = !!(action || cancelLabel)
 
   // Opened again on its way out, it comes back to its place
   useEffect(() => {
@@ -186,9 +189,15 @@ const Sheet = forwardRef<
       }}
       outline="none"
       overflow="hidden"
-      p="0 0 calc(10px + env(safe-area-inset-bottom))"
+      pb={
+        endsInText && !buttons
+          ? 'calc(24px + env(safe-area-inset-bottom))'
+          : 'calc(10px + env(safe-area-inset-bottom))'
+      }
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="fixed"
+      pt="0"
+      px="0"
       styleOrder={1}
       styleVars={{
         containerBackground: colors?.background,
@@ -322,13 +331,14 @@ const Sheet = forwardRef<
           </Flex>
         )}
       </Flex>
-      {(title || options) && <Box flexShrink="0" h="8px" styleOrder={1} />}
-      {(action || cancelLabel) && (
+      {options && <Box flexShrink="0" h="8px" styleOrder={1} />}
+      {buttons && (
         <Flex
           flexDirection="column"
           flexShrink="0"
           gap="10px"
-          p="10px 20px 0"
+          pt={endsInText ? '20px' : '10px'}
+          px="20px"
           styleOrder={1}
         >
           {action && (
