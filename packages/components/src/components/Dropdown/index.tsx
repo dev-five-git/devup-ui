@@ -291,8 +291,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
           aria-required={required || undefined}
           bg={
             disabled
-              ? 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))'
-              : 'var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))'
+              ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+              : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
           }
           border="1px solid"
           borderColor={
@@ -410,7 +410,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             }
             aria-labelledby={id}
             as="ul"
-            bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
+            bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
             border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
             borderRadius={
               compact ? '8px' : place.up ? '8px 8px 0 0' : '0 0 8px 8px'
@@ -492,7 +492,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 as="li"
                 bg={
                   index === list.active
-                    ? 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))'
+                    ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
                     : 'transparent'
                 }
                 borderRadius="8px"

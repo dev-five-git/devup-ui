@@ -430,11 +430,11 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
       <VStack
         aria-labelledby={props['aria-label'] ? undefined : triggerId}
         aria-multiselectable={type === 'checkbox' || undefined}
-        bg="var(--inputBackground, light-dark(#FFF,#2E2E2E))"
+        bg="var(--inputBackground, var(--inputBg, light-dark(#FFF,#2E2E2E)))"
         border="1px solid var(--border, light-dark(#E4E4E4,#434343))"
         borderRadius="8px"
         bottom="-4px"
-        boxShadow="0 2px 2px 0 var(--base10, light-dark(#0000001A,#FFFFFF1A))"
+        boxShadow="0 2px 2px 0 var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))"
         boxSize="fit-content"
         gap="6px"
         id={listboxId}
@@ -582,7 +582,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
               <Box
                 bg={
                   disabled
-                    ? 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))'
+                    ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
                     : isSelected
                       ? 'var(--primary, light-dark(#674DC7, #8163E1))'
                       : 'var(--border, light-dark(#E4E4E4, #434343))'

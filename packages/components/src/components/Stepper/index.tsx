@@ -118,7 +118,7 @@ const StepperDecreaseButton = forwardRef<
           m: '-1px',
           color:
             disabled || disabledProp
-              ? 'var(--base10, light-dark(#0000001A,#FFFFFF1A))'
+              ? 'var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))'
               : 'var(--text, light-dark(#272727, #F6F6F6))',
         })}
       />
@@ -161,7 +161,7 @@ const StepperIncreaseButton = forwardRef<
           m: '-1px',
           color:
             disabled || disabledProp
-              ? 'var(--base10, light-dark(#0000001A,#FFFFFF1A))'
+              ? 'var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))'
               : 'var(--text, light-dark(#272727, #F6F6F6))',
         })}
       />

@@ -301,7 +301,7 @@ function PageButton({
       _disabled={{
         bg: clear
           ? 'transparent'
-          : 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))',
+          : 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
         borderColor: clear
           ? 'transparent'
           : 'var(--border, light-dark(#E4E4E4, #434343))',
@@ -315,11 +315,11 @@ function PageButton({
         !props.disabled &&
         !selected && {
           bg: clear
-            ? 'var(--selectedBackground, light-dark(#E3E0F2, #272331))'
-            : 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))',
+            ? 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))'
+            : 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
           borderColor: clear
             ? 'transparent'
-            : 'var(--selectedBackground, light-dark(#E3E0F2, #272331))',
+            : 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))',
           color: 'var(--text, light-dark(#272727, #F6F6F6))',
         }
       }
@@ -328,10 +328,10 @@ function PageButton({
         selected
           ? clear
             ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-            : 'var(--selectedBackground, light-dark(#E3E0F2, #272331))'
+            : 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))'
           : clear
             ? 'transparent'
-            : 'var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))'
+            : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
       }
       border="1px solid transparent"
       borderColor={
@@ -403,7 +403,7 @@ function PageField({
       <Item>
         <Input
           _disabled={{
-            bg: 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))',
+            bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
             color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
           }}
           _focus={{
@@ -413,7 +413,7 @@ function PageField({
           aria-describedby={totalId}
           aria-label={label}
           autoComplete="off"
-          bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
+          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
           border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
           borderRadius="6px"
           boxSizing="border-box"

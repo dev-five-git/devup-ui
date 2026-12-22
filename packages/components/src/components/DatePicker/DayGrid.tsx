@@ -128,7 +128,7 @@ export function DayGrid({
                   '(hover: hover)': {
                     _hover: available &&
                       !chosen && {
-                        bg: 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))',
+                        bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
                       },
                   },
                 }}

@@ -164,7 +164,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                     }[danger.toString()],
                     bg:
                       !danger &&
-                      `color-mix(in srgb, var(--primary, #8163E1) 10%, var(--inputBackground, #2E2E2E) 90%)`,
+                      `color-mix(in srgb, var(--primary, #8163E1) 10%, var(--inputBackground, var(--inputBg, #2E2E2E)) 90%)`,
                   },
                 }[variant],
               },
@@ -181,7 +181,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           },
           bg: {
             primary: 'var(--primary, #8163E1)',
-            default: 'var(--inputBackground, #2E2E2E)',
+            default: 'var(--inputBackground, var(--inputBg, #2E2E2E))',
           }[variant],
         }}
         aria-busy={loading || undefined}
@@ -189,7 +189,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         bg={
           {
             primary: 'var(--primary, #674DC7)',
-            default: 'var(--inputBackground, #FFF)',
+            default: 'var(--inputBackground, var(--inputBg, #FFF))',
           }[variant]
         }
         border={
@@ -261,6 +261,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               pos="absolute"
               role="presentation"
               selectors={{ '&>svg': { color: 'inherit' } }}
+              // Its spinner would have the color of its background, which a primary one keeps
+              // while it is not disabled
+              styleVars={{
+                primary:
+                  loading && !blocked && variant === 'primary'
+                    ? '#FFFFFF'
+                    : undefined,
+              }}
               top="50%"
               transform="translate(-100%, -50%)"
             >

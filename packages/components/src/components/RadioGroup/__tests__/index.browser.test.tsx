@@ -199,4 +199,32 @@ describe('RadioGroup', () => {
     expect(radio.name).toBe('pick')
     expect(radio.checked).toBe(true)
   })
+
+  it.each([
+    [1, ['8px']],
+    [2, ['8px 0 0 8px', '0 8px 8px 0']],
+    [3, ['8px 0 0 8px', '', '0 8px 8px 0']],
+  ])('rounds the ends of %d buttons', (count, corners) => {
+    const { container } = render(
+      <RadioGroup
+        options={Array.from({ length: count }, (_, value) => ({
+          label: value,
+          value,
+        }))}
+        variant="button"
+      />,
+    )
+    const names = corners.map(
+      (corner) => corner && `border-radius-0-${corner.replaceAll(' ', '_s_')}-`,
+    )
+    const buttons = [...container.querySelectorAll('[data-radio-button]')]
+    expect(buttons).toHaveLength(count)
+    buttons.forEach((button, index) => {
+      const own = [...button.classList].find((name) =>
+        name.startsWith('border-radius-'),
+      )
+      if (names[index]) expect(own).toStartWith(names[index])
+      else expect(own).toBeUndefined()
+    })
+  })
 })

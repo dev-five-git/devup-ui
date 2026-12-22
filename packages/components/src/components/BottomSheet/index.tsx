@@ -414,8 +414,8 @@ function Option({
       aria-current={selected || undefined}
       bg={
         selected
-          ? 'var(--selectedBackground, light-dark(#E3E0F2, #272331))'
-          : 'var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))'
+          ? 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))'
+          : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
       }
       border="1px solid"
       borderColor={

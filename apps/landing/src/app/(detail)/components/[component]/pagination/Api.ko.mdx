@@ -75,6 +75,8 @@ import { PropsTable } from '@/components/PropsTable'
   ]}
 />
 
+테마의 `secondary`는 선택·누름 배경이고 그 위에 `primary` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.selectedBackground`로 넘깁니다.
+
 ###### PaginationBar
 
 지금 쪽의 항목과 한 쪽의 항목 수 선택칸 사이에 `Pagination`을 둡니다. `totalPages`를 뺀 `Pagination` props를 받으며, 쪽수는 직접 계산합니다. `className`과 ref는 셋을 감싸는 요소에 전달됩니다. 선택칸은 1280px부터 목록을, 그보다 좁으면 `BottomSheet`를 엽니다.

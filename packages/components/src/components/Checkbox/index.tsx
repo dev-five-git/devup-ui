@@ -20,6 +20,10 @@ interface CheckboxProps extends Omit<
   }
 }
 
+/** Whether it is text, which has several parts where there is a value in it */
+const isText = (child: React.ReactNode) =>
+  child === null || typeof child !== 'object'
+
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   function Checkbox(
     {
@@ -140,7 +144,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           })}
           htmlFor={generateId}
         >
-          {typeof children === 'string' ? (
+          {[children].flat().every(isText) ? (
             <Text
               color={
                 disabled

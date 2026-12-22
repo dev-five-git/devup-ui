@@ -110,7 +110,7 @@ function SubItem({ as, chosen, ...props }: BarItemProps) {
       _media={{
         '(hover: hover)': {
           _hover: {
-            bg: 'var(--headerActive, light-dark(#E3E0F2, #272331))',
+            bg: 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))',
             color: 'var(--primary, light-dark(#674DC7, #8163E1))',
           },
         },
