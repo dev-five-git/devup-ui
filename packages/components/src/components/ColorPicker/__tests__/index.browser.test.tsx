@@ -247,6 +247,21 @@ describe('ColorPicker', () => {
 
     it.each<[string, () => void, boolean]>([
       ['Escape', () => fireEvent.keyDown(area(), { key: 'Escape' }), true],
+      [
+        'Escape on its button',
+        () => fireEvent.keyDown(opener(), { key: 'Escape' }),
+        true,
+      ],
+      [
+        'Escape in its field',
+        () => fireEvent.keyDown(field(), { key: 'Escape' }),
+        true,
+      ],
+      [
+        'Escape with focus nowhere',
+        () => fireEvent.keyDown(document.body, { key: 'Escape' }),
+        true,
+      ],
       ['its button', () => fireEvent.click(opener()), false],
       ['a press outside', () => fireEvent.pointerDown(document.body), false],
       ['focus elsewhere', () => screen.getByText('After').focus(), false],
@@ -270,6 +285,25 @@ describe('ColorPicker', () => {
       expect(field().value).toBe(picked)
       expect(picked).not.toBe('804040')
     })
+  })
+
+  it('leaves Escape elsewhere, and other keys, to the page', () => {
+    const onKeyDown = mock()
+    render(
+      <div onKeyDown={onKeyDown}>
+        <ColorPicker />
+        <button>After</button>
+      </div>,
+    )
+    fireEvent.click(opener())
+    fireEvent.keyDown(screen.getByText('After'), { key: 'Escape' })
+    fireEvent.keyDown(opener(), { key: 'Shift' })
+    expect(onKeyDown).toHaveBeenCalledTimes(2)
+    expect(opener()).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.keyDown(opener(), { key: 'Escape' })
+    expect(onKeyDown).toHaveBeenCalledTimes(2)
+    fireEvent.keyDown(opener(), { key: 'Escape' })
+    expect(onKeyDown).toHaveBeenCalledTimes(3)
   })
 
   describe('with a finger', () => {
