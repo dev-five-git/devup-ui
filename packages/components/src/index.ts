@@ -21,6 +21,7 @@ export {
   StepperInput,
   useStepper,
 } from './components/Stepper'
+export { Tab, TabList, TabPanel, TabTrigger } from './components/Tab'
 export { Textarea } from './components/Textarea'
 export { Toggle } from './components/Toggle'
 export { Tooltip } from './components/Tooltip'

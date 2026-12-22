@@ -44,7 +44,9 @@
         "imageProgress": "#DADADA",
         "imageMenuBg": "#FBFBFB",
         "imageMenuSelect": "#EDECF7",
-        "starBg": "#F7F8FF"
+        "starBg": "#F7F8FF",
+        "inputDisabledText": "#D6D7DE",
+        "tabText": "#787878"
       },
       "dark": {
         "primary": "#9086FF",
@@ -89,7 +91,9 @@
         "imageProgress": "#444",
         "imageMenuBg": "#262626",
         "imageMenuSelect": "#3F3F3F",
-        "starBg": "#232323"
+        "starBg": "#232323",
+        "inputDisabledText": "#5A5A5A",
+        "tabText": "#A0A0A0"
       }
     },
     "typography": {

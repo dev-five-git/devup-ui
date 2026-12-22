@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add the `Tab`, `TabList`, `TabTrigger` and `TabPanel` components: tabs that follow the WAI-ARIA pattern, keep their width when their text turns bold, and scroll in one row to the selected tab when they do not fit",
+  "date": "2026-12-22T00:00:00.000Z"
+}

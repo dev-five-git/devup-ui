@@ -8,12 +8,12 @@ import {
   type ReactNode,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
 
 import { elementRef, joinIds, mergeRefs } from '../../utils/dom'
+import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { IconClose } from './IconClose'
 import {
   placeTooltip,
@@ -30,10 +30,6 @@ const fadeOut = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
 
 /** Milliseconds a closed tooltip stays: its 100ms fade, which starts a frame late, and some to spare */
 const FADE_OUT = 150
-
-// React 18 warns about layout effects on the server, where there is no layout
-const useBrowserLayoutEffect =
-  typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export interface TooltipProps extends Omit<
   ComponentProps<'div'>,
