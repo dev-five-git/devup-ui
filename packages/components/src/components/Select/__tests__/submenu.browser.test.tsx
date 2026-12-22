@@ -1,0 +1,270 @@
+import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
+import { act, fireEvent, render } from 'bun-test-env-dom'
+
+import { pageFont } from '../../../utils/pageFont'
+import { Select, SelectContainer, SelectOption, SelectTrigger } from '../index'
+
+type SelectProps = Partial<React.ComponentProps<typeof Select>>
+
+function Nested({ inner, ...props }: SelectProps & { inner?: SelectProps }) {
+  return (
+    <Select defaultOpen {...props}>
+      <SelectTrigger>Pick</SelectTrigger>
+      <SelectContainer>
+        <SelectOption value="a">A</SelectOption>
+        <Select {...inner}>
+          <SelectTrigger asChild>
+            <SelectOption>More</SelectOption>
+          </SelectTrigger>
+          <SelectContainer>
+            <SelectOption value="x">X</SelectOption>
+            <SelectOption value="y">Y</SelectOption>
+          </SelectContainer>
+        </Select>
+      </SelectContainer>
+    </Select>
+  )
+}
+
+const boxes = (container: HTMLElement) => [
+  ...container.querySelectorAll<HTMLElement>('[data-select-box]'),
+]
+const more = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>('[role=option][aria-haspopup=listbox]')!
+const option = (container: HTMLElement, value: string) =>
+  container.querySelector<HTMLElement>(`[data-value=${value}]`)
+
+describe('Where the list of an option opens', () => {
+  const names = [
+    'offsetWidth',
+    'offsetHeight',
+    'getBoundingClientRect',
+  ] as const
+  const own = Object.getOwnPropertyDescriptors(HTMLElement.prototype)
+  const width = window.innerWidth
+  const height = window.innerHeight
+  /** Where the option is, which is 212px wide in a list of 232px */
+  let at = { left: 0, top: 0 }
+
+  beforeEach(() => {
+    const values = [
+      232,
+      152,
+      () =>
+        ({
+          x: at.left,
+          y: at.top,
+          left: at.left,
+          top: at.top,
+          width: 212,
+          height: 40,
+        }) as DOMRect,
+    ]
+    names.forEach((name, index) =>
+      Object.defineProperty(HTMLElement.prototype, name, {
+        configurable: true,
+        value: values[index],
+      }),
+    )
+  })
+  // Sizes left on every element would lay out the tests that run after these
+  afterEach(() => {
+    for (const name of names) {
+      if (own[name])
+        Object.defineProperty(HTMLElement.prototype, name, own[name])
+      else Reflect.deleteProperty(HTMLElement.prototype, name)
+    }
+    window.innerWidth = width
+    window.innerHeight = height
+  })
+
+  function open(from: typeof at, size: [number, number]) {
+    at = from
+    ;[window.innerWidth, window.innerHeight] = size
+    const { container } = render(<Nested />)
+    fireEvent.click(more(container))
+    return { container, box: boxes(container)[1] }
+  }
+
+  it.each<[string, typeof at, [number, number], string, string]>([
+    ['on the right', { left: 30, top: 100 }, [1000, 800], '240px', '104px'],
+    [
+      'on the left without room there',
+      { left: 700, top: 100 },
+      [1000, 800],
+      '470px',
+      '104px',
+    ],
+    [
+      'higher near the bottom of the screen',
+      { left: 30, top: 700 },
+      [1000, 800],
+      '240px',
+      '638px',
+    ],
+    [
+      'at the top of a screen as low as it is',
+      { left: 30, top: 100 },
+      [1000, 120],
+      '240px',
+      '0px',
+    ],
+  ])('is %s', (_, from, size, left, top) => {
+    const { container, box } = open(from, size)
+    expect([box.style.left, box.style.top]).toEqual([left, top])
+    expect(boxes(container)[0].style.visibility).toBe('')
+    expect(container.querySelector('[aria-label="Back, More"]')).toBeNull()
+  })
+
+  it('is in place of the list around it where neither side has room, with a way back', () => {
+    const { container, box } = open({ left: 30, top: 100 }, [390, 800])
+    const [around] = boxes(container)
+    expect(around.style.visibility).toBe('hidden')
+    expect(box.style.visibility).toBe('visible')
+    expect([box.style.left, box.style.top, box.style.bottom]).toEqual([
+      around.style.left,
+      around.style.top,
+      around.style.bottom,
+    ])
+    expect(box.style.minWidth).toBe('232px')
+
+    const back = container.querySelector<HTMLElement>(
+      '[aria-label="Back, More"]',
+    )!
+    expect(back).toHaveClass(pageFont)
+    // A list has nothing but options
+    expect(box).toContainElement(back)
+    expect(box.querySelector('[role=listbox]')).not.toContainElement(back)
+    fireEvent.click(back)
+    expect(boxes(container)).toEqual([around])
+    expect(around.style.visibility).toBe('')
+    expect(document.activeElement).toBe(more(container))
+  })
+
+  it('moves beside its option as the window has room for it', () => {
+    const { container, box } = open({ left: 30, top: 100 }, [390, 800])
+    window.innerWidth = 1000
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(box.style.left).toBe('240px')
+    expect(box.style.minWidth).toBe('')
+    expect(boxes(container)[0].style.visibility).toBe('')
+    expect(container.querySelector('[aria-label="Back, More"]')).toBeNull()
+  })
+})
+
+describe('Choosing in the list of an option', () => {
+  it.each<[string, SelectProps, SelectProps, number]>([
+    ['a menu in a menu', {}, {}, 0],
+    ['one of several in a menu', {}, { type: 'radio' }, 0],
+    ['one in a list of several', { type: 'checkbox' }, { type: 'radio' }, 1],
+    ['several in a menu', {}, { type: 'checkbox' }, 2],
+  ])('%s leaves as many lists open as it has to', (_, props, inner, left) => {
+    const onChange = mock()
+    const { container } = render(
+      <Nested {...props} inner={{ ...inner, onChange }} />,
+    )
+    fireEvent.click(more(container))
+    fireEvent.click(option(container, 'x')!)
+    expect(onChange).toHaveBeenCalledWith('x')
+    expect(boxes(container)).toHaveLength(left)
+    expect(document.activeElement).toBe(
+      [
+        container.querySelector<HTMLElement>('button[aria-haspopup=listbox]'),
+        more(container),
+        option(container, 'x'),
+      ][left],
+    )
+  })
+})
+
+describe('Focus that leaves', () => {
+  const Confirmed = () => (
+    <>
+      <Select defaultOpen type="checkbox">
+        <SelectTrigger>Pick</SelectTrigger>
+        <SelectContainer confirmButtonText="Done" showConfirmButton>
+          <SelectOption value="a">A</SelectOption>
+        </SelectContainer>
+      </Select>
+      <button type="button">Next</button>
+    </>
+  )
+
+  it('closes the list as it goes on to something else, and not within it', () => {
+    const { container, getByText } = render(<Confirmed />)
+    act(() => getByText('Done').focus())
+    expect(boxes(container)).toHaveLength(1)
+    act(() => getByText('Next').focus())
+    expect(boxes(container)).toHaveLength(0)
+    expect(document.activeElement).toBe(getByText('Next'))
+  })
+
+  it('stays with the page as it goes nowhere', () => {
+    const { container } = render(<Confirmed />)
+    act(() => (document.activeElement as HTMLElement).blur())
+    expect(boxes(container)).toHaveLength(1)
+  })
+
+  it('goes back to the trigger by the confirm button, which is no part of the list', () => {
+    const { container, getByText } = render(<Confirmed />)
+    expect(getByText('Done').closest('[role=listbox]')).toBeNull()
+    fireEvent.click(getByText('Done'))
+    expect(boxes(container)).toHaveLength(0)
+    expect(document.activeElement).toBe(getByText('Pick').closest('button'))
+  })
+})
+
+describe('What a list hands on', () => {
+  it('names the list, and gives the rest to the box around it', () => {
+    const onBlur = mock()
+    const onKeyDown = mock((e: React.KeyboardEvent) => e.preventDefault())
+    const { container, getByRole } = render(
+      <Select defaultOpen>
+        <SelectTrigger>Pick</SelectTrigger>
+        <SelectContainer
+          aria-label="Files"
+          className="mine"
+          onBlur={onBlur}
+          onKeyDown={onKeyDown}
+        >
+          <SelectOption value="a">A</SelectOption>
+          <SelectOption value="b">B</SelectOption>
+        </SelectContainer>
+      </Select>,
+    )
+    expect(getByRole('listbox')).toHaveAttribute('aria-label', 'Files')
+    expect(getByRole('listbox')).not.toHaveAttribute('aria-labelledby')
+    expect(boxes(container)[0]).toHaveClass('mine')
+    const focused = document.activeElement!
+    fireEvent.keyDown(focused, { key: 'ArrowDown' })
+    expect(onKeyDown).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(focused)
+    act(() => (focused as HTMLElement).blur())
+    expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['of the design', undefined, true],
+    ['of the select', 'body', false],
+  ])('has the text %s', (_, typography, sized) => {
+    const { container } = render(
+      <Nested typography={typography as SelectProps['typography']} />,
+    )
+    fireEvent.click(more(container))
+    // One in the other has it as well
+    for (const box of boxes(container))
+      expect(box.className.includes('font-size')).toBe(sized)
+  })
+
+  it('has an arrow in an option that opens a list, and no box to check', () => {
+    const { container } = render(
+      <Nested inner={{ type: 'checkbox' }} type="checkbox" />,
+    )
+    expect(more(container).querySelectorAll('svg')).toHaveLength(1)
+    expect(more(container).children).toHaveLength(1)
+    expect(option(container, 'a')!.querySelector('svg')).toBeNull()
+    expect(option(container, 'a')!.children).toHaveLength(1)
+  })
+})

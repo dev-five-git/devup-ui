@@ -93,13 +93,13 @@ describe('forwardRef', () => {
 
   it('hands each select part its element and keeps the select working', () => {
     const root = createRef<HTMLDivElement>()
-    const listbox = createRef<HTMLDivElement>()
+    const box = createRef<HTMLDivElement>()
     const option = createRef<HTMLDivElement>()
     const divider = createRef<HTMLDivElement>()
     const { container } = render(
       <Select ref={root} defaultOpen>
         <SelectTrigger>Open</SelectTrigger>
-        <SelectContainer ref={listbox}>
+        <SelectContainer ref={box}>
           <SelectOption ref={option} value="a">
             A
           </SelectOption>
@@ -108,9 +108,9 @@ describe('forwardRef', () => {
       </Select>,
     )
     expect(container.firstElementChild).toBe(root.current)
-    expect(listbox.current).toBe(container.querySelector('[role=listbox]'))
+    expect(box.current).toBe(container.querySelector('[data-select-box]'))
     expect(option.current).toBe(container.querySelector('[role=option]'))
-    expect(divider.current?.parentElement).toBe(listbox.current)
+    expect(divider.current?.parentElement?.parentElement).toBe(box.current)
 
     // The select still sees its own root: a click inside keeps it open,
     // a click outside closes it
@@ -118,7 +118,7 @@ describe('forwardRef', () => {
     expect(container.querySelector('[role=listbox]')).toBeInTheDocument()
     fireEvent.click(document.body)
     expect(container.querySelector('[role=listbox]')).toBeNull()
-    expect(listbox.current).toBeNull()
+    expect(box.current).toBeNull()
   })
 
   it('hands each stepper part its element', () => {

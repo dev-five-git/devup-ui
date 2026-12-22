@@ -13,6 +13,7 @@ import {
   ComponentPropsWithoutRef,
   forwardRef,
   isValidElement,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -22,7 +23,9 @@ import {
 import { SelectContext, useSelect } from '../../contexts/useSelect'
 import { SelectType, SelectValue } from '../../types/select'
 import { elementRef, loadedChild, mergeRefs } from '../../utils/dom'
+import { pageFont } from '../../utils/pageFont'
 import { Button } from '../Button'
+import { IconArrow } from './IconArrow'
 import { IconCheck } from './IconCheck'
 
 interface SelectProps extends Omit<
@@ -47,6 +50,9 @@ interface SelectProps extends Omit<
     title?: string
     selectDisabled?: string
     primaryBg?: string
+    primary20?: string
+    selectBoxBg?: string
+    caption?: string
   }
   typography?: DevupThemeTypographyKeys
   options?: {
@@ -86,6 +92,8 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(
   forwardedRef,
 ) {
   const ref = useRef<HTMLDivElement>(null)
+  // The list this one opens from an option of
+  const parent = useContext(SelectContext) ?? undefined
   const generatedId = useId()
   const listboxId = `${props.id ?? generatedId}-listbox`
   const [triggerId, setTriggerId] = useState(
@@ -101,7 +109,8 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(
   useEffect(() => {
     if (!isOpen) return
     const handleOutsideClick = (e: MouseEvent) => {
-      if (ref.current && ref.current.contains(e.target as Node)) return
+      // Where it was as it was pressed: what closes a list in this one is gone by now
+      if (ref.current && e.composedPath().includes(ref.current)) return
       onOpenChange?.(false)
       if (openProp === undefined) setOpen(false)
     }
@@ -141,6 +150,9 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(
         setValue: handleValueChange,
         type,
         ref,
+        parent,
+        // An option has the text of the design unless the select has one
+        hasTypography: !!typography || parent?.hasTypography,
       }}
     >
       <Box
@@ -162,6 +174,9 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(
           primaryBg: colors?.primaryBg,
           inputDisabledBackground: colors?.inputDisabledBackground,
           inputDisabledText: colors?.inputDisabledText,
+          primary20: colors?.primary20,
+          selectBoxBg: colors?.selectBoxBg,
+          caption: colors?.caption,
         }}
         typography={typography}
         {...props}
@@ -284,13 +299,7 @@ export const SelectTrigger = forwardRef<HTMLElement, SelectTriggerProps>(
         aria-controls={listboxId}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className={clsx(
-          css({
-            borderRadius: '8px',
-            styleOrder: 2,
-          }),
-          className,
-        )}
+        className={className}
         id={id}
         onClick={composeHandlers(
           onClick as TriggerHandler | undefined,
@@ -307,34 +316,102 @@ export const SelectTrigger = forwardRef<HTMLElement, SelectTriggerProps>(
     )
   },
 )
+/** The nearest list around an element, with all that is in its box */
+const boxAround = (element: Element | null | undefined) =>
+  element?.closest<HTMLElement>('[data-select-box]')
+
+/** Gives focus back to what opened the list, which a list over it has hidden */
+function focusTrigger(root: HTMLElement | null) {
+  const trigger = root?.querySelector<HTMLElement>('[aria-haspopup=listbox]')
+  const box = boxAround(trigger)
+  if (box) box.style.visibility = ''
+  trigger?.focus()
+}
+
 interface SelectContainerProps extends ComponentPropsWithoutRef<'div'> {
   showConfirmButton?: boolean
   confirmButtonText?: string
+  /** What the button back to the list around this one does, for a screen reader */
+  backLabel?: string
   x?: number
   y?: number
 }
+
+/** The ref is the box of the list, which the props go to but for its name */
 export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
   function SelectContainer(
     {
       children,
       showConfirmButton,
       confirmButtonText = '완료',
+      backLabel = 'Back',
       x = 0,
       y = 0,
+      onBlur,
+      onKeyDown,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
       ...props
     },
     forwardedRef,
   ) {
-    const { open, setOpen, type, ref, listboxId, triggerId } = useSelect()
+    const {
+      open,
+      setOpen,
+      type,
+      ref,
+      listboxId,
+      triggerId,
+      parent,
+      hasTypography,
+    } = useSelect()
+    const nested = !!parent
     const containerRef = useRef<HTMLDivElement>(null)
+    // The name of the option this list is in place of the list around it for, where neither side has room for it
+    const [title, setTitle] = useState<string>()
+    const covers = title !== undefined
     // An effect rather than a callback ref returning cleanup, which React 18 ignores
     useEffect(() => {
       const el = containerRef.current
       if (!open || !ref.current || !el) return
       const combobox = ref.current
+      const around = nested ? boxAround(combobox) : undefined
+
+      /** Beside the option it is of, or in place of the list around it */
+      const updateNested = (box: HTMLElement) => {
+        const option = combobox.getBoundingClientRect()
+        el.style.minWidth = ''
+        const right = option.left + option.width - 2 + x
+        const left = option.left + 2 - el.offsetWidth - x
+        const beside =
+          right + el.offsetWidth <= window.innerWidth
+            ? right
+            : left >= 0
+              ? left
+              : undefined
+        box.style.visibility = beside === undefined ? 'hidden' : ''
+        el.style.visibility = 'visible'
+        setTitle(
+          beside === undefined
+            ? (combobox.querySelector('[aria-haspopup=listbox]')?.textContent ??
+                '')
+            : undefined,
+        )
+        if (beside === undefined) {
+          el.style.top = box.style.top
+          el.style.bottom = box.style.bottom
+          el.style.left = box.style.left
+          el.style.minWidth = `${box.offsetWidth}px`
+          return
+        }
+        el.style.bottom = ''
+        el.style.left = `${beside}px`
+        el.style.top = `${Math.max(Math.min(option.top + 4 + y, window.innerHeight - el.offsetHeight - 10), 0)}px`
+      }
 
       // 요소가 움직일 때마다(스크롤, 리사이즈 등) 위치를 갱신하도록 이벤트를 등록합니다.
       const updatePosition = () => {
+        if (around) return updateNested(around)
         const {
           height,
           x: comboboxX,
@@ -374,8 +451,9 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
       return () => {
         window.removeEventListener('scroll', updatePosition, true)
         window.removeEventListener('resize', updatePosition)
+        if (around) around.style.visibility = ''
       }
-    }, [open, ref, x, y])
+    }, [open, ref, x, y, nested])
 
     // Opening moves focus to the selected option, or the first one
     useEffect(() => {
@@ -391,21 +469,27 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
       option?.focus()
     }, [open, listboxId])
 
+    const close = () => {
+      setOpen(false)
+      focusTrigger(ref.current)
+    }
+
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(e)
       // A list in this one has taken it
       if (e.defaultPrevented) return
-      const listbox = e.currentTarget
+      const box = e.currentTarget
       const options = Array.from(
-        listbox.querySelectorAll<HTMLElement>(
+        box.querySelectorAll<HTMLElement>(
           '[role=option]:not([aria-disabled=true])',
         ),
-      ).filter((option) => option.closest('[role=listbox]') === listbox)
+      ).filter((option) => boxAround(option) === box)
       const index = options.findIndex(
         (option) => option === document.activeElement,
       )
       const moves: Partial<Record<string, number>> = {
         ArrowDown: index + 1,
-        ArrowUp: index - 1,
+        ArrowUp: Math.max(index, 0) - 1,
         Home: 0,
         End: options.length - 1,
       }
@@ -415,53 +499,106 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         options[(next + options.length) % options.length]?.focus()
         return
       }
-      const inner = !!listbox.parentElement?.closest('[role=listbox]')
-      if (e.key === 'Escape' || (inner && e.key === 'ArrowLeft')) {
+      if (e.key === 'Escape' || (nested && e.key === 'ArrowLeft')) {
         e.preventDefault()
-        setOpen(false)
-        ref.current
-          ?.querySelector<HTMLElement>('[aria-haspopup=listbox]')
-          ?.focus()
+        close()
       }
+    }
+
+    // Focus that goes on to something else on the page, as by Tab, leaves the list
+    const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+      onBlur?.(e)
+      if (e.relatedTarget && !ref.current?.contains(e.relatedTarget))
+        setOpen(false)
     }
 
     if (!open) return null
     return (
       <VStack
-        aria-labelledby={props['aria-label'] ? undefined : triggerId}
-        aria-multiselectable={type === 'checkbox' || undefined}
         bg="var(--inputBackground, var(--inputBg, light-dark(#FFF,#2E2E2E)))"
         border="1px solid var(--border, light-dark(#E4E4E4,#434343))"
         borderRadius="8px"
         bottom="-4px"
-        boxShadow="0 2px 2px 0 var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))"
+        boxShadow="0 2px 4px 0 var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))"
         boxSize="fit-content"
+        data-select-box
+        fontSize={!hasTypography && ['14px', null, null, null, '15px']}
         gap="6px"
-        id={listboxId}
+        letterSpacing={
+          !hasTypography && ['-0.02em', null, null, null, '-0.03em']
+        }
+        lineHeight={!hasTypography && '1.2'}
         minW="232px"
-        onKeyDown={handleKeyDown}
-        p="10px"
+        // The line around it is a part of the 10px
+        p="9px"
         pos="fixed"
-        role="listbox"
         styleOrder={1}
         userSelect="none"
         zIndex={1}
         {...props}
         // After the spread: positioning needs the container
         ref={mergeRefs(containerRef, forwardedRef)}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
       >
-        {children}
+        {covers && (
+          <>
+            <Flex
+              alignItems="center"
+              aria-label={`${backLabel}, ${title}`}
+              as="button"
+              bg="transparent"
+              border="none"
+              className={pageFont}
+              color="var(--title, light-dark(#1A1A1A, #FAFAFA))"
+              cursor="pointer"
+              flexShrink="0"
+              fontSize="inherit"
+              fontWeight="700"
+              gap="8px"
+              letterSpacing="inherit"
+              lineHeight="inherit"
+              onClick={close}
+              px="0"
+              py="8px"
+              styleOrder={1}
+              textAlign="start"
+              type="button"
+            >
+              <IconArrow className={css({ transform: 'rotate(180deg)' })} />
+              {title}
+            </Flex>
+            <SelectDivider />
+          </>
+        )}
+        <VStack
+          aria-label={ariaLabel}
+          aria-labelledby={
+            ariaLabelledBy ?? (ariaLabel ? undefined : triggerId)
+          }
+          aria-multiselectable={type === 'checkbox' || undefined}
+          gap="6px"
+          id={listboxId}
+          role="listbox"
+          styleOrder={1}
+        >
+          {children}
+        </VStack>
         {showConfirmButton && type === 'checkbox' && (
           <Flex justifyContent="end" w="100%">
             <Button
               className={css({
-                textAlign: 'end',
-                w: 'fit-content',
+                borderRadius: '8px',
+                fontSize: '15px',
+                fontWeight: '600',
+                letterSpacing: '-0.03em',
+                lineHeight: '1.2',
                 px: '30px',
                 py: '10px',
-                typography: 'buttonS',
+                textAlign: 'end',
+                w: 'fit-content',
               })}
-              onClick={() => setOpen(false)}
+              onClick={close}
               variant="primary"
             >
               {confirmButtonText}
@@ -494,23 +631,29 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
       onKeyDown,
       children,
       value,
-      showCheck = true,
+      showCheck: showCheckProp = true,
       ...props
     },
     forwardedRef,
   ) {
-    const { setOpen, setValue, value: selectedValue, type, ref } = useSelect()
+    const list = useSelect()
+    const { setValue, value: selectedValue, type, hasTypography } = list
 
     const handleClose = () => {
       if (type === 'checkbox') return
-      setOpen(false)
-      ref.current
-        ?.querySelector<HTMLElement>('[aria-haspopup=listbox]')
-        ?.focus()
+      // The lists around it close as well, but for one that several are chosen in
+      let last = list
+      last.setOpen(false)
+      while (last.parent && last.parent.type !== 'checkbox') {
+        last = last.parent
+        last.setOpen(false)
+      }
+      focusTrigger(last.ref.current)
     }
 
     // One that opens a list of its own, which stays open
     const opens = !!props['aria-haspopup']
+    const showCheck = showCheckProp && !opens
     const handleClick = (e?: React.SyntheticEvent<HTMLDivElement>) => {
       // A custom handler replaces the value update, but choosing the option
       // still closes the list and returns focus to the trigger
@@ -527,22 +670,32 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
     }[type]
 
     const changesOnHover = !disabled && !(type === 'radio' && isSelected)
+    const litUp = 'var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D))'
 
     return (
       <Flex
         ref={forwardedRef}
+        _active={
+          // The others close as they are pressed
+          type === 'checkbox' &&
+          !disabled && {
+            bg: 'var(--primary20, light-dark(#614FC433, #7D6DD833))',
+          }
+        }
+        // With keys it looks as it does under a mouse
+        _focusVisible={{ bg: litUp, outline: 'none' }}
         // A touch leaves hover behind
         _media={{
           '(hover: hover)': {
-            _hover: changesOnHover && {
-              bg: 'var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D))',
+            selectors: {
+              '&:hover:not(:active)': changesOnHover && { bg: litUp },
             },
           },
         }}
         alignItems="center"
         aria-disabled={disabled}
         aria-selected={!!isSelected}
-        borderRadius="6px"
+        borderRadius="8px"
         color={
           disabled
             ? 'var(--selectDisabled, light-dark(#C4C5D1, #45464D))'
@@ -550,7 +703,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
               ? 'var(--primary, light-dark(#674DC7, #8163E1))'
               : 'var(--title, light-dark(#1A1A1A,#FAFAFA))'
         }
-        cursor={changesOnHover ? 'pointer' : 'default'}
+        cursor={disabled ? 'not-allowed' : 'pointer'}
         data-value={value}
         fontWeight={isSelected ? '700' : '400'}
         gap={
@@ -560,7 +713,8 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
             default: '0',
           }[type]
         }
-        h="40px"
+        h={['44px', null, null, null, '40px']}
+        letterSpacing={isSelected && !hasTypography && '-0.02em'}
         onClick={disabled ? undefined : handleClick}
         onKeyDown={(e) => {
           onKeyDown?.(e)
@@ -585,7 +739,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
                     ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
                     : isSelected
                       ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-                      : 'var(--border, light-dark(#E4E4E4, #434343))'
+                      : 'var(--selectBoxBg, light-dark(#00000012, #FFFFFF12))'
                 }
                 borderRadius="4px"
                 boxSize="18px"
@@ -595,9 +749,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
                 {isSelected && (
                   <IconCheck
                     className={css({
-                      color: disabled
-                        ? 'var(--inputDisabledText, light-dark(#E5E5E5, #373737))'
-                        : '#FFF',
+                      color: disabled ? 'var(--caption, #787878)' : '#FFF',
                       position: 'absolute',
                       top: '55%',
                       left: '50%',
@@ -622,7 +774,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
                         top: '55%',
                         left: '50%',
                         transform: 'translate(-50%, -50%)',
-                        color: 'inherit',
+                        color: disabled ? 'var(--caption, #787878)' : 'inherit',
                       })}
                     />
                   </Box>
@@ -632,6 +784,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
             default: null,
           }[type]}
         {children}
+        {opens && <IconArrow className={css({ flexShrink: 0, ml: 'auto' })} />}
       </Flex>
     )
   },

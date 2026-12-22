@@ -50,6 +50,23 @@ describe('Select open state', () => {
     expect(onOpenChange).not.toHaveBeenCalled()
   })
 
+  it('stays open by a press on something in it that is gone with the press', () => {
+    const { container } = render(<Menu defaultOpen />)
+    const pressed = container.querySelector('[role=listbox]')!
+    const press = new MouseEvent('click', { bubbles: true })
+    // A browser has the path of the press from its start, happy-dom works it out as it is asked for
+    const path: EventTarget[] = []
+    for (let at: Node | null = pressed; at; at = at.parentNode) path.push(at)
+    press.composedPath = () => path
+    // As React does in a browser, before the press gets to the document
+    container.addEventListener('click', () => pressed.remove())
+    act(() => {
+      pressed.dispatchEvent(press)
+    })
+    expect(pressed.isConnected).toBe(false)
+    expect(container.querySelector('[data-select-box]')).toBeInTheDocument()
+  })
+
   it('follows the owner of a controlled select as it opens and closes', () => {
     const { container, rerender } = render(<Menu open={false} />)
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
@@ -100,36 +117,36 @@ describe('SelectContainer position', () => {
       value: size.w,
     })
     fireEvent.click(view.container.querySelector('[aria-haspopup=listbox]')!)
-    return view.container.querySelector<HTMLElement>('[role=listbox]')!
+    return view.container.querySelector<HTMLElement>('[data-select-box]')!
   }
 
   it('opens below the trigger when it fits the viewport, and keeps no stale bottom', () => {
-    const listbox = open({ top: 100, left: 20 }, { w: 200, h: 100 })
-    expect(listbox.style.top).toBe('150px')
-    expect(listbox.style.bottom).toBe('')
-    expect(listbox.style.left).toBe('20px')
+    const box = open({ top: 100, left: 20 }, { w: 200, h: 100 })
+    expect(box.style.top).toBe('150px')
+    expect(box.style.bottom).toBe('')
+    expect(box.style.left).toBe('20px')
   })
 
   it('opens above the trigger when it would leave the bottom of the viewport, and keeps no stale top', () => {
-    const listbox = open(
+    const box = open(
       { top: window.innerHeight - 60, left: 20 },
       { w: 200, h: 300 },
     )
-    expect(listbox.style.top).toBe('')
-    expect(listbox.style.bottom).toBe('70px')
+    expect(box.style.top).toBe('')
+    expect(box.style.bottom).toBe('70px')
   })
 
   it('aligns to the right edge of the trigger when it would leave the right of the viewport', () => {
-    const listbox = open(
+    const box = open(
       { top: 10, left: window.innerWidth - 50, width: 50 },
       { w: 200, h: 100 },
     )
-    expect(listbox.style.left).toBe(`${window.innerWidth - 200}px`)
+    expect(box.style.left).toBe(`${window.innerWidth - 200}px`)
   })
 
   it('moves between the two sides as the window resizes', () => {
-    const listbox = open({ top: 100, left: 20 }, { w: 200, h: 100 })
-    expect(listbox.style.top).toBe('150px')
+    const box = open({ top: 100, left: 20 }, { w: 200, h: 100 })
+    expect(box.style.top).toBe('150px')
 
     const original = window.innerHeight
     window.innerHeight = 180
@@ -137,8 +154,8 @@ describe('SelectContainer position', () => {
       window.dispatchEvent(new Event('resize'))
     })
 
-    expect(listbox.style.top).toBe('')
-    expect(listbox.style.bottom).toBe('90px')
+    expect(box.style.top).toBe('')
+    expect(box.style.bottom).toBe('90px')
     window.innerHeight = original
   })
 })
@@ -423,13 +440,13 @@ describe('A list in an option of a Select', () => {
     expect(option(container, 'a')).toBeInTheDocument()
   })
 
-  it('closes with the option chosen in it, which the list around it is not told', () => {
+  it('closes with the option chosen in it, as does the list around it, which is not told', () => {
     const onChange = mock()
     const { container } = render(<Nested onChange={onChange} />)
     fireEvent.click(option(container, 'more')!)
     fireEvent.click(option(container, 'y')!)
     expect(option(container, 'y')).toBeNull()
-    expect(option(container, 'a')).toBeInTheDocument()
+    expect(option(container, 'a')).toBeNull()
     expect(onChange).not.toHaveBeenCalled()
   })
 

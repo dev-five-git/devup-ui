@@ -128,7 +128,7 @@ describe('Select accessible names', () => {
         </SelectContainer>
       </Select>,
     )
-    const confirm = container.querySelector('[role=listbox] button')!
+    const confirm = container.querySelector('[data-select-box] button')!
 
     expect(confirm).not.toHaveAttribute('aria-label')
     expect(confirm.textContent).toBe('Done')

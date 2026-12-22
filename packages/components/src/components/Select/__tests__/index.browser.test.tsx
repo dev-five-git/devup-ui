@@ -1,4 +1,4 @@
-import { css, Flex } from '@devup-ui/react'
+import { css } from '@devup-ui/react'
 import { describe, expect, it, mock } from 'bun:test'
 import { fireEvent, render } from 'bun-test-env-dom'
 
@@ -9,7 +9,6 @@ import {
   SelectOption,
   SelectTrigger,
 } from '..'
-import { IconArrow } from '../IconArrow'
 
 const children = (
   <>
@@ -26,11 +25,7 @@ const children = (
       </SelectOption>
       <Select id="nested" type="radio">
         <SelectTrigger asChild>
-          <SelectOption>
-            <Flex alignItems="center" justifyContent="space-between" w="100%">
-              Option 5<IconArrow />
-            </Flex>
-          </SelectOption>
+          <SelectOption>Option 5</SelectOption>
         </SelectTrigger>
         <SelectContainer
           className={css({
@@ -315,7 +310,7 @@ describe('Select', () => {
     fireEvent.click(selectToggle!)
     const option1 = container.querySelector('[data-value="Option 1"]')
     expect(option1?.querySelector('svg')).toHaveClass(
-      'color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_E5E5E5_cm__h_373737_rp__rp_--255',
+      'color-0-var_lp_--caption_cm__h_787878_rp_--255',
     )
   })
 
@@ -335,7 +330,7 @@ describe('Select', () => {
     )
     const selectToggle = container.querySelector('[aria-haspopup="listbox"]')
     fireEvent.click(selectToggle!)
-    const confirmButton = container.querySelector('[role="listbox"] button')
+    const confirmButton = container.querySelector('[data-select-box] button')
     expect(confirmButton).toBeInTheDocument()
   })
 
@@ -351,7 +346,7 @@ describe('Select', () => {
     )
     const selectToggle = container.querySelector('[aria-haspopup="listbox"]')
     fireEvent.click(selectToggle!)
-    const confirmButton = container.querySelector('[role="listbox"] button')
+    const confirmButton = container.querySelector('[data-select-box] button')
     fireEvent.click(confirmButton!)
     expect(selectToggle).toHaveAttribute('aria-expanded', 'false')
   })
@@ -372,7 +367,7 @@ describe('Select', () => {
     )
     const selectToggle = container.querySelector('[aria-haspopup="listbox"]')
     fireEvent.click(selectToggle!)
-    const confirmButton = container.querySelector('[role="listbox"] button')
+    const confirmButton = container.querySelector('[data-select-box] button')
     expect(confirmButton).not.toBeInTheDocument()
   })
 

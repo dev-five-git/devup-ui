@@ -74,7 +74,7 @@ The root component that provides context for the select.
     {
       property: 'colors',
       description: 'Custom color variables for the select',
-      type: '```{<br>  primary?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  base10?: string<br>  title?: string<br>  selectDisabled?: string<br>  primaryBg?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  base10?: string<br>  title?: string<br>  selectDisabled?: string<br>  primaryBg?: string<br>  primary20?: string<br>  selectBoxBg?: string<br>  caption?: string<br>}```',
       default: '`undefined`',
     },
   ]}
@@ -124,6 +124,13 @@ The dropdown container that holds the options.
       description: 'Text for the confirm button',
       type: '`string`',
       default: "`'완료'`",
+    },
+    {
+      property: 'backLabel',
+      description:
+        'What the button back to the list around a sub menu does, for a screen reader',
+      type: '`string`',
+      default: "`'Back'`",
     },
     {
       property: 'x',

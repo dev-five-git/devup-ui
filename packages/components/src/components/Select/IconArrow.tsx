@@ -5,7 +5,10 @@ import { ComponentProps } from 'react'
 export function IconArrow({ className, ...props }: ComponentProps<'svg'>) {
   return (
     <svg
-      className={clsx(css({ color: '#8b8e9c', styleOrder: 1 }), className)}
+      className={clsx(
+        css({ color: 'var(--caption, #787878)', styleOrder: 1 }),
+        className,
+      )}
       fill="none"
       height="16"
       viewBox="0 0 16 16"
