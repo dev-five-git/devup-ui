@@ -5,6 +5,7 @@ describe('export', () => {
     const index = await import('../index')
     expect({ ...index }).toEqual({
       Label: expect.any(Object),
+      Pagination: expect.any(Object),
       Tab: expect.any(Object),
       TabList: expect.any(Object),
       TabPanel: expect.any(Object),

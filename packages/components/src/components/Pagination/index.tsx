@@ -1,0 +1,434 @@
+'use client'
+
+import { Box, Button, Flex, Input } from '@devup-ui/react'
+import {
+  type ComponentProps,
+  forwardRef,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from 'react'
+
+import { mergeRefs } from '../../utils/dom'
+import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
+import { type ChevronTo, IconChevron } from './IconChevron'
+import { clampPage, FEWER_PAGES, MANY_PAGES, PAGES, pagesAround } from './pages'
+
+type PaginationVariant = 'square' | 'circle' | 'clear'
+
+export interface PaginationProps extends Omit<
+  ComponentProps<'nav'>,
+  'children' | 'onChange'
+> {
+  /** How many pages there are */
+  totalPages: number
+  /** The current page, from 1, for a controlled pagination */
+  page?: number
+  /** The page shown at first, for an uncontrolled pagination */
+  defaultPage?: number
+  /** Called with the page the user moves to */
+  onPageChange?: (page: number) => void
+  /** Whether to move with page numbers, or by typing the page into a field */
+  type?: 'pages' | 'input'
+  variant?: PaginationVariant
+  /** Whether the user cannot move */
+  disabled?: boolean
+  /** The accessible names of the arrows and of the field */
+  labels?: Partial<Record<ChevronTo | 'input', string>>
+  /** The accessible name of a page number */
+  getPageLabel?: (page: number) => string
+  classNames?: {
+    list?: string
+    button?: string
+    input?: string
+  }
+  colors?: {
+    primary?: string
+    text?: string
+    border?: string
+    caption?: string
+    inputBackground?: string
+    inputDisabledBackground?: string
+    inputDisabledText?: string
+    primaryBackground?: string
+    primaryFocus?: string
+    selectedBackground?: string
+  }
+}
+
+const LABELS: Record<ChevronTo | 'input', string> = {
+  first: 'First page',
+  previous: 'Previous page',
+  next: 'Next page',
+  last: 'Last page',
+  input: 'Page',
+}
+
+const defaultPageLabel = (page: number) => `Page ${page}`
+
+/** Moves between pages with arrows around page numbers or a field for the page, in a `navigation` landmark */
+export const Pagination = forwardRef<HTMLElement, PaginationProps>(
+  function Pagination(
+    {
+      totalPages: totalPagesProp,
+      page: pageProp,
+      defaultPage = 1,
+      onPageChange,
+      type = 'pages',
+      variant = 'square',
+      disabled = false,
+      labels,
+      getPageLabel = defaultPageLabel,
+      classNames,
+      colors,
+      'aria-label': ariaLabel = 'Pagination',
+      ...props
+    },
+    ref,
+  ) {
+    const totalPages = Math.max(Math.floor(totalPagesProp) || 1, 1)
+    const [innerPage, setInnerPage] = useState(defaultPage)
+    const page = clampPage(pageProp ?? innerPage, totalPages)
+    const [narrow, setNarrow] = useState(false)
+    const navRef = useRef<HTMLElement>(null)
+    const listRef = useRef<HTMLUListElement>(null)
+
+    const goTo = (next: number) => {
+      if (next === page) return
+      setInnerPage(next)
+      onPageChange?.(next)
+    }
+
+    // Shows fewer numbers where all of them do not fit even close together
+    useBrowserLayoutEffect(() => {
+      const nav = navRef.current
+      const list = listRef.current
+      if (!nav || !list || type !== 'pages') return
+      const fit = () => {
+        const extras = list.querySelectorAll<HTMLElement>('[data-extra]')
+        for (const extra of extras) extra.style.display = 'block'
+        setNarrow(list.scrollWidth > list.clientWidth)
+        for (const extra of extras) extra.style.display = ''
+      }
+      fit()
+      if (typeof ResizeObserver === 'undefined') return
+      // The parent too: where the navigation hugs its numbers, only the parent grows
+      const observer = new ResizeObserver(fit)
+      for (const element of [nav.parentElement, nav, list]) {
+        if (element) observer.observe(element)
+      }
+      return () => observer.disconnect()
+    }, [page, totalPages, type, variant])
+
+    const arrow = (to: ChevronTo, target: number) => (
+      <PageButton
+        aria-label={labels?.[to] ?? LABELS[to]}
+        arrow
+        className={classNames?.button}
+        disabled={disabled || target === page}
+        onClick={() => goTo(target)}
+        variant={variant}
+      >
+        <IconChevron to={to} />
+      </PageButton>
+    )
+    const many = type === 'pages' && totalPages > MANY_PAGES
+    const fewer = pagesAround(page, totalPages, FEWER_PAGES)
+
+    return (
+      <Box
+        ref={mergeRefs(ref, navRef)}
+        aria-label={ariaLabel}
+        as="nav"
+        maxW="100%"
+        minW="0"
+        styleOrder={1}
+        styleVars={{
+          primary: colors?.primary,
+          text: colors?.text,
+          border: colors?.border,
+          caption: colors?.caption,
+          inputBackground: colors?.inputBackground,
+          inputDisabledBackground: colors?.inputDisabledBackground,
+          inputDisabledText: colors?.inputDisabledText,
+          primaryBackground: colors?.primaryBackground,
+          primaryFocus: colors?.primaryFocus,
+          selectedBackground: colors?.selectedBackground,
+        }}
+        {...props}
+      >
+        <Flex
+          ref={listRef}
+          alignItems="center"
+          as="ul"
+          className={classNames?.list}
+          gap={variant === 'clear' && type === 'pages' ? '2px' : '4px'}
+          listStyle="none"
+          m="0"
+          maxW="100%"
+          p="0"
+          styleOrder={1}
+          w="fit-content"
+        >
+          {many && <Item first>{arrow('first', 1)}</Item>}
+          <Item first={!many} tight={variant === 'clear' && type === 'pages'}>
+            {arrow('previous', Math.max(page - 1, 1))}
+          </Item>
+          {type === 'pages' ? (
+            pagesAround(page, totalPages, PAGES).map((item) => (
+              <Item
+                key={item}
+                extra={!fewer.includes(item)}
+                hidden={narrow && !fewer.includes(item)}
+                tight={variant === 'clear'}
+              >
+                <PageButton
+                  aria-current={item === page ? 'page' : undefined}
+                  aria-label={getPageLabel(item)}
+                  className={classNames?.button}
+                  disabled={disabled}
+                  onClick={() => goTo(item)}
+                  variant={variant}
+                >
+                  {item}
+                </PageButton>
+              </Item>
+            ))
+          ) : (
+            <PageField
+              className={classNames?.input}
+              disabled={disabled}
+              label={labels?.input ?? LABELS.input}
+              onPage={(next) => goTo(clampPage(next, totalPages))}
+              page={page}
+              totalPages={totalPages}
+            />
+          )}
+          <Item tight={variant === 'clear' && type === 'pages'}>
+            {arrow('next', Math.min(page + 1, totalPages))}
+          </Item>
+          {many && (
+            <Item tight={variant === 'clear'}>{arrow('last', totalPages)}</Item>
+          )}
+        </Flex>
+      </Box>
+    )
+  },
+)
+
+/** One place in the row, after a gap that closes from 10px to the 4px of the row before anything else gives way */
+function Item({
+  children,
+  extra = false,
+  first = false,
+  hidden = false,
+  tight = false,
+}: {
+  children: ReactNode
+  /** Whether it goes where the row is narrow */
+  extra?: boolean
+  /** Whether it starts the row, without a gap */
+  first?: boolean
+  hidden?: boolean
+  /** Whether it keeps to the gap of the row */
+  tight?: boolean
+}) {
+  return (
+    // The grid is inside: `reset-css` puts an empty box at the start of each `li`
+    // of a `nav`, which would take a cell
+    <Box
+      as="li"
+      data-extra={extra || undefined}
+      display={hidden ? 'none' : 'block'}
+      styleOrder={1}
+    >
+      <Box
+        display="grid"
+        gridTemplateColumns={
+          first || tight ? 'max-content' : 'minmax(0, 6px) max-content'
+        }
+        styleOrder={1}
+      >
+        <Flex gridColumn="-2 / -1" styleOrder={1}>
+          {children}
+        </Flex>
+      </Box>
+    </Box>
+  )
+}
+
+/** An arrow or a page number */
+function PageButton({
+  arrow = false,
+  variant,
+  ...props
+}: ComponentProps<'button'> & {
+  arrow?: boolean
+  variant: PaginationVariant
+}) {
+  const clear = variant === 'clear'
+  const selected = props['aria-current'] === 'page'
+
+  return (
+    <Button
+      _disabled={{
+        bg: clear
+          ? 'transparent'
+          : 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))',
+        borderColor: clear
+          ? 'transparent'
+          : 'var(--border, light-dark(#E4E4E4, #434343))',
+        color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+        cursor: 'not-allowed',
+      }}
+      _focusVisible={{
+        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+      }}
+      _hover={
+        !props.disabled &&
+        !selected && {
+          bg: clear
+            ? 'var(--selectedBackground, light-dark(#E3E0F2, #272331))'
+            : 'var(--primaryBackground, light-dark(#F4F3FA, #F4F3FA0D))',
+          borderColor: clear
+            ? 'transparent'
+            : 'var(--selectedBackground, light-dark(#E3E0F2, #272331))',
+          color: 'var(--text, light-dark(#272727, #F6F6F6))',
+        }
+      }
+      alignItems="center"
+      bg={
+        selected
+          ? clear
+            ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+            : 'var(--selectedBackground, light-dark(#E3E0F2, #272331))'
+          : clear
+            ? 'transparent'
+            : 'var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))'
+      }
+      border="1px solid transparent"
+      borderColor={
+        selected || clear
+          ? 'transparent'
+          : 'var(--border, light-dark(#E4E4E4, #434343))'
+      }
+      borderRadius={variant === 'circle' ? '100px' : '8px'}
+      boxSizing="border-box"
+      color={
+        selected
+          ? clear
+            ? '#FFFFFF'
+            : 'var(--primary, light-dark(#674DC7, #8163E1))'
+          : clear && arrow
+            ? 'var(--caption, #787878)'
+            : 'var(--text, light-dark(#272727, #F6F6F6))'
+      }
+      cursor="pointer"
+      display="flex"
+      fontSize={selected ? '15px' : '14px'}
+      fontWeight={selected ? 900 : 600}
+      h="30px"
+      justifyContent="center"
+      letterSpacing="-0.02em"
+      lineHeight="1.2"
+      minW="30px"
+      // A selected number of two digits keeps to 30px, so nothing after it moves
+      px={selected ? '4px' : '5px'}
+      py="0"
+      styleOrder={1}
+      type="button"
+      {...props}
+    />
+  )
+}
+
+/** The field for the page and the number of pages after it */
+function PageField({
+  className,
+  disabled,
+  label,
+  onPage,
+  page,
+  totalPages,
+}: {
+  className?: string
+  disabled: boolean
+  label: string
+  onPage: (page: number) => void
+  page: number
+  totalPages: number
+}) {
+  const totalId = useId()
+  /** What the user has typed since the last move */
+  const [draft, setDraft] = useState<string>()
+
+  const move = () => {
+    if (draft === undefined) return
+    setDraft(undefined)
+    const next = draft.trim() ? Number(draft) : Number.NaN
+    // What is no number leaves the page as it is
+    if (!Number.isNaN(next)) onPage(next)
+  }
+
+  return (
+    <>
+      <Item>
+        <Input
+          _disabled={{
+            bg: 'var(--inputDisabledBackground, light-dark(#F0F0F3, #414244))',
+            color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+          }}
+          _focus={{
+            borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            outline: 'none',
+          }}
+          aria-describedby={totalId}
+          aria-label={label}
+          autoComplete="off"
+          bg="var(--inputBackground, light-dark(#FFFFFF, #2E2E2E))"
+          border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
+          borderRadius="6px"
+          boxSizing="border-box"
+          className={className}
+          color="var(--text, light-dark(#272727, #F6F6F6))"
+          disabled={disabled}
+          fontSize="14px"
+          h="40px"
+          inputMode="numeric"
+          letterSpacing="-0.02em"
+          lineHeight="1.2"
+          onBlur={move}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return
+            // Enter would submit the form around it
+            event.preventDefault()
+            move()
+          }}
+          px="11px"
+          py="0"
+          styleOrder={1}
+          textAlign="center"
+          type="text"
+          value={draft ?? page}
+          w="60px"
+        />
+      </Item>
+      <Item>
+        <Box
+          as="span"
+          color="var(--caption, #787878)"
+          fontSize="16px"
+          id={totalId}
+          letterSpacing="-0.01em"
+          lineHeight="24px"
+          styleOrder={1}
+          whiteSpace="nowrap"
+        >
+          / {totalPages}
+        </Box>
+      </Item>
+    </>
+  )
+}
