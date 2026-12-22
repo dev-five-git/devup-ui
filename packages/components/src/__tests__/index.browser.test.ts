@@ -5,6 +5,10 @@ describe('export', () => {
     const index = await import('../index')
     expect({ ...index }).toEqual({
       Label: expect.any(Object),
+      Tab: expect.any(Object),
+      TabList: expect.any(Object),
+      TabPanel: expect.any(Object),
+      TabTrigger: expect.any(Object),
       Tooltip: expect.any(Object),
       Button: expect.any(Object),
       Input: expect.any(Object),

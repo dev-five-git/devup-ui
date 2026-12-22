@@ -1,3 +1,91 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Tab` is made of four parts. Each also takes the HTML attributes of its element and a ref.
+
+###### Tab
+
+The root, which holds the selected value. Its `id`, when given, names its tabs and panels.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'The value of the selected tab, for controlled tabs',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description:
+        'The value of the tab selected at first; the first enabled tab when left out',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onValueChange',
+      description: 'Called with the value of the tab the user selects',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'activation',
+      description:
+        'Whether arrow keys select the tab they focus, or leave that to Enter and Space',
+      type: "`'automatic' | 'manual'`",
+      default: "`'automatic'`",
+    },
+  ]}
+/>
+
+###### TabList
+
+The row of tabs. Name it with `aria-label` or `aria-labelledby`.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'colors',
+      description: 'Custom color variables for the tabs',
+      type: '```{<br>  primary?: string<br>  text?: string<br>  disabledText?: string<br>  focus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### TabTrigger
+
+One tab, a `button`.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'Names the tab and the panel it shows',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether the tab cannot be selected',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### TabPanel
+
+The content of a tab, shown while the tab is selected.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'The value of the tab that shows this panel',
+      type: '`string`',
+      default: '-',
+    },
+  ]}
+/>

@@ -1,3 +1,91 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+`Tab`은 네 부분으로 이루어집니다. 각 부분은 해당 요소의 HTML 속성과 ref도 받습니다.
+
+###### Tab
+
+선택된 값을 관리하는 루트입니다. `id`를 주면 탭과 패널의 id에 사용됩니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: '선택된 탭의 값(제어 방식)',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description:
+        '처음에 선택할 탭의 값. 생략하면 비활성화되지 않은 첫 번째 탭이 선택됩니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onValueChange',
+      description: '사용자가 탭을 선택하면 그 값과 함께 호출됩니다',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'activation',
+      description:
+        '화살표 키로 포커스한 탭을 바로 선택할지, Enter와 Space를 기다릴지',
+      type: "`'automatic' | 'manual'`",
+      default: "`'automatic'`",
+    },
+  ]}
+/>
+
+###### TabList
+
+탭이 놓이는 줄입니다. `aria-label`이나 `aria-labelledby`로 이름을 지정하세요.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'colors',
+      description: '탭의 사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  text?: string<br>  disabledText?: string<br>  focus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### TabTrigger
+
+탭 하나이며 `button` 요소입니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: '탭과 탭이 표시하는 패널을 연결하는 값',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'disabled',
+      description: '탭을 선택할 수 없게 할지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### TabPanel
+
+탭의 콘텐츠입니다. 탭이 선택된 동안 표시됩니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: '이 패널을 표시하는 탭의 값',
+      type: '`string`',
+      default: '-',
+    },
+  ]}
+/>

@@ -1,0 +1,42 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`Tab renders tabs 1`] = `
+"<div>
+  <div id="tabs">
+    <div aria-orientation="horizontal" role="tablist" aria-label="Settings" class=" display-0-flex--0 margin-bottom-0--2px--1 margin-top-0--2px--1 overflow-x-0-auto--1 padding-0-2px--1 scroll-padding-inline-0-2px--1">
+      <button aria-controls="tabs-panel-profile" aria-selected="false" id="tabs-tab-profile" role="tab" tabindex="-1" type="button" class=" background-0-currentColor-_a__c__c_after-1 content-0-_dq__dq_-_a__c__c_after-1 height-0-2px-_a__c__c_after-1 left-0-0-_a__c__c_after-1 position-0-absolute-_a__c__c_after-1 right-0-0-_a__c__c_after-1 top-0-100_pc_-_a__c__c_after-1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 font-weight-0-700-_a__c_focus-visible-1 letter-spacing-0--_d_02em-_a__c_focus-visible-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-0--1 cursor-0-pointer--1 flex-shrink-0-0--1 font-size-0-14px--1 font-size-4-15px--1 line-height-0-1_d_2--1 position-0-relative--1 padding-right-0-20px--1 padding-left-0-20px--1 padding-bottom-0-12px--1 padding-top-0-12px--1 white-space-0-nowrap--1 opacity-0-0-_a__c__c_after-1 font-weight-0-700-_a__c_hover-1 letter-spacing-0--_d_02em-_a__c_hover-1 color-0-var_lp_--tabText_cm_var_lp_--caption_cm__h_787878_rp__rp_--1 font-weight-0-400--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1">
+        <span data-text="Profile" class="content-0-attr_lp_data-text_rp_-_a__c__c_after-1 font-weight-0-700-_a__c__c_after-1 height-0-0-_a__c__c_after-1 letter-spacing-0--_d_02em-_a__c__c_after-1 overflow-0-hidden-_a__c__c_after-1 visibility-0-hidden-_a__c__c_after-1 display-0-inline-grid--1 justify-items-0-center--1 white-space-0-pre--1">
+          Profile
+        </span>
+      </button>
+      <button aria-controls="tabs-panel-billing" aria-selected="false" disabled="" id="tabs-tab-billing" role="tab" tabindex="-1" type="button" class=" background-0-currentColor-_a__c__c_after-1 content-0-_dq__dq_-_a__c__c_after-1 height-0-2px-_a__c__c_after-1 left-0-0-_a__c__c_after-1 position-0-absolute-_a__c__c_after-1 right-0-0-_a__c__c_after-1 top-0-100_pc_-_a__c__c_after-1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 font-weight-0-700-_a__c_focus-visible-1 letter-spacing-0--_d_02em-_a__c_focus-visible-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-0--1 cursor-0-pointer--1 flex-shrink-0-0--1 font-size-0-14px--1 font-size-4-15px--1 line-height-0-1_d_2--1 position-0-relative--1 padding-right-0-20px--1 padding-left-0-20px--1 padding-bottom-0-12px--1 padding-top-0-12px--1 white-space-0-nowrap--1 opacity-0-0-_a__c__c_after-1  color-0-var_lp_--tabText_cm_var_lp_--caption_cm__h_787878_rp__rp_--1 font-weight-0-400--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1">
+        <span data-text="Billing" class="content-0-attr_lp_data-text_rp_-_a__c__c_after-1 font-weight-0-700-_a__c__c_after-1 height-0-0-_a__c__c_after-1 letter-spacing-0--_d_02em-_a__c__c_after-1 overflow-0-hidden-_a__c__c_after-1 visibility-0-hidden-_a__c__c_after-1 display-0-inline-grid--1 justify-items-0-center--1 white-space-0-pre--1">
+          Billing
+        </span>
+      </button>
+      <button aria-controls="tabs-panel-account" aria-selected="true" id="tabs-tab-account" role="tab" tabindex="0" type="button" class=" background-0-currentColor-_a__c__c_after-1 content-0-_dq__dq_-_a__c__c_after-1 height-0-2px-_a__c__c_after-1 left-0-0-_a__c__c_after-1 position-0-absolute-_a__c__c_after-1 right-0-0-_a__c__c_after-1 top-0-100_pc_-_a__c__c_after-1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 font-weight-0-700-_a__c_focus-visible-1 letter-spacing-0--_d_02em-_a__c_focus-visible-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-0--1 cursor-0-pointer--1 flex-shrink-0-0--1 font-size-0-14px--1 font-size-4-15px--1 line-height-0-1_d_2--1 position-0-relative--1 padding-right-0-20px--1 padding-left-0-20px--1 padding-bottom-0-12px--1 padding-top-0-12px--1 white-space-0-nowrap--1 opacity-0-1-_a__c__c_after-1 font-weight-0-700-_a__c_hover-1 letter-spacing-0--_d_02em-_a__c_hover-1 color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 font-weight-0-700--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_02em--1">
+        <span data-text="Account" class="content-0-attr_lp_data-text_rp_-_a__c__c_after-1 font-weight-0-700-_a__c__c_after-1 height-0-0-_a__c__c_after-1 letter-spacing-0--_d_02em-_a__c__c_after-1 overflow-0-hidden-_a__c__c_after-1 visibility-0-hidden-_a__c__c_after-1 display-0-inline-grid--1 justify-items-0-center--1 white-space-0-pre--1">
+          Account
+        </span>
+      </button>
+      <button aria-controls="tabs-panel-team_members" aria-selected="false" id="tabs-tab-team_members" role="tab" tabindex="-1" type="button" class=" background-0-currentColor-_a__c__c_after-1 content-0-_dq__dq_-_a__c__c_after-1 height-0-2px-_a__c__c_after-1 left-0-0-_a__c__c_after-1 position-0-absolute-_a__c__c_after-1 right-0-0-_a__c__c_after-1 top-0-100_pc_-_a__c__c_after-1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 font-weight-0-700-_a__c_focus-visible-1 letter-spacing-0--_d_02em-_a__c_focus-visible-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-0--1 cursor-0-pointer--1 flex-shrink-0-0--1 font-size-0-14px--1 font-size-4-15px--1 line-height-0-1_d_2--1 position-0-relative--1 padding-right-0-20px--1 padding-left-0-20px--1 padding-bottom-0-12px--1 padding-top-0-12px--1 white-space-0-nowrap--1 opacity-0-0-_a__c__c_after-1 font-weight-0-700-_a__c_hover-1 letter-spacing-0--_d_02em-_a__c_hover-1 color-0-var_lp_--tabText_cm_var_lp_--caption_cm__h_787878_rp__rp_--1 font-weight-0-400--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1">
+        <span data-text="Team" class="content-0-attr_lp_data-text_rp_-_a__c__c_after-1 font-weight-0-700-_a__c__c_after-1 height-0-0-_a__c__c_after-1 letter-spacing-0--_d_02em-_a__c__c_after-1 overflow-0-hidden-_a__c__c_after-1 visibility-0-hidden-_a__c__c_after-1 display-0-inline-grid--1 justify-items-0-center--1 white-space-0-pre--1">
+          Team
+        </span>
+      </button>
+    </div>
+    <div aria-labelledby="tabs-tab-profile" hidden="" id="tabs-panel-profile" role="tabpanel" tabindex="0" class=" outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 padding-bottom-0-16px--1 padding-top-0-16px--1">
+      Profile panel
+    </div>
+    <div aria-labelledby="tabs-tab-billing" hidden="" id="tabs-panel-billing" role="tabpanel" tabindex="0" class=" outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 padding-bottom-0-16px--1 padding-top-0-16px--1">
+      Billing panel
+    </div>
+    <div aria-labelledby="tabs-tab-account" id="tabs-panel-account" role="tabpanel" tabindex="0" class=" outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 padding-bottom-0-16px--1 padding-top-0-16px--1">
+      Account panel
+    </div>
+    <div aria-labelledby="tabs-tab-team_members" hidden="" id="tabs-panel-team_members" role="tabpanel" tabindex="0" class=" outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 padding-bottom-0-16px--1 padding-top-0-16px--1">
+      Team panel
+    </div>
+  </div>
+</div>"
+`;
