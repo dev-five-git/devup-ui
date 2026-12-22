@@ -1,3 +1,118 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+###### SnackbarProvider
+
+앱 전체를 한 번 감싸고, 그 안에서 띄운 스낵바를 보여 줍니다. 글꼴은 감싼 자리에서 물려받으므로, 페이지에 글꼴이 지정돼 있지 않으면 `className`으로 지정하세요.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'duration',
+      description: '스낵바가 떠 있는 시간(밀리초)',
+      type: '`number`',
+      default: '`4000`',
+    },
+    {
+      property: 'actionDuration',
+      description: '버튼이 있는 스낵바가 떠 있는 시간(밀리초)',
+      type: '`number`',
+      default: '`8000`',
+    },
+    {
+      property: 'max',
+      description:
+        '한 번에 보여 줄 최대 개수. 넘치면 가장 오래된 것부터 사라집니다',
+      type: '`number`',
+      default: '`5`',
+    },
+    {
+      property: 'label',
+      description: '스낵바가 나타나는 영역의 접근 가능한 이름',
+      type: '`string`',
+      default: '`Notifications`',
+    },
+    {
+      property: 'className',
+      description: '스낵바가 나타나는 영역의 클래스 이름',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  background?: string<br>  text?: string<br>  action?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### useSnackbar
+
+`show`와 `close`를 제공합니다. `show`는 아래 옵션을 받아 id를 돌려주고, `close`는 그 id를 받아 닫습니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'message',
+      description: '스낵바의 메시지',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'type',
+      description:
+        '아이콘과 읽히는 방식. `error`는 바로, 나머지는 스크린 리더가 읽던 것을 마친 뒤 읽힙니다',
+      type: "`'success' | 'error' | 'warning'`",
+      default: "`'success'`",
+    },
+    {
+      property: 'action',
+      description: '메시지 뒤의 버튼. 누르면 스낵바도 닫힙니다',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'duration',
+      description:
+        '떠 있는 시간(밀리초). Provider의 시간 대신 적용되며, `null`이면 닫을 때까지 유지됩니다',
+      type: '`number | null`',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### Snackbar
+
+스낵바의 모양만 담당하며, 원하는 자리에 직접 놓을 때 사용합니다. div HTML 속성을 확장하고 메시지는 `children`으로 전달합니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'type',
+      description:
+        '아이콘과 읽히는 방식. `error`는 바로, 나머지는 스크린 리더가 읽던 것을 마친 뒤 읽힙니다',
+      type: "`'success' | 'error' | 'warning'`",
+      default: "`'success'`",
+    },
+    {
+      property: 'action',
+      description: '메시지 뒤의 버튼',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  icon?: string<br>  message?: string<br>  action?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  background?: string<br>  text?: string<br>  action?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

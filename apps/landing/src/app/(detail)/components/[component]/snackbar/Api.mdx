@@ -1,3 +1,118 @@
-import { ComingSoon } from '@/components/ComingSoon'
+import { PropsTable } from '@/components/PropsTable'
 
-<ComingSoon />
+###### API
+
+###### SnackbarProvider
+
+Goes around the app once and shows the snackbars of everything in it. They take the font from there, so give it with `className` when the page itself sets none.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'duration',
+      description: 'Milliseconds a snackbar stays',
+      type: '`number`',
+      default: '`4000`',
+    },
+    {
+      property: 'actionDuration',
+      description: 'Milliseconds a snackbar with a button stays',
+      type: '`number`',
+      default: '`8000`',
+    },
+    {
+      property: 'max',
+      description:
+        'The most snackbars shown at once; the oldest goes for one more',
+      type: '`number`',
+      default: '`5`',
+    },
+    {
+      property: 'label',
+      description: 'The accessible name of the place they show in',
+      type: '`string`',
+      default: '`Notifications`',
+    },
+    {
+      property: 'className',
+      description: 'Class name for the place they show in',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  background?: string<br>  text?: string<br>  action?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### useSnackbar
+
+Gives `show`, which takes the options below and returns an id, and `close`, which takes that id.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'message',
+      description: 'What the snackbar says',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'type',
+      description:
+        'The icon, and how it is read out: `error` at once, the others when the screen reader is done',
+      type: "`'success' | 'error' | 'warning'`",
+      default: "`'success'`",
+    },
+    {
+      property: 'action',
+      description: 'A button after the message, which also closes the snackbar',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'duration',
+      description:
+        'Milliseconds it stays, instead of the time of the provider; `null` keeps it until it is closed',
+      type: '`number | null`',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### Snackbar
+
+The look of a snackbar, for a place of your own. It extends the div HTML attributes, with the message as its `children`.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'type',
+      description:
+        'The icon, and how it is read out: `error` at once, the others when the screen reader is done',
+      type: "`'success' | 'error' | 'warning'`",
+      default: "`'success'`",
+    },
+    {
+      property: 'action',
+      description: 'A button after the message',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  icon?: string<br>  message?: string<br>  action?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  background?: string<br>  text?: string<br>  action?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

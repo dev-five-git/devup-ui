@@ -1,0 +1,96 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`Snackbar renders success as status 1`] = `
+"<div>
+  <div role="status" class=" display-0-flex--0 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 align-items-0-center--1 backdrop-filter-0-blur_lp_10px_rp_--1 background-0-var_lp_--snackBg_cm__h_29292CCC_rp_--1 border-radius-0-10px--1 box-sizing-0-border-box--1 color-0-var_lp_--snackText_cm__h_FFF_rp_--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-400--1 gap-0-13px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 max-width-0-580px--1 padding-left-0-10px--1 padding-bottom-0-10px--1 padding-bottom-4-16px--1 padding-top-0-10px--1 padding-top-4-16px--1 width-0-100_pc_--1  pointer-events-0-auto--1 padding-right-0-20px--1">
+    <div class=" display-0-flex--0 flex-shrink-0-0--1 color-0-var_lp_--snackIcon_cm__h_3CCB97_rp_--1">
+      <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" fill="currentColor" r="10">
+        </circle>
+        <path d="M8 11.2L11.5 14.75L16.7 8.9" stroke="#FFFFFF" stroke-width="2.4">
+        </path>
+      </svg>
+    </div>
+    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1">
+      Message
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Snackbar renders error as alert 1`] = `
+"<div>
+  <div role="alert" class=" display-0-flex--0 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 align-items-0-center--1 backdrop-filter-0-blur_lp_10px_rp_--1 background-0-var_lp_--snackBg_cm__h_29292CCC_rp_--1 border-radius-0-10px--1 box-sizing-0-border-box--1 color-0-var_lp_--snackText_cm__h_FFF_rp_--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-400--1 gap-0-13px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 max-width-0-580px--1 padding-left-0-10px--1 padding-bottom-0-10px--1 padding-bottom-4-16px--1 padding-top-0-10px--1 padding-top-4-16px--1 width-0-100_pc_--1  pointer-events-0-auto--1 padding-right-0-20px--1">
+    <div class=" display-0-flex--0 flex-shrink-0-0--1 color-0-var_lp_--snackIcon_cm__h_E85950_rp_--1">
+      <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" fill="currentColor" r="10">
+        </circle>
+        <path d="M7.95 7.95L16.05 16.05M16.05 7.95L7.95 16.05" stroke="#FFFFFF" stroke-width="2.4">
+        </path>
+      </svg>
+    </div>
+    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1">
+      Message
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Snackbar renders warning as status 1`] = `
+"<div>
+  <div role="status" class=" display-0-flex--0 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 align-items-0-center--1 backdrop-filter-0-blur_lp_10px_rp_--1 background-0-var_lp_--snackBg_cm__h_29292CCC_rp_--1 border-radius-0-10px--1 box-sizing-0-border-box--1 color-0-var_lp_--snackText_cm__h_FFF_rp_--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-400--1 gap-0-13px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 max-width-0-580px--1 padding-left-0-10px--1 padding-bottom-0-10px--1 padding-bottom-4-16px--1 padding-top-0-10px--1 padding-top-4-16px--1 width-0-100_pc_--1  pointer-events-0-auto--1 padding-right-0-20px--1">
+    <div class=" display-0-flex--0 flex-shrink-0-0--1 color-0-var_lp_--snackIcon_cm__h_EAA638_rp_--1">
+      <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" fill="currentColor" r="10">
+        </circle>
+        <path d="M10.3 7.3C10.3 6.9 10.6 6.6 11 6.6H13C13.4 6.6 13.7 6.9 13.7 7.3L13.3 13.6C13.3 13.9 13 14.1 12.7 14.1H11.3C11 14.1 10.7 13.9 10.7 13.6L10.3 7.3ZM13.5 16.9C13.5 17.73 12.83 18.4 12 18.4C11.17 18.4 10.5 17.73 10.5 16.9C10.5 16.07 11.17 15.4 12 15.4C12.83 15.4 13.5 16.07 13.5 16.9Z" fill="#FFFFFF">
+        </path>
+      </svg>
+    </div>
+    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1">
+      Message
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Snackbar renders a button 1`] = `
+"<div>
+  <div role="status" class=" display-0-flex--0 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 align-items-0-center--1 backdrop-filter-0-blur_lp_10px_rp_--1 background-0-var_lp_--snackBg_cm__h_29292CCC_rp_--1 border-radius-0-10px--1 box-sizing-0-border-box--1 color-0-var_lp_--snackText_cm__h_FFF_rp_--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-400--1 gap-0-13px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 max-width-0-580px--1 padding-left-0-10px--1 padding-bottom-0-10px--1 padding-bottom-4-16px--1 padding-top-0-10px--1 padding-top-4-16px--1 width-0-100_pc_--1  pointer-events-0-auto--1 padding-right-0-10px--1 padding-right-4-12px--1">
+    <div class=" display-0-flex--0 flex-shrink-0-0--1 color-0-var_lp_--snackIcon_cm__h_3CCB97_rp_--1">
+      <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" fill="currentColor" r="10">
+        </circle>
+        <path d="M8 11.2L11.5 14.75L16.7 8.9" stroke="#FFFFFF" stroke-width="2.4">
+        </path>
+      </svg>
+    </div>
+    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1">
+      Deleted
+    </div>
+    <button type="button" class=" content-0-_dq__dq_-_a__c__c_before-1 inset-0--8px-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0-4px-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-2px--1 color-0-var_lp_--snackLink_cm_light-dark_lp__h_B2B0EF_cm__h_7C8EE1_rp__rp_--1 cursor-0-pointer--1 flex-shrink-0-0--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_2--1 padding-0-0--1 position-0-relative--1 white-space-0-nowrap--1">
+      Undo
+    </button>
+  </div>
+</div>"
+`;
+
+exports[`SnackbarProvider shows a snackbar in a place that was there before 1`] = `
+"<div aria-live="polite" aria-relevant="additions" class=" display-0-flex--0 align-items-0-center--1 align-items-4-flex-end--1 bottom-0-calc_lp_16px_s__pl__s_env_lp_safe-area-inset-bottom_rp__rp_--1 bottom-4-30px--1 flex-direction-0-column--1 gap-0-10px--1 left-0-16px--1 left-4-auto--1 pointer-events-0-none--1 position-0-fixed--1 right-0-16px--1 right-4-30px--1 width-0-auto--1 width-4-580px--1 z-index-0-1000--1" aria-label="Notifications" role="region">
+  <div data-snackbar="snackbar-1" class="max-width-0-580px--1 width-0-100_pc_--1">
+    <div role="status" class=" display-0-flex--0 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 align-items-0-center--1 backdrop-filter-0-blur_lp_10px_rp_--1 background-0-var_lp_--snackBg_cm__h_29292CCC_rp_--1 border-radius-0-10px--1 box-sizing-0-border-box--1 color-0-var_lp_--snackText_cm__h_FFF_rp_--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-400--1 gap-0-13px--1 letter-spacing-0--_d_01em--1 line-height-0-24px--1 max-width-0-580px--1 padding-left-0-10px--1 padding-bottom-0-10px--1 padding-bottom-4-16px--1 padding-top-0-10px--1 padding-top-4-16px--1 width-0-100_pc_--1 animation-0-name_s_200ms_s_ease-out--1 pointer-events-0-auto--1 padding-right-0-20px--1">
+      <div class=" display-0-flex--0 flex-shrink-0-0--1 color-0-var_lp_--snackIcon_cm__h_3CCB97_rp_--1">
+        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" fill="currentColor" r="10">
+          </circle>
+          <path d="M8 11.2L11.5 14.75L16.7 8.9" stroke="#FFFFFF" stroke-width="2.4">
+          </path>
+        </svg>
+      </div>
+      <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1">
+        Saved
+      </div>
+    </div>
+  </div>
+</div>"
+`;

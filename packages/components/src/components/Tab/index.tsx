@@ -16,6 +16,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 
 interface TabContextValue {
@@ -132,10 +133,7 @@ function slideUnderline(from: Underline, tab: HTMLElement): Underline {
   const end = tab.getBoundingClientRect()
   const still = { tab, x: 0, wider: 0 }
   // Without a layout there is nowhere to slide from
-  if (!start.width || !end.width) return still
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    return still
-  }
+  if (!start.width || !end.width || prefersReducedMotion()) return still
   const ahead = 1 - (from.motion?.effect?.getComputedTiming().progress ?? 1)
   const x = start.left + from.x * ahead - end.left
   const width = start.width + from.wider * ahead
