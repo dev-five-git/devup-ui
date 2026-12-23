@@ -1,3 +1,5 @@
+import type { UploaderFile } from './useFiles'
+
 /** Why a file cannot be uploaded: it is of another type, or too large */
 export type Refusal = 'type' | 'size'
 
@@ -67,7 +69,7 @@ export function splitName(name: string): [string, string] {
   ]
 }
 
-/** What may be picked, for people: `Up to 10MB · pdf, hwp` */
+/** What may be picked, for people: `pdf, hwp · up to 10MB` */
 export function rulesText({ accept = '', maxSize }: FileRules): string {
   const types = accept
     .split(',')
@@ -79,9 +81,9 @@ export function rulesText({ accept = '', maxSize }: FileRules): string {
     )
     .filter(Boolean)
     .join(', ')
-  return [maxSize !== undefined && `Up to ${sizeText(maxSize)}`, types]
-    .filter(Boolean)
-    .join(' · ')
+  const most = maxSize === undefined ? '' : sizeText(maxSize)
+  if (!types) return most && `Up to ${most}`
+  return most ? `${types} · up to ${most}` : types
 }
 
 /** The files of a drop, without the folders among them, which cannot be read as files */
@@ -92,5 +94,25 @@ export function droppedFiles({
   const entries = [...items].filter(({ kind }) => kind === 'file')
   return [...files].filter(
     (_, index) => !entries[index]?.webkitGetAsEntry?.()?.isDirectory,
+  )
+}
+
+/** Whether a file has something to make a picture of */
+export const hasPicture = ({ error, file, progress, src }: UploaderFile) =>
+  !error && progress === undefined && !!(src || file)
+
+/** What there is to say under the name of a file: why it is not uploaded, how much of it is, or its size */
+export function noteOf(
+  { error, file, progress, size = file?.size }: UploaderFile,
+  uploading: (percent?: number) => string,
+): string | undefined {
+  if (error) return error
+  if (progress === undefined) {
+    return size === undefined ? undefined : sizeText(size)
+  }
+  return uploading(
+    progress === 'unknown'
+      ? undefined
+      : Math.round(Math.min(Math.max(progress, 0), 1) * 100),
   )
 }

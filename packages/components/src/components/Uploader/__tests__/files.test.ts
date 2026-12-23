@@ -3,6 +3,8 @@ import { describe, expect, it } from 'bun:test'
 import {
   accepts,
   droppedFiles,
+  hasPicture,
+  noteOf,
   refusalOf,
   rulesText,
   sizeText,
@@ -78,10 +80,32 @@ describe('rulesText', () => {
     [{ maxSize: 10 * 1024 ** 2 }, 'Up to 10MB'],
     [{ accept: '.pdf, .HWP' }, 'pdf, hwp'],
     [{ accept: 'image/png,audio/*' }, 'png, audio'],
-    [{ accept: '.zip', maxSize: 1024 }, 'Up to 1KB · zip'],
+    [{ accept: '.zip', maxSize: 1024 }, 'zip · up to 1KB'],
   ])('tells %p as "%s"', (rules, text) => {
     expect(rulesText(rules)).toBe(text)
   })
+})
+
+describe('what there is of a file', () => {
+  const own = { id: '1', name: 'a.png' }
+  const file = new File(['abc'], 'a.png')
+  const uploading = (percent?: number) => `${percent ?? 'some'} sent`
+  it.each([
+    [{}, false, undefined],
+    [{ size: 2048 }, false, '2KB'],
+    [{ file }, true, '3B'],
+    [{ src: '/a.png' }, true, undefined],
+    [{ file, progress: 0.256 }, false, '26 sent'],
+    [{ file, progress: 7 }, false, '100 sent'],
+    [{ file, progress: 'unknown' as const }, false, 'some sent'],
+    [{ error: 'Lost', file, progress: 0.5 }, false, 'Lost'],
+  ])(
+    'of %p there is a picture: %p, and it tells "%s"',
+    (more, picture, note) => {
+      expect(hasPicture({ ...own, ...more })).toBe(picture)
+      expect(noteOf({ ...own, ...more }, uploading)).toBe(note)
+    },
+  )
 })
 
 describe('droppedFiles', () => {

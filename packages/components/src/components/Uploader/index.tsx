@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   type DragEvent,
@@ -14,11 +13,13 @@ import {
 } from 'react'
 
 import { joinIds } from '../../utils/dom'
+import { FieldError } from '../../utils/FieldError'
+import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { Button } from '../Button'
 import { droppedFiles, rulesText, sizeText } from './files'
-import { Icon } from './Icon'
 import { UploaderItem } from './UploaderItem'
+import { UploaderSingle } from './UploaderSingle'
+import { UploaderZone } from './UploaderZone'
 import { type UploaderFile, useFiles } from './useFiles'
 
 export type { UploaderFile } from './useFiles'
@@ -26,10 +27,28 @@ export type { UploaderFile } from './useFiles'
 export interface UploaderLabels {
   /** Over the button, where files can be dropped */
   drop?: string
-  /** The button while there are no files */
+  /** In place of it where there is no mouse, or little room */
+  upload?: string
+  /** In place of it while files are over it */
+  dropHere?: string
+  /** In place of the only file while another one is over it */
+  dropToReplace?: string
+  /** In place of it where there are as many files as there can be */
+  full?: (maxFiles: number) => string
+  /** Under that, what to do then */
+  fullHint?: string
+  /** The button that opens the dialog of the browser */
   pick?: string
-  /** The button while there are some */
+  /** @deprecated Has no effect: the button is the same with files */
   add?: string
+  /** Over the files there are, and how many there can be */
+  count?: (count: number, maxFiles?: number) => string
+  /** Tells how much of a file is sent, or that it is where there is no telling how much */
+  uploading?: (percent?: number) => string
+  /** The buttons of the only file */
+  replace?: string
+  delete?: string
+  cancel?: string
   /** Names the button that removes a file */
   remove?: (name: string) => string
   /** Why a file of another type is refused */
@@ -52,6 +71,8 @@ export interface UploaderProps extends Omit<
 > {
   /** `image` shows a picture of each file */
   type?: 'file' | 'image'
+  /** 200px tall, or 72px with `sm`, which it is where there is no mouse or less than 480px of room as well */
+  size?: 'sm' | 'md'
   /** The files there are, for a controlled uploader, which is what shows how far they are sent */
   files?: UploaderFile[]
   /** The files there are at first, for an uncontrolled uploader */
@@ -66,6 +87,7 @@ export interface UploaderProps extends Omit<
   accept?: string
   /** The most bytes a file can have */
   maxSize?: number
+  /** Whether there can be more than one file. Another one takes the place of the only one without it */
   multiple?: boolean
   /** The most files there can be, with `multiple` */
   maxFiles?: number
@@ -96,13 +118,12 @@ export interface UploaderProps extends Omit<
     error?: string
     text?: string
     caption?: string
-    /** The line around the box, and what is behind the ring and a picture that is missing */
+    /** The line around where files are dropped */
     border?: string
-    /** Icons, and the line around a file */
     icon?: string
-    /** Where files are dropped and listed */
+    /** Where files are dropped, and behind a picture that is missing */
     background?: string
-    /** Behind the name of a file */
+    /** Behind a file */
     itemBackground?: string
     disabledText?: string
   }
@@ -110,13 +131,24 @@ export interface UploaderProps extends Omit<
 
 const NO_FILES: UploaderFile[] = []
 const LABELS = {
-  pick: 'Choose from device',
+  cancel: 'Cancel',
+  delete: 'Remove',
+  dropHere: 'Drop here',
+  dropToReplace: 'Drop to replace it',
+  fullHint: 'Remove one from the list to add another',
   remove: (name: string) => `Remove ${name}`,
+  replace: 'Replace',
   tooLarge: (maxSize: string) => `Larger than ${maxSize}`,
   tooMany: (maxFiles: number) =>
     `No more than ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}`,
+  uploading: (percent?: number) =>
+    percent === undefined ? 'Uploading' : `${percent}% uploaded`,
   wrongType: 'Not a type that can be uploaded',
 }
+
+/** As short as there is room for under a picture */
+const percentOf = (percent?: number) =>
+  percent === undefined ? LABELS.uploading() : `${percent}%`
 
 /** Whether what is dragged is files, and not a piece of the page */
 const holdsFiles = ({ dataTransfer }: DragEvent) =>
@@ -127,6 +159,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
   function Uploader(
     {
       type = 'file',
+      size = 'md',
       files: filesProp,
       defaultFiles = NO_FILES,
       onFilesChange,
@@ -157,29 +190,45 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
     const fieldRef = useRef<HTMLInputElement>(null)
     const buttonRef = useRef<HTMLButtonElement>(null)
     const listRef = useRef<HTMLUListElement>(null)
+    const cardRef = useRef<HTMLDivElement>(null)
     const image = type === 'image'
+    const tall = size === 'md'
     const accepted = accept ?? (image ? 'image/*' : undefined)
     const max = multiple ? maxFiles : 1
+    const what = image
+      ? multiple
+        ? 'images'
+        : 'an image'
+      : multiple
+        ? 'files'
+        : 'a file'
     const words = {
       ...LABELS,
-      add: image ? 'Add images' : 'Add files',
-      drop: image ? 'Drag and drop images here' : 'Drag and drop files here',
+      count: (count: number, most?: number) =>
+        `${image ? 'Images' : 'Files'} ${count}${most === undefined ? '' : ` / ${most}`}`,
+      drop: `Drop ${what} here`,
+      full: (most: number) =>
+        `All ${most} ${image ? 'images' : 'files'} are there`,
+      pick: `Choose ${what}`,
+      upload: `Upload ${what}`,
       ...labels,
     }
 
-    const { files, shown, crowded, full, add, remove, reset } = useFiles({
-      defaultFiles,
-      explain: (refusal) =>
-        refusal === 'type'
-          ? words.wrongType
-          : words.tooLarge(sizeText(maxSize ?? 0)),
-      files: filesProp,
-      max,
-      onAdd,
-      onFilesChange,
-      onRemove,
-      rules: { accept: accepted, maxSize },
-    })
+    const { files, shown, crowded, refused, full, add, remove, reset } =
+      useFiles({
+        defaultFiles,
+        explain: (refusal) =>
+          refusal === 'type'
+            ? words.wrongType
+            : words.tooLarge(sizeText(maxSize ?? 0)),
+        files: filesProp,
+        max,
+        onAdd,
+        onFilesChange,
+        onRemove,
+        replaces: !multiple,
+        rules: { accept: accepted, maxSize },
+      })
     // Those the page came with do not fade in
     const [firstIds] = useState(() => new Set(files.map((file) => file.id)))
     const empty = shown.length === 0
@@ -189,15 +238,18 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
     // The button goes as the only file comes, and comes back as it goes
     const focusNextRef = useRef<'button' | 'file'>(undefined)
     useBrowserLayoutEffect(() => {
-      if (focusNextRef.current !== (empty ? 'button' : 'file')) return
-      const next = empty
-        ? buttonRef.current
-        : listRef.current?.querySelector('button')
-      next?.focus()
+      const next =
+        focusNextRef.current === 'button'
+          ? buttonRef.current
+          : focusNextRef.current === 'file'
+            ? cardRef.current?.querySelector('button')
+            : undefined
+      if (!next || next.disabled) return
+      next.focus()
       focusNextRef.current = undefined
-    }, [empty])
+    })
 
-    const removeAt = (file: UploaderFile, item: Element | null | undefined) => {
+    const removeAt = (file: UploaderFile, item: Element | null) => {
       const items = [...(listRef.current?.children ?? [])]
       const index = items.findIndex((element) => element === item)
       const next = [
@@ -208,6 +260,19 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
       else focusNextRef.current = 'button'
       remove(file)
     }
+
+    // Pictures that come in are at the end of a row, which may be longer than there is room for
+    const countRef = useRef(files.length)
+    useEffect(() => {
+      const more = files.length > countRef.current
+      countRef.current = files.length
+      const list = listRef.current
+      if (!more || !image || !list) return
+      list.scrollTo?.({
+        behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+        left: list.scrollWidth,
+      })
+    }, [files.length, image])
 
     // Holds the files for a form, which cannot see them otherwise
     const syncRef = useRef<() => void>(undefined)
@@ -237,19 +302,22 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
       }
     }, [form, name, required])
 
+    // What is wrong with one of the files is told where it is
     const messages = [
-      ...files
-        .filter((file) => file.error)
-        .map((file) => ({
-          key: file.id,
-          text: `${file.name}: ${file.error}`,
-        })),
+      ...(refused
+        ? [{ key: 'refused', text: `${refused.name}: ${refused.error}` }]
+        : []),
       ...(crowded ? [{ key: 'crowded', text: words.tooMany(max) }] : []),
       ...(error ? [{ key: 'error', text: error }] : []),
     ]
-    const counts = multiple && Number.isFinite(max) && !empty
     const hintId = `${id}-hint`
     const messageId = `${id}-message`
+    const open = () => pickerRef.current?.click()
+    const [only] = multiple ? [] : shown
+    const told = joinIds(
+      !only && !!(hint || full) && hintId,
+      messages.length > 0 && messageId,
+    )
 
     return (
       <Box
@@ -284,7 +352,11 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
         styleVars={{
           primary: colors?.primary,
           primaryText: colors?.primaryText ?? colors?.primary,
-          primaryFocus: colors?.primaryFocus,
+          // Those of the theme belong to its own `primary`
+          primaryActive: colors?.primary && 'initial',
+          primaryBg: colors?.primary && 'initial',
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
+          primaryHover: colors?.primary && 'initial',
           error: colors?.error,
           text: colors?.text,
           caption: colors?.caption,
@@ -328,240 +400,193 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
             form={form}
             multiple
             name={name}
-            onFocus={() => buttonRef.current?.focus()}
+            onFocus={() =>
+              (
+                buttonRef.current ?? cardRef.current?.querySelector('button')
+              )?.focus()
+            }
             required={required && files.every((file) => file.error)}
             tabIndex={-1}
             type="file"
           />
         )}
         <Box
-          _media={{
-            '(hover: hover) and (pointer: fine)': {
-              _container: { '(min-width: 480px)': { gap: '10px' } },
-            },
-          }}
           display="flex"
           flexDirection="column"
-          gap="6px"
+          gap="16px"
           pointerEvents={dragged ? 'none' : 'auto'}
           pos="relative"
           styleOrder={1}
         >
-          {(empty || multiple) && (
-            <Box
-              _media={{
-                '(hover: hover) and (pointer: fine)': {
-                  _container: {
-                    '(min-width: 480px)': empty && {
-                      alignItems: 'center',
-                      bg: 'var(--uploaderBackground, light-dark(#F5F5F5, #202020))',
-                      border: '2px dashed',
-                      borderColor: over
-                        ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
-                        : 'var(--uploaderBorder, var(--border, light-dark(#E6E6E9, #43434C)))',
-                      gap: '20px',
-                      justifyContent: 'center',
-                      minH: image ? '200px' : '192px',
-                      px: '18px',
-                      py: '28px',
-                    },
-                  },
-                },
-              }}
-              alignItems="flex-start"
-              borderRadius="8px"
-              boxSizing="border-box"
-              className={empty ? classNames?.zone : undefined}
-              data-over={(empty && over) || undefined}
-              display="flex"
-              flexDirection="column"
-              gap="6px"
-              styleOrder={1}
-            >
-              {empty && (
-                <Box
-                  _media={{
-                    '(hover: hover) and (pointer: fine)': {
-                      _container: {
-                        '(min-width: 480px)': {
-                          alignItems: 'center',
-                          fontSize: '14px',
-                          order: 0,
-                          textAlign: 'center',
-                        },
-                      },
-                    },
-                  }}
-                  color={
-                    disabled
-                      ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
-                      : 'var(--caption, light-dark(#595963, #D4D4D9))'
-                  }
-                  display="flex"
-                  flexDirection="column"
-                  fontSize="13px"
-                  letterSpacing="-0.02em"
-                  lineHeight="1.2"
-                  maxW="100%"
-                  order={1}
-                  overflowWrap="anywhere"
-                  styleOrder={1}
-                >
-                  <Box
-                    _media={{
-                      '(hover: hover) and (pointer: fine)': {
-                        _container: {
-                          '(min-width: 480px)': { display: 'flex' },
-                        },
-                      },
-                    }}
-                    alignItems="center"
-                    display="none"
-                    flexDirection="column"
-                    gap="10px"
-                    styleOrder={1}
-                  >
-                    <Box
-                      as="span"
-                      color={
-                        disabled
-                          ? 'inherit'
-                          : 'var(--inputIcon, light-dark(#75757F, #93939B))'
-                      }
-                      display="flex"
-                      styleOrder={1}
-                    >
-                      <Icon of={image ? 'imageAdd' : 'import'} />
-                    </Box>
-                    {words.drop}
-                  </Box>
-                  {hint && <span id={hintId}>{hint}</span>}
-                </Box>
-              )}
-              <Button
-                ref={buttonRef}
-                aria-describedby={joinIds(
-                  empty && !!hint && hintId,
-                  messages.length > 0 && messageId,
-                )}
-                className={clsx(
-                  css({ h: '44px', maxW: '100%', styleOrder: 2 }),
-                  empty &&
-                    over &&
-                    css({
-                      bg: 'var(--uploaderBorder, var(--border, light-dark(#E6E6E9, #43434C)))',
-                      color: 'var(--inputIcon, light-dark(#75757F, #93939B))',
-                      styleOrder: 3,
-                    }),
-                  classNames?.button,
-                )}
-                disabled={disabled || (!empty && full)}
-                icon={<Icon of={empty ? 'folder' : 'folderAdd'} />}
-                id={id}
-                onClick={() => pickerRef.current?.click()}
-                variant="primary"
+          <div>
+            {only ? (
+              // What is over the file has the same place
+              <Box
+                display="grid"
+                gridTemplateColumns="minmax(0, 1fr)"
+                styleOrder={1}
               >
-                {empty ? words.pick : words.add}
-              </Button>
-            </Box>
-          )}
-          {!empty && (
-            <Box
-              ref={listRef}
-              _media={{
-                '(hover: hover) and (pointer: fine)': {
-                  _container: {
-                    '(min-width: 480px)': {
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      gap: image ? '20px 16px' : '10px',
-                    },
-                  },
-                },
-              }}
-              as="ul"
-              bg="var(--uploaderBackground, light-dark(#F5F5F5, #202020))"
-              borderRadius="8px"
-              className={classNames?.list}
-              data-over={over || undefined}
-              display="flex"
-              flexDirection={image ? 'row' : 'column'}
-              gap="10px"
-              listStyle="none"
-              m="0"
-              outline={
-                over
-                  ? '2px dashed var(--primary, light-dark(#634AF8, #7B6CFE))'
-                  : 'none'
-              }
-              outlineOffset="-2px"
-              overflowX={image ? 'auto' : 'visible'}
-              p="10px"
-              styleOrder={1}
-            >
-              {shown.map(({ file, leaving }) => (
-                <UploaderItem
-                  key={file.id}
+                <UploaderSingle
+                  key={only.file.id}
+                  cardRef={cardRef}
                   className={classNames?.item}
-                  file={file}
-                  isNew={!firstIds.has(file.id)}
-                  leaving={leaving}
-                  onRemove={
-                    disabled
-                      ? undefined
-                      : (item) => !leaving && removeAt(file, item)
-                  }
-                  removeLabel={words.remove(file.name)}
-                  type={type}
+                  covered={over}
+                  describedBy={told}
+                  disabled={disabled}
+                  file={only.file}
+                  id={id}
+                  image={image}
+                  isNew={!firstIds.has(only.file.id)}
+                  labels={{
+                    cancel: words.cancel,
+                    remove: words.delete,
+                    removeName: words.remove(only.file.name),
+                    replace: words.replace,
+                    uploading: words.uploading,
+                  }}
+                  leaving={only.leaving}
+                  onRemove={() => {
+                    if (only.leaving) return
+                    focusNextRef.current = 'button'
+                    remove(only.file)
+                  }}
+                  onReplace={open}
+                  tall={tall}
                 />
-              ))}
-            </Box>
-          )}
-          {(messages.length > 0 || counts) && (
-            <Box
-              _media={{
-                '(hover: hover) and (pointer: fine)': {
-                  _container: { '(min-width: 480px)': { fontSize: '14px' } },
-                },
-              }}
-              display="flex"
-              fontSize="13px"
-              gap="10px"
-              justifyContent="space-between"
-              letterSpacing="-0.02em"
-              lineHeight="1.2"
-              styleOrder={1}
-            >
-              {messages.length > 0 && (
-                <Box
-                  className={classNames?.message}
-                  color="var(--error, light-dark(#DB0F50, #FA6F84))"
-                  display="flex"
-                  flexDirection="column"
-                  gap="4px"
-                  id={messageId}
-                  minW="0"
-                  overflowWrap="anywhere"
-                  role="alert"
-                  styleOrder={1}
-                >
-                  {messages.map(({ key, text }) => (
-                    <span key={key}>{text}</span>
-                  ))}
-                </Box>
-              )}
-              {counts && (
-                <Box
-                  as="span"
-                  className={classNames?.count}
-                  color="var(--caption, light-dark(#595963, #D4D4D9))"
-                  flexShrink="0"
-                  ml="auto"
-                  styleOrder={1}
-                >
-                  {files.length}/{max}
-                </Box>
-              )}
+                {over && (
+                  <UploaderZone
+                    className={classNames?.zone}
+                    hint={hint}
+                    image={image}
+                    over
+                    tall={tall}
+                    title={{ over: words.dropToReplace }}
+                  />
+                )}
+              </Box>
+            ) : (
+              <UploaderZone
+                buttonClassName={classNames?.button}
+                buttonRef={buttonRef}
+                className={classNames?.zone}
+                describedBy={told}
+                disabled={disabled}
+                full={full}
+                hint={full ? words.fullHint : hint}
+                hintId={hintId}
+                id={id}
+                image={image}
+                onPick={open}
+                over={over}
+                pick={words.pick}
+                tall={tall}
+                title={{
+                  drop: words.drop,
+                  full: words.full(max),
+                  over: words.dropHere,
+                  upload: words.upload,
+                }}
+              />
+            )}
+            {messages.length > 0 && (
+              <Box
+                className={classNames?.message}
+                display="flex"
+                flexDirection="column"
+                id={messageId}
+                styleOrder={1}
+              >
+                {messages.map(({ key, text }) => (
+                  <FieldError key={key} id={`${messageId}-${key}`}>
+                    {text}
+                  </FieldError>
+                ))}
+              </Box>
+            )}
+          </div>
+          {multiple && !empty && (
+            <Box display="flex" flexDirection="column" gap="8px" styleOrder={1}>
+              <Box
+                className={classNames?.count}
+                color={
+                  disabled
+                    ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+                    : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                }
+                fontSize="14px"
+                fontWeight="600"
+                id={`${id}-count`}
+                letterSpacing="-0.02em"
+                lineHeight="20px"
+                styleOrder={1}
+              >
+                {words.count(
+                  files.length,
+                  Number.isFinite(max) ? max : undefined,
+                )}
+              </Box>
+              <Box
+                ref={listRef}
+                // A finger does not need the scrollbar
+                _media={{
+                  'not all and (hover: hover) and (pointer: fine)': image && {
+                    pb: '0',
+                    scrollbarWidth: 'none',
+                  },
+                }}
+                // Where a scrollbar has no parts to draw
+                _supports={{
+                  'not selector(::-webkit-scrollbar)': {
+                    scrollbarColor:
+                      'var(--borderBold, light-dark(#93939B, #75757F)) var(--border, light-dark(#E6E6E9, #43434C))',
+                    scrollbarWidth: 'thin',
+                  },
+                }}
+                aria-labelledby={`${id}-count`}
+                as="ul"
+                className={classNames?.list}
+                display="flex"
+                flexDirection={image ? 'row' : 'column'}
+                gap="8px"
+                listStyle="none"
+                m="0"
+                overflowX={image ? 'auto' : 'visible'}
+                overscrollBehaviorX="contain"
+                // Room for the scrollbar
+                p={image ? '0 0 8px' : '0'}
+                selectors={{
+                  '&::-webkit-scrollbar': { h: '4px' },
+                  '&::-webkit-scrollbar-thumb': {
+                    bg: 'var(--borderBold, light-dark(#93939B, #75757F))',
+                    borderRadius: '2px',
+                  },
+                  '&::-webkit-scrollbar-track': {
+                    bg: 'var(--border, light-dark(#E6E6E9, #43434C))',
+                    borderRadius: '2px',
+                  },
+                }}
+                styleOrder={1}
+              >
+                {shown.map(({ file, leaving }) => (
+                  <UploaderItem
+                    key={file.id}
+                    className={classNames?.item}
+                    file={file}
+                    isNew={!firstIds.has(file.id)}
+                    leaving={leaving}
+                    onRemove={
+                      disabled
+                        ? undefined
+                        : (item) => !leaving && removeAt(file, item)
+                    }
+                    removeLabel={words.remove(file.name)}
+                    type={type}
+                    uploading={
+                      image && !labels?.uploading ? percentOf : words.uploading
+                    }
+                  />
+                ))}
+              </Box>
             </Box>
           )}
         </Box>
