@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch"
+  },
+  "note": "`minmax(0, 1fr)` was written as `minmax(0%,1fr)` in the generated CSS.",
+  "date": "2026-12-23T00:00:00.000Z"
+}
