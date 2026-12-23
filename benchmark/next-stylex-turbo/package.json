@@ -22,7 +22,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.35",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "typescript": "^7.1.2"
   }
 }

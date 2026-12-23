@@ -42,7 +42,7 @@
     "eslint-plugin-eslint-plugin": "^7.6.2",
     "eslint-plugin-jsonc": "^3.4.2",
     "eslint-plugin-mdx": "^3.10.2",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "husky": "^9.1.7",
     "typescript": "^7.1.2"
   },
