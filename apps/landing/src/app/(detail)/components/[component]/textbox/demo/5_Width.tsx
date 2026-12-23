@@ -3,7 +3,7 @@ import { VStack } from '@devup-ui/react'
 
 /**
  * **Width**
- * Use `width` for a number of pixels or a CSS width such as `100%`.
+ * It is 200 pixels wide, and no wider than what it is in. Use `width` for another number of pixels or a CSS width such as `100%`.
  */
 export default function Width() {
   return (

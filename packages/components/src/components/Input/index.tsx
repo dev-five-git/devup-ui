@@ -31,7 +31,7 @@ export interface InputProps extends Omit<
 > {
   type?: Exclude<ComponentProps<'input'>['type'], 'file'>
   typography?: keyof DevupThemeTypography
-  /** Pixels, or a CSS width such as "100%". As wide as an input of the browser without it */
+  /** Pixels, or a CSS width such as "100%". 200 pixels without it, and no wider than what it is in */
   width?: number | string
   error?: boolean
   errorMessage?: string
@@ -142,6 +142,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         className={classNames?.container}
         display="inline-flex"
         flexDirection="column"
+        maxW="100%"
         selectors={{ '&, & *': { boxSizing: 'border-box' } }}
         styleVars={{
           primary: colors?.primary,
@@ -218,6 +219,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
               color: 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
               fontSize: !typography && ['13px', null, null, null, '14px'],
               letterSpacing: !typography && '-0.02em',
+              opacity: 1,
             }}
             aria-describedby={joinIds(
               describedBy,
@@ -230,7 +232,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
                 ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
                 : 'var(--border, light-dark(#E4E4E4, #434343))'
             }
-            borderRadius="6px"
+            borderRadius="8px"
             borderStyle="solid"
             borderWidth="1px"
             caretColor="var(--primary, light-dark(#674DC7, #8163E1))"
@@ -244,17 +246,17 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             disabled={disabled}
             display="block"
             // Left to a typography that is given, which is under these
-            fontSize={!typography && ['14px', null, null, null, '15px']}
-            h="50px"
+            fontSize={!typography && '14px'}
+            h="40px"
             id={id}
-            letterSpacing={
-              !typography && ['-0.02em', null, null, null, '-0.03em']
-            }
+            letterSpacing={!typography && '-0.02em'}
             lineHeight={!typography && '1.2'}
+            maxW="100%"
             onChange={handleChange}
             pl={icon ? '45px' : '11px'}
+            // Room for the button that clears it while it is there
             pr={
-              allowClear
+              clearButtonVisible
                 ? 'calc(41px + var(--inputEnd))'
                 : 'calc(11px + var(--inputEnd))'
             }
@@ -264,7 +266,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             transition="all 0.1s ease-in-out"
             typography={typography}
             value={innerValue}
-            w={width !== undefined && '100%'}
+            w={width === undefined ? '200px' : '100%'}
             {...props}
           />
           {clearButtonVisible && (

@@ -212,9 +212,9 @@ describe('Input looks', () => {
     expect(getByRole('button')).toHaveAccessibleName(name)
   })
 
-  // By width of the screen, and a larger one on iPhones and iPads
+  // A larger one on iPhones and iPads, and placeholders by width of the screen
   it.each([
-    [undefined, 3, 2],
+    [undefined, 2, 2],
     ['inlineLabelS', 0, 0],
   ])(
     'sets its own size of text with the typography %p',
@@ -233,6 +233,18 @@ describe('Input looks', () => {
       ).toHaveLength(placeholders)
     },
   )
+
+  it.each([
+    ['nothing in it', { placeholder: 'Name' }, false],
+    ['a text', { defaultValue: 'a' }, true],
+    ['a text it keeps', { allowClear: false, defaultValue: 'a' }, false],
+    ['a text that is read', { defaultValue: 'a', readOnly: true }, false],
+  ])('has room for its clear button with %s: %p', (_, props, room) => {
+    const { getByRole } = render(<Input {...props} />)
+    expect(classes(getByRole('textbox'), 'padding-right-')[0]).toContain(
+      room ? '41px' : '11px',
+    )
+  })
 
   it.each([
     [false, 1],

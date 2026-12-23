@@ -63,6 +63,7 @@ export function TimeField({
   onLeave,
 }: TimeFieldProps) {
   const nextRef = useRef<Segment>(undefined)
+  const blank = isBlank(typed)
   const numbers = partsWith(clock.seconds)
   const parts: (Segment | 'period')[] = !clock.hour12
     ? numbers
@@ -138,6 +139,8 @@ export function TimeField({
           ? 'inherit'
           : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
       }
+      fontSize={blank ? ['13px', null, null, null, '14px'] : 'inherit'}
+      letterSpacing={blank ? '-0.02em' : 'inherit'}
       lineHeight="22px"
       styleOrder={1}
       whiteSpace="nowrap"
@@ -174,16 +177,20 @@ export function TimeField({
             borderRadius="4px"
             className={pageFont}
             color={
-              disabled || typed.period || !isBlank(typed)
+              disabled || typed.period || !blank
                 ? 'inherit'
                 : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
             }
             cursor={disabled ? 'not-allowed' : 'pointer'}
             data-part={part}
             disabled={disabled}
-            fontSize="inherit"
+            fontSize={
+              blank && !typed.period
+                ? ['13px', null, null, null, '14px']
+                : 'inherit'
+            }
             h="22px"
-            letterSpacing="inherit"
+            letterSpacing={blank && !typed.period ? '-0.02em' : 'inherit'}
             lineHeight="1.2"
             onClick={turnPeriod}
             onKeyDown={(event) => handleKeyDown(event, part)}

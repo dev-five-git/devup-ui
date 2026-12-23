@@ -9,9 +9,10 @@ interface FieldPartProps extends Omit<
   ComponentProps<'input'>,
   'className' | 'placeholder' | 'ref' | 'type'
 > {
-  /** Tells what goes in it, and how wide it is */
+  /** Tells what goes in it */
   placeholder: 'YYYY' | 'MM' | 'DD' | 'HH' | 'SS'
   invalid: boolean
+  value: string
 }
 
 /** One of the numbers a date or a time is typed as */
@@ -19,6 +20,7 @@ export function FieldPart({
   placeholder,
   disabled,
   invalid,
+  value,
   ...props
 }: FieldPartProps) {
   return (
@@ -30,7 +32,8 @@ export function FieldPart({
         color: disabled
           ? 'inherit'
           : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
-        fontSize: ['14px', null, null, null, '15px'],
+        fontSize: ['13px', null, null, null, '14px'],
+        letterSpacing: '-0.02em',
         opacity: 1,
       }}
       // All of a part is selected as it gets focus, which its background tells
@@ -58,10 +61,20 @@ export function FieldPart({
       styleOrder={1}
       textAlign="center"
       type="text"
+      value={value}
+      // As wide as what is in it and 2px on both sides, so that what is between two parts is as far from both
       w={
-        { YYYY: '41px', MM: '28px', DD: '24px', HH: '26px', SS: '24px' }[
-          placeholder
-        ]
+        value
+          ? placeholder === 'YYYY'
+            ? 'calc(2.4em + 4px)'
+            : 'calc(1.2em + 4px)'
+          : {
+              YYYY: 'calc(2.46em + 4px)',
+              MM: 'calc(1.66em + 4px)',
+              DD: 'calc(1.33em + 4px)',
+              HH: 'calc(1.37em + 4px)',
+              SS: 'calc(1.18em + 4px)',
+            }[placeholder]
       }
       {...props}
     />

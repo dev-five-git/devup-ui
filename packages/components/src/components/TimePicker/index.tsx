@@ -86,7 +86,7 @@ export interface TimePickerProps extends Omit<
   errorMessage?: string
   /** In the field of a device without a mouse, while there is no time */
   placeholder?: string
-  /** Pixels, or any CSS width */
+  /** Pixels, or a CSS width such as "100%". No wider than what it is in */
   width?: number | string
   labels?: TimePickerLabels
   classNames?: {
@@ -152,7 +152,8 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       error = false,
       errorMessage,
       placeholder = 'Select a time',
-      width = '100%',
+      // Seconds take more room
+      width = seconds ? 260 : 200,
       labels,
       className,
       classNames,
@@ -318,8 +319,8 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
               disabled={disabled}
               display="block"
               flex="1"
-              fontSize="inherit"
-              letterSpacing="inherit"
+              fontSize={value ? 'inherit' : ['13px', null, null, null, '14px']}
+              letterSpacing={value ? 'inherit' : '-0.02em'}
               lineHeight="1.2"
               minW="0"
               onClick={() => setOpened(true)}

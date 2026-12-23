@@ -27,17 +27,14 @@ export function FieldFrame({
       ref={frameRef}
       _focusWithin={
         !invalid && {
-          borderColor: 'transparent',
-          boxShadow: '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
+          borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
         }
       }
       _media={{
         '(hover: hover)': {
           _hover: !disabled &&
             !invalid && {
-              borderColor: 'transparent',
-              boxShadow:
-                '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
+              borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
             },
         },
       }}
@@ -53,7 +50,7 @@ export function FieldFrame({
           ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
           : 'var(--border, light-dark(#E4E4E4, #434343))'
       }
-      borderRadius="6px"
+      borderRadius="8px"
       className={className}
       color={
         disabled
@@ -62,11 +59,11 @@ export function FieldFrame({
       }
       cursor={disabled ? 'not-allowed' : 'text'}
       display="flex"
-      fontSize={['14px', null, null, null, '15px']}
+      fontSize="14px"
       gap="10px"
-      h="50px"
+      h="40px"
       justifyContent={start === 'icon' ? 'flex-start' : 'space-between'}
-      letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+      letterSpacing="-0.02em"
       onMouseDown={onMouseDown}
       pl={start === 'icon' ? '11px' : '9px'}
       pos="relative"

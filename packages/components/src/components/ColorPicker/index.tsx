@@ -124,7 +124,6 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     const text = disabled
       ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
       : 'var(--text, light-dark(#272727, #F6F6F6))'
-    const ring = '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))'
 
     return (
       <Box
@@ -178,7 +177,10 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
               _media={{
                 '(hover: hover)': {
                   _hover: !disabled &&
-                    !error && { borderColor: 'transparent', boxShadow: ring },
+                    !error && {
+                      borderColor:
+                        'var(--primary, light-dark(#674DC7, #8163E1))',
+                    },
                 },
               }}
               aria-controls={
@@ -199,8 +201,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                   ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
                   : 'var(--border, light-dark(#E4E4E4, #434343))'
               }
-              borderRadius="6px"
-              boxSize="42px"
+              borderRadius="8px"
+              boxSize="40px"
               boxSizing="border-box"
               className={classNames?.button}
               cursor={disabled ? 'not-allowed' : 'pointer'}
@@ -234,12 +236,17 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             </Box>
             <Flex
               _focusWithin={
-                !error && { borderColor: 'transparent', boxShadow: ring }
+                !error && {
+                  borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+                }
               }
               _media={{
                 '(hover: hover)': {
                   _hover: !disabled &&
-                    !error && { borderColor: 'transparent', boxShadow: ring },
+                    !error && {
+                      borderColor:
+                        'var(--primary, light-dark(#674DC7, #8163E1))',
+                    },
                 },
               }}
               alignItems="center"
@@ -255,14 +262,14 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                   ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
                   : 'var(--border, light-dark(#E4E4E4, #434343))'
               }
-              borderRadius="6px"
+              borderRadius="8px"
               boxSizing="border-box"
               color={text}
               cursor={disabled ? 'not-allowed' : 'text'}
-              fontSize={['14px', null, null, null, '15px']}
+              fontSize="14px"
               gap="8px"
-              h="42px"
-              letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+              h="40px"
+              letterSpacing="-0.02em"
               minW={alpha ? '112px' : '92px'}
               px="11px"
               styleOrder={1}

@@ -18,11 +18,11 @@ export interface SearchProps extends Omit<InputProps, 'type' | 'labels'> {
 }
 
 const searchButton = css({
-  borderRadius: '6px',
-  fontSize: '15px',
+  borderRadius: '4px',
+  fontSize: '14px',
   fontWeight: 600,
-  h: '40px',
-  letterSpacing: '-0.03em',
+  h: '30px',
+  letterSpacing: '-0.02em',
   lineHeight: '1.2',
   px: '20px',
   py: '0',
@@ -51,6 +51,8 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
     allowClear = true,
     className,
     enterKeyHint = 'search',
+    // Its button would leave hardly any room for text otherwise
+    width = showButton ? 300 : undefined,
     ...props
   },
   ref,
@@ -108,6 +110,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
       onClear={onClear}
       onKeyDown={handleKeyDown}
       type="search"
+      width={width}
       {...props}
     />
   )

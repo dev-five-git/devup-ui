@@ -55,8 +55,8 @@ export function usePopupPlace({
     const anchor = fieldRef.current
     const element = popupRef.current
     if (!open || !anchor || !element) return
-    const wanted = Math.min(element.scrollHeight, maxHeight)
     const measure = () => {
+      const wanted = Math.min(element.scrollHeight, maxHeight)
       const field = anchor.getBoundingClientRect()
       const area = visibleArea(element)
       const roomIn = ({ top, bottom }: { top: number; bottom: number }) => ({
@@ -72,6 +72,8 @@ export function usePopupPlace({
       // Where a card or a scrolling area would cut it off, it goes above everything.
       // Widths are rounded, and one as wide as the area is not past it
       const cut =
+        // Above everything already, where it has no place in the page to go back to
+        !!element.popover ||
         Math.max(room.above, room.below) < wanted ||
         left < area.left - 1 ||
         left + width > area.right + 1
@@ -106,7 +108,12 @@ export function usePopupPlace({
     measure()
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', follow, true)
+    // Either may get another width after the window did, as a calendar of two months does
+    const observer = window.ResizeObserver && new ResizeObserver(measure)
+    observer?.observe(anchor)
+    observer?.observe(element)
     return () => {
+      observer?.disconnect()
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', follow, true)
     }
