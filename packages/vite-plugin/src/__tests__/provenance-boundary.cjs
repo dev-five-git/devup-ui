@@ -2,7 +2,10 @@ const assert = require('node:assert/strict')
 const { rmSync, symlinkSync } = require('node:fs')
 const { dirname, join, resolve } = require('node:path')
 const { provenanceFixture, observe, wasm } = require('./provenance-fixture.cjs')
-const { registrationBarrier } = require('./provenance-registration.cjs')
+const {
+  fsWatch,
+  registrationBarrier,
+} = require('./provenance-registration.cjs')
 const mode = process.argv[2]
 const root = process.argv[3]
 assert(root)
@@ -80,7 +83,12 @@ async function main() {
     configFile: false,
     logLevel: 'silent',
     build: { rolldownOptions: { input: state.id } },
-    server: { port: 0, host: '127.0.0.1', fs: { allow: [root] } },
+    server: {
+      port: 0,
+      host: '127.0.0.1',
+      fs: { allow: [root] },
+      watch: fsWatch,
+    },
     plugins: [
       {
         name: 'provenance-native-registration-observer',
