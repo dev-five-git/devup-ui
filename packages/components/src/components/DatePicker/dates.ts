@@ -55,6 +55,20 @@ export function addDays(day: Day, count: number): Day {
   })
 }
 
+/** Days from one to another */
+export function daysBetween(from: Day, to: Day): number {
+  const [first, last] = [from, to].map((day) => {
+    const parts = partsOf(day)!
+    return utc(parts.year, parts.month, parts.day).getTime()
+  }) as [number, number]
+  return (last - first) / (24 * 60 * 60 * 1000)
+}
+
+/** The first day of the month of a day */
+export function monthOf(day: Day): Day {
+  return `${day.slice(0, 8)}01`
+}
+
 /** The same day some months later, or earlier, or the last one of a shorter month */
 export function addMonths(day: Day, count: number): Day {
   const parts = partsOf(day)!
@@ -89,6 +103,26 @@ export function clampDay(day: Day, min?: Day, max?: Day): Day {
   if (min && day < min) return min
   if (max && day > max) return max
   return day
+}
+
+/** The day a key moves to in a calendar, if it is one that moves */
+export function dayByKey(
+  day: Day,
+  { key, shiftKey }: { key: string; shiftKey: boolean },
+  weekStart: number,
+): Day | undefined {
+  const inWeek = (weekday(day) - weekStart + 7) % 7
+  const moves: Record<string, () => Day> = {
+    ArrowLeft: () => addDays(day, -1),
+    ArrowRight: () => addDays(day, 1),
+    ArrowUp: () => addDays(day, -7),
+    ArrowDown: () => addDays(day, 7),
+    Home: () => addDays(day, -inWeek),
+    End: () => addDays(day, 6 - inWeek),
+    PageUp: () => addMonths(day, shiftKey ? -12 : -1),
+    PageDown: () => addMonths(day, shiftKey ? 12 : 1),
+  }
+  return moves[key]?.()
 }
 
 /** Today where the user is */

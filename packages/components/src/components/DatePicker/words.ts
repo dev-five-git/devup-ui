@@ -15,6 +15,11 @@ export function wordsOf(locale: string) {
   }
   const month = writer({ month: 'short' })
   const full = writer({ dateStyle: 'full' })
+  const brief = writer({ day: 'numeric', month: 'short', year: 'numeric' })
+  const ofDay = (write: typeof full, value: Day) => {
+    const { year, month: monthOf, day } = partsOf(value)!
+    return write(year, monthOf, day)
+  }
   // 2023 began on a Sunday
   const weekday = writer({ weekday: 'short' })
   const longWeekday = writer({ weekday: 'long' })
@@ -25,10 +30,8 @@ export function wordsOf(locale: string) {
     monthOfYear: writer({ month: 'long', year: 'numeric' }),
     weekday: (value: number) => weekday(2023, 1, value + 1),
     longWeekday: (value: number) => longWeekday(2023, 1, value + 1),
-    full: (value: Day) => {
-      const { year, month: monthOf, day } = partsOf(value)!
-      return full(year, monthOf, day)
-    },
+    full: (value: Day) => ofDay(full, value),
+    brief: (value: Day) => ofDay(brief, value),
   }
 }
 

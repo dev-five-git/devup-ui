@@ -11,6 +11,7 @@ export const COMPONENT_GROUPS = {
     'slider',
     'date-picker',
     'time-picker',
+    'period-picker',
     'color-picker',
     'uploader',
     'pagination',

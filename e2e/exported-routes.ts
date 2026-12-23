@@ -40,6 +40,7 @@ const ENGLISH_EXPORTED_ROUTES = [
   '/components/menu',
   '/components/overview',
   '/components/pagination',
+  '/components/period-picker',
   '/components/progress-bar',
   '/components/radio',
   '/components/search',

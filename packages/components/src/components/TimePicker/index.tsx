@@ -12,10 +12,10 @@ import {
 } from 'react'
 
 import { joinIds, mergeRefs } from '../../utils/dom'
+import { FieldButton } from '../../utils/FieldButton'
 import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'
 import { FormValue } from '../../utils/FormValue'
-import { pageFont } from '../../utils/pageFont'
 import { pickerSheet } from '../../utils/pickerSheet'
 import { useGroupName } from '../../utils/useGroupName'
 import { BottomSheet } from '../BottomSheet'
@@ -296,45 +296,16 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
               value={time}
               words={words}
             />
-            <Box
-              ref={buttonRef}
-              // All of the field opens the sheet
-              _before={{ content: '""', inset: '0', pos: 'absolute' }}
-              _media={{
-                '(hover: hover) and (pointer: fine)': { display: 'none' },
-              }}
-              aria-describedby={errorIds}
-              aria-expanded={opened}
-              aria-haspopup="dialog"
-              as="button"
-              bg="transparent"
-              border="none"
-              className={pageFont}
-              color={
-                disabled || value
-                  ? 'inherit'
-                  : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
-              }
-              cursor={disabled ? 'not-allowed' : 'pointer'}
+            <FieldButton
+              buttonRef={buttonRef}
+              describedBy={errorIds}
               disabled={disabled}
-              display="block"
-              flex="1"
-              fontSize={value ? 'inherit' : ['13px', null, null, null, '14px']}
-              letterSpacing={value ? 'inherit' : '-0.02em'}
-              lineHeight="1.2"
-              minW="0"
+              empty={time === undefined}
               onClick={() => setOpened(true)}
-              outline="none"
-              overflow="hidden"
-              p="0"
-              styleOrder={1}
-              textAlign="left"
-              textOverflow="ellipsis"
-              type="button"
-              whiteSpace="nowrap"
+              open={opened}
             >
               {time === undefined ? placeholder : say(time)}
-            </Box>
+            </FieldButton>
           </FieldFrame>
         </Box>
         {message && (
