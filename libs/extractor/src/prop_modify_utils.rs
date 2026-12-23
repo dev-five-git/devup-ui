@@ -1384,7 +1384,7 @@ mod tests {
     #[test]
     fn test_merge_string_expressions_builds_template() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let expressions = [
             Expression::new_string_literal(SPAN, "base", None, &builder),
             Expression::new_identifier(SPAN, "dynamicClass", &builder),

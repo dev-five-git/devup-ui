@@ -8,7 +8,7 @@ use rstest::rstest;
 #[test]
 fn root_styles_when_dom_props_are_present_extract_only_styles_and_keep_dom_values() {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut expression = Parser::new(
         &allocator,
         "({color:'red', id:readId(), 'data-label':'kept'})",
@@ -47,7 +47,7 @@ fn root_styles_when_dom_props_are_present_extract_only_styles_and_keep_dom_value
 
 fn styles(source: &str, name: Option<&str>) -> (Vec<ExtractStyleValue>, Vec<String>) {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0, "{source}");
     let Statement::ExpressionStatement(statement) = &mut parsed.program.body[0] else {

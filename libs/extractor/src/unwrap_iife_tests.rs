@@ -45,7 +45,7 @@ fn unwrap_with(source: &str, source_type: SourceType) -> String {
     let allocator = Allocator::default();
     let mut program = Parser::new(&allocator, source, source_type).parse().program;
     Generated.visit_program(&mut program);
-    unwrap(&AstBuilder::new(&allocator), &mut program);
+    unwrap(&AstBuilder::new_fresh(&allocator), &mut program);
     Codegen::new().build(&program).code
 }
 

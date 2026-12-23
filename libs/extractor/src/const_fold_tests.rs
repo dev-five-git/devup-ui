@@ -6,7 +6,7 @@ use rstest::rstest;
 
 fn folded(code: &str) -> String {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let parsed = Parser::new(&allocator, code, SourceType::tsx()).parse_expression();
     let mut expression = parsed.unwrap_or_else(|error| panic!("{error:?}"));
     fold(&ast, &mut expression);
@@ -152,7 +152,7 @@ fn interpolations_giving_no_text_are_written_as_none(
     #[case] expected: &str,
 ) {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut expression = Parser::new(&allocator, code, SourceType::tsx())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));

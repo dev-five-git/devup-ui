@@ -194,7 +194,7 @@ function slots(e){return Object.keys(e.props).filter(k=>k.startsWith('__devupCss
         assert_eq!(transformed.diagnostics.len(), 0, "{}", output.code);
         let mut imports = String::new();
         let mut exports = Vec::new();
-        let ast = AstBuilder::new(&arena);
+        let ast = AstBuilder::new_fresh(&arena);
         let mut default_name = String::from("__devupDefault");
         while output.code.contains(&default_name) {
             default_name.push('_');

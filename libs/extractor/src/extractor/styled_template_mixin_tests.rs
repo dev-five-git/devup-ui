@@ -13,7 +13,7 @@ fn direct_condition_when_no_props_callback_exists_keeps_module_binding(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let values = crate::style_values::StyleValues::default();
     let inline_css = rustc_hash::FxHashMap::default();
     let bindings = StyledBindings {
@@ -75,7 +75,7 @@ fn known_class_when_empty_or_nonempty_selects_rules_before_context_lowering(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let source = source.replace("(known)", "('known')");
     let expression = oxc_parser::Parser::new(&allocator, &source, oxc_span::SourceType::tsx())
         .parse_expression()
@@ -141,7 +141,7 @@ fn opaque_known_atom_when_nested_reports_error_instead_of_applying_global_class(
 -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let expression = oxc_parser::Parser::new(
         &allocator,
         "`&:hover { ${'known'}; }`",
@@ -176,7 +176,7 @@ fn opaque_known_atom_when_nested_reports_error_instead_of_applying_global_class(
 fn unknown_rule_when_reader_receives_it_fails_instead_of_silently_discarding_it() {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let values = crate::style_values::StyleValues::default();
     let inline_css = rustc_hash::FxHashMap::default();
     let bindings = StyledBindings {

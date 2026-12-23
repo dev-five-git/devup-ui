@@ -94,7 +94,7 @@ mod tests {
     fn rule_source_when_array_spread_contains_a_known_class_recovers_its_object() {
         // Given
         let arena = oxc_allocator::Allocator::default();
-        let ast = AstBuilder::new(&arena);
+        let ast = AstBuilder::new_fresh(&arena);
         let parsed = oxc_parser::Parser::new(
             &arena,
             "const mixin={color:'red'};styled.div([... [mixin]]);",

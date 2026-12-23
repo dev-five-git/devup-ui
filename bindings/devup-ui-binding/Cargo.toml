@@ -28,13 +28,13 @@ workspace = true
 devup-ui-binding-core = { path = "../../libs/binding" }
 extractor = { path = "../../libs/extractor" }
 sheet = { path = "../../libs/sheet" }
-napi = { version = "3.17.0", features = ["napi6"] }
-napi-derive = "3.8.0"
+napi = { version = "3.18.0", features = ["napi6"] }
+napi-derive = "3.9.0"
 serde = { version = "1.0.230", features = ["derive"] }
 bimap = { version = "0.6.3", features = ["serde"] }
 
 [build-dependencies]
-napi-build = "2.7.0"
+napi-build = "2.8.0"
 
 # mimalloc (its long-proven 2.x line) replaces the system allocator, which
 # took a fifth of extraction time on Windows. Node loads this addon with

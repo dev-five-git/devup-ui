@@ -1703,7 +1703,7 @@ mod tests {
         };
 
         let result = extract_style_from_expression(
-            (&AstBuilder::new(&allocator)).into(),
+            (&AstBuilder::new_fresh(&allocator)).into(),
             Some("selectors"),
             &mut statement.expression,
             0,
@@ -1737,7 +1737,7 @@ mod tests {
         };
 
         let result = extract_style_from_expression(
-            (&AstBuilder::new(&allocator)).into(),
+            (&AstBuilder::new_fresh(&allocator)).into(),
             None,
             &mut statement.expression,
             0,

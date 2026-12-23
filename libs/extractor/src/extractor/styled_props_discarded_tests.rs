@@ -35,7 +35,7 @@ fn structured_theme_leaves_keep_the_original_controller(
     #[case] expected: &str,
 ) {
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let params = oxc_parser::Parser::new(&arena, "p=>0", oxc_span::SourceType::tsx())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));
@@ -66,7 +66,7 @@ fn structured_theme_leaves_keep_the_original_controller(
 #[case("({color:p.theme.colors.primary ? 'red' : 'blue'})")]
 fn structured_theme_controllers_remain_located_errors(#[case] source: &str) {
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let params = oxc_parser::Parser::new(&arena, "p=>0", oxc_span::SourceType::tsx())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));

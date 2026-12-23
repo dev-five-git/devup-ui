@@ -130,7 +130,7 @@ fn execute(render: &str) -> String {
 #[case("__devupProps=>(([p])=>{const value=p.a;return value;})([__devupProps])")]
 fn renderer_values_effects_and_exceptions_match_the_original(#[case] source: &str) {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let output = compiled(&ast, parse(&ast, source), parse(&ast, "input()"));
     assert_eq!(
         execute(&output),
@@ -142,7 +142,7 @@ fn renderer_values_effects_and_exceptions_match_the_original(#[case] source: &st
 #[test]
 fn compiler_created_component_tags_keep_their_binding_when_captured() {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut component = parse(
         &ast,
         "__devupProps=>((Tag)=><Tag a={Tag.a}></Tag>)(Component)",
@@ -180,7 +180,7 @@ fn compiler_created_component_tags_keep_their_binding_when_captured() {
 #[test]
 fn serialized_renderers_are_decoded_before_removing_their_intermediate_calls() {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let source = "(__devupProps=>(({theme:omit,...dom})=>dom)(__devupProps))";
     let component = Expression::new_identifier(SPAN, Ident::from_in(source, ast.allocator()), &ast);
     let output = compiled(&ast, component, parse(&ast, "input()"));
@@ -194,7 +194,7 @@ fn serialized_renderers_are_decoded_before_removing_their_intermediate_calls() {
 #[test]
 fn opaque_invalid_fragments_keep_their_original_call() {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let component = Expression::new_identifier(SPAN, "invalid(", &ast);
     assert!(
         body(&ast, component, parse(&ast, "input()"))
@@ -213,7 +213,7 @@ fn opaque_invalid_fragments_keep_their_original_call() {
 )]
 fn eager_render_intermediates_use_only_the_existing_render_function(#[case] source: &str) {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let output = compiled(&ast, parse(&ast, source), parse(&ast, "input()"));
     assert_eq!(output.matches("=>").count(), 1, "{output}");
 }

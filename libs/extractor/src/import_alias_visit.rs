@@ -1136,7 +1136,7 @@ fn exported_text<'a>(imported: &'a ModuleExportName) -> Cow<'a, str> {
                 literal.span,
                 literal.value,
                 None,
-                &oxc_ast::builder::AstBuilder::new(&allocator),
+                &oxc_ast::builder::AstBuilder::new_fresh(&allocator),
             ));
             Cow::Owned(codegen.into_source_text())
         }
@@ -1949,7 +1949,7 @@ const x = 1;",
     #[test]
     fn test_identifier_reference_imported_name_with_and_without_alias() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
 
         for (code, local, expected) in [
             (
@@ -1993,7 +1993,7 @@ const x = 1;",
     #[test]
     fn test_string_literal_imported_name_with_and_without_alias() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
 
         for (code, expected) in [
             (

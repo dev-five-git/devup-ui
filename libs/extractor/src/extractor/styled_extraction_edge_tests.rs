@@ -13,7 +13,7 @@ fn direct_props_lowerer_when_rules_are_unsupported_rejects_without_mutation(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut rules = Parser::new(&allocator, source, SourceType::tsx())
         .parse_expression()
         .map_err(|error| format!("{error:?}"))?;
@@ -68,7 +68,7 @@ fn raw_styled_spread_when_received_by_extractor_keeps_reads_or_composition_error
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given: the public visitor may inline known spreads before this helper sees them.
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut expression = Parser::new(&allocator, source, SourceType::tsx())
         .parse_expression()
         .map_err(|error| format!("{error:?}"))?;
@@ -138,7 +138,7 @@ fn raw_styled_spread_when_array_contains_written_objects_extracts_exact_value()
 -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut expression = Parser::new(
         &allocator,
         "styled.div(...[{opacity: 0.6}])",

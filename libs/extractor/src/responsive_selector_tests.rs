@@ -261,7 +261,7 @@ fn nested_array_diagnostic_retains_its_exact_span() {
 
     // Given
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = "[0, ([1, 2] as const)];";
     let mut parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);

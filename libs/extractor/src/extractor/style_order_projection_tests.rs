@@ -16,7 +16,7 @@ fn sequential_chunks_keep_previous_atom_when_later_branch_omits_key(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given: the expression extractor admits a conditional scalar before any capture lowering.
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut expression = oxc_parser::Parser::new(
         &allocator,
         "({padding:3,p:on?4:null})",
@@ -74,7 +74,7 @@ fn located_dynamic_leaf_keeps_authored_conditional_layer_winners(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given: aliases compete independently inside and outside a layer.
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut expression = oxc_parser::Parser::new(
         &allocator,
         "({padding:3,p:on?4:null,'@layer':{base:{padding:5,p:on?6:null}},color:tone})",
@@ -149,7 +149,7 @@ fn preparation_reaches_nested_shorthand_member_siblings_with_original_binding(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given: semantic references survive the clones used for shorthand siblings.
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let source = format!("const motion = null; ({{_hover:{{mx:{member}}}}});");
     let mut parsed =
         oxc_parser::Parser::new(&allocator, &source, oxc_span::SourceType::tsx()).parse();
