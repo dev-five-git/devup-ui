@@ -1,7 +1,6 @@
 import { Box } from '@devup-ui/react'
 import {
   type ComponentProps,
-  type ComponentType,
   type ElementType,
   type ReactNode,
   useEffect,
@@ -10,19 +9,18 @@ import {
 } from 'react'
 
 import { FieldPopup } from '../../utils/FieldPopup'
+import { IconChevronDown } from '../../utils/icons'
+import { pageFont } from '../../utils/pageFont'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 
-/** The button of a popup, which says `label` */
-export interface PopupButtonProps extends ComponentProps<'button'> {
-  label: string
-  open: boolean
-}
-
 interface FooterPopupProps {
+  /** Names the list, and is on its button without a `text` */
   label: string
-  width: number | 'field'
-  background: string
-  button: ComponentType<PopupButtonProps>
+  /** What is chosen */
+  text?: string
+  icon?: ReactNode
+  /** Pixels */
+  width: number
   /** Items of a list */
   children: ReactNode
 }
@@ -62,7 +60,6 @@ function PopupList({
       as="ul"
       display="flex"
       flexDirection="column"
-      gap="4px"
       listStyle="none"
       m="0"
       onClick={(event) => {
@@ -74,7 +71,7 @@ function PopupList({
         event.preventDefault()
         next.focus()
       }}
-      p="4px"
+      p="3px"
       styleOrder={1}
     >
       {children}
@@ -85,9 +82,9 @@ function PopupList({
 /** A list that a button opens under it, or over it at the end of a page */
 export function FooterPopup({
   label,
+  text = label,
+  icon,
   width,
-  background,
-  button: PopupButton,
   children,
 }: FooterPopupProps) {
   const id = useId()
@@ -102,24 +99,68 @@ export function FooterPopup({
       pos="relative"
       styleOrder={1}
       styleVars={{
-        containerBackground: background,
-        popupBorder: 'transparent',
+        containerBackground: 'var(--familysiteBg, #2A2A32)',
+        popupBorder: 'var(--footerField, #43434C)',
       }}
     >
       <div ref={fieldRef}>
-        <PopupButton
+        <Box
           ref={buttonRef}
+          _focusVisible={{
+            outline: '2px solid var(--primaryFocus, #7B6CFE)',
+            outlineOffset: '-1px',
+          }}
+          _media={{
+            '(hover: hover)': { _hover: { bg: 'var(--white10, #2A2A32)' } },
+          }}
+          alignItems="center"
           aria-controls={open ? id : undefined}
           aria-expanded={open}
-          label={label}
+          aria-label={text === label ? undefined : `${label} ${text}`}
+          as="button"
+          bg="transparent"
+          border="1px solid var(--footerField, #43434C)"
+          borderRadius="8px"
+          className={pageFont}
+          color="var(--footerBody, #D4D4D9)"
+          cursor="pointer"
+          display="flex"
+          fontSize="14px"
+          fontWeight="400"
+          gap="8px"
+          h="40px"
+          letterSpacing="-0.02em"
+          lineHeight="20px"
           onClick={toggle}
           onKeyDown={(event) => {
             if (open || !['ArrowDown', 'ArrowUp'].includes(event.key)) return
             event.preventDefault()
             toggle()
           }}
-          open={open}
-        />
+          px="11px"
+          py="0"
+          styleOrder={1}
+          type="button"
+          whiteSpace="nowrap"
+        >
+          {icon}
+          <Box as="span" color="var(--footerTitle, #FFFFFF)" styleOrder={1}>
+            {text}
+          </Box>
+          <Box
+            _motionReduce={{ transition: 'none' }}
+            as="span"
+            display="flex"
+            flexShrink="0"
+            styleOrder={1}
+            transform={open ? 'rotate(180deg)' : 'none'}
+            transition={
+              open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
+            }
+          >
+            <IconChevronDown />
+          </Box>
+        </Box>
       </div>
       {(open || popup.leaving) && (
         <FieldPopup
@@ -141,43 +182,41 @@ export function FooterPopup({
 interface PopupItemProps extends ComponentProps<'a'> {
   as: ElementType
   chosen?: boolean
-  /** Whether its name is in the middle */
-  center?: boolean
 }
 
-export function PopupItem({
-  as,
-  chosen = false,
-  center = false,
-  ...props
-}: PopupItemProps) {
+/** As one of a dropdown in the dark theme, which a footer looks like in either */
+export function PopupItem({ as, chosen = false, ...props }: PopupItemProps) {
   return (
     <Box
       _focusVisible={{
-        bg: 'var(--footerItemHover)',
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+        outline: '2px solid var(--primaryFocus, #7B6CFE)',
         outlineOffset: '-2px',
       }}
       _media={{
-        '(hover: hover)': { _hover: { bg: 'var(--footerItemHover)' } },
+        '(hover: hover)': {
+          _hover: { bg: !chosen && 'var(--familyHover, #43434C)' },
+        },
+        '(pointer: coarse)': { py: '14px' },
       }}
       as={as}
-      bg="transparent"
+      bg={chosen ? '#766EFF38' : 'transparent'}
       border="none"
-      borderRadius="2px"
-      color="inherit"
+      borderRadius="8px"
+      color={
+        chosen ? 'var(--primaryText, #9E95FF)' : 'var(--familysiteTxt, #FAFAFB)'
+      }
       cursor="pointer"
       display="block"
       fontSize="14px"
-      fontWeight={chosen ? 700 : 500}
+      fontWeight={chosen ? 600 : 400}
       letterSpacing="-0.02em"
-      lineHeight="18px"
+      lineHeight="20px"
       m="0"
       overflowWrap="anywhere"
-      px="10px"
-      py="8px"
+      px="8px"
+      py="10px"
       styleOrder={1}
-      textAlign={center ? 'center' : 'left'}
+      textAlign="left"
       textDecoration="none"
       w="100%"
       {...props}

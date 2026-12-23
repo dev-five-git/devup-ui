@@ -11,12 +11,12 @@ const theme = JSON.parse(
 /** Names of colors that components take, and the color of the theme each stands for */
 const names: Record<string, string> = {
   dateActive: 'primaryBg',
-  headerActive: 'secondary',
+  headerActive: 'primaryBg',
   inputBackground: 'inputBg',
   inputDisabledBackground: 'inputDisabledBg',
-  menuPressed: 'secondary',
+  menuItemHover: 'containerHover',
+  menuPressed: 'containerPush',
   primaryBackground: 'primaryBg',
-  selectedBackground: 'secondary',
 }
 const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(
   (file) => /\.tsx?$/.test(file) && !/__tests__|stories/.test(file),

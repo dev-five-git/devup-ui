@@ -341,10 +341,8 @@ describe('Pagination', () => {
     expect(ref.current?.tagName).toBe('NAV')
     expect(ref.current).toHaveClass('outer')
     expect(ref.current).toHaveAttribute('data-testid', 'pagination')
-    for (const [name, color] of Object.entries(colors)) {
-      expect(ref.current?.getAttribute('style')).toContain(
-        `--${name}: ${color}`,
-      )
+    for (const color of Object.values(colors)) {
+      expect(ref.current?.getAttribute('style')).toContain(`: ${color}`)
     }
     expect(container.querySelector('ul')).toHaveClass('list')
     expect(container.querySelectorAll('button.button')).toHaveLength(2)

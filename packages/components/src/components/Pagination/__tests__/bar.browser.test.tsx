@@ -5,9 +5,9 @@ import { createRef } from 'react'
 import { PaginationBar, type PaginationBarProps } from '../PaginationBar'
 
 /** The two ways to pick, of which CSS shows one by the width of the screen */
-const field = () => screen.getByRole('combobox', { name: 'Items per page :' })
+const field = () => screen.getByRole('combobox', { name: 'Items per page' })
 const opener = (size: number) =>
-  screen.getByRole('button', { name: `Items per page : ${size}` })
+  screen.getByRole('button', { name: `Items per page ${size}` })
 const current = () =>
   within(screen.getByRole('navigation')).getByRole('button', {
     current: 'page',
@@ -139,19 +139,21 @@ describe('PaginationBar', () => {
     render(
       <Bar
         defaultPageSize={15}
+        formatPageSize={(size) => `${size}개`}
         formatRange={(first, last, total) => `${total}개 중 ${first}-${last}`}
-        pageSizeLabel="페이지 당 항목 수"
+        pageSizeLabel="한 쪽에"
         pageSizes={[30, 5]}
       />,
     )
     expect(shown()).toBe('315개 중 1-15')
-    fireEvent.click(
-      screen.getByRole('combobox', { name: '페이지 당 항목 수 :' }),
-    )
+    fireEvent.click(screen.getByRole('combobox', { name: '한 쪽에' }))
     // The one in use is among them, and they are in order
     expect(
       screen.getAllByRole('option').map((option) => option.textContent),
-    ).toEqual(['5', '15', '30'])
+    ).toEqual(['5개', '15개', '30개'])
+    expect(
+      screen.getByRole('button', { name: '한 쪽에 15개', hidden: true }),
+    ).toBeInTheDocument()
   })
 
   it('takes class names, colors, the props of a pagination and a ref', () => {

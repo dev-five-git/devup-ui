@@ -25,7 +25,7 @@ const ITEMS = [
 
 /**
  * **Colors**
- * Use the `colors` prop to change the current page (`primary`, `active`), the background behind the bar (`background`) and the panel (`panelBackground`), and the rest. `opacity` sets how much of the page the background covers, from 80 to 100.
+ * Use the `colors` prop to change the current page (`primary`, `active`), the background behind the bar (`background`) and what opens from it (`panelBackground`), and the rest. `opacity` sets how much of the page the background covers, from 80 to 100.
  */
 export default function Colors() {
   const [current, setCurrent] = useState('/products/invoices')
@@ -38,7 +38,7 @@ export default function Colors() {
       overflowY="auto"
     >
       <Header
-        classNames={{ bar: css({ px: '10px' }) }}
+        classNames={{ bar: css({ px: '16px' }) }}
         colors={{
           active: '#2CA35333',
           background: 'light-dark(#F1FAF4, #0F1F15)',
@@ -49,7 +49,11 @@ export default function Colors() {
         }}
         current={current}
         items={ITEMS}
-        logo={<b>Devfive</b>}
+        logo={
+          <Box as="b" fontSize="20px" fontWeight="600" lineHeight="28px">
+            Devfive
+          </Box>
+        }
         onNavigate={(href, event) => {
           event.preventDefault()
           setCurrent(href)

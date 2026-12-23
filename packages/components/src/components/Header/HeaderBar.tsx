@@ -18,13 +18,14 @@ import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type HeaderItem, type HeaderPart, holds, keyOf } from './links'
 
+// With room for the shadow around them
 const unfold = keyframes({
-  from: { clipPath: 'inset(0 -8px 100%)' },
-  to: { clipPath: 'inset(0 -8px -8px)' },
+  from: { clipPath: 'inset(-4px -32px 100%)' },
+  to: { clipPath: 'inset(-24px -32px -40px)' },
 })
 const fold = keyframes({
-  from: { clipPath: 'inset(0 -8px -8px)' },
-  to: { clipPath: 'inset(0 -8px 100%)' },
+  from: { clipPath: 'inset(-24px -32px -40px)' },
+  to: { clipPath: 'inset(-4px -32px 100%)' },
 })
 /** Milliseconds the pages under an item take to go, and wait for a mouse that left them */
 const LEAVE = 150
@@ -42,96 +43,101 @@ interface BarItemProps extends ComponentProps<'a'> {
 function BarItem({ as, chosen, open = false, ...props }: BarItemProps) {
   return (
     <Box
-      _after={
-        chosen && {
-          bg: 'var(--headerPrimary, var(--primary, #634AF8))',
-          bottom: '0',
-          content: '""',
-          h: '4px',
-          left: '0',
-          pos: 'absolute',
-          right: '0',
-          transition: 'background-color var(--headerMotion)',
-        }
-      }
       _focusVisible={{
-        outline:
-          '2px solid var(--headerPrimary, var(--primaryFocus, light-dark(#9385D3, #927CE4)))',
-        outlineOffset: '-2px',
+        boxShadow:
+          'inset 0 0 0 1px var(--headerPrimary, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--headerRing, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+        // Shadows are not drawn in forced colors, where this one is
+        outline: '2px solid transparent',
       }}
       _media={{
         '(hover: hover)': {
           _hover: {
-            color:
-              'var(--headerPrimary, var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF))))',
+            bg: 'var(--headerHoverBg)',
             opacity: 'var(--headerHover, 1)',
           },
         },
       }}
       alignItems="center"
       as={as}
-      bg="transparent"
+      bg={open ? 'var(--headerHoverBg)' : 'transparent'}
       border="none"
+      borderRadius="8px"
       boxSizing="border-box"
       // Not inherited, which would lag behind the color of the header as that changes
       color={
-        chosen || open
+        chosen
           ? 'var(--headerPrimary, var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF))))'
           : 'var(--headerColor)'
       }
       cursor="pointer"
       display="flex"
-      fontSize="18px"
-      fontWeight="700"
-      h="80px"
-      letterSpacing="-0.01em"
-      lineHeight="1.2"
+      fontSize="14px"
+      fontWeight={chosen ? 600 : 400}
+      gap="4px"
+      h="40px"
+      letterSpacing="-0.02em"
+      lineHeight="20px"
       pos="relative"
-      px="var(--headerSide)"
+      px="12px"
       py="0"
       styleOrder={1}
       textDecoration="none"
       transition="color var(--headerMotion)"
-      w="100%"
       whiteSpace="nowrap"
       {...props}
     />
   )
 }
 
-/** A page under an item. What is under the mouse alone has a background */
+/** A page under an item */
 function SubItem({ as, chosen, ...props }: BarItemProps) {
   return (
     <Box
+      _active={{
+        bg: 'var(--containerPush, light-dark(#E6E6E9, #595963))',
+      }}
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-        outlineOffset: '-2px',
+        boxShadow:
+          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+        // Shadows are not drawn in forced colors, where this one is
+        outline: '2px solid transparent',
+        // Over the background of the one after it
+        zIndex: 1,
       }}
       _media={{
         '(hover: hover)': {
-          _hover: {
-            bg: 'var(--headerActive, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
-            color:
-              'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))',
+          selectors: {
+            '&:hover:not(:active)': !chosen && {
+              bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+            },
           },
         },
       }}
       as={as}
+      bg={
+        chosen
+          ? 'var(--headerActive, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
+          : 'transparent'
+      }
+      borderRadius="8px"
       color={
         chosen
           ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
           : 'inherit'
       }
       display="block"
-      fontSize="16px"
-      fontWeight="600"
-      letterSpacing="-0.01em"
-      lineHeight="24px"
+      fontSize="14px"
+      fontWeight={chosen ? 600 : 400}
+      letterSpacing="-0.02em"
+      lineHeight="20px"
       overflowWrap="anywhere"
-      p="20px"
+      pos="relative"
+      px="8px"
+      py="10px"
       styleOrder={1}
-      textAlign="center"
       textDecoration="none"
+      // Korean goes to the next line between words
+      wordBreak="keep-all"
       {...props}
     />
   )
@@ -165,14 +171,15 @@ function Branch({
   const listRef = useRef<HTMLUListElement>(null)
   const [shift, setShift] = useState(0)
 
-  // Under the middle of the item, as far as the screen goes
+  // Their names start under the name of the item, as far as the screen goes
   useBrowserLayoutEffect(() => {
     const item = itemRef.current?.getBoundingClientRect()
     if (!open || !item || !listRef.current) return
-    const half = listRef.current.offsetWidth / 2
-    const middle = item.left + item.width / 2
-    const last = document.documentElement.clientWidth - MARGIN - half
-    setShift(Math.max(Math.min(middle, last), MARGIN + half) - middle)
+    const last =
+      document.documentElement.clientWidth -
+      MARGIN -
+      listRef.current.offsetWidth
+    setShift(Math.min(last - item.left, 0))
   }, [open])
 
   const closeRef = useRef(onClose)
@@ -191,7 +198,10 @@ function Branch({
   return (
     <Box
       ref={itemRef}
+      alignItems="center"
       as="li"
+      // As tall as the bar, for a mouse on its way down
+      display="flex"
       flexShrink="0"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) onClose()
@@ -237,9 +247,13 @@ function Branch({
         <Box
           _motionReduce={{ transition: 'none' }}
           as="span"
+          color={
+            holds(item, current)
+              ? 'var(--headerPrimary, light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF))))'
+              : 'var(--headerPrimary, var(--inputIcon, light-dark(#75757F, #93939B)))'
+          }
           display="flex"
           flexShrink="0"
-          ml="10px"
           styleOrder={1}
           transform={open ? 'rotate(180deg)' : 'none'}
           transition={
@@ -259,24 +273,27 @@ function Branch({
               : `${unfold} 200ms ease-out`
           }
           as="ul"
-          bg="var(--headerBackground, light-dark(#FFFFFF, #1B1B21))"
-          boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
+          bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
+          border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
+          borderRadius="12px"
+          boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
+          boxSizing="border-box"
           color="var(--text, light-dark(#1B1B21, #FAFAFB))"
           id={id}
-          left="50%"
+          left="0"
           listStyle="none"
           m="0"
-          maxH="calc(100dvh - 88px)"
+          maxH="calc(100dvh - 76px)"
           maxW="320px"
-          minW="200px"
+          minW="216px"
           overflowY="auto"
-          p="0"
+          p="3px"
           pointerEvents={leaving ? 'none' : 'auto'}
           pos="absolute"
           styleOrder={1}
           styleVars={{ headerShift: `${shift}px` }}
-          top="100%"
-          transform="translateX(calc(-50% + var(--headerShift)))"
+          top="calc(100% + 4px)"
+          transform="translateX(var(--headerShift))"
           w="max-content"
         >
           {item.items.map(({ label, href }) => (
@@ -322,6 +339,10 @@ export function HeaderBar({
       aria-label={label}
       as="nav"
       display={['none', null, null, null, 'block']}
+      h={fits ? '100%' : '0'}
+      // Without room it is only there to be measured, and makes nothing scroll
+      inset={fits ? 'auto' : '0 0 auto'}
+      overflow={fits ? 'visible' : 'hidden'}
       pos={fits ? 'static' : 'absolute'}
       styleOrder={1}
       visibility={fits ? 'visible' : 'hidden'}
@@ -330,10 +351,13 @@ export function HeaderBar({
         ref={listRef}
         as="ul"
         display="flex"
+        gap="4px"
+        h="100%"
         listStyle="none"
         m="0"
         p="0"
         styleOrder={1}
+        w="max-content"
       >
         {items.map((item) => {
           const key = keyOf(item)
@@ -350,7 +374,14 @@ export function HeaderBar({
               open={openKey === key}
             />
           ) : (
-            <Box key={key} as="li" flexShrink="0" styleOrder={1}>
+            <Box
+              key={key}
+              alignItems="center"
+              as="li"
+              display="flex"
+              flexShrink="0"
+              styleOrder={1}
+            >
               <BarItem
                 {...part.link(item.href)}
                 chosen={holds(item, part.current)}

@@ -3,7 +3,11 @@
 import { Footer } from '@devup-ui/components'
 
 function Logo() {
-  return <strong style={{ fontSize: 28, lineHeight: 1.2 }}>DEVFIVE</strong>
+  return (
+    <strong style={{ fontSize: 20, fontWeight: 600, lineHeight: '28px' }}>
+      DEVFIVE
+    </strong>
+  )
 }
 
 const stay = (_: string, event: React.MouseEvent) => event.preventDefault()

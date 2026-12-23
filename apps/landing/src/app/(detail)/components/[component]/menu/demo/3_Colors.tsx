@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 /**
  * **Colors**
- * Use the `colors` prop to change the current page (`primary`, `primaryBackground`), what is pressed (`pressed`), badges (`primary20`) and the rest.
+ * Use the `colors` prop to change the current page (`primary`, `primaryBackground`), what is under the mouse and pressed (`hover`, `pressed`), badges (`badge`) and the rest.
  */
 export default function Colors() {
   const [current, setCurrent] = useState('/open')
@@ -16,11 +16,11 @@ export default function Colors() {
       <Menu
         aria-label="Issues"
         colors={{
+          badge: '#1C7A3B',
+          hover: '#2CA35314',
           pressed: '#2CA35340',
-          primary: '#2CA353',
-          primary20: '#2CA35333',
-          primaryBackground: '#2CA3531A',
-          primaryFocus: '#8FD3A3',
+          primary: 'light-dark(#1C7A3B, #6FD08C)',
+          primaryBackground: '#2CA35326',
         }}
         current={current}
         groups={[

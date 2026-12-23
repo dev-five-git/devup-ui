@@ -25,8 +25,8 @@ interface FieldPopupProps {
   popup: FieldPopupState
   id: string
   label: string
-  /** Pixels with the line around it, or as wide as the field */
-  width: number | 'field'
+  /** Pixels with the line around it */
+  width: number
   role?: 'dialog' | 'group'
   className?: string
   children: ReactNode
@@ -80,7 +80,6 @@ export function FieldPopup({
         place.field && {
           position: 'fixed',
           left: place.field.left - place.shift,
-          ...(width === 'field' && { width: place.field.width }),
           ...(place.up
             ? {
                 top: 'auto',
@@ -96,7 +95,7 @@ export function FieldPopup({
       styleVars={{
         popupRoom: Number.isFinite(place.room) ? `${place.room}px` : 'none',
         popupShift: `${place.shift}px`,
-        popupWidth: width === 'field' ? '100%' : `${width}px`,
+        popupWidth: `${width}px`,
       }}
       top={place.up ? 'auto' : 'calc(100% + 4px)'}
       w="var(--popupWidth)"

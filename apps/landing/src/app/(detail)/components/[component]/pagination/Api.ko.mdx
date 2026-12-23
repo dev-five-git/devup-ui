@@ -75,7 +75,7 @@ import { PropsTable } from '@/components/PropsTable'
   ]}
 />
 
-테마의 `secondary`는 선택·누름 배경이고 그 위에 `primaryText` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.selectedBackground`로 넘깁니다.
+지금 쪽의 번호는 `primary` 바탕에 흰 글자이고, `clear`에서는 `primaryBg` 바탕에 `primaryText` 글자입니다. 바탕만 바꾸려면 `colors.selectedBackground`로 넘깁니다.
 
 ###### PaginationBar
 
@@ -119,6 +119,13 @@ import { PropsTable } from '@/components/PropsTable'
       description: '항목 수 선택칸의 이름',
       type: '`string`',
       default: '`Items per page`',
+    },
+    {
+      property: 'formatPageSize',
+      description:
+        '고를 수 있는 항목 수의 글자. `10개`처럼 단위를 붙일 때 씁니다',
+      type: '`(pageSize: number) => string`',
+      default: '`10`',
     },
     {
       property: 'formatRange',
