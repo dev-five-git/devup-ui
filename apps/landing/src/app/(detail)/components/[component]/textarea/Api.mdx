@@ -27,9 +27,10 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'rows',
-      description: 'Visible text rows',
+      description:
+        'Visible text rows. Without them it is at least 200px tall, and 280px on a narrow screen',
       type: '`number`',
-      default: '`3`',
+      default: '`undefined`',
     },
     {
       property: 'classNames',

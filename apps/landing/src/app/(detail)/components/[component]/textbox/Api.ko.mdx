@@ -26,7 +26,8 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'errorMessage',
-      description: '입력 필드 아래에 표시할 오류 메시지',
+      description:
+        '입력 필드 아래에 표시할 오류 메시지. 그만큼 자리를 차지합니다',
       type: '`string`',
       default: '`undefined`',
     },
@@ -40,6 +41,12 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'onClear',
       description: '지우기 버튼을 클릭했을 때 호출되는 콜백',
       type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'labels',
+      description: '지우기 버튼의 접근 가능한 이름. 기본값은 `Clear`입니다',
+      type: '`{ clear?: string }`',
       default: '`undefined`',
     },
     {

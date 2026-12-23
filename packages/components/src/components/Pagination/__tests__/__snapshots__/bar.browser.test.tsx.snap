@@ -119,34 +119,36 @@ exports[`PaginationBar renders the items on the page, the pages and how many ite
           Items per page :
         </span>
         <div class="display-0-none--1 display-4-block--1 flex-shrink-0-0--1">
-          <div class=" display-0-inline-block--1 max-width-0-100_pc_--1 position-0-relative--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 60px; --dropdownHeight: 40px;">
-            <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
-              <option value="">
-              </option>
-              <option value="10">
-                10
-              </option>
-              <option value="20">
-                20
-              </option>
-              <option value="50">
-                50
-              </option>
-              <option value="100">
-                100
-              </option>
-            </select>
-            <button aria-labelledby="id" aria-expanded="false" aria-haspopup="listbox" id="id" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 padding-left-0-9px--1 padding-right-0-3px--1">
-              <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
-                10
-              </span>
-              <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--caption_cm__h_787878_rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-                <svg aria-hidden="true" fill="none" height="16" viewBox="2 2 20 20" width="16" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-                  </path>
-                </svg>
-              </span>
-            </button>
+          <div class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 60px; --dropdownHeight: 40px;">
+            <div class="position-0-relative--1">
+              <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
+                <option value="">
+                </option>
+                <option value="10">
+                  10
+                </option>
+                <option value="20">
+                  20
+                </option>
+                <option value="50">
+                  50
+                </option>
+                <option value="100">
+                  100
+                </option>
+              </select>
+              <button aria-labelledby="id" aria-expanded="false" aria-haspopup="listbox" id="id" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 padding-left-0-9px--1 padding-right-0-3px--1">
+                <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
+                  10
+                </span>
+                <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--caption_cm__h_787878_rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
+                  <svg aria-hidden="true" fill="none" height="16" viewBox="2 2 20 20" width="16" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                    </path>
+                  </svg>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
         <button aria-expanded="false" aria-haspopup="dialog" aria-labelledby="id" id="id" type="button" class="devup-page-font background-0-var_lp_--inputDisabledBackground_cm_var_lp_--inputDisabledBg_cm_light-dark_lp__h_F0F0F3_cm__h_414244_rp__rp__rp_-_a__c_disabled-1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_-_a__c_disabled-1 cursor-0-not-allowed-_a__c_disabled-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 align-items-0-center--1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-sizing-0-border-box--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 display-0-flex--1 display-4-none--1 flex-shrink-0-0--1 font-size-0-14px--1 font-weight-0-400--1 gap-0-10px--1 height-0-40px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_2--1 padding-right-0-11px--1 padding-left-0-11px--1 padding-bottom-0-0--1 padding-top-0-0--1">

@@ -175,4 +175,31 @@ describe('Textarea', () => {
     expect(root.style.getPropertyValue('--textareaBackground')).toBe('ivory')
     expect(root.style.getPropertyValue('--background')).toBe('')
   })
+
+  it.each([
+    [undefined, 2],
+    [3, 0],
+  ])('is as tall as the design unless it has rows: %p', (rows, heights) => {
+    const { getByRole } = render(<Textarea rows={rows} />)
+    expect(
+      [...getByRole('textbox').classList].filter((name) =>
+        name.startsWith('min-height-'),
+      ),
+    ).toHaveLength(heights)
+  })
+
+  it.each([
+    [undefined, 0],
+    ['plum', 1],
+  ])(
+    'has a ring with focus only with a color for it: %p',
+    (focusRing, rings) => {
+      const { getByRole } = render(<Textarea colors={{ focusRing }} />)
+      expect(
+        [...getByRole('textbox').classList].filter((name) =>
+          name.startsWith('box-shadow-'),
+        ),
+      ).toHaveLength(rings)
+    },
+  )
 })

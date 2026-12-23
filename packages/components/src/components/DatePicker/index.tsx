@@ -1,7 +1,6 @@
 'use client'
 
-import { Box, css, Text } from '@devup-ui/react'
-import { clsx } from 'clsx'
+import { Box, css } from '@devup-ui/react'
 import {
   type ComponentProps,
   forwardRef,
@@ -12,6 +11,7 @@ import {
 } from 'react'
 
 import { joinIds, mergeRefs } from '../../utils/dom'
+import { FieldError } from '../../utils/FieldError'
 import { FieldPopup } from '../../utils/FieldPopup'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
@@ -205,13 +205,13 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         {...props}
         ref={mergeRefs(ref, popup.rootRef)}
         className={className}
-        display="inline-block"
+        display="inline-flex"
+        flexDirection="column"
         maxW="100%"
         onBlur={(event) => {
           onBlur?.(event)
           popup.handleBlur(event)
         }}
-        pos="relative"
         selectors={{ '&, & *': { boxSizing: 'border-box' } }}
         styleOrder={1}
         styleVars={{
@@ -234,174 +234,165 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         }}
         w="var(--dateWidth)"
       >
-        {/* Sends the day with a form, and keeps one that is missing or wrong from being sent */}
-        <input
-          ref={formRef}
-          aria-hidden
-          className={css({
-            border: 'none',
-            boxSize: '100%',
-            inset: '0',
-            opacity: 0,
-            p: '0',
-            pointerEvents: 'none',
-            pos: 'absolute',
-            styleOrder: 1,
-          })}
-          disabled={disabled}
-          form={form}
-          name={name}
-          onChange={(event) => {
-            // The browser fills it in
-            if (partsOf(event.target.value)) change(event.target.value)
-          }}
-          onFocus={() => document.getElementById(id)?.focus()}
-          required={required}
-          tabIndex={-1}
-          type="text"
-          value={value}
-        />
-        <Box
-          ref={popup.fieldRef}
-          _focusWithin={
-            !invalid && {
-              borderColor: 'transparent',
-              boxShadow:
-                '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
-            }
-          }
-          _media={{
-            '(hover: hover)': {
-              _hover: !disabled &&
-                !invalid && {
-                  borderColor: 'transparent',
-                  boxShadow:
-                    '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
-                },
-            },
-          }}
-          alignItems="center"
-          bg={
-            disabled
-              ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
-              : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
-          }
-          border="1px solid"
-          borderColor={
-            invalid
-              ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-              : 'var(--border, light-dark(#E4E4E4, #434343))'
-          }
-          borderRadius="6px"
-          className={classNames?.field}
-          color={
-            disabled
-              ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
-              : 'var(--text, light-dark(#272727, #F6F6F6))'
-          }
-          cursor={disabled ? 'not-allowed' : 'text'}
-          display="flex"
-          fontSize={['14px', null, null, null, '15px']}
-          gap="10px"
-          h="50px"
-          justifyContent="space-between"
-          letterSpacing={['-0.02em', null, null, null, '-0.03em']}
-          onMouseDown={(event) => {
-            // The room beside the parts belongs to them
-            if (event.target !== event.currentTarget || disabled) return
-            event.preventDefault()
-            document.getElementById(id)?.focus()
-          }}
-          pl="9px"
-          pos="relative"
-          pr="11px"
-          styleOrder={1}
-        >
-          <DateField
-            describedBy={joinIds(describedBy, message && `${id}-error`)}
+        <Box pos="relative" styleOrder={1}>
+          {/* Sends the day with a form, and keeps one that is missing or wrong from being sent */}
+          <input
+            ref={formRef}
+            aria-hidden
+            className={css({
+              border: 'none',
+              boxSize: '100%',
+              inset: '0',
+              opacity: 0,
+              p: '0',
+              pointerEvents: 'none',
+              pos: 'absolute',
+              styleOrder: 1,
+            })}
             disabled={disabled}
-            id={id}
-            invalid={invalid}
-            labels={words}
-            onLeave={leave}
-            onType={write}
+            form={form}
+            name={name}
+            onChange={(event) => {
+              // The browser fills it in
+              if (partsOf(event.target.value)) change(event.target.value)
+            }}
+            onFocus={() => document.getElementById(id)?.focus()}
             required={required}
-            typed={typed}
+            tabIndex={-1}
+            type="text"
             value={value}
           />
           <Box
-            ref={popup.buttonRef}
-            _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
-            _focusVisible={{
-              outline:
-                '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+            ref={popup.fieldRef}
+            _focusWithin={
+              !invalid && {
+                borderColor: 'transparent',
+                boxShadow:
+                  '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
+              }
+            }
+            _media={{
+              '(hover: hover)': {
+                _hover: !disabled &&
+                  !invalid && {
+                    borderColor: 'transparent',
+                    boxShadow:
+                      '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
+                  },
+              },
             }}
-            aria-controls={popup.open ? `${id}-calendar` : undefined}
-            aria-expanded={popup.open}
-            aria-haspopup="dialog"
-            aria-label={words.open}
-            as="button"
-            bg="transparent"
-            border="none"
-            borderRadius="4px"
-            color="inherit"
-            cursor={disabled ? 'not-allowed' : 'pointer'}
-            disabled={disabled}
+            alignItems="center"
+            bg={
+              disabled
+                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+            }
+            border="1px solid"
+            borderColor={
+              invalid
+                ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
+                : 'var(--border, light-dark(#E4E4E4, #434343))'
+            }
+            borderRadius="6px"
+            className={classNames?.field}
+            color={
+              disabled
+                ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                : 'var(--text, light-dark(#272727, #F6F6F6))'
+            }
+            cursor={disabled ? 'not-allowed' : 'text'}
             display="flex"
-            flexShrink="0"
-            onClick={popup.toggle}
-            p="0"
+            fontSize={['14px', null, null, null, '15px']}
+            gap="10px"
+            h="50px"
+            justifyContent="space-between"
+            letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+            onMouseDown={(event) => {
+              // The room beside the parts belongs to them
+              if (event.target !== event.currentTarget || disabled) return
+              event.preventDefault()
+              document.getElementById(id)?.focus()
+            }}
+            pl="9px"
             pos="relative"
+            pr="11px"
             styleOrder={1}
-            type="button"
           >
-            <IconCalendar disabled={disabled} />
-          </Box>
-        </Box>
-        {(popup.open || popup.leaving) && (
-          <FieldPopup
-            className={classNames?.calendar}
-            id={`${id}-calendar`}
-            label={words.calendar}
-            popup={popup}
-            radius={10}
-            width={popup.touch ? 340 : 300}
-          >
-            <Calendar
-              key={popup.count}
-              dayClassName={classNames?.day}
-              isDateDisabled={isDateDisabled}
+            <DateField
+              describedBy={joinIds(describedBy, message && `${id}-error`)}
+              disabled={disabled}
+              id={id}
+              invalid={invalid}
               labels={words}
-              locale={locale}
-              max={max}
-              min={min}
-              onCancel={popup.closeToButton}
-              onPick={(day) => {
-                if (day !== value) change(day)
-                else restore()
-                popup.closeToButton()
-              }}
-              touch={popup.touch}
+              onLeave={leave}
+              onType={write}
+              required={required}
+              typed={typed}
               value={value}
-              weekStart={weekStart}
             />
-          </FieldPopup>
-        )}
+            <Box
+              ref={popup.buttonRef}
+              _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
+              _focusVisible={{
+                outline:
+                  '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+              }}
+              aria-controls={popup.open ? `${id}-calendar` : undefined}
+              aria-expanded={popup.open}
+              aria-haspopup="dialog"
+              aria-label={words.open}
+              as="button"
+              bg="transparent"
+              border="none"
+              borderRadius="4px"
+              color="inherit"
+              cursor={disabled ? 'not-allowed' : 'pointer'}
+              disabled={disabled}
+              display="flex"
+              flexShrink="0"
+              onClick={popup.toggle}
+              p="0"
+              pos="relative"
+              styleOrder={1}
+              type="button"
+            >
+              <IconCalendar disabled={disabled} />
+            </Box>
+          </Box>
+          {(popup.open || popup.leaving) && (
+            <FieldPopup
+              className={classNames?.calendar}
+              id={`${id}-calendar`}
+              label={words.calendar}
+              popup={popup}
+              radius={10}
+              width={popup.touch ? 340 : 300}
+            >
+              <Calendar
+                key={popup.count}
+                dayClassName={classNames?.day}
+                isDateDisabled={isDateDisabled}
+                labels={words}
+                locale={locale}
+                max={max}
+                min={min}
+                onCancel={popup.closeToButton}
+                onPick={(day) => {
+                  if (day !== value) change(day)
+                  else restore()
+                  popup.closeToButton()
+                }}
+                touch={popup.touch}
+                value={value}
+                weekStart={weekStart}
+              />
+            </FieldPopup>
+          )}
+        </Box>
         {message && (
-          <Text
-            bottom="-8px"
-            className={clsx(classNames?.errorMessage)}
-            color="var(--error, light-dark(#D52B2E, #FF5B5E))"
-            fontSize="12px"
-            id={`${id}-error`}
-            left="0"
-            pos="absolute"
-            role="alert"
-            styleOrder={1}
-            transform="translateY(100%)"
-          >
+          <FieldError className={classNames?.errorMessage} id={`${id}-error`}>
             {message}
-          </Text>
+          </FieldError>
         )}
       </Box>
     )

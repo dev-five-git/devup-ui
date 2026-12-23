@@ -5,43 +5,45 @@ exports[`Dropdown renders with nothing chosen 1`] = `
   <label for="fruit">
     Fruit
   </label>
-  <div class=" display-0-inline-block--1 max-width-0-100_pc_--1 position-0-relative--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
-    <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
-      <option value="">
-      </option>
-      <option value="acai">
-        Acai
-      </option>
-      <option value="apple">
-        Apple
-      </option>
-      <option value="apricot">
-        Apricot
-      </option>
-      <option value="avocado">
-        Avocado
-      </option>
-      <option value="banana">
-        Banana
-      </option>
-      <option value="orange">
-        Blood orange
-      </option>
-      <option value="cherry">
-        cherry
-      </option>
-    </select>
-    <button aria-expanded="false" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1">
-      <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
-        Choose one
-      </span>
-      <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-          </path>
-        </svg>
-      </span>
-    </button>
+  <div class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
+    <div class="position-0-relative--1">
+      <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
+        <option value="">
+        </option>
+        <option value="acai">
+          Acai
+        </option>
+        <option value="apple">
+          Apple
+        </option>
+        <option value="apricot">
+          Apricot
+        </option>
+        <option value="avocado">
+          Avocado
+        </option>
+        <option value="banana">
+          Banana
+        </option>
+        <option value="orange">
+          Blood orange
+        </option>
+        <option value="cherry">
+          cherry
+        </option>
+      </select>
+      <button aria-expanded="false" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1">
+        <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
+          Choose one
+        </span>
+        <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
+          <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+            </path>
+          </svg>
+        </span>
+      </button>
+    </div>
   </div>
 </div>"
 `;
@@ -51,43 +53,45 @@ exports[`Dropdown renders with an option chosen 1`] = `
   <label for="fruit">
     Fruit
   </label>
-  <div class=" display-0-inline-block--1 max-width-0-100_pc_--1 position-0-relative--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
-    <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
-      <option value="">
-      </option>
-      <option value="acai">
-        Acai
-      </option>
-      <option value="apple">
-        Apple
-      </option>
-      <option value="apricot">
-        Apricot
-      </option>
-      <option value="avocado">
-        Avocado
-      </option>
-      <option value="banana">
-        Banana
-      </option>
-      <option value="orange">
-        Blood orange
-      </option>
-      <option value="cherry">
-        cherry
-      </option>
-    </select>
-    <button aria-expanded="false" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1">
-      <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
-        Apple
-      </span>
-      <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-          </path>
-        </svg>
-      </span>
-    </button>
+  <div class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
+    <div class="position-0-relative--1">
+      <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
+        <option value="">
+        </option>
+        <option value="acai">
+          Acai
+        </option>
+        <option value="apple">
+          Apple
+        </option>
+        <option value="apricot">
+          Apricot
+        </option>
+        <option value="avocado">
+          Avocado
+        </option>
+        <option value="banana">
+          Banana
+        </option>
+        <option value="orange">
+          Blood orange
+        </option>
+        <option value="cherry">
+          cherry
+        </option>
+      </select>
+      <button aria-expanded="false" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1">
+        <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
+          Apple
+        </span>
+        <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
+          <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+            </path>
+          </svg>
+        </span>
+      </button>
+    </div>
   </div>
 </div>"
 `;
@@ -97,42 +101,44 @@ exports[`Dropdown renders with a size 1`] = `
   <label for="fruit">
     Fruit
   </label>
-  <div class=" display-0-inline-block--1 max-width-0-100_pc_--1 position-0-relative--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 60px; --dropdownHeight: 40px;">
-    <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
-      <option value="">
-      </option>
-      <option value="acai">
-        Acai
-      </option>
-      <option value="apple">
-        Apple
-      </option>
-      <option value="apricot">
-        Apricot
-      </option>
-      <option value="avocado">
-        Avocado
-      </option>
-      <option value="banana">
-        Banana
-      </option>
-      <option value="orange">
-        Blood orange
-      </option>
-      <option value="cherry">
-        cherry
-      </option>
-    </select>
-    <button aria-expanded="false" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1">
-      <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
-      </span>
-      <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-          </path>
-        </svg>
-      </span>
-    </button>
+  <div class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 60px; --dropdownHeight: 40px;">
+    <div class="position-0-relative--1">
+      <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
+        <option value="">
+        </option>
+        <option value="acai">
+          Acai
+        </option>
+        <option value="apple">
+          Apple
+        </option>
+        <option value="apricot">
+          Apricot
+        </option>
+        <option value="avocado">
+          Avocado
+        </option>
+        <option value="banana">
+          Banana
+        </option>
+        <option value="orange">
+          Blood orange
+        </option>
+        <option value="cherry">
+          cherry
+        </option>
+      </select>
+      <button aria-expanded="false" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1">
+        <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
+        </span>
+        <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
+          <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+            </path>
+          </svg>
+        </span>
+      </button>
+    </div>
   </div>
 </div>"
 `;
@@ -142,43 +148,45 @@ exports[`Dropdown renders with nothing to do 1`] = `
   <label for="fruit">
     Fruit
   </label>
-  <div class=" display-0-inline-block--1 max-width-0-100_pc_--1 position-0-relative--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
-    <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" disabled="" tabindex="-1">
-      <option value="">
-      </option>
-      <option value="acai">
-        Acai
-      </option>
-      <option value="apple">
-        Apple
-      </option>
-      <option value="apricot">
-        Apricot
-      </option>
-      <option value="avocado">
-        Avocado
-      </option>
-      <option value="banana">
-        Banana
-      </option>
-      <option value="orange">
-        Blood orange
-      </option>
-      <option value="cherry">
-        cherry
-      </option>
-    </select>
-    <button aria-expanded="false" aria-haspopup="listbox" disabled="" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1  background-0-var_lp_--inputDisabledBackground_cm_var_lp_--inputDisabledBg_cm_light-dark_lp__h_F0F0F3_cm__h_414244_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 padding-left-0-11px--1 padding-right-0-11px--1">
-      <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
-        Apple
-      </span>
-      <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-inherit--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-          </path>
-        </svg>
-      </span>
-    </button>
+  <div class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
+    <div class="position-0-relative--1">
+      <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" disabled="" tabindex="-1">
+        <option value="">
+        </option>
+        <option value="acai">
+          Acai
+        </option>
+        <option value="apple">
+          Apple
+        </option>
+        <option value="apricot">
+          Apricot
+        </option>
+        <option value="avocado">
+          Avocado
+        </option>
+        <option value="banana">
+          Banana
+        </option>
+        <option value="orange">
+          Blood orange
+        </option>
+        <option value="cherry">
+          cherry
+        </option>
+      </select>
+      <button aria-expanded="false" aria-haspopup="listbox" disabled="" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1  background-0-var_lp_--inputDisabledBackground_cm_var_lp_--inputDisabledBg_cm_light-dark_lp__h_F0F0F3_cm__h_414244_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 padding-left-0-11px--1 padding-right-0-11px--1">
+        <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
+          Apple
+        </span>
+        <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-inherit--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
+          <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+            </path>
+          </svg>
+        </span>
+      </button>
+    </div>
   </div>
 </div>"
 `;
@@ -188,43 +196,45 @@ exports[`Dropdown renders with an error 1`] = `
   <label for="fruit">
     Fruit
   </label>
-  <div class=" display-0-inline-block--1 max-width-0-100_pc_--1 position-0-relative--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
-    <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
-      <option value="">
-      </option>
-      <option value="acai">
-        Acai
-      </option>
-      <option value="apple">
-        Apple
-      </option>
-      <option value="apricot">
-        Apricot
-      </option>
-      <option value="avocado">
-        Avocado
-      </option>
-      <option value="banana">
-        Banana
-      </option>
-      <option value="orange">
-        Blood orange
-      </option>
-      <option value="cherry">
-        cherry
-      </option>
-    </select>
-    <button aria-describedby="fruit-error" aria-expanded="false" aria-haspopup="listbox" aria-invalid="true" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1  background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1">
-      <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
-      </span>
-      <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-          </path>
-        </svg>
-      </span>
-    </button>
-    <span id="fruit-error" role="alert" class=" bottom-0--8px--1 color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1 font-size-0-12px--1 left-0-0--1 position-0-absolute--1 transform-0-translateY_lp_100_pc__rp_--1">
+  <div class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
+    <div class="position-0-relative--1">
+      <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
+        <option value="">
+        </option>
+        <option value="acai">
+          Acai
+        </option>
+        <option value="apple">
+          Apple
+        </option>
+        <option value="apricot">
+          Apricot
+        </option>
+        <option value="avocado">
+          Avocado
+        </option>
+        <option value="banana">
+          Banana
+        </option>
+        <option value="orange">
+          Blood orange
+        </option>
+        <option value="cherry">
+          cherry
+        </option>
+      </select>
+      <button aria-describedby="fruit-error" aria-expanded="false" aria-haspopup="listbox" aria-invalid="true" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1  background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1 border-radius-0-6px--1 box-shadow-0-none--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1">
+        <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
+        </span>
+        <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
+          <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+            </path>
+          </svg>
+        </span>
+      </button>
+    </div>
+    <span id="fruit-error" role="alert" class=" color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1 font-size-0-13px--1 font-size-4-14px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_2--1 max-width-0-100_pc_--1 margin-top-0-6px--1 margin-top-4-8px--1 overflow-wrap-0-anywhere--1 min-width-0-100_pc_--1 width-0-0--1">
       Choose a fruit
     </span>
   </div>
@@ -236,66 +246,68 @@ exports[`Dropdown renders its list 1`] = `
   <label for="fruit">
     Fruit
   </label>
-  <div class=" display-0-inline-block--1 max-width-0-100_pc_--1 position-0-relative--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
-    <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
-      <option value="">
-      </option>
-      <option value="acai">
-        Acai
-      </option>
-      <option value="apple">
-        Apple
-      </option>
-      <option value="apricot">
-        Apricot
-      </option>
-      <option value="avocado">
-        Avocado
-      </option>
-      <option value="banana">
-        Banana
-      </option>
-      <option value="orange">
-        Blood orange
-      </option>
-      <option value="cherry">
-        cherry
-      </option>
-    </select>
-    <button aria-expanded="true" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-none-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-transparent--1 border-radius-0-6px_s_6px_s_0_s_0--1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1" aria-activedescendant="fruit-option-1" aria-controls="fruit-list">
-      <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
-        Apple
-      </span>
-      <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-rotate_lp_180deg_rp_--1 transition-0-transform_s_200ms_s_ease-out--1">
-        <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-          </path>
-        </svg>
-      </span>
-    </button>
-    <ul aria-labelledby="fruit" data-side="bottom" id="fruit-list" role="listbox" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 box-shadow-0-0_s_2px_s_4px_s_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp_--1 list-style-0-none--1 margin-0-0--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 position-0-absolute--1 z-index-0-1--1 animation-0-name_s_200ms_s_ease-out--1 border-radius-0-0_s_0_s_8px_s_8px--1 border-width-0-0_s_1px_s_1px--1 bottom-0-auto--1 left-0-0--1 max-height-0-min_lp_271px_cm_var_lp_--dropdownRoom_rp__rp_--1 max-height-4-min_lp_282px_cm_var_lp_--dropdownRoom_rp__rp_--1 min-width-0-auto--1 padding-0-6px_s_7px_s_7px--1 pointer-events-0-auto--1 right-0-auto--1 top-0-calc_lp_100_pc__s__pl__s_var_lp_--dropdownGap_rp__rp_--1 width-0-100_pc_--1" style="--dropdownGap: 1px; --dropdownRoom: 0px; position: fixed; left: 0px; right: auto; width: 0px; top: 1px; bottom: auto;" popover="manual">
-      <li aria-disabled="true" aria-selected="false" id="fruit-option-0" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
-        Acai
-      </li>
-      <li aria-selected="true" data-active="true" id="fruit-option-1" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-var_lp_--primaryBackground_cm_var_lp_--primaryBg_cm_light-dark_lp__h_F4F3FA_cm__h_F4F3FA0D_rp__rp__rp_--1 color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 cursor-0-pointer--1 font-weight-0-700--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
-        Apple
-      </li>
-      <li aria-selected="false" id="fruit-option-2" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
-        Apricot
-      </li>
-      <li aria-disabled="true" aria-selected="false" id="fruit-option-3" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
-        Avocado
-      </li>
-      <li aria-selected="false" id="fruit-option-4" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
-        Banana
-      </li>
-      <li aria-selected="false" id="fruit-option-5" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
-        Blood orange
-      </li>
-      <li aria-disabled="true" aria-selected="false" id="fruit-option-6" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
-        cherry
-      </li>
-    </ul>
+  <div class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 100%; --dropdownHeight: 50px;">
+    <div class="position-0-relative--1">
+      <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
+        <option value="">
+        </option>
+        <option value="acai">
+          Acai
+        </option>
+        <option value="apple">
+          Apple
+        </option>
+        <option value="apricot">
+          Apricot
+        </option>
+        <option value="avocado">
+          Avocado
+        </option>
+        <option value="banana">
+          Banana
+        </option>
+        <option value="orange">
+          Blood orange
+        </option>
+        <option value="cherry">
+          cherry
+        </option>
+      </select>
+      <button aria-expanded="true" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-none-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-transparent--1 border-radius-0-6px_s_6px_s_0_s_0--1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 padding-left-0-11px--1 padding-right-0-11px--1" aria-activedescendant="fruit-option-1" aria-controls="fruit-list">
+        <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
+          Apple
+        </span>
+        <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 transform-0-rotate_lp_180deg_rp_--1 transition-0-transform_s_200ms_s_ease-out--1">
+          <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+            </path>
+          </svg>
+        </span>
+      </button>
+      <ul aria-labelledby="fruit" data-side="bottom" id="fruit-list" role="listbox" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 box-shadow-0-0_s_2px_s_4px_s_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp_--1 list-style-0-none--1 margin-0-0--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 position-0-absolute--1 z-index-0-1--1 animation-0-name_s_200ms_s_ease-out--1 border-radius-0-0_s_0_s_8px_s_8px--1 border-width-0-0_s_1px_s_1px--1 bottom-0-auto--1 left-0-0--1 max-height-0-min_lp_271px_cm_var_lp_--dropdownRoom_rp__rp_--1 max-height-4-min_lp_282px_cm_var_lp_--dropdownRoom_rp__rp_--1 min-width-0-auto--1 padding-0-6px_s_7px_s_7px--1 pointer-events-0-auto--1 right-0-auto--1 top-0-calc_lp_100_pc__s__pl__s_var_lp_--dropdownGap_rp__rp_--1 width-0-100_pc_--1" style="--dropdownGap: 1px; --dropdownRoom: 0px; position: fixed; left: 0px; right: auto; width: 0px; top: 1px; bottom: auto;" popover="manual">
+        <li aria-disabled="true" aria-selected="false" id="fruit-option-0" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
+          Acai
+        </li>
+        <li aria-selected="true" data-active="true" id="fruit-option-1" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-var_lp_--primaryBackground_cm_var_lp_--primaryBg_cm_light-dark_lp__h_F4F3FA_cm__h_F4F3FA0D_rp__rp__rp_--1 color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 cursor-0-pointer--1 font-weight-0-700--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
+          Apple
+        </li>
+        <li aria-selected="false" id="fruit-option-2" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
+          Apricot
+        </li>
+        <li aria-disabled="true" aria-selected="false" id="fruit-option-3" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
+          Avocado
+        </li>
+        <li aria-selected="false" id="fruit-option-4" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
+          Banana
+        </li>
+        <li aria-selected="false" id="fruit-option-5" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
+          Blood orange
+        </li>
+        <li aria-disabled="true" aria-selected="false" id="fruit-option-6" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-48px--1 min-height-4-50px--1 margin-top-0-0--1 padding-0-8px_s_10px--1">
+          cherry
+        </li>
+      </ul>
+    </div>
   </div>
 </div>"
 `;
@@ -305,66 +317,68 @@ exports[`Dropdown renders a small one with its list apart 1`] = `
   <label for="fruit">
     Fruit
   </label>
-  <div class=" display-0-inline-block--1 max-width-0-100_pc_--1 position-0-relative--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 60px; --dropdownHeight: 40px;">
-    <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
-      <option value="">
-      </option>
-      <option value="acai">
-        Acai
-      </option>
-      <option value="apple">
-        Apple
-      </option>
-      <option value="apricot">
-        Apricot
-      </option>
-      <option value="avocado">
-        Avocado
-      </option>
-      <option value="banana">
-        Banana
-      </option>
-      <option value="orange">
-        Blood orange
-      </option>
-      <option value="cherry">
-        cherry
-      </option>
-    </select>
-    <button aria-expanded="true" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-none-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-transparent--1 border-radius-0-6px--1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 padding-left-0-9px--1 padding-right-0-3px--1" aria-activedescendant="fruit-option-1" aria-controls="fruit-list">
-      <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
-        Apple
-      </span>
-      <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--caption_cm__h_787878_rp_--1 transform-0-rotate_lp_180deg_rp_--1 transition-0-transform_s_200ms_s_ease-out--1">
-        <svg aria-hidden="true" fill="none" height="16" viewBox="2 2 20 20" width="16" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-          </path>
-        </svg>
-      </span>
-    </button>
-    <ul aria-labelledby="fruit" data-side="bottom" id="fruit-list" role="listbox" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 box-shadow-0-0_s_2px_s_4px_s_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp_--1 list-style-0-none--1 margin-0-0--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 position-0-absolute--1 z-index-0-1--1 animation-0-name_s_200ms_s_ease-out--1 border-radius-0-8px--1 border-width-0-1px--1 bottom-0-auto--1 left-0-auto--1 max-height-0-min_lp_246px_cm_var_lp_--dropdownRoom_rp__rp_--1 min-width-0-max_lp_100_pc__cm_70px_rp_--1 padding-0-3px--1 pointer-events-0-auto--1 right-0-0--1 top-0-calc_lp_100_pc__s__pl__s_var_lp_--dropdownGap_rp__rp_--1 width-0-max-content--1" style="--dropdownGap: 4px; --dropdownRoom: 0px; position: fixed; left: auto; right: 0px; min-width: 70px; top: 4px; bottom: auto;" popover="manual">
-      <li aria-disabled="true" aria-selected="false" id="fruit-option-0" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-0--1 padding-0-8px--1">
-        Acai
-      </li>
-      <li aria-selected="true" data-active="true" id="fruit-option-1" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-var_lp_--primaryBackground_cm_var_lp_--primaryBg_cm_light-dark_lp__h_F4F3FA_cm__h_F4F3FA0D_rp__rp__rp_--1 color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 cursor-0-pointer--1 font-weight-0-700--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
-        Apple
-      </li>
-      <li aria-selected="false" id="fruit-option-2" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
-        Apricot
-      </li>
-      <li aria-disabled="true" aria-selected="false" id="fruit-option-3" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
-        Avocado
-      </li>
-      <li aria-selected="false" id="fruit-option-4" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
-        Banana
-      </li>
-      <li aria-selected="false" id="fruit-option-5" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
-        Blood orange
-      </li>
-      <li aria-disabled="true" aria-selected="false" id="fruit-option-6" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
-        cherry
-      </li>
-    </ul>
+  <div class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--dropdownWidth_rp_--1" style="--dropdownWidth: 60px; --dropdownHeight: 40px;">
+    <div class="position-0-relative--1">
+      <select aria-hidden="true" class="border-0-none--255 height-0-100_pc_--255 width-0-100_pc_--255 inset-0-0--255 opacity-0-0--255 padding-0-0--255 pointer-events-0-none--255 position-0-absolute--255" tabindex="-1">
+        <option value="">
+        </option>
+        <option value="acai">
+          Acai
+        </option>
+        <option value="apple">
+          Apple
+        </option>
+        <option value="apricot">
+          Apricot
+        </option>
+        <option value="avocado">
+          Avocado
+        </option>
+        <option value="banana">
+          Banana
+        </option>
+        <option value="orange">
+          Blood orange
+        </option>
+        <option value="cherry">
+          cherry
+        </option>
+      </select>
+      <button aria-expanded="true" aria-haspopup="listbox" id="fruit" role="combobox" type="button" class="devup-page-font align-items-0-center--1 border-0-1px_s_solid--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 font-weight-0-400--1 gap-0-10px--1 height-0-var_lp_--dropdownHeight_rp_--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 position-0-relative--1 padding-bottom-0-0--1 padding-top-0-0--1 text-align-0-left--1 width-0-100_pc_--1 outline-0-none-_a__c_focus-visible-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-transparent--1 border-radius-0-6px--1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 padding-left-0-9px--1 padding-right-0-3px--1" aria-activedescendant="fruit-option-1" aria-controls="fruit-list">
+        <span class="min-width-0-0--1 overflow-0-hidden--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1">
+          Apple
+        </span>
+        <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 flex-shrink-0-0--1 color-0-var_lp_--caption_cm__h_787878_rp_--1 transform-0-rotate_lp_180deg_rp_--1 transition-0-transform_s_200ms_s_ease-out--1">
+          <svg aria-hidden="true" fill="none" height="16" viewBox="2 2 20 20" width="16" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.75 9.75L12 14L16.25 9.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+            </path>
+          </svg>
+        </span>
+      </button>
+      <ul aria-labelledby="fruit" data-side="bottom" id="fruit-list" role="listbox" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 box-shadow-0-0_s_2px_s_4px_s_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp_--1 list-style-0-none--1 margin-0-0--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 position-0-absolute--1 z-index-0-1--1 animation-0-name_s_200ms_s_ease-out--1 border-radius-0-8px--1 border-width-0-1px--1 bottom-0-auto--1 left-0-auto--1 max-height-0-min_lp_246px_cm_var_lp_--dropdownRoom_rp__rp_--1 min-width-0-max_lp_100_pc__cm_70px_rp_--1 padding-0-3px--1 pointer-events-0-auto--1 right-0-0--1 top-0-calc_lp_100_pc__s__pl__s_var_lp_--dropdownGap_rp__rp_--1 width-0-max-content--1" style="--dropdownGap: 4px; --dropdownRoom: 0px; position: fixed; left: auto; right: 0px; min-width: 70px; top: 4px; bottom: auto;" popover="manual">
+        <li aria-disabled="true" aria-selected="false" id="fruit-option-0" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-0--1 padding-0-8px--1">
+          Acai
+        </li>
+        <li aria-selected="true" data-active="true" id="fruit-option-1" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-var_lp_--primaryBackground_cm_var_lp_--primaryBg_cm_light-dark_lp__h_F4F3FA_cm__h_F4F3FA0D_rp__rp__rp_--1 color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 cursor-0-pointer--1 font-weight-0-700--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
+          Apple
+        </li>
+        <li aria-selected="false" id="fruit-option-2" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
+          Apricot
+        </li>
+        <li aria-disabled="true" aria-selected="false" id="fruit-option-3" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
+          Avocado
+        </li>
+        <li aria-selected="false" id="fruit-option-4" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
+          Banana
+        </li>
+        <li aria-selected="false" id="fruit-option-5" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-pointer--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
+          Blood orange
+        </li>
+        <li aria-disabled="true" aria-selected="false" id="fruit-option-6" role="option" class=" align-items-0-center--1 border-radius-0-8px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 line-height-0-1_d_2--1 overflow-wrap-0-anywhere--1 background-0-transparent--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 font-weight-0-400--1 min-height-0-40px--1 margin-top-0-4px--1 padding-0-8px--1">
+          cherry
+        </li>
+      </ul>
+    </div>
   </div>
 </div>"
 `;
