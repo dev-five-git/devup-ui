@@ -201,9 +201,9 @@ describe('RadioGroup', () => {
   })
 
   it.each([
-    [1, ['8px']],
-    [2, ['8px 0 0 8px', '0 8px 8px 0']],
-    [3, ['8px 0 0 8px', '', '0 8px 8px 0']],
+    [1, ['6px']],
+    [2, ['6px 0 0 6px', '0 6px 6px 0']],
+    [3, ['6px 0 0 6px', '', '0 6px 6px 0']],
   ])('rounds the ends of %d buttons', (count, corners) => {
     const { container } = render(
       <RadioGroup
@@ -226,5 +226,44 @@ describe('RadioGroup', () => {
       if (names[index]) expect(own).toStartWith(names[index])
       else expect(own).toBeUndefined()
     })
+  })
+
+  it('keeps an option that is disabled from being chosen', async () => {
+    const onChange = mock()
+    const { getByRole } = render(
+      <RadioGroup
+        onChange={onChange}
+        options={[
+          { label: 'One', value: 1 },
+          { disabled: true, label: 'Two', value: 2 },
+        ]}
+      />,
+    )
+    expect(getByRole('radio', { name: 'Two' })).toBeDisabled()
+    await userEvent.click(getByRole('radio', { name: 'Two' }))
+    expect(onChange).not.toHaveBeenCalled()
+    await userEvent.click(getByRole('radio', { name: 'One' }))
+    expect(onChange.mock.calls).toEqual([[1]])
+  })
+
+  it.each([
+    [undefined, ['column', 'row']],
+    ['row', ['row']],
+    ['column', ['column']],
+  ] as const)('with the direction %p is a %p', (direction, directions) => {
+    const { getByRole } = render(
+      <RadioGroup
+        aria-labelledby="title"
+        direction={direction}
+        options={options}
+      />,
+    )
+    const group = getByRole('radiogroup')
+    expect(group).toHaveAttribute('aria-labelledby', 'title')
+    expect(
+      [...group.classList]
+        .filter((name) => name.startsWith('flex-direction-'))
+        .map((name) => name.split('-')[3]),
+    ).toEqual([...directions])
   })
 })

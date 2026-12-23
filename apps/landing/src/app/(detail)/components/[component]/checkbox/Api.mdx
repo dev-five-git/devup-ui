@@ -44,3 +44,69 @@ import { PropsTable } from '@/components/PropsTable'
     },
   ]}
 />
+
+###### CheckboxGroup API
+
+`CheckboxGroup` puts several checkboxes together, and has the values of those that are checked.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: 'The options of the group',
+      type: '```{ value: string | number; label: React.ReactNode; disabled?: boolean }[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: 'The values that are checked (controlled)',
+      type: '`(string | number)[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'The values that are checked at first (uncontrolled)',
+      type: '`(string | number)[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'onChange',
+      description:
+        'Callback with the values that are checked, in the order of the options',
+      type: '`(value: (string | number)[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether all of them are disabled',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'direction',
+      description:
+        'The layout direction. Without it, a row from 768px and a column below',
+      type: "`'row' | 'column'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'name',
+      description: 'The name of all of them in a form',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description:
+        'The accessible name of the group. Use `aria-labelledby` where a title of it is on the page',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables (same as those of Checkbox)',
+      type: '`CheckboxColors`',
+      default: '`undefined`',
+    },
+  ]}
+/>
