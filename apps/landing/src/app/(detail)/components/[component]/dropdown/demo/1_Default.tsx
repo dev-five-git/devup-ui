@@ -14,7 +14,7 @@ const COUNTRIES = [
  */
 export default function Default() {
   return (
-    <Flex flexDirection="column" gap="10px">
+    <Flex flexDirection="column" gap="8px">
       <Label htmlFor="country">Country</Label>
       <Dropdown id="country" options={COUNTRIES} placeholder="Choose one" />
     </Flex>

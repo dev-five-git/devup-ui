@@ -25,19 +25,26 @@ export function FieldFrame({
   return (
     <Box
       ref={frameRef}
-      _focusWithin={
-        !invalid && {
-          borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
-        }
-      }
+      _focusWithin={{
+        borderColor: invalid
+          ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+          : 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+        boxShadow: invalid
+          ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
+          : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+      }}
+      // A touch leaves hover behind
       _media={{
         '(hover: hover)': {
-          _hover: !disabled &&
-            !invalid && {
-              borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
-            },
+          selectors: {
+            '&:hover:not(:focus-within)': !disabled &&
+              !invalid && {
+                borderColor: 'var(--borderBold, light-dark(#93939B, #75757F))',
+              },
+          },
         },
       }}
+      _motionReduce={{ transition: 'none' }}
       alignItems="center"
       bg={
         disabled
@@ -48,7 +55,9 @@ export function FieldFrame({
       borderColor={
         invalid
           ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-          : 'var(--border, light-dark(#E6E6E9, #43434C))'
+          : disabled
+            ? 'var(--border, light-dark(#E6E6E9, #43434C))'
+            : 'var(--border, light-dark(#D4D4D9, #595963))'
       }
       borderRadius="8px"
       className={className}
@@ -60,7 +69,7 @@ export function FieldFrame({
       cursor={disabled ? 'not-allowed' : 'text'}
       display="flex"
       fontSize="14px"
-      gap="10px"
+      gap="8px"
       h="40px"
       justifyContent={start === 'icon' ? 'flex-start' : 'space-between'}
       letterSpacing="-0.02em"
@@ -69,6 +78,7 @@ export function FieldFrame({
       pos="relative"
       pr="11px"
       styleOrder={1}
+      transition="border-color 0.15s, box-shadow 0.15s"
     >
       {children}
     </Box>

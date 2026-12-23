@@ -21,7 +21,7 @@ interface TextareaProps extends ComponentProps<'textarea'> {
   typography?: keyof DevupThemeTypography
   error?: boolean
   errorMessage?: string
-  /** How many rows it has at least. It grows with its text */
+  /** How many rows it has at least, 3 without it. It grows with its text */
   rows?: number
   /** How many rows it grows to before it scrolls */
   maxRows?: number
@@ -41,7 +41,7 @@ interface TextareaProps extends ComponentProps<'textarea'> {
     border?: string
     background?: string
     placeholder?: string
-    /** Of a ring around it with focus, which it has only with this */
+    /** Of the ring around it with focus */
     focusRing?: string
     disabledBackground?: string
     disabledText?: string
@@ -58,7 +58,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       disabled,
       className,
       classNames,
-      rows,
+      rows = 3,
       maxRows,
       maxLength,
       showCount = false,
@@ -99,7 +99,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           border: colors?.border,
           textareaBackground: colors?.background,
           placeholder: colors?.placeholder,
-          focusRing: colors?.focusRing,
+          // That of the theme belongs to its own `primary`
+          primaryFocus: colors?.focusRing ?? (colors?.primary && 'initial'),
           disabledBackground: colors?.disabledBackground,
           disabledText: colors?.disabledText,
           textareaRows: rows,
@@ -121,27 +122,32 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             cursor: 'not-allowed',
           }}
           _focus={{
-            bg:
-              !error &&
-              'var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent)))',
-            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
-            boxShadow: colors?.focusRing && '0 0 0 3px var(--focusRing)',
-            // Only seen where the system has colors of its own, which hide that of the border
+            borderColor: error
+              ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+              : 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+            boxShadow: error
+              ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
+              : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+            // Shadows are not drawn in forced colors, where this one is
             outline: '2px solid transparent',
           }}
           // A touch leaves hover behind
           _media={{
             '(hover: hover)': {
-              _hover: !disabled &&
-                !error && {
-                  borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
-                },
+              selectors: {
+                '&:hover:not(:focus)': !disabled &&
+                  !error && {
+                    borderColor:
+                      'var(--borderBold, light-dark(#93939B, #75757F))',
+                  },
+              },
             },
           }}
+          _motionReduce={{ transition: 'none' }}
           _placeholder={{
             color:
               'var(--placeholder, var(--inputPlaceholder, light-dark(#75757F, #93939B)))',
-            fontSize: !typography && ['13px', null, null, null, '14px'],
+            fontSize: !typography && '14px',
             letterSpacing: !typography && '-0.02em',
             opacity: 1,
           }}
@@ -149,7 +155,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           _supports={{
             'not selector(::-webkit-scrollbar)': {
               scrollbarColor:
-                'var(--primary, #634AF8) var(--border, light-dark(#E6E6E9, #43434C))',
+                'var(--borderBold, light-dark(#93939B, #75757F)) var(--border, light-dark(#E6E6E9, #43434C))',
               scrollbarWidth: 'thin',
             },
           }}
@@ -162,7 +168,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           as="textarea"
           // Not the background of the page, which a theme has as well
           bg="var(--textareaBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
-          borderColor="var(--border, light-dark(#E6E6E9, #43434C))"
+          borderColor={
+            error
+              ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+              : 'var(--border, light-dark(#D4D4D9, #595963))'
+          }
           borderRadius="8px"
           borderStyle="solid"
           borderWidth="1px"
@@ -180,42 +190,26 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           fontSize={!typography && '14px'}
           id={id}
           letterSpacing={!typography && '-0.02em'}
-          lineHeight={!typography && '1.2'}
+          lineHeight={!typography && '20px'}
           // The rows, the room over and under them and the lines around it
           maxH={
-            maxRows !== undefined && [
-              'calc(var(--textareaMaxRows) * 1lh + 28px)',
-              null,
-              null,
-              null,
-              'calc(var(--textareaMaxRows) * 1lh + 32px)',
-            ]
+            maxRows !== undefined && 'calc(var(--textareaMaxRows) * 1lh + 24px)'
           }
           maxLength={maxLength}
-          minH={
-            rows === undefined
-              ? ['280px', null, null, null, '200px']
-              : [
-                  'calc(var(--textareaRows) * 1lh + 28px)',
-                  null,
-                  null,
-                  null,
-                  'calc(var(--textareaRows) * 1lh + 32px)',
-                ]
-          }
+          minH="calc(var(--textareaRows) * 1lh + 24px)"
           onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => {
             setTyped(event.target.value.length)
             onChange?.(event)
           }}
           px="11px"
-          py={['13px', null, null, null, '15px']}
+          py="11px"
           resize="none"
           rows={rows}
           selectors={{
             // 4px wide, and 4px from the line around it
             '&::-webkit-scrollbar': { w: '12px' },
             '&::-webkit-scrollbar-thumb': {
-              bg: 'var(--primary, #634AF8)',
+              bg: 'var(--borderBold, light-dark(#93939B, #75757F))',
               backgroundClip: 'content-box',
               border: '4px solid transparent',
               borderRadius: '6px',
@@ -226,23 +220,17 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               border: '4px solid transparent',
               borderRadius: '6px',
             },
-            '&[aria-invalid="true"]': {
-              borderColor: 'var(--error, light-dark(#DB0F50, #FA6F84))',
-            },
-            '&[aria-invalid="true"]:focus': {
-              borderColor: 'var(--error, light-dark(#DB0F50, #FA6F84))',
-            },
           }}
           style={style}
           styleOrder={1}
-          transition="border-color 0.15s ease-in-out, background-color 0.15s ease-in-out"
+          transition="border-color 0.15s, box-shadow 0.15s"
           typography={typography}
           w="100%"
           {...(value === undefined ? { defaultValue } : { value })}
           {...props}
         />
         {(showsError || showCount) && (
-          <Flex gap="10px" mt={['6px', null, null, null, '8px']} styleOrder={1}>
+          <Flex gap="8px" mt="4px" styleOrder={1}>
             {showsError && (
               <FieldError
                 className={classNames?.errorMessage}
@@ -255,12 +243,16 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             {showCount && (
               <Text
                 className={classNames?.count}
-                color="var(--caption, light-dark(#595963, #D4D4D9))"
+                color={
+                  error
+                    ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                    : 'var(--caption, light-dark(#595963, #D4D4D9))'
+                }
                 flexShrink="0"
-                fontSize={['13px', null, null, null, '14px']}
+                fontSize="12px"
                 id={`${id ?? generatedId}-count`}
-                letterSpacing="-0.02em"
-                lineHeight="1.2"
+                letterSpacing="-0.01em"
+                lineHeight="16px"
                 ml="auto"
                 styleOrder={1}
               >

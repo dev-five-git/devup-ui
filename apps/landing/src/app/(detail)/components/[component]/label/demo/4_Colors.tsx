@@ -7,7 +7,7 @@ import { VStack } from '@devup-ui/react'
  */
 export default function Colors() {
   return (
-    <VStack gap="10px">
+    <VStack gap="8px">
       <Label
         colors={{ icon: '#2CA353', text: '#2CA353' }}
         help="Letters and numbers only"

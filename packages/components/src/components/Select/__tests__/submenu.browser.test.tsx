@@ -109,26 +109,26 @@ describe('Where the list of an option opens', () => {
   }
 
   it.each<[string, typeof at, [number, number], string, string]>([
-    ['on the right', { left: 30, top: 100 }, [1000, 800], '240px', '104px'],
+    ['on the right', { left: 30, top: 100 }, [1000, 800], '250px', '96px'],
     [
       'on the left without room there',
       { left: 700, top: 100 },
       [1000, 800],
-      '470px',
-      '104px',
+      '460px',
+      '96px',
     ],
     [
       'higher near the bottom of the screen',
       { left: 30, top: 700 },
       [1000, 800],
-      '240px',
+      '250px',
       '638px',
     ],
     [
       'at the top of a screen as low as it is',
       { left: 30, top: 100 },
       [1000, 120],
-      '240px',
+      '250px',
       '10px',
     ],
   ])('is %s', (_, from, size, left, top) => {
@@ -181,7 +181,7 @@ describe('Where the list of an option opens', () => {
     act(() => {
       window.dispatchEvent(new Event('resize'))
     })
-    expect(box.style.left).toBe('240px')
+    expect(box.style.left).toBe('250px')
     expect(box.style.minWidth).toBe('')
     expect(boxes(container)[0].style.visibility).toBe('')
     expect(container.querySelector('[aria-label="Back, More"]')).toBeNull()
@@ -418,9 +418,9 @@ describe('A list taller than the screen', () => {
   })
 
   it.each([
-    // 10px under the trigger and from the end of the screen
-    ['under its trigger', 100, '150px', '', 800 - 150 - 10 - 60],
-    ['over it, where there is more room', 600, '', '210px', 600 - 20 - 60],
+    // 4px from the trigger and 10px from the end of the screen
+    ['under its trigger', 100, '144px', '', 800 - 144 - 10 - 60],
+    ['over it, where there is more room', 600, '', '204px', 600 - 14 - 60],
   ])('scrolls %s', (_, at, from, to, room) => {
     top = at
     window.innerHeight = 800
@@ -460,7 +460,7 @@ describe('A list taller than the screen', () => {
     ['where the room does without one and a half', 71, 0, 71],
   ])('is cut %s', (_, room, line, cut) => {
     top = 100
-    window.innerHeight = 150 + 10 + 60 + room
+    window.innerHeight = 144 + 10 + 60 + room
     const { container, getByRole } = render(
       <Select>
         <SelectTrigger>Pick</SelectTrigger>

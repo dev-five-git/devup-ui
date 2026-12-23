@@ -60,9 +60,9 @@
         "textFixed": "#272727",
         "primaryFocus": "#9385D3",
         "containerPush": "#E6E6E9",
-        "selectDisabled": "#C4C5D1",
-        "selectBoxBg": "#00000012",
-        "iconBold": "#8D8C9A",
+        "selectDisabled": "#93939B",
+        "selectBoxBg": "#FFFFFF",
+        "iconBold": "#75757F",
         "borderBold": "#93939B",
         "gnbBg": "#FFFFFFCC"
       },
@@ -125,9 +125,9 @@
         "textFixed": "#272727",
         "primaryFocus": "#927CE4",
         "containerPush": "#595963",
-        "selectDisabled": "#45464D",
-        "selectBoxBg": "#FFFFFF12",
-        "iconBold": "#666577",
+        "selectDisabled": "#595963",
+        "selectBoxBg": "#1B1B21",
+        "iconBold": "#93939B",
         "borderBold": "#75757F",
         "gnbBg": "#000000CC"
       }

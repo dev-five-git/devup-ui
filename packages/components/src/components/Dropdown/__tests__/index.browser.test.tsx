@@ -101,7 +101,7 @@ describe('Dropdown', () => {
 
   it.each([
     ['its list', {}],
-    ['a small one with its list apart', { compact: true }],
+    ['a small one', { compact: true }],
   ])('renders %s', (_, props) => {
     const { container } = render(<Fruit defaultValue="apple" {...props} />)
     fireEvent.click(field())
@@ -382,9 +382,9 @@ describe('Dropdown', () => {
   })
 
   it.each([
-    ['down where there is room', 100, 366, 'bottom', '610px'],
-    ['down, as tall as the room', 550, 159, 'bottom', '160px'],
-    ['up where there is more room', 600, 366, 'top', '592px'],
+    ['down where there is room', 100, 366, 'bottom', '606px'],
+    ['down, as tall as the room', 550, 155, 'bottom', '156px'],
+    ['up where there is more room', 600, 366, 'top', '588px'],
   ])('opens %s', (_, top, scrollHeight, side, room) => {
     const restore = layOut(top, scrollHeight)
     try {
@@ -437,10 +437,10 @@ describe('Dropdown', () => {
       expect(list()?.style).toMatchObject({
         left: '20px',
         position: 'fixed',
-        top: '370px',
+        top: '374px',
         width: '300px',
       })
-      expect(list()?.style.getPropertyValue('--dropdownRoom')).toBe('390px')
+      expect(list()?.style.getPropertyValue('--dropdownRoom')).toBe('386px')
     })
 
     it('lines a list wider than its field up with the end of it', () => {
@@ -467,7 +467,7 @@ describe('Dropdown', () => {
       render(<Card />)
       fireEvent.click(screen.getByRole('combobox'))
       expect(list()).toHaveAttribute('data-side', 'top')
-      expect(list()?.style.bottom).toBe('68px')
+      expect(list()?.style.bottom).toBe('72px')
     })
 
     it('follows the field, and closes when the card hides it', () => {
@@ -475,9 +475,9 @@ describe('Dropdown', () => {
       fireEvent.click(screen.getByRole('combobox'))
       field = new DOMRect(20, 310, 300, 50)
       fireEvent.scroll(list()!)
-      expect(list()?.style.top).toBe('370px')
+      expect(list()?.style.top).toBe('374px')
       fireEvent.scroll(document)
-      expect(list()?.style.top).toBe('360px')
+      expect(list()?.style.top).toBe('364px')
 
       field = new DOMRect(20, 400, 300, 50)
       fireEvent.scroll(document)

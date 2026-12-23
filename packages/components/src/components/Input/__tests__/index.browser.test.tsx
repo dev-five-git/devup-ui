@@ -21,7 +21,7 @@ describe('Input', () => {
     const { container } = render(<Input allowClear defaultValue="a" />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('input')).toHaveClass(
-      'padding-right-0-calc_lp_41px_s__pl__s_var_lp_--inputEnd_rp__rp_--1',
+      'padding-right-0-calc_lp_35px_s__pl__s_var_lp_--inputEnd_rp__rp_--1',
     )
   })
 
@@ -29,7 +29,7 @@ describe('Input', () => {
     const { container } = render(<Input allowClear={false} />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('input')).not.toHaveClass(
-      'padding-right-0-calc_lp_41px_s__pl__s_var_lp_--inputEnd_rp__rp_--1',
+      'padding-right-0-calc_lp_35px_s__pl__s_var_lp_--inputEnd_rp__rp_--1',
     )
   })
 
@@ -147,9 +147,9 @@ describe('Input', () => {
   it('should render disabled icon style when disabled is true', () => {
     const { container } = render(<Input disabled icon={<IconSearch />} />)
     expect(container).toMatchSnapshot()
-    expect(container.querySelector('[aria-hidden="true"]')).toHaveClass(
-      'opacity-0-_d_3--1',
-    )
+    expect(
+      container.querySelector('[aria-hidden="true"]')?.className,
+    ).toContain('--inputDisabledText')
   })
 
   // Note: fireEvent.change doesn't trigger React's onChange in Happy-DOM

@@ -2,6 +2,7 @@
 
 import {
   Box,
+  Center,
   css,
   type DevupThemeTypographyKeys,
   Flex,
@@ -15,6 +16,7 @@ import {
   forwardRef,
   Fragment,
   isValidElement,
+  type ReactNode,
   useContext,
   useEffect,
   useId,
@@ -30,11 +32,16 @@ import { IconCheck, IconChevronLeft, IconChevronRight } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { Button } from '../Button'
+import { CheckIcon } from '../Checkbox/CheckIcon'
 
 /** Milliseconds a list takes to go */
 const LEAVE = 150
 /** Pixels between a list and the end of the screen */
 const MARGIN = 10
+/** Pixels between a list and what opens it, and between two lists */
+const GAP = 4
+/** Pixels between the edge of a list and its options */
+const PADDING = 4
 const fadeIn = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
 const fadeOut = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
 
@@ -58,12 +65,15 @@ interface SelectProps extends Omit<
     inputBackground?: string
     inputDisabledBackground?: string
     inputDisabledText?: string
+    /** @deprecated Has no effect: the shadow of a list is the same with any theme */
     base10?: string
     title?: string
     selectDisabled?: string
     primaryBg?: string
+    /** @deprecated Has no effect: an option that is pressed is gray */
     primary20?: string
     selectBoxBg?: string
+    /** @deprecated Has no effect: a check that is disabled is white, as that of a `Checkbox` */
     caption?: string
   }
   typography?: DevupThemeTypographyKeys
@@ -75,6 +85,8 @@ interface SelectProps extends Omit<
       e?: React.MouseEvent<HTMLDivElement>,
     ) => void
     showCheck?: boolean
+    icon?: ReactNode
+    danger?: boolean
     value: string
   }[]
   triggerProps?: ComponentProps<typeof SelectTrigger>
@@ -184,15 +196,17 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(
           primaryText: colors?.primaryText ?? colors?.primary,
           border: colors?.border,
           inputBackground: colors?.inputBackground,
-          base10: colors?.base10,
+          // A color of its own is that of the list as well, which has another one without it
+          listBackground: colors?.inputBackground,
           title: colors?.title,
           selectDisabled: colors?.selectDisabled,
-          primaryBg: colors?.primaryBg,
+          // Those of the theme belong to its own `primary`
+          primaryBg: colors?.primaryBg ?? (colors?.primary && 'initial'),
+          primaryFocus: colors?.primary && 'initial',
+          primaryHover: colors?.primary && 'initial',
           inputDisabledBackground: colors?.inputDisabledBackground,
           inputDisabledText: colors?.inputDisabledText,
-          primary20: colors?.primary20,
           selectBoxBg: colors?.selectBoxBg,
-          caption: colors?.caption,
         }}
         typography={typography}
         {...props}
@@ -434,8 +448,8 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
       const updateNested = (box: HTMLElement) => {
         const option = combobox.getBoundingClientRect()
         el.style.minWidth = ''
-        const right = option.left + option.width - 2 + x
-        const left = option.left + 2 - el.offsetWidth - x
+        const right = option.left + option.width + PADDING + GAP + x
+        const left = option.left - PADDING - GAP - el.offsetWidth - x
         const beside =
           right + el.offsetWidth <= window.innerWidth
             ? right
@@ -462,7 +476,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         fitList(el, window.innerHeight - MARGIN * 2)
         el.style.bottom = ''
         el.style.left = `${beside}px`
-        el.style.top = `${Math.max(Math.min(option.top + 4 + y, window.innerHeight - el.offsetHeight - MARGIN), MARGIN)}px`
+        el.style.top = `${Math.max(Math.min(option.top - PADDING + y, window.innerHeight - el.offsetHeight - MARGIN), MARGIN)}px`
       }
 
       // 요소가 움직일 때마다(스크롤, 리사이즈 등) 위치를 갱신하도록 이벤트를 등록합니다.
@@ -477,8 +491,8 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         } = combobox.getBoundingClientRect()
 
         // The container is fixed to the viewport, so it collides with the viewport
-        const under = window.innerHeight - (top + height + 10 + y) - MARGIN
-        const over = top - 10 - MARGIN
+        const under = window.innerHeight - (top + height + GAP + y) - MARGIN
+        const over = top - GAP - MARGIN
         // Where neither has room for all of it, on the side with more of it
         const isOverflowBottom = measure(el).whole > under && over > under
         fitList(el, isOverflowBottom ? over : under)
@@ -488,10 +502,10 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         // One inset at a time: the other would keep a position from before
         if (isOverflowBottom) {
           el.style.top = ''
-          el.style.bottom = `${window.innerHeight - comboboxY + 10}px`
+          el.style.bottom = `${window.innerHeight - comboboxY + GAP}px`
         } else {
           el.style.bottom = ''
-          el.style.top = `${comboboxY + height + 10 + y}px`
+          el.style.top = `${comboboxY + height + GAP + y}px`
         }
 
         if (isOverflowRight)
@@ -583,24 +597,21 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
             ? `${fadeOut} 150ms ease-in forwards`
             : `${fadeIn} 200ms ease-out`
         }
-        bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+        bg="var(--listBackground, var(--containerBackground, light-dark(#FFFFFF, #2A2A32)))"
         border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
-        borderRadius="8px"
+        borderRadius="12px"
         bottom="-4px"
-        boxShadow="0 2px 4px 0 var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))"
+        boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
         boxSize="fit-content"
         data-select-box
         // One in place of another, and one that goes along with the list around it
         data-still={covers || !parentOpen || undefined}
-        fontSize={!hasTypography && ['14px', null, null, null, '15px']}
-        gap="6px"
-        letterSpacing={
-          !hasTypography && ['-0.02em', null, null, null, '-0.03em']
-        }
-        lineHeight={!hasTypography && '1.2'}
-        minW="232px"
-        // The line around it is a part of the 10px
-        p="9px"
+        fontSize={!hasTypography && '14px'}
+        letterSpacing={!hasTypography && '-0.02em'}
+        lineHeight={!hasTypography && '20px'}
+        minW={nested ? '160px' : '216px'}
+        // The line around it is a part of the 4px
+        p="3px"
         pointerEvents={leaving ? 'none' : undefined}
         pos="fixed"
         selectors={{ '&[data-still]': { animation: 'none' } }}
@@ -616,23 +627,26 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         {covers && (
           <>
             <Flex
+              _media={{ '(pointer: coarse)': { h: '48px' } }}
               alignItems="center"
               aria-label={`${backLabel}, ${title}`}
               as="button"
               bg="transparent"
               border="none"
+              borderRadius="8px"
               className={pageFont}
               color="var(--title, light-dark(#1B1B21, #FAFAFB))"
               cursor="pointer"
               flexShrink="0"
               fontSize="inherit"
-              fontWeight="700"
+              fontWeight="600"
               gap="8px"
+              h="40px"
               letterSpacing="inherit"
               lineHeight="inherit"
               onClick={close}
-              px="0"
-              py="8px"
+              px="8px"
+              py="0"
               styleOrder={1}
               textAlign="start"
               type="button"
@@ -649,7 +663,6 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
             ariaLabelledBy ?? (ariaLabel ? undefined : triggerId)
           }
           aria-multiselectable={type === 'checkbox' || undefined}
-          gap="6px"
           id={listboxId}
           overscrollBehavior="contain"
           role="listbox"
@@ -660,25 +673,14 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
           <Fragment key={count}>{children}</Fragment>
         </VStack>
         {showConfirmButton && type === 'checkbox' && (
-          <Flex justifyContent="end" w="100%">
-            <Button
-              className={css({
-                borderRadius: '8px',
-                fontSize: '15px',
-                fontWeight: '600',
-                letterSpacing: '-0.03em',
-                lineHeight: '1.2',
-                px: '30px',
-                py: '10px',
-                textAlign: 'end',
-                w: 'fit-content',
-              })}
-              onClick={close}
-              variant="primary"
-            >
-              {confirmButtonText}
-            </Button>
-          </Flex>
+          <>
+            <SelectDivider />
+            <Flex justifyContent="end" p="4px" styleOrder={1} w="100%">
+              <Button onClick={close} size="sm" variant="primary">
+                {confirmButtonText}
+              </Button>
+            </Flex>
+          </>
         )}
       </VStack>
     )
@@ -696,6 +698,10 @@ interface SelectOptionProps extends Omit<
     e?: React.MouseEvent<HTMLDivElement>,
   ) => void
   showCheck?: boolean
+  /** Before its text, 16px large */
+  icon?: ReactNode
+  /** Whether it does what cannot be undone, as deleting something does: it is red */
+  danger?: boolean
 }
 
 export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
@@ -707,12 +713,14 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
       children,
       value,
       showCheck: showCheckProp = true,
+      icon,
+      danger = false,
       ...props
     },
     forwardedRef,
   ) {
     const list = useSelect()
-    const { setValue, value: selectedValue, type, hasTypography } = list
+    const { setValue, value: selectedValue, type } = list
 
     const handleClose = () => {
       if (type === 'checkbox') return
@@ -744,53 +752,56 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
         Array.isArray(selectedValue) && value && selectedValue.includes(value),
     }[type]
 
-    const changesOnHover = !disabled && !(type === 'radio' && isSelected)
-    const litUp =
-      'var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent)))'
+    // Of several that are chosen, the boxes tell which
+    const isChosen = type === 'radio' && isSelected
+    const litUp = isChosen
+      ? 'var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent)))'
+      : 'var(--containerHover, light-dark(#F4F4F6, #43434C))'
 
     return (
       <Flex
         ref={forwardedRef}
         _active={
           // The others close as they are pressed
-          type === 'checkbox' &&
-          !disabled && {
-            bg: 'var(--primary20, light-dark(#634AF833, #766EFF66))',
-          }
+          type === 'checkbox' && !disabled && { bg: litUp }
         }
         // With keys it looks as it does under a mouse
-        _focusVisible={{ bg: litUp, outline: 'none' }}
-        // A touch leaves hover behind
+        _focusVisible={{
+          bg: litUp,
+          // Backgrounds are not drawn in forced colors, where this one is
+          outline: '2px solid transparent',
+          outlineOffset: '-2px',
+        }}
         _media={{
+          // A touch leaves hover behind
           '(hover: hover)': {
             selectors: {
-              '&:hover:not(:active)': changesOnHover && { bg: litUp },
+              '&:hover': !disabled && { bg: litUp },
             },
           },
+          // For fingers
+          '(pointer: coarse)': { h: '48px' },
         }}
         alignItems="center"
         aria-disabled={disabled}
         aria-selected={!!isSelected}
+        bg={isChosen ? litUp : 'transparent'}
         borderRadius="8px"
         color={
           disabled
-            ? 'var(--selectDisabled, light-dark(#C4C5D1, #45464D))'
-            : isSelected
-              ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
-              : 'var(--title, light-dark(#1B1B21, #FAFAFB))'
+            ? 'var(--selectDisabled, var(--inputDisabledText, light-dark(#93939B, #595963)))'
+            : danger
+              ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+              : isChosen
+                ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+                : 'var(--title, light-dark(#1B1B21, #FAFAFB))'
         }
         cursor={disabled ? 'not-allowed' : 'pointer'}
         data-value={value}
-        fontWeight={isSelected ? '700' : '400'}
-        gap={
-          {
-            checkbox: '10px',
-            radio: '6px',
-            default: '0',
-          }[type]
-        }
-        h={['44px', null, null, null, '40px']}
-        letterSpacing={isSelected && !hasTypography && '-0.02em'}
+        fontWeight={isChosen ? '600' : '400'}
+        // What an option without a mark is made of keeps the room it has by itself
+        gap={type !== 'default' || icon || opens ? '8px' : '0'}
+        h="40px"
         onClick={disabled ? undefined : handleClick}
         onKeyDown={(e) => {
           onKeyDown?.(e)
@@ -799,7 +810,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
           handleClick(opens ? e : undefined)
           e.preventDefault()
         }}
-        px="10px"
+        px="8px"
         role="option"
         // Where the list beside it is from
         selectors={{ '&[aria-expanded=true]': { bg: litUp } }}
@@ -808,65 +819,76 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
         transition="background-color 0.1s ease-in-out"
         {...props}
       >
-        {showCheck &&
-          {
-            checkbox: (
-              <Box
-                bg={
-                  disabled
-                    ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
-                    : isSelected
-                      ? 'var(--primary, #634AF8)'
-                      : 'var(--selectBoxBg, light-dark(#00000012, #FFFFFF12))'
-                }
-                borderRadius="4px"
-                boxSize="18px"
-                pos="relative"
-                transition="background-color 0.1s ease-in-out"
-              >
-                {isSelected && (
-                  <IconCheck
-                    className={css({
-                      color: disabled
-                        ? 'var(--caption, light-dark(#595963, #D4D4D9))'
-                        : '#FFF',
-                      position: 'absolute',
-                      top: '55%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                    })}
-                  />
-                )}
-              </Box>
-            ),
-            radio: (
-              <>
-                {isSelected && (
-                  <Box
-                    borderRadius="4px"
-                    boxSize="18px"
-                    pos="relative"
-                    transition="background-color 0.1s ease-in-out"
-                  >
-                    <IconCheck
-                      className={css({
-                        position: 'absolute',
-                        top: '55%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        color: disabled
-                          ? 'var(--caption, light-dark(#595963, #D4D4D9))'
-                          : 'inherit',
-                      })}
-                    />
-                  </Box>
-                )}
-              </>
-            ),
-            default: null,
-          }[type]}
+        {showCheck && type === 'checkbox' && (
+          <Center
+            bg={
+              isSelected
+                ? disabled
+                  ? 'var(--toggleBg, light-dark(#93939B, #595963))'
+                  : 'var(--primary, #634AF8)'
+                : disabled
+                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
+                  : 'var(--selectBoxBg, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
+            }
+            borderRadius="6px"
+            // Not a border, which browsers draw 1px thick where it is 1.5px
+            boxShadow={
+              isSelected
+                ? 'none'
+                : disabled
+                  ? 'inset 0 0 0 1.5px var(--border, light-dark(#E6E6E9, #43434C))'
+                  : 'inset 0 0 0 1.5px var(--borderBold, light-dark(#93939B, #75757F))'
+            }
+            boxSize="20px"
+            color="#FFF"
+            flexShrink="0"
+            // Shadows are not drawn in forced colors, where this is the box
+            outline="1px solid transparent"
+            outlineOffset="-1px"
+            styleOrder={1}
+            transition="background-color 0.1s ease-in-out"
+          >
+            {isSelected && <CheckIcon alone={false} />}
+          </Center>
+        )}
+        {icon && (
+          <Center
+            aria-hidden
+            boxSize="16px"
+            color={
+              disabled || danger
+                ? 'inherit'
+                : 'var(--inputIcon, light-dark(#75757F, #93939B))'
+            }
+            flexShrink="0"
+            // One that is drawn for another size is as large as the others
+            selectors={{ '&>svg': { boxSize: '100%' } }}
+            styleOrder={1}
+          >
+            {icon}
+          </Center>
+        )}
         {children}
-        {opens && <IconChevronRight className={css({ ml: 'auto' })} />}
+        {showCheck && isChosen && (
+          <IconCheck
+            className={css({
+              color: disabled
+                ? 'inherit'
+                : 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))',
+              ml: 'auto',
+            })}
+          />
+        )}
+        {opens && (
+          <IconChevronRight
+            className={css({
+              color: disabled
+                ? 'inherit'
+                : 'var(--inputIcon, light-dark(#75757F, #93939B))',
+              ml: 'auto',
+            })}
+          />
+        )}
       </Flex>
     )
   },
@@ -880,7 +902,9 @@ export const SelectDivider = forwardRef<
     <Box
       ref={ref}
       bg="var(--border, light-dark(#E6E6E9, #43434C))"
+      flexShrink="0"
       h="1px"
+      my="4px"
       styleOrder={1}
       w="100%"
       {...props}

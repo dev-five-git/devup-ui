@@ -17,15 +17,9 @@ export interface SearchProps extends Omit<InputProps, 'type' | 'labels'> {
   labels?: { clear?: string; search?: string }
 }
 
+/** Its corners follow those of the field around it */
 const searchButton = css({
   borderRadius: '4px',
-  fontSize: '14px',
-  fontWeight: 600,
-  h: '30px',
-  letterSpacing: '-0.02em',
-  lineHeight: '1.2',
-  px: '20px',
-  py: '0',
   styleOrder: 3,
   whiteSpace: 'nowrap',
 })
@@ -98,6 +92,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
               // As Enter does in a form
               input.form?.requestSubmit()
             }}
+            size="sm"
             variant="primary"
           >
             {labels?.search ?? 'Search'}
