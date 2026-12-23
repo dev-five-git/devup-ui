@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Minor"
-  },
-  "note": "Draw `Button` after the Figma Product system: new colors under a mouse and while pressed, the colors of the theme where it is disabled, semibold text in a `default` one and a large size, `xl`. One that is loading keeps its colors and is faded, where it was gray, and its spinner no longer has a name of its own. Without a theme it follows `color-scheme` rather than `data-theme`, as the other components do",
-  "date": "2026-12-22T00:00:00.000Z"
-}

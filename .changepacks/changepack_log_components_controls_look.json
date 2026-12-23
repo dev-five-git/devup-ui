@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Minor"
-  },
-  "note": "Draw `Toggle`, `Stepper` and `ProgressBar` after the Figma Product system. A `Toggle` takes `labels` for its sides, has a check while it is on without them, and is faded where it is disabled. Buttons of a `Stepper` are filled with `primary` while pressed, and are 20px away from a value that cannot be typed, where it was 8px. A `ProgressBar` is 6px tall below 1280px, its steps are 4px apart, and there are 6 of them without a `max`, where there were 100. Its empty part follows `border` of the theme",
-  "date": "2026-12-23T00:00:00.000Z"
-}

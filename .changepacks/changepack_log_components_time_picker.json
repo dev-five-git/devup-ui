@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `TimePicker` component: a time that is typed part by part, or picked with wheels where there is no mouse, with or without seconds and halves of the day, a first and a last time, and minutes between them. It tells of times there are not, and is sent, asked for and reset with a form",
-  "date": "2026-12-23T00:00:00.000Z"
-}

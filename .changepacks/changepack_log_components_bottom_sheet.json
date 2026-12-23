@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `BottomSheet` component: a modal sheet at the bottom of the screen with something to read, a button or options to pick one of. A press outside, Escape, the cancel text and its handle close it, and it can be dragged down by the handle and the title",
-  "date": "2026-12-22T00:00:00.000Z"
-}
