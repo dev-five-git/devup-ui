@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`Footer` props는 footer HTML 속성을 확장합니다. 내용을 넣은 부분만 보입니다. 위에서부터 `links` 줄, `languages`·`social`·`familySites` 줄, 회사 정보 순서입니다. 폭이 1280px보다 좁으면 모바일 모양으로 바뀝니다.
+`Footer` props는 footer HTML 속성을 확장합니다. 내용을 넣은 부분만 보입니다. 위에서부터 `links` 줄, 회사 정보와 그 오른쪽의 연락처·수상 내역(또는 `menus`), 약관과 `social`·`languages`·`familySites` 순서입니다. 폭이 1280px보다 좁으면 모바일 모양으로 바뀝니다.
 
 <PropsTable
   componentProps={[
@@ -116,9 +116,9 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'labels',
       description: '버튼과 연락처 앞의 글자, 화면 낭독기에서 읽는 이름',
-      type: '```{<br>  links?: string<br>  menus?: string<br>  language?: string<br>  familySites?: string<br>  hours?: string<br>  tel?: string<br>  email?: string<br>}```',
+      type: '```{<br>  links?: string<br>  menus?: string<br>  language?: string<br>  familySites?: string<br>  awards?: string<br>  tel?: string<br>  email?: string<br>}```',
       default:
-        '```{<br>  links: "Policies and information"<br>  menus: "Site map"<br>  language: "Language"<br>  familySites: "Family sites"<br>  hours: "Hours"<br>  tel: "Tel"<br>  email: "E-mail"<br>}```',
+        '```{<br>  links: "Policies and information"<br>  menus: "Site map"<br>  language: "Language"<br>  familySites: "Family sites"<br>  awards: "Awards"<br>  tel: "Tel"<br>  email: "E-mail"<br>}```',
     },
     {
       property: 'classNames',
@@ -129,7 +129,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '사용자 정의 색상 변수',
-      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  link?: string<br>  menuTitle?: string<br>  award?: string<br>  line?: string<br>  familySite?: string<br>  familySiteHover?: string<br>  familySiteText?: string<br>  primaryFocus?: string<br>}```',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  link?: string<br>  menuTitle?: string<br>  award?: string<br>  line?: string<br>  field?: string<br>  familySite?: string<br>  familySiteHover?: string<br>  familySiteText?: string<br>  primaryFocus?: string<br>}```',
       default: '`undefined`',
     },
   ]}
@@ -215,7 +215,7 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'icon',
-      description: '`type` 대신 쓸 32px 아이콘',
+      description: '`type` 대신 쓸 28px 아이콘',
       type: '`ReactNode`',
       default: '`undefined`',
     },

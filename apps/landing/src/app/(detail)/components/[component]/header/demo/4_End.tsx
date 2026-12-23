@@ -31,15 +31,15 @@ export default function End() {
       overflowY="auto"
     >
       <Header
-        classNames={{ bar: css({ px: '10px' }) }}
+        classNames={{ bar: css({ px: '16px' }) }}
         current={current}
-        end={
-          <Button size="sm" variant="primary">
-            Sign in
-          </Button>
-        }
+        end={<Button variant="primary">Sign in</Button>}
         items={ITEMS}
-        logo={<b>Devfive</b>}
+        logo={
+          <Box as="b" fontSize="20px" fontWeight="600" lineHeight="28px">
+            Devfive
+          </Box>
+        }
         onNavigate={(href, event) => {
           event.preventDefault()
           setCurrent(href)

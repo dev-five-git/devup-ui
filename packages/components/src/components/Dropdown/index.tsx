@@ -65,7 +65,7 @@ export interface DropdownProps extends Omit<
   errorMessage?: string
   /** Whether it is small, for a value as short as a number */
   compact?: boolean
-  /** Pixels, or a CSS width such as "100%". 200 pixels without it, or 60 where it is compact, and no wider than what it is in */
+  /** Pixels, or a CSS width such as "100%". 200 pixels without it, or 88 where it is compact, and no wider than what it is in */
   width?: number | string
   /** Pixels, 40 when left out */
   height?: number
@@ -107,7 +107,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       error = false,
       errorMessage,
       compact = false,
-      width = compact ? 60 : 200,
+      width = compact ? 88 : 200,
       height = 40,
       id: idProp,
       className,
@@ -364,9 +364,9 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               // Firefox presses the button here, whatever the key did when it went down
               if (event.key === ' ') event.preventDefault()
             }}
-            pl={compact ? '9px' : '11px'}
+            pl="11px"
             pos="relative"
-            pr={compact ? '3px' : '11px'}
+            pr="11px"
             py="0"
             role="combobox"
             styleOrder={1}
@@ -436,7 +436,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               listStyle="none"
               m="0"
               maxH="min(225px, var(--dropdownRoom))"
-              minW={compact ? 'max(100%, 70px)' : 'auto'}
+              minW={compact ? '100%' : 'auto'}
               // Focus stays on the field
               onMouseDown={(event) => event.preventDefault()}
               overflowY="auto"

@@ -16,7 +16,6 @@ import { IconMenu } from '../../utils/icons'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { ThemeButton } from '../ThemeButton'
-import { fitItems } from './fit'
 import { HeaderBar } from './HeaderBar'
 import { HeaderPanel } from './HeaderPanel'
 import type { HeaderItem, HeaderPart } from './links'
@@ -43,9 +42,9 @@ export interface HeaderProps extends Omit<
   onNavigate?: (href: string, event: MouseEvent<HTMLAnchorElement>) => void
   /** Whether there is a button for the light and the dark theme */
   themeButton?: boolean
-  /** More at the end of the bar, before the theme button */
+  /** More at the end of the bar, before the theme button. It has room for buttons 40px tall */
   end?: ReactNode
-  /** How much of the page its background covers, from 80 to 100 percent; all of it while pages under an item show */
+  /** How much of the page its background covers, from 80 to 100 percent, which is all of it */
   opacity?: number
   /** Whether it lies over the top of the page, with white text and no background until the page scrolls */
   overlay?: boolean
@@ -70,21 +69,22 @@ export interface HeaderProps extends Omit<
     /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
     primaryText?: string
     primaryFocus?: string
-    /** Under the page the user is on in the panel, and under the mouse in the bar */
+    /** Under the page the user is on, among those under an item */
     active?: string
-    /** Under the mouse in the panel */
+    /** Under the mouse */
     primaryBackground?: string
     text?: string
-    /** Behind the bar, which shows the page through it, and the pages under an item */
+    /** Behind the bar */
     background?: string
-    /** Behind the panel */
+    /** Behind the panel, and the pages under an item */
     panelBackground?: string
+    /** Under the bar, and around the pages under an item */
+    border?: string
   }
 }
 
-/** Pixels between the logo and the items, and what is at the end and the theme button, and of that button */
-const GAP = 20
-const THEME = 24
+/** Pixels between the logo and the items, and the least between them and what is at the end */
+const GAP = 32
 /** Milliseconds after which its background comes and goes with a motion, and not with the page */
 const SETTLE = 100
 /** Milliseconds that takes, with all colors on it */
@@ -104,7 +104,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
     onNavigate,
     themeButton = true,
     end,
-    opacity = 80,
+    opacity = 100,
     overlay = false,
     labels,
     classNames,
@@ -116,9 +116,9 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
   const topRef = useRef<HTMLDivElement>(null)
   const rowRef = useRef<HTMLDivElement>(null)
   const logoRef = useRef<HTMLDivElement>(null)
-  const endRef = useRef<HTMLDivElement>(null)
+  const toolsRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
-  const [fit, setFit] = useState({ side: 50, fits: true })
+  const [fits, setFits] = useState(true)
   const [scrolled, setScrolled] = useState(false)
   const [settled, setSettled] = useState(false)
   const [openKey, setOpenKey] = useState<string>()
@@ -156,7 +156,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
     return () => clearTimeout(timer)
   }, [])
 
-  // Items take less room as there are more of them, and go to the panel where even that is too much
+  // Items go to the panel where there is no room for all of them
   useBrowserLayoutEffect(() => {
     const row = rowRef.current
     const list = listRef.current
@@ -164,33 +164,23 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
     const measure = () => {
       // Not there on a narrow screen
       if (!list.offsetWidth) return
-      const names = [...list.children].map((item) => {
-        const { paddingLeft } = getComputedStyle(item.firstElementChild!)
-        return widthOf(item) - 2 * Number.parseFloat(paddingLeft)
-      })
       const { paddingLeft, paddingRight } = getComputedStyle(row)
       const taken =
         Number.parseFloat(paddingLeft) +
         Number.parseFloat(paddingRight) +
-        widthOf(logoRef.current) +
-        GAP +
-        widthOf(endRef.current) +
-        (themeButton ? THEME : 0) +
-        (endRef.current ? (themeButton ? 2 : 1) * GAP : 0)
-      const next = fitItems(
-        row.clientWidth - taken,
-        names.reduce((sum, name) => sum + name, 0),
-        names.length,
-      )
-      setFit((last) =>
-        last.side === next.side && last.fits === next.fits ? last : next,
-      )
+        [logoRef, listRef, toolsRef].reduce(
+          (sum, { current }) => sum + widthOf(current),
+          0,
+        ) +
+        2 * GAP
+      const next = taken <= row.clientWidth
+      setFits(next)
       // The bar is back
-      if (next.fits) setPanelOpen(false)
+      if (next) setPanelOpen(false)
     }
     measure()
     const observer = new ResizeObserver(measure)
-    for (const element of [row, list, logoRef.current, endRef.current]) {
+    for (const element of [row, list, logoRef.current, toolsRef.current]) {
       if (element) observer.observe(element)
     }
     return () => observer.disconnect()
@@ -224,41 +214,47 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
       <Box
         ref={ref}
         as="header"
-        backdropFilter={clear ? 'none' : 'blur(10px)'}
+        backdropFilter={clear || opacity >= 100 ? 'none' : 'blur(10px)'}
         bg={
           clear
             ? 'transparent'
             : 'color-mix(in srgb, var(--headerBackground, light-dark(#FFFFFF, #1B1B21)) var(--headerOpacity), transparent)'
         }
+        // Inside, where it takes no room from the bar
         boxShadow={
           clear
-            ? '0 2px 15px transparent'
-            : '0 2px 15px light-dark(#0000001A, #FFFFFF1A)'
+            ? 'inset 0 -1px 0 transparent'
+            : 'inset 0 -1px 0 var(--border, light-dark(#E6E6E9, #43434C))'
         }
         // Not the text of what opens from it, which has a background of its own
         color="var(--headerColor)"
         data-clear={clear || undefined}
-        mb={overlay ? ['-60px', null, null, null, '-80px'] : '0'}
+        mb={overlay ? ['-56px', null, null, null, '-64px'] : '0'}
         pos="sticky"
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
           primaryText: colors?.primaryText ?? colors?.primary,
-          primaryBackground: colors?.primaryBackground,
-          primaryFocus: colors?.primaryFocus,
+          // Those of the theme belong to its own `primary`
+          primaryBg: colors?.primary && 'initial',
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
           text: colors?.text,
+          border: colors?.border,
           containerBackground: colors?.panelBackground,
+          containerHover: colors?.primaryBackground,
           headerActive: colors?.active,
           headerBackground: colors?.background,
           headerColor: clear
             ? '#FFFFFF'
             : 'var(--text, light-dark(#1B1B21, #FAFAFB))',
           headerHover: clear ? '0.7' : undefined,
+          headerHoverBg: clear
+            ? 'transparent'
+            : 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
           headerMotion: moving ? `${MOTION}ms` : '0s',
-          // One with the pages under an item while they show
-          headerOpacity: `${barOpen ? 100 : Math.min(Math.max(opacity, 80), 100)}%`,
+          headerOpacity: `${Math.min(Math.max(opacity, 80), 100)}%`,
           headerPrimary: clear ? '#FFFFFF' : undefined,
-          headerSide: `${fit.side}px`,
+          headerRing: clear ? '#FFFFFF66' : undefined,
         }}
         top="0"
         transition="backdrop-filter var(--headerMotion), background-color var(--headerMotion), box-shadow var(--headerMotion), color var(--headerMotion)"
@@ -269,11 +265,18 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
           ref={rowRef}
           alignItems="center"
           className={classNames?.bar}
-          gap="20px"
-          h={['60px', null, null, null, '80px']}
+          gap="16px"
+          h={['56px', null, null, null, '64px']}
           justifyContent="space-between"
-          px={[
-            '10px',
+          pl={[
+            '16px',
+            null,
+            null,
+            null,
+            'clamp(40px, calc(40px + (100vw - 1520px) / 2.5), 200px)',
+          ]}
+          pr={[
+            '8px',
             null,
             null,
             null,
@@ -281,70 +284,97 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
           ]}
           styleOrder={1}
         >
-          <Flex ref={logoRef} alignItems="center" flexShrink="0" styleOrder={1}>
-            {clear ? overlayLogo : logo}
-          </Flex>
-          <Flex alignItems="center" styleOrder={1}>
+          <Flex alignItems="center" gap="32px" h="100%" styleOrder={1}>
+            <Flex
+              ref={logoRef}
+              alignItems="center"
+              flexShrink="0"
+              styleOrder={1}
+            >
+              {clear ? overlayLogo : logo}
+            </Flex>
             <HeaderBar
               {...part}
-              fits={fit.fits}
+              fits={fits}
               label={menuLabel}
               listRef={listRef}
               openKey={openKey}
               setOpenKey={setOpenKey}
             />
-            {end && (
+          </Flex>
+          <Flex
+            alignItems="center"
+            flexShrink="0"
+            gap={['0', null, null, null, '4px']}
+            styleOrder={1}
+          >
+            {(end || themeButton) && (
               <Flex
-                ref={endRef}
+                ref={toolsRef}
                 alignItems="center"
                 flexShrink="0"
-                ml={fit.fits ? ['0', null, null, null, '20px'] : '0'}
+                gap="4px"
                 styleOrder={1}
               >
                 {end}
+                {themeButton && (
+                  <Flex
+                    _media={{
+                      '(hover: hover)': {
+                        _hover: { opacity: 'var(--headerHover, 1)' },
+                      },
+                    }}
+                    styleOrder={1}
+                    styleVars={{
+                      containerHover: 'var(--headerHoverBg)',
+                      primary: clear ? '#FFFFFF' : undefined,
+                    }}
+                  >
+                    <ThemeButton
+                      colors={
+                        clear
+                          ? { primaryFocus: '#FFFFFF66', text: '#FFFFFF' }
+                          : undefined
+                      }
+                      labels={themeLabels}
+                      style={{
+                        transition:
+                          'background-color 0.15s, color var(--headerMotion)',
+                      }}
+                    />
+                  </Flex>
+                )}
               </Flex>
-            )}
-            {themeButton && (
-              <Box
-                display={fit.fits ? ['none', null, null, null, 'flex'] : 'none'}
-                flexShrink="0"
-                ml={end ? '20px' : '0'}
-                styleOrder={1}
-              >
-                <ThemeButton
-                  colors={
-                    clear
-                      ? { primaryFocus: '#FFFFFF', text: '#FFFFFF' }
-                      : undefined
-                  }
-                  labels={themeLabels}
-                  style={{ transition: 'color var(--headerMotion)' }}
-                />
-              </Box>
             )}
             <Box
               _focusVisible={{
-                outline:
-                  '2px solid var(--headerPrimary, var(--primaryFocus, light-dark(#9385D3, #927CE4)))',
+                boxShadow:
+                  'inset 0 0 0 1px var(--headerPrimary, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--headerRing, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+                // Shadows are not drawn in forced colors, where this one is
+                outline: '2px solid transparent',
               }}
               _media={{
                 '(hover: hover)': {
-                  _hover: { opacity: 'var(--headerHover, 1)' },
+                  _hover: {
+                    bg: 'var(--headerHoverBg)',
+                    opacity: 'var(--headerHover, 1)',
+                  },
                 },
               }}
+              alignItems="center"
               aria-expanded={panelOpen}
               aria-haspopup="dialog"
               aria-label={labels?.open ?? 'Open the menu'}
               as="button"
               bg="transparent"
               border="none"
-              borderRadius="4px"
-              boxSize="32px"
-              color="inherit"
+              borderRadius="8px"
+              boxSize="40px"
+              color="var(--headerPrimary, var(--text, light-dark(#43434C, #E6E6E9)))"
               cursor="pointer"
-              display={fit.fits ? ['block', null, null, null, 'none'] : 'block'}
+              display={fits ? ['flex', null, null, null, 'none'] : 'flex'}
               flexShrink="0"
-              ml={end ? '10px' : '0'}
+              justifyContent="center"
               onClick={() => setPanelOpen(true)}
               p="0"
               styleOrder={1}
@@ -359,9 +389,10 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
           className={classNames?.panel}
           closeLabel={labels?.close ?? 'Close the menu'}
           label={menuLabel}
+          logo={logo}
           onClose={() => setPanelOpen(false)}
           open={panelOpen}
-          start={themeButton && <ThemeButton labels={themeLabels} size="lg" />}
+          themeButton={themeButton && <ThemeButton labels={themeLabels} />}
         />
       </Box>
     </>

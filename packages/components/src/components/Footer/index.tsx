@@ -1,6 +1,6 @@
 'use client'
 
-import { Box } from '@devup-ui/react'
+import { Box, Flex } from '@devup-ui/react'
 import {
   type ComponentProps,
   type ElementType,
@@ -9,19 +9,19 @@ import {
   type ReactNode,
 } from 'react'
 
-import { FooterBar, type FooterLanguage, type FooterSocial } from './FooterBar'
 import {
-  type FooterAward,
-  FooterBody,
-  type FooterContact,
+  FooterBar,
+  type FooterLanguage,
   type FooterPolicy,
-} from './FooterBody'
+  type FooterSocial,
+} from './FooterBar'
+import { type FooterAward, FooterBody, type FooterContact } from './FooterBody'
 import { FooterLinks } from './FooterLinks'
 import { type FooterMenu, FooterMenus } from './FooterMenus'
 import type { FooterLink, LinkOf } from './links'
 
-export type { FooterLanguage, FooterSocial } from './FooterBar'
-export type { FooterAward, FooterContact, FooterPolicy } from './FooterBody'
+export type { FooterLanguage, FooterPolicy, FooterSocial } from './FooterBar'
+export type { FooterAward, FooterContact } from './FooterBody'
 export type { FooterMenu } from './FooterMenus'
 export type { FooterLink } from './links'
 
@@ -57,7 +57,11 @@ interface FooterCommonProps extends ComponentProps<'footer'> {
     menus?: string
     language?: string
     familySites?: string
+    /** Over the awards */
+    awards?: string
+    /** @deprecated Has no effect: the hours are there alone */
     hours?: string
+    /** Before the number and the address, for screen readers */
     tel?: string
     email?: string
   }
@@ -76,6 +80,9 @@ interface FooterCommonProps extends ComponentProps<'footer'> {
     menuTitle?: string
     award?: string
     line?: string
+    /** Around the languages and the other sites, and between `links` */
+    field?: string
+    /** Behind the lists of languages and other sites, and an item under the mouse */
     familySite?: string
     familySiteHover?: string
     familySiteText?: string
@@ -138,23 +145,18 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
       onNavigate?.(href, event)
     },
   })
+  const hasBody =
+    !!(logo || highlight || children || contact || menus) || awards.length > 0
   const hasBar =
-    languages.length > 0 || social.length > 0 || familySites.length > 0
-  const shared = {
-    className: classNames?.body,
-    company: children,
-    copyright,
-    link,
-    logo,
-    policies,
-  }
+    !!copyright ||
+    [policies, languages, social, familySites].some(({ length }) => length > 0)
 
   return (
     <Box
       ref={ref}
       as="footer"
-      bg="var(--footerBackground, #2F313B)"
-      color="#FFFFFF"
+      bg="var(--footerBackground, #101015)"
+      color="var(--footerTitle, #FFFFFF)"
       containerType="inline-size"
       overflowWrap="anywhere"
       selectors={{ '&, & *': { boxSizing: 'border-box' } }}
@@ -168,60 +170,94 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
         footerNavTitle: colors?.menuTitle,
         footerAward: colors?.award,
         white10: colors?.line,
+        footerField: colors?.field,
         familysiteBg: colors?.familySite,
         familyHover: colors?.familySiteHover,
         familysiteTxt: colors?.familySiteText,
         primaryFocus: colors?.primaryFocus,
         // From where it is 1520px wide up to 1920px
         footerSide: 'clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px)',
-        footerBlock: 'clamp(40px, calc(40px + (100cqw - 1520px) / 20), 60px)',
       }}
       // Korean goes to the next line between words
       wordBreak="keep-all"
       {...props}
     >
-      {links.length > 0 && (
-        <FooterLinks
-          className={classNames?.links}
-          divider={linksDivider}
-          items={links}
-          link={link}
-          title={labels?.links ?? 'Policies and information'}
-        />
-      )}
-      {hasBar && (
-        <FooterBar
-          className={classNames?.bar}
-          familySites={familySites}
-          familySitesLabel={labels?.familySites ?? 'Family sites'}
-          language={language}
-          languageLabel={labels?.language ?? 'Language'}
-          languages={languages}
-          onLanguageChange={onLanguageChange}
-          social={social}
-        />
-      )}
-      {menus ? (
-        <FooterMenus
-          {...shared}
-          label={labels?.menus ?? 'Site map'}
-          menuClassName={classNames?.menu}
-          menus={menus}
-          under={hasBar || links.length > 0}
-        />
-      ) : (
-        <FooterBody
-          {...shared}
-          awards={awards}
-          contact={contact}
-          highlight={highlight}
-          labels={{
-            email: labels?.email ?? 'E-mail',
-            hours: labels?.hours ?? 'Hours',
-            tel: labels?.tel ?? 'Tel',
-          }}
-        />
-      )}
+      <Flex
+        _container={{
+          '(min-width: 1280px)': {
+            gap: '48px',
+            pb: '48px',
+            pt: links.length > 0 ? '0' : '48px',
+            px: 'var(--footerSide)',
+          },
+        }}
+        flexDirection="column"
+        gap="32px"
+        pb="32px"
+        pt={links.length > 0 ? '0' : '32px'}
+        px="16px"
+        styleOrder={1}
+      >
+        {links.length > 0 && (
+          <FooterLinks
+            className={classNames?.links}
+            divider={linksDivider}
+            items={links}
+            link={link}
+            title={labels?.links ?? 'Policies and information'}
+          />
+        )}
+        {hasBody && (
+          <FooterBody
+            awards={awards}
+            className={classNames?.body}
+            company={children}
+            contact={contact}
+            highlight={highlight}
+            labels={{
+              awards: labels?.awards ?? 'Awards',
+              email: labels?.email ?? 'E-mail',
+              tel: labels?.tel ?? 'Tel',
+            }}
+            logo={logo}
+            menus={
+              menus && (
+                <FooterMenus
+                  label={labels?.menus ?? 'Site map'}
+                  link={link}
+                  menuClassName={classNames?.menu}
+                  menus={menus}
+                />
+              )
+            }
+          />
+        )}
+        {hasBody && hasBar && (
+          <Box
+            _container={{ '(min-width: 1280px)': { display: 'block' } }}
+            bg="var(--white10, #2A2A32)"
+            // Menus that fold have a line at their end
+            display={menus ? 'none' : 'block'}
+            h="1px"
+            styleOrder={1}
+          />
+        )}
+        {hasBar && (
+          <FooterBar
+            className={classNames?.bar}
+            copyright={copyright}
+            familySites={familySites}
+            familySitesLabel={labels?.familySites ?? 'Family sites'}
+            language={language}
+            languageLabel={labels?.language ?? 'Language'}
+            languages={languages}
+            link={link}
+            onLanguageChange={onLanguageChange}
+            policies={policies}
+            social={social}
+          />
+        )}
+      </Flex>
     </Box>
   )
 })

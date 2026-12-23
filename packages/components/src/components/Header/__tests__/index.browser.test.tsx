@@ -236,21 +236,22 @@ describe('Header', () => {
   })
 
   describe('with a layout', () => {
-    /** Names of 50px beside a logo of 100px, in a row as wide as given */
+    /** Items of 240px beside a logo of 100px, in a row as wide as given */
     let row = 0
     let measure = () => {}
-    const side = () => header().style.getPropertyValue('--headerSide')
     const own = globalThis.ResizeObserver
     const sheet = document.createElement('style')
     beforeEach(() => {
       const rect = spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       rect.mockImplementation(function (this: HTMLElement) {
-        const wide = { LI: 50 + 2 * Number.parseFloat(side() || '50') }
-        const width = wide[this.tagName as 'LI'] ?? 100
-        return new DOMRect(this.tagName === 'LI' ? 900 : 0, 0, width, 80)
+        return new DOMRect(
+          this.tagName === 'LI' ? 900 : 0,
+          0,
+          this.tagName === 'UL' ? 240 : 100,
+          64,
+        )
       })
-      sheet.textContent =
-        '.row { padding: 0 40px } li > * { padding-left: var(--headerSide) }'
+      sheet.textContent = '.row { padding: 0 40px }'
       document.head.append(sheet)
       stub('offsetWidth', { get: () => 240 })
       stub('clientWidth', { get: () => row })
@@ -270,35 +271,34 @@ describe('Header', () => {
       <Site classNames={{ bar: 'row' }} {...props} />
     )
 
-    it('gives items less room as there is less, and none where they do not fit', () => {
-      row = 1000
-      render(<Row end={<i>End</i>} />)
-      expect(side()).toBe('50px')
-      // 80 for the row, 100 for the logo and for the end, 20 between them and the rest, and 24 for the theme
-      row = 364 + 150 + 6 * 30
-      act(() => measure())
-      expect(side()).toBe('30px')
-      act(() => measure())
-      expect(side()).toBe('30px')
-
-      const nav = screen.getAllByRole('navigation', { hidden: true })[0]!
-      const fitting = nav.className
-      row = 364 + 150 + 6 * 15
-      act(() => measure())
-      expect(side()).toBe('16px')
-      expect(nav.className).not.toBe(fitting)
-      openPanel()
-      row = 1000
-      act(() => measure())
-      expect(nav.className).toBe(fitting)
-      pass(200)
-      expect(panel()).toBeNull()
-    })
+    it.each<[string, Partial<HeaderProps>, number]>([
+      // 80 for the row, 100 for the logo, 240 for the items, and 32 on both sides of them
+      ['nothing', { themeButton: false }, 484],
+      ['a theme button', {}, 584],
+      ['more', { end: <i>End</i> }, 584],
+    ])(
+      'has items in a panel without room for them beside %s',
+      (_, props, most) => {
+        row = most
+        render(<Row {...props} />)
+        const nav = screen.getAllByRole('navigation', { hidden: true })[0]!
+        const fitting = nav.className
+        row = most - 1
+        act(() => measure())
+        expect(nav.className).not.toBe(fitting)
+        openPanel()
+        row = most
+        act(() => measure())
+        expect(nav.className).toBe(fitting)
+        pass(200)
+        expect(panel()).toBeNull()
+      },
+    )
 
     it.each<[number, string]>([
       [1280, '0px'],
-      // 120 from the middle and 8 from the edge
-      [1000, '-103px'],
+      // 240 from its start and 8 from the edge
+      [1000, '-148px'],
     ])('keeps pages under an item on a screen of %d', (width, shift) => {
       row = width
       render(<Row />)
@@ -407,7 +407,7 @@ describe('Header', () => {
   )
 
   it.each([
-    [undefined, '80%'],
+    [undefined, '100%'],
     [90, '90%'],
     [10, '80%'],
     [200, '100%'],
@@ -421,6 +421,7 @@ describe('Header', () => {
     const colors = {
       active: 'plum',
       background: 'ivory',
+      border: 'khaki',
       panelBackground: 'azure',
       primary: 'blue',
       primaryBackground: 'beige',
@@ -463,6 +464,7 @@ describe('Header', () => {
       within(panel()!).getByRole('button', { name: '메뉴 닫기' }),
     ).toBeInTheDocument()
     expect(within(panel()!).getByText('다크 모드로')).toBeInTheDocument()
+    expect(within(panel()!).getByText('Logo')).toBeInTheDocument()
     const style = header().getAttribute('style')
     for (const color of Object.values(colors)) {
       expect(style).toContain(`: ${color}`)

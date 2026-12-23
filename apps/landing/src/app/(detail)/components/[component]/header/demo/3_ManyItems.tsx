@@ -38,7 +38,7 @@ const ITEMS = [
 
 /**
  * **Many items**
- * Items move closer to each other as there are more of them, and where they still do not fit they go to a panel, as on a screen narrower than 1280px. In the panel one item unfolds at a time.
+ * Items that do not fit beside the logo and what is at the end go to a panel, as on a screen narrower than 1280px. In the panel one item unfolds at a time.
  */
 export default function ManyItems() {
   const [current, setCurrent] = useState('/products/invoices')
@@ -51,10 +51,14 @@ export default function ManyItems() {
       overflowY="auto"
     >
       <Header
-        classNames={{ bar: css({ px: '10px' }) }}
+        classNames={{ bar: css({ px: '16px' }) }}
         current={current}
         items={ITEMS}
-        logo={<b>Devfive</b>}
+        logo={
+          <Box as="b" fontSize="20px" fontWeight="600" lineHeight="28px">
+            Devfive
+          </Box>
+        }
         onNavigate={(href, event) => {
           event.preventDefault()
           setCurrent(href)

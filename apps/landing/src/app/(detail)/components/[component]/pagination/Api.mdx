@@ -75,7 +75,7 @@ import { PropsTable } from '@/components/PropsTable'
   ]}
 />
 
-`secondary` of the theme is the background of what is chosen or pressed, with `primaryText` on it, so it has to be a faint color (a dark one in dark mode). For another color, pass `colors.selectedBackground`.
+The number of the current page is white on `primary`, and `primaryText` on `primaryBg` with `clear`. Use `colors.selectedBackground` for another color under it.
 
 ###### PaginationBar
 
@@ -120,6 +120,12 @@ A `Pagination` between the items on the page and a choice of how many of them a 
       description: 'Says what the numbers are for',
       type: '`string`',
       default: '`Items per page`',
+    },
+    {
+      property: 'formatPageSize',
+      description: 'Tells a number to pick, such as `10 rows`',
+      type: '`(pageSize: number) => string`',
+      default: '`10`',
     },
     {
       property: 'formatRange',

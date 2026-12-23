@@ -66,10 +66,9 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'opacity',
-      description:
-        '배경이 뒤 화면을 가리는 정도. 80~100이고, 하위 페이지가 열려 있는 동안은 100입니다',
+      description: '배경이 뒤 화면을 가리는 정도. 80~100입니다',
       type: '`number`',
-      default: '`80`',
+      default: '`100`',
     },
     {
       property: 'labels',
@@ -88,13 +87,13 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryFocus?: string<br>  active?: string<br>  primaryBackground?: string<br>  text?: string<br>  background?: string<br>  panelBackground?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryFocus?: string<br>  active?: string<br>  primaryBackground?: string<br>  text?: string<br>  background?: string<br>  panelBackground?: string<br>  border?: string<br>}```',
       default: '`undefined`',
     },
   ]}
 />
 
-테마의 `secondary`는 선택·누름 배경이고 그 위에 `primaryText` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.active`로 넘깁니다.
+지금 페이지는 `primaryText` 글자이고, 하위 페이지는 `primaryBg` 바탕도 있습니다. 바탕만 바꾸려면 `colors.active`로 넘깁니다.
 
 ###### HeaderItem
 

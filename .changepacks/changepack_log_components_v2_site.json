@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Minor"
+  },
+  "note": "`Pagination`, `Menu`, `Header` and `Footer` are drawn after the new design. `Header` is 64px tall, or 56px on a phone, its items are beside the logo, and its background covers the page unless `opacity` says otherwise. `Footer` has the company at the top and policies, places and languages at the end, and `menus` beside the company. Add `formatPageSize` to `PaginationBar`, `awards` to the labels of `Footer`, and names for new colors. `primary20` and `line` of the colors of `Menu`, and `hours` of the labels of `Footer`, have no effect",
+  "date": "2026-12-23T09:00:00.000Z"
+}

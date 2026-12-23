@@ -40,13 +40,13 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: 'Custom color variables',
-      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  pressed?: string<br>  text?: string<br>  caption?: string<br>  line?: string<br>  border?: string<br>  background?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  badge?: string<br>  hover?: string<br>  pressed?: string<br>  text?: string<br>  caption?: string<br>  icon?: string<br>  border?: string<br>  background?: string<br>}```',
       default: '`undefined`',
     },
   ]}
 />
 
-`secondary` of the theme is the background of what is chosen or pressed, with `primaryText` on it, so it has to be a faint color (a dark one in dark mode). For another color, pass `colors.pressed`.
+The current page is `primaryText` on `primaryBg`, and a name with it under it has the text alone. Use `colors.hover` and `colors.pressed` for what is under the mouse and pressed.
 
 ###### MenuGroup
 
@@ -80,7 +80,8 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'icon',
-      description: 'An icon of 24px before the name, in the color of the text',
+      description:
+        'A 16px icon before the name. One in `currentColor` has the color of its state',
       type: '`ReactNode`',
       default: '`undefined`',
     },

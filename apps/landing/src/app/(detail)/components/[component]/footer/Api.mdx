@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`Footer` props extend the footer HTML attributes. Its parts are there once they have something in them: `links` in a row, then `languages`, `social` and `familySites` in another, then the company. Where it is narrower than 1280px it takes the form for a phone.
+`Footer` props extend the footer HTML attributes. Only the parts that are given show. From the top there are `links`, the company with its contact and awards (or `menus`) beside it, and the policies with `social`, `languages` and `familySites`. Where it is narrower than 1280px it has the look for phones.
 
 <PropsTable
   componentProps={[
@@ -118,9 +118,9 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'labels',
       description:
         'Words on buttons and before the contact, and names for screen readers',
-      type: '```{<br>  links?: string<br>  menus?: string<br>  language?: string<br>  familySites?: string<br>  hours?: string<br>  tel?: string<br>  email?: string<br>}```',
+      type: '```{<br>  links?: string<br>  menus?: string<br>  language?: string<br>  familySites?: string<br>  awards?: string<br>  tel?: string<br>  email?: string<br>}```',
       default:
-        '```{<br>  links: "Policies and information"<br>  menus: "Site map"<br>  language: "Language"<br>  familySites: "Family sites"<br>  hours: "Hours"<br>  tel: "Tel"<br>  email: "E-mail"<br>}```',
+        '```{<br>  links: "Policies and information"<br>  menus: "Site map"<br>  language: "Language"<br>  familySites: "Family sites"<br>  awards: "Awards"<br>  tel: "Tel"<br>  email: "E-mail"<br>}```',
     },
     {
       property: 'classNames',
@@ -131,7 +131,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: 'Custom color variables',
-      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  link?: string<br>  menuTitle?: string<br>  award?: string<br>  line?: string<br>  familySite?: string<br>  familySiteHover?: string<br>  familySiteText?: string<br>  primaryFocus?: string<br>}```',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  link?: string<br>  menuTitle?: string<br>  award?: string<br>  line?: string<br>  field?: string<br>  familySite?: string<br>  familySiteHover?: string<br>  familySiteText?: string<br>  primaryFocus?: string<br>}```',
       default: '`undefined`',
     },
   ]}
@@ -217,7 +217,7 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'icon',
-      description: 'An icon of 32px, in place of `type`',
+      description: 'An icon of 28px, in place of `type`',
       type: '`ReactNode`',
       default: '`undefined`',
     },

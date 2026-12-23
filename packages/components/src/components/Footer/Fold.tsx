@@ -19,7 +19,7 @@ export function FoldButton({
   return (
     <Box
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+        outline: '2px solid var(--primaryFocus, #7B6CFE)',
         outlineOffset: '-2px',
       }}
       alignItems="center"
@@ -27,18 +27,20 @@ export function FoldButton({
       as="button"
       bg="transparent"
       border="none"
+      borderRadius="4px"
       className={clsx(pageFont, className)}
       color="inherit"
       cursor="pointer"
       display="flex"
-      fontSize="15px"
-      fontWeight="inherit"
+      fontSize="14px"
+      fontWeight="600"
       gap="8px"
       justifyContent="space-between"
       letterSpacing="-0.02em"
-      lineHeight="1.3"
+      lineHeight="20px"
       m="0"
-      px="16px"
+      minH="56px"
+      px="0"
       py="10px"
       styleOrder={1}
       textAlign="left"
@@ -50,7 +52,7 @@ export function FoldButton({
       <Box
         _motionReduce={{ transition: 'none' }}
         as="span"
-        color="#FFFFFF"
+        color="var(--footerBody, #D4D4D9)"
         display="flex"
         flexShrink="0"
         styleOrder={1}

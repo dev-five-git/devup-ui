@@ -4,14 +4,18 @@ import { Footer } from '@devup-ui/components'
 import { useState } from 'react'
 
 function Logo() {
-  return <strong style={{ fontSize: 28, lineHeight: 1.2 }}>DEVFIVE</strong>
+  return (
+    <strong style={{ fontSize: 20, fontWeight: 600, lineHeight: '28px' }}>
+      DEVFIVE
+    </strong>
+  )
 }
 
 const stay = (_: string, event: React.MouseEvent) => event.preventDefault()
 
 /**
  * **Languages and other places**
- * `languages`, `social` and `familySites` are in a row over the rest. Icons of eight places are known by their `type`, and others take an `icon` and a `label`. What a button opens goes up where there is no room under it.
+ * `languages`, `social` and `familySites` are at the end, after what the company promises. Icons of eight places are known by their `type`, and others take an `icon` and a `label`. The button for languages says the one in `language`.
  */
 export default function Bar() {
   const [language, setLanguage] = useState('en')
