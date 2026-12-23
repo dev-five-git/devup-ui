@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/vite-plugin/package.json": "Patch"
-  },
-  "note": "The default theme is the first theme of `devup.json` in the first config a process resolves too, as in `vite build`. `ThemeScript` and `getTheme()` fell back to `default` there, so the `data-theme` of a first visit named no theme, and a button that toggles from `light` did nothing on its first press",
-  "date": "2026-12-23T11:30:00.000Z"
-}

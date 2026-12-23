@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Lists, sheets and dialogs that scroll have a thin scrollbar for a mouse, and what is in them is as wide with it as without. A row of tabs has no scrollbar and shows a part of the next tab. On a narrow screen the social icons of `Footer` start where the text over them does",
-  "date": "2026-12-23T10:00:00.000Z"
-}

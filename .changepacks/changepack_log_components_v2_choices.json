@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Draw `Button`, `Checkbox`, `Radio`, `Toggle`, `Tab` and `ThemeButton` after the new design. A `Button` is 32px, 40px or 48px tall, where it was 36px to 54px, is gray under a mouse unless it is a primary one, and `danger` fills it with red in either variant, of which `errorSolid` is the color. A `Checkbox` and a `Radio` are 20px large, and `variant=\"check\"` is a check without a box. Buttons of a `RadioGroup` are in a gray bar of 40px, where the chosen one stands out. A `Toggle` has a `size`, and is 36px by 20px without it, where it was 50px by 28px, which is `size=\"lg\"` now. A `ThemeButton` is 32px, 40px or 48px large with its room to press. Focus is a ring of 3px. What a `primary` of its own needs for a mouse, a press, focus and what is chosen comes out of it",
-  "date": "2026-12-23T00:00:00.000Z"
-}
