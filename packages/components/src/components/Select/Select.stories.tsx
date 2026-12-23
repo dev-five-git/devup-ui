@@ -1,4 +1,3 @@
-import { css, Flex } from '@devup-ui/react'
 import { Meta, StoryObj } from '@storybook/react-vite'
 import { ComponentProps, useState } from 'react'
 
@@ -9,7 +8,6 @@ import {
   SelectOption,
   SelectTrigger,
 } from '.'
-import { IconArrow } from './IconArrow'
 
 export type Story = StoryObj<typeof meta>
 
@@ -68,11 +66,7 @@ function DefaultComponent(
         </SelectOption>
         <Select type="radio">
           <SelectTrigger asChild>
-            <SelectOption>
-              <Flex alignItems="center" justifyContent="space-between" w="100%">
-                Option 5<IconArrow />
-              </Flex>
-            </SelectOption>
+            <SelectOption>Option 5</SelectOption>
           </SelectTrigger>
           <SelectContainer>
             <SelectOption value="Option 6">Option 6</SelectOption>
@@ -114,19 +108,9 @@ function ControlledCheckbox() {
         <SelectOption value="Option 4">Option 4</SelectOption>
         <Select onChange={handleSubChange} type="checkbox" value={subValue}>
           <SelectTrigger asChild>
-            <SelectOption showCheck={false}>
-              <Flex alignItems="center" justifyContent="space-between" w="100%">
-                Option 5<IconArrow />
-              </Flex>
-            </SelectOption>
+            <SelectOption showCheck={false}>Option 5</SelectOption>
           </SelectTrigger>
-          <SelectContainer
-            className={css({
-              right: '0',
-              top: '0',
-              transform: 'translateX(100%)',
-            })}
-          >
+          <SelectContainer>
             <SelectOption value="Option 6">Option 6</SelectOption>
             <SelectOption value="Option 7">Option 7</SelectOption>
           </SelectContainer>
@@ -156,19 +140,9 @@ function ControlledRadio() {
         <SelectOption value="Option 4">Option 4</SelectOption>
         <Select onChange={handleSubChange} type="radio" value={subValue}>
           <SelectTrigger asChild>
-            <SelectOption showCheck={false}>
-              <Flex alignItems="center" justifyContent="space-between" w="100%">
-                Option 5<IconArrow />
-              </Flex>
-            </SelectOption>
+            <SelectOption showCheck={false}>Option 5</SelectOption>
           </SelectTrigger>
-          <SelectContainer
-            className={css({
-              right: '0',
-              top: '0',
-              transform: 'translateX(100%)',
-            })}
-          >
+          <SelectContainer>
             <SelectOption
               onClick={(value) => {
                 if (value) {

@@ -269,6 +269,10 @@ describe('RadioGroup group', () => {
 })
 
 describe('Select keyboard path', () => {
+  // A list fades out before it is gone
+  const faded = () =>
+    act(() => new Promise((resolve) => setTimeout(resolve, 160)))
+
   function renderSelect(onChange = mock()) {
     const view = render(
       <>
@@ -316,6 +320,7 @@ describe('Select keyboard path', () => {
     expect(getByRole('option', { name: 'Cherry' })).toHaveFocus()
     await press('{Enter}')
     expect(onChange).toHaveBeenCalledWith('cherry')
+    await faded()
     expect(queryByRole('listbox')).toBeNull()
     expect(trigger).toHaveFocus()
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
@@ -332,6 +337,7 @@ describe('Select keyboard path', () => {
     trigger.focus()
     await press('{Enter}')
     await press('{Escape}')
+    await faded()
     expect(queryByRole('listbox')).toBeNull()
     expect(trigger).toHaveFocus()
     expect(onChange).not.toHaveBeenCalled()

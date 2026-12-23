@@ -1,8 +1,28 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+  mock,
+} from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
 import { createRef, type MouseEvent } from 'react'
 
 import { Select, SelectContainer, SelectOption, SelectTrigger } from '../index'
+
+// A list fades out before it is gone
+const gone = () => act(() => jest.advanceTimersByTime(150))
+/** In a `describe` alone: tests of other files may run in the same place, some of them by the clock */
+const withFakeTimers = () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+}
 
 function Menu(props: Partial<React.ComponentProps<typeof Select>>) {
   return (
@@ -17,6 +37,7 @@ function Menu(props: Partial<React.ComponentProps<typeof Select>>) {
 }
 
 describe('Select open state', () => {
+  withFakeTimers()
   it('tells the owner of a controlled select when a click outside closes it, and stays as the owner leaves it', () => {
     const onOpenChange = mock()
     const { container } = render(<Menu onOpenChange={onOpenChange} open />)
@@ -38,6 +59,7 @@ describe('Select open state', () => {
     fireEvent.click(document.body)
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
+    gone()
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
   })
 
@@ -48,6 +70,23 @@ describe('Select open state', () => {
     fireEvent.click(container.querySelector('[role=listbox]')!)
 
     expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('stays open by a press on something in it that is gone with the press', () => {
+    const { container } = render(<Menu defaultOpen />)
+    const pressed = container.querySelector('[role=listbox]')!
+    const press = new MouseEvent('click', { bubbles: true })
+    // A browser has the path of the press from its start, happy-dom works it out as it is asked for
+    const path: EventTarget[] = []
+    for (let at: Node | null = pressed; at; at = at.parentNode) path.push(at)
+    press.composedPath = () => path
+    // As React does in a browser, before the press gets to the document
+    container.addEventListener('click', () => pressed.remove())
+    act(() => {
+      pressed.dispatchEvent(press)
+    })
+    expect(pressed.isConnected).toBe(false)
+    expect(container.querySelector('[data-select-box]')).toBeInTheDocument()
   })
 
   it('follows the owner of a controlled select as it opens and closes', () => {
@@ -63,6 +102,7 @@ describe('Select open state', () => {
 })
 
 describe('SelectContainer position', () => {
+  withFakeTimers()
   const sizes = (['offsetHeight', 'offsetWidth'] as const).map(
     (name) =>
       [
@@ -100,36 +140,36 @@ describe('SelectContainer position', () => {
       value: size.w,
     })
     fireEvent.click(view.container.querySelector('[aria-haspopup=listbox]')!)
-    return view.container.querySelector<HTMLElement>('[role=listbox]')!
+    return view.container.querySelector<HTMLElement>('[data-select-box]')!
   }
 
   it('opens below the trigger when it fits the viewport, and keeps no stale bottom', () => {
-    const listbox = open({ top: 100, left: 20 }, { w: 200, h: 100 })
-    expect(listbox.style.top).toBe('150px')
-    expect(listbox.style.bottom).toBe('')
-    expect(listbox.style.left).toBe('20px')
+    const box = open({ top: 100, left: 20 }, { w: 200, h: 100 })
+    expect(box.style.top).toBe('150px')
+    expect(box.style.bottom).toBe('')
+    expect(box.style.left).toBe('20px')
   })
 
   it('opens above the trigger when it would leave the bottom of the viewport, and keeps no stale top', () => {
-    const listbox = open(
+    const box = open(
       { top: window.innerHeight - 60, left: 20 },
       { w: 200, h: 300 },
     )
-    expect(listbox.style.top).toBe('')
-    expect(listbox.style.bottom).toBe('70px')
+    expect(box.style.top).toBe('')
+    expect(box.style.bottom).toBe('70px')
   })
 
   it('aligns to the right edge of the trigger when it would leave the right of the viewport', () => {
-    const listbox = open(
+    const box = open(
       { top: 10, left: window.innerWidth - 50, width: 50 },
       { w: 200, h: 100 },
     )
-    expect(listbox.style.left).toBe(`${window.innerWidth - 200}px`)
+    expect(box.style.left).toBe(`${window.innerWidth - 200}px`)
   })
 
   it('moves between the two sides as the window resizes', () => {
-    const listbox = open({ top: 100, left: 20 }, { w: 200, h: 100 })
-    expect(listbox.style.top).toBe('150px')
+    const box = open({ top: 100, left: 20 }, { w: 200, h: 100 })
+    expect(box.style.top).toBe('150px')
 
     const original = window.innerHeight
     window.innerHeight = 180
@@ -137,13 +177,14 @@ describe('SelectContainer position', () => {
       window.dispatchEvent(new Event('resize'))
     })
 
-    expect(listbox.style.top).toBe('')
-    expect(listbox.style.bottom).toBe('90px')
+    expect(box.style.top).toBe('')
+    expect(box.style.bottom).toBe('90px')
     window.innerHeight = original
   })
 })
 
 describe('SelectTrigger asChild', () => {
+  withFakeTimers()
   it('opens the select as the child handles its own click, and honors a prevented event', () => {
     const onClick = mock((e: MouseEvent<HTMLElement>) => e.type)
     const { container } = render(
@@ -164,6 +205,7 @@ describe('SelectTrigger asChild', () => {
     expect(container.querySelector('[role=listbox]')).toBeInTheDocument()
 
     fireEvent.click(container.querySelector('button')!)
+    gone()
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
 
     const prevented = render(
@@ -293,6 +335,7 @@ describe('SelectTrigger asChild', () => {
 })
 
 describe('SelectOption onClick', () => {
+  withFakeTimers()
   it('closes the list and returns focus to the trigger while the handler replaces the value update', () => {
     const onClick = mock()
     const onChange = mock()
@@ -315,6 +358,8 @@ describe('SelectOption onClick', () => {
 
     expect(onClick).toHaveBeenCalledWith('a', expect.any(Object))
     expect(onChange).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(trigger)
+    gone()
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
     expect(document.activeElement).toBe(trigger)
   })
@@ -338,6 +383,7 @@ describe('SelectOption onClick', () => {
     })
 
     expect(onClick).toHaveBeenCalledWith('a', undefined)
+    gone()
     expect(container.querySelector('[role=listbox]')).not.toBeInTheDocument()
   })
 
@@ -362,6 +408,7 @@ describe('SelectOption onClick', () => {
 })
 
 describe('A list in an option of a Select', () => {
+  withFakeTimers()
   const Nested = (props: Partial<React.ComponentProps<typeof Select>>) => (
     <Select {...props} defaultOpen>
       <SelectTrigger>Pick</SelectTrigger>
@@ -415,21 +462,24 @@ describe('A list in an option of a Select', () => {
     expect(press('ArrowDown')).toBe('y')
     expect(press('ArrowDown')).toBe('x')
     expect(press('ArrowLeft')).toBe('more')
+    gone()
     expect(option(container, 'x')).toBeNull()
     expect(press('ArrowLeft')).toBe('more')
     press('ArrowRight')
     expect(press('Escape')).toBe('more')
+    gone()
     expect(option(container, 'x')).toBeNull()
     expect(option(container, 'a')).toBeInTheDocument()
   })
 
-  it('closes with the option chosen in it, which the list around it is not told', () => {
+  it('closes with the option chosen in it, as does the list around it, which is not told', () => {
     const onChange = mock()
     const { container } = render(<Nested onChange={onChange} />)
     fireEvent.click(option(container, 'more')!)
     fireEvent.click(option(container, 'y')!)
+    gone()
     expect(option(container, 'y')).toBeNull()
-    expect(option(container, 'a')).toBeInTheDocument()
+    expect(option(container, 'a')).toBeNull()
     expect(onChange).not.toHaveBeenCalled()
   })
 

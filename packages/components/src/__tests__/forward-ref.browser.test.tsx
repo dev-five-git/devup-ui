@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { fireEvent, render } from 'bun-test-env-dom'
+import { act, fireEvent, render } from 'bun-test-env-dom'
 import { createRef } from 'react'
 
 import {
@@ -91,15 +91,15 @@ describe('forwardRef', () => {
     expect(ref.current).toBe(container.querySelector('[role=radiogroup]'))
   })
 
-  it('hands each select part its element and keeps the select working', () => {
+  it('hands each select part its element and keeps the select working', async () => {
     const root = createRef<HTMLDivElement>()
-    const listbox = createRef<HTMLDivElement>()
+    const box = createRef<HTMLDivElement>()
     const option = createRef<HTMLDivElement>()
     const divider = createRef<HTMLDivElement>()
     const { container } = render(
       <Select ref={root} defaultOpen>
         <SelectTrigger>Open</SelectTrigger>
-        <SelectContainer ref={listbox}>
+        <SelectContainer ref={box}>
           <SelectOption ref={option} value="a">
             A
           </SelectOption>
@@ -108,17 +108,19 @@ describe('forwardRef', () => {
       </Select>,
     )
     expect(container.firstElementChild).toBe(root.current)
-    expect(listbox.current).toBe(container.querySelector('[role=listbox]'))
+    expect(box.current).toBe(container.querySelector('[data-select-box]'))
     expect(option.current).toBe(container.querySelector('[role=option]'))
-    expect(divider.current?.parentElement).toBe(listbox.current)
+    expect(divider.current?.parentElement?.parentElement).toBe(box.current)
 
     // The select still sees its own root: a click inside keeps it open,
     // a click outside closes it
     fireEvent.click(root.current!)
     expect(container.querySelector('[role=listbox]')).toBeInTheDocument()
     fireEvent.click(document.body)
+    // It fades out first
+    await act(() => new Promise((resolve) => setTimeout(resolve, 160)))
+    expect(box.current).toBeNull()
     expect(container.querySelector('[role=listbox]')).toBeNull()
-    expect(listbox.current).toBeNull()
   })
 
   it('hands each stepper part its element', () => {

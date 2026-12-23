@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Minor"
+  },
+  "note": "Draw `Select` after the Figma Product system: its options have a text of their own unless it has a `typography`, are 44px tall below 1280px, and look with keys as they do under a mouse. A `Select` in the list of another one opens beside its option, which has an arrow, or in place of that list with a way back where neither side has room. Choosing in it closes both. Lists fade in and out, and one that is taller than the screen scrolls, where its end could not be reached. The confirm button is beside the list for a screen reader, not in it, and gives focus back to the trigger, and the list closes as focus goes on to something else. The ref and the props of `SelectContainer` go to the box around the list, but for its name",
+  "date": "2026-12-23T00:00:00.000Z"
+}
