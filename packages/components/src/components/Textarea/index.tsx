@@ -141,6 +141,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               'var(--placeholder, var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB)))',
             fontSize: !typography && ['13px', null, null, null, '14px'],
             letterSpacing: !typography && '-0.02em',
+            opacity: 1,
           }}
           // Where a scrollbar has no parts to draw
           _supports={{
@@ -160,7 +161,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           // Not the background of the page, which a theme has as well
           bg="var(--textareaBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
           borderColor="var(--border, light-dark(#E4E4E4, #434343))"
-          borderRadius="6px"
+          borderRadius="8px"
           borderStyle="solid"
           borderWidth="1px"
           className={clsx(
@@ -174,11 +175,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           display="block"
           fieldSizing="content"
           // Left to a typography that is given, which is under these
-          fontSize={!typography && ['14px', null, null, null, '15px']}
+          fontSize={!typography && '14px'}
           id={id}
-          letterSpacing={
-            !typography && ['-0.02em', null, null, null, '-0.03em']
-          }
+          letterSpacing={!typography && '-0.02em'}
           lineHeight={!typography && '1.2'}
           // The rows, the room over and under them and the lines around it
           maxH={

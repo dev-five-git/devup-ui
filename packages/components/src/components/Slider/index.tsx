@@ -325,16 +325,16 @@ function ValueField({
       autoComplete="off"
       bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
       border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
-      borderRadius="6px"
+      borderRadius="8px"
       boxSizing="border-box"
       className={clsx(pageFont, iosText, className)}
       color="var(--text, light-dark(#272727, #F6F6F6))"
       disabled={disabled}
       flexShrink="0"
-      fontSize={['14px', null, null, null, '15px']}
-      h={['48px', null, null, null, '50px']}
+      fontSize="14px"
+      h="40px"
       inputMode="decimal"
-      letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+      letterSpacing="-0.02em"
       lineHeight="1.2"
       onBlur={take}
       onChange={(event) => setDraft(event.target.value)}

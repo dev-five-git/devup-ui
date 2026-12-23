@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Minor"
+  },
+  "note": "Make fields the same size. `Input`, `Search`, `Dropdown`, `DatePicker`, `TimePicker`, `ColorPicker`, the fields of `Stepper`, `Slider` and `Pagination` are 40px high with corners of 8px, and `Textarea` and `Uploader` have those corners as well. The options of a `Dropdown` are 40px high, or 44px on a narrow screen. `Input`, `Search`, `Dropdown`, `DatePicker` and `TimePicker` are 200px wide without a `width`, or 260 or 300px where seconds or a button take more room, and no wider than what they are in; use `width=\"100%\"` for all of it. Their text is 14px, and their placeholders are as well, or 13px on a narrow screen, and no longer fainter than their color with `@devup-ui/reset-css`. The line of a `Dropdown`, a `DatePicker`, a `TimePicker` and a `ColorPicker` under the mouse or with focus is inside of them, and the numbers of a date or a time are as far from what is between them on both sides. A calendar that is open follows its field as the window gets another width",
+  "date": "2026-12-23T00:00:00.000Z"
+}

@@ -69,15 +69,16 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'width',
-      description: '폭. 생략하면 감싸는 요소에 맞춥니다',
+      description:
+        '픽셀 수나 `100%` 같은 CSS 너비. 놓인 자리보다 넓어지지 않습니다. `compact`이면 기본값이 60입니다',
       type: '`number | string`',
-      default: '`100%`',
+      default: '`200`',
     },
     {
       property: 'height',
       description: '높이(px)',
       type: '`number`',
-      default: '`50`',
+      default: '`40`',
     },
     {
       property: 'classNames',

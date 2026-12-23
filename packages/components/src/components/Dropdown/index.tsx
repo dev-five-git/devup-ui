@@ -41,8 +41,8 @@ const foldUp = keyframes({
 })
 /** Milliseconds a closed list takes to go */
 const LEAVE = 150
-/** The tallest a list gets where options are 50px high: five and a half of them, so that it shows there are more */
-const MAX_HEIGHT = 282
+/** The tallest a list gets where options are 44px high, on a narrow screen: five and a half of them, so that it shows there are more */
+const MAX_HEIGHT = 249
 /** The same for the options of a compact dropdown: 40px high and 4px apart */
 const COMPACT_MAX_HEIGHT = 246
 /** Pixels between a compact field and its list */
@@ -67,9 +67,9 @@ export interface DropdownProps extends Omit<
   errorMessage?: string
   /** Whether it is small, for a value as short as a number, with its list apart from it */
   compact?: boolean
-  /** As wide as what is around it when left out, or 60px where it is compact */
+  /** Pixels, or a CSS width such as "100%". 200 pixels without it, or 60 where it is compact, and no wider than what it is in */
   width?: number | string
-  /** Pixels, 50 when left out, or 40 where it is compact */
+  /** Pixels, 40 when left out */
   height?: number
   classNames?: {
     container?: string
@@ -107,8 +107,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       error = false,
       errorMessage,
       compact = false,
-      width = compact ? 60 : '100%',
-      height = compact ? 40 : 50,
+      width = compact ? 60 : 200,
+      height = 40,
       id: idProp,
       className,
       classNames,
@@ -130,8 +130,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
     const selectRef = useRef<HTMLSelectElement>(null)
     const listRef = useRef<HTMLUListElement>(null)
     const maxHeight = compact ? COMPACT_MAX_HEIGHT : MAX_HEIGHT
-    // 1px is the line around the field, which is outside of it
-    const gap = compact ? COMPACT_GAP : 1
+    const gap = compact ? COMPACT_GAP : 0
 
     const change = (next: string) => {
       setInnerValue(next)
@@ -276,9 +275,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               '(hover: hover)': {
                 _hover: !disabled &&
                   !error && {
-                    borderColor: 'transparent',
-                    boxShadow:
-                      '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
+                    borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
                   },
               },
             }}
@@ -302,20 +299,15 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               error
                 ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
                 : open
-                  ? 'transparent'
+                  ? 'var(--primary, light-dark(#674DC7, #8163E1))'
                   : 'var(--border, light-dark(#E4E4E4, #434343))'
             }
             borderRadius={
               open && !compact
                 ? place.up
-                  ? '0 0 6px 6px'
-                  : '6px 6px 0 0'
-                : '6px'
-            }
-            boxShadow={
-              open && !error
-                ? '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))'
-                : 'none'
+                  ? '0 0 8px 8px'
+                  : '8px 8px 0 0'
+                : '8px'
             }
             className={clsx(pageFont, className)}
             color={
@@ -328,13 +320,15 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             cursor={disabled ? 'not-allowed' : 'pointer'}
             disabled={disabled}
             display="flex"
-            fontSize={['14px', null, null, null, '15px']}
+            fontSize={
+              chosen || compact ? '14px' : ['13px', null, null, null, '14px']
+            }
             fontWeight="400"
             gap="10px"
             h="var(--dropdownHeight)"
             id={id}
             justifyContent="space-between"
-            letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+            letterSpacing="-0.02em"
             lineHeight="1.2"
             onBlur={(event) => {
               onBlur?.(event)
@@ -418,7 +412,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               borderRadius={
                 compact ? '8px' : place.up ? '8px 8px 0 0' : '0 0 8px 8px'
               }
-              // Next to the line around the field, which is 1px outside of it
+              // Next to the line around the field
               borderWidth={
                 compact ? '1px' : place.up ? '1px 1px 0' : '0 1px 1px'
               }
@@ -434,11 +428,11 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 compact
                   ? 'min(246px, var(--dropdownRoom))'
                   : [
-                      'min(271px, var(--dropdownRoom))',
+                      'min(249px, var(--dropdownRoom))',
                       null,
                       null,
                       null,
-                      'min(282px, var(--dropdownRoom))',
+                      'min(227px, var(--dropdownRoom))',
                     ]
               }
               minW={compact ? 'max(100%, 70px)' : 'auto'}
@@ -512,12 +506,12 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                   cursor={option.disabled ? 'not-allowed' : 'pointer'}
                   data-active={index === list.active || undefined}
                   display="flex"
-                  fontSize={['14px', null, null, null, '15px']}
+                  fontSize="14px"
                   fontWeight={option.value === value ? 700 : 400}
                   id={optionId(index)}
-                  letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+                  letterSpacing="-0.02em"
                   lineHeight="1.2"
-                  minH={compact ? '40px' : ['48px', null, null, null, '50px']}
+                  minH={compact ? '40px' : ['44px', null, null, null, '40px']}
                   mt={compact && index > 0 ? '4px' : '0'}
                   onClick={() => list.choose(index)}
                   onPointerMove={(event) => {

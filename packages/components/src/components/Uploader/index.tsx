@@ -366,7 +366,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                 },
               }}
               alignItems="flex-start"
-              borderRadius="6px"
+              borderRadius="8px"
               boxSizing="border-box"
               className={empty ? classNames?.zone : undefined}
               data-over={(empty && over) || undefined}
@@ -478,7 +478,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
               }}
               as="ul"
               bg="var(--uploaderBackground, light-dark(#F5F5F5, #202020))"
-              borderRadius="6px"
+              borderRadius="8px"
               className={classNames?.list}
               data-over={over || undefined}
               display="flex"

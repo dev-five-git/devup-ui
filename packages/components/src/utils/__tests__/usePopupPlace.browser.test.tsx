@@ -7,9 +7,10 @@ import {
   mock,
   spyOn,
 } from 'bun:test'
-import { fireEvent, render, screen } from 'bun-test-env-dom'
+import { act, fireEvent, render, screen } from 'bun-test-env-dom'
 import { useRef } from 'react'
 
+import { replace } from '../../__tests__/replace'
 import { usePopupPlace } from '../usePopupPlace'
 
 const onLost = mock()
@@ -29,7 +30,12 @@ function Field({ atEnd }: { atEnd?: boolean }) {
   return (
     <section style={{ overflowX: 'hidden' }}>
       <div ref={fieldRef} />
-      <div ref={popupRef} data-shift={place.shift} data-testid="popup" />
+      <div
+        ref={popupRef}
+        data-above={place.field?.left}
+        data-shift={place.shift}
+        data-testid="popup"
+      />
     </section>
   )
 }
@@ -131,5 +137,36 @@ describe('usePopupPlace', () => {
     field = new DOMRect(left, 100, 308, 50)
     fireEvent.scroll(document)
     expect(onLost).toHaveBeenCalledTimes(1)
+  })
+
+  it('is measured again as it gets another width', () => {
+    let resized = () => {}
+    const disconnect = mock()
+    const restore = replace(
+      globalThis,
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback
+        }
+        disconnect = disconnect
+        observe = () => {}
+        unobserve = () => {}
+      } as unknown as typeof ResizeObserver,
+    )
+    card = new DOMRect(16, 0, 358, 800)
+    field = new DOMRect(41, 100, 308, 50)
+    width = 360
+    const { unmount } = render(<Field />)
+    const shift = () => screen.getByTestId('popup').dataset.shift
+    expect(shift()).toBe('19')
+    width = 300
+    act(() => resized())
+    expect(shift()).toBe('0')
+    // It fits in its card now, but is above it already
+    expect(screen.getByTestId('popup').dataset.above).toBe('41')
+    unmount()
+    expect(disconnect).toHaveBeenCalled()
+    restore()
   })
 })

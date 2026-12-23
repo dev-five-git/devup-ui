@@ -416,7 +416,7 @@ function PageField({
           autoComplete="off"
           bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
           border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
-          borderRadius="6px"
+          borderRadius="8px"
           boxSizing="border-box"
           className={clsx(pageFont, iosText, className)}
           color="var(--text, light-dark(#272727, #F6F6F6))"

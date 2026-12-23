@@ -193,11 +193,11 @@ const stepperValueClass = css({
   styleOrder: 2,
   w: '60px',
   color: 'var(--text, light-dark(#272727, #F6F6F6))',
-  fontSize: ['14px', null, null, null, '15px'],
-  letterSpacing: ['-0.02em', null, null, null, '-0.03em'],
+  fontSize: '14px',
+  letterSpacing: '-0.02em',
   lineHeight: '1.2',
   textAlign: 'center',
-  borderRadius: '6px',
+  borderRadius: '8px',
   selectors: {
     '&::-webkit-outer-spin-button, &::-webkit-inner-spin-button': {
       display: 'none',
@@ -210,7 +210,7 @@ const stepperFieldClass = css({
   styleOrder: 2,
   // Firefox shows arrows of its own otherwise
   appearance: 'textfield',
-  h: '42px',
+  h: '40px',
   px: '12px',
   py: '0',
   // Room for four digits of the larger text it has there

@@ -18,7 +18,7 @@ describe('Input', () => {
   })
 
   it('should render with allowClear prop', () => {
-    const { container } = render(<Input allowClear />)
+    const { container } = render(<Input allowClear defaultValue="a" />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('input')).toHaveClass(
       'padding-right-0-calc_lp_41px_s__pl__s_var_lp_--inputEnd_rp__rp_--1',

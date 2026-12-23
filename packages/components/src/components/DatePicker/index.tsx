@@ -124,7 +124,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       disabled = false,
       error = false,
       errorMessage,
-      width = '100%',
+      width = 200,
       labels,
       className,
       classNames,
