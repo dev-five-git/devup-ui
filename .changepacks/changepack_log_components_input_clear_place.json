@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Keep the clear button of an `Input` and the button of a `Search` in the field where what is around it is wider, as in a form of a flex column",
+  "date": "2026-12-23T06:00:00.000Z"
+}
