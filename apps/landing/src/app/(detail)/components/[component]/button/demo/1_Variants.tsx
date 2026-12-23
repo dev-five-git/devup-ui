@@ -3,7 +3,7 @@ import { css, Flex } from '@devup-ui/react'
 
 /**
  * **Variant & Size**
- * `Button` components has `default` and `primary` variants. `Size` prop determines the paddings of the button.
+ * `Button` components has `default` and `primary` variants. `Size` prop determines the paddings of the button. `xl` is the large one of a form, as to sign in.
  */
 export default function Variants() {
   return (
@@ -29,6 +29,13 @@ export default function Variants() {
           variant="primary"
         >
           Primary lg
+        </Button>
+        <Button
+          className={css({ h: 'min-content' })}
+          size="xl"
+          variant="primary"
+        >
+          Primary xl
         </Button>
       </Flex>
       <Flex flexWrap="wrap" gap="12px" mb="16px">

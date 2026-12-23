@@ -18,14 +18,29 @@ export function IconSpinner({ type = 'whole', ...props }: IconSpinnerProps) {
     },
   })
 
+  // It would not seem to do anything if it stood still
+  const fade = keyframes({
+    '0%, 100%': {
+      opacity: 1,
+    },
+    '50%': {
+      opacity: 0.4,
+    },
+  })
+
   if (type === 'partial') {
     return (
       <Box
+        _motionReduce={{
+          animationDuration: '2s',
+          animationName: fade,
+          animationTimingFunction: 'ease-in-out',
+        }}
         animationDuration="1s"
         animationIterationCount="infinite"
         animationName={spin}
         animationTimingFunction="linear"
-        aria-label="Partial loading spinner"
+        aria-hidden
         as="svg"
         props={{
           fill: 'none',
@@ -47,11 +62,16 @@ export function IconSpinner({ type = 'whole', ...props }: IconSpinnerProps) {
   }
   return (
     <Box
+      _motionReduce={{
+        animationDuration: '2s',
+        animationName: fade,
+        animationTimingFunction: 'ease-in-out',
+      }}
       animationDuration="1s"
       animationIterationCount="infinite"
       animationName={spin}
       animationTimingFunction="linear"
-      aria-label="Whole loading spinner"
+      aria-hidden
       as="svg"
       props={{
         fill: 'none',
