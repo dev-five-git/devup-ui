@@ -33,6 +33,7 @@ const packages = [
   'wasm',
   'plugin-utils',
   'react',
+  'components',
   'vite-plugin',
   'rsbuild-plugin',
   'rollup-plugin',

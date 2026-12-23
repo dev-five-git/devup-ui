@@ -40,6 +40,7 @@ export async function prepareConsumer(name, artifacts, run) {
     react: installedVersion('react', 'apps/vite'),
     'react-dom': installedVersion('react-dom', 'apps/vite'),
     '@devup-ui/react': artifacts.tarballs.react,
+    '@devup-ui/components': artifacts.tarballs.components,
     [`@devup-ui/${plugin}`]: artifacts.tarballs[plugin],
   }
   if (name === 'vite') {
