@@ -13,7 +13,7 @@ import {
 import { mergeRefs } from '../../utils/dom'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
-import { snap, typedNumber } from './values'
+import { longest, snap, typedNumber } from './values'
 
 export interface SliderProps extends Omit<
   ComponentProps<'input'>,
@@ -50,11 +50,15 @@ export interface SliderProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** Of the ring around the handle with focus */
+    primaryFocus?: string
     /** Around the handle under the mouse */
     primary20?: string
-    /** Around the handle that is focused or pressed */
+    /** Around the handle that is pressed, `primary20` when left out */
     primary50?: string
     text?: string
+    /** Of the ends */
+    caption?: string
     /** The part of the track that is not filled, `border` when left out */
     track?: string
     /** The line around the field */
@@ -118,12 +122,12 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
       color={
         disabled
           ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
-          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+          : 'var(--caption, light-dark(#595963, #D4D4D9))'
       }
       flexShrink="0"
-      fontSize={['15px', null, null, null, '16px']}
+      fontSize="12px"
       letterSpacing="-0.01em"
-      lineHeight="24px"
+      lineHeight="16px"
       styleOrder={1}
     >
       {text}
@@ -131,173 +135,167 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
   )
 
   return (
-    <Box
+    <Flex
+      alignItems="center"
       className={classNames?.container}
-      containerType="inline-size"
+      gap="12px"
       styleOrder={1}
       styleVars={{
         primary: colors?.primary,
-        primary20: colors?.primary20,
-        primary50: colors?.primary50,
+        // That of the theme belongs to its own `primary`
+        primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
+        sliderHover: colors?.primary20,
+        sliderPressed: colors?.primary50 ?? colors?.primary20,
         text: colors?.text,
+        caption: colors?.caption,
         sliderTrack: colors?.track,
         border: colors?.border,
         sliderHandle: colors?.handle,
         inputBackground: colors?.inputBackground,
         inputDisabledBackground: colors?.inputDisabledBackground,
         inputDisabledText: colors?.inputDisabledText,
-        inputIcon: colors?.disabledPrimary,
+        toggleBg: colors?.disabledPrimary,
       }}
       w="100%"
     >
-      <Flex
-        _container={{
-          '(min-width: 480px)': { alignItems: 'center', flexDirection: 'row' },
-        }}
-        flexDirection="column"
-        gap="16px"
-        styleOrder={1}
-      >
-        {showInput && (
-          <ValueField
-            className={classNames?.input}
-            disabled={disabled}
-            label={inputLabel}
-            onValue={(next) => change(snap(next, min, max, step))}
-            value={value}
-          />
-        )}
-        <Flex
-          _container={{ '(min-width: 480px)': { gap: '20px' } }}
-          alignItems="center"
-          flex="1"
-          gap="10px"
-          minW="0"
-          styleOrder={1}
-        >
-          {showRange && end(min, classNames?.min)}
-          <Input
-            {...props}
-            ref={mergeRefs(ref, rangeRef)}
-            // One rule for each browser: a selector one of them does not know drops the whole rule
-            _media={{
-              '(hover: hover)': {
-                selectors: {
-                  '&:hover:enabled:not(:active, :focus-visible)::-webkit-slider-thumb':
-                    {
-                      boxShadow:
-                        '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary20, light-dark(#634AF833, #766EFF66))',
-                    },
-                  '&:hover:enabled:not(:active, :focus-visible)::-moz-range-thumb':
-                    {
-                      boxShadow:
-                        '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary20, light-dark(#634AF833, #766EFF66))',
-                    },
+      {showRange && end(min, classNames?.min)}
+      <Input
+        {...props}
+        ref={mergeRefs(ref, rangeRef)}
+        // One rule for each browser: a selector one of them does not know drops the whole rule
+        _media={{
+          '(hover: hover)': {
+            selectors: {
+              '&:hover:enabled:not(:active, :focus-visible)::-webkit-slider-thumb':
+                {
+                  boxShadow:
+                    '0 0 0 4px var(--sliderHover, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
                 },
-              },
-            }}
-            appearance="none"
-            bg="transparent"
-            className={className}
-            cursor={disabled ? 'not-allowed' : 'pointer'}
-            disabled={disabled}
-            flex="1"
-            // As tall as what shows around the handle, for a finger to find it
-            h="32px"
-            m="-4px 0"
-            max={max}
-            min={min}
-            minW="0"
-            onChange={(event) => change(event.target.valueAsNumber)}
-            onPointerCancel={(event) => {
-              onPointerCancel?.(event)
-              // The finger scrolls the page, though it moved the handle as it came down
-              change(pressedAtRef.current)
-            }}
-            onPointerDown={(event) => {
-              onPointerDown?.(event)
-              pressedAtRef.current = value
-            }}
-            outline="none"
-            p="0"
-            selectors={{
-              '&::-webkit-slider-runnable-track': {
-                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E6E6E9, #43434C))) 0)',
-                borderRadius: '100px',
-                h: '6px',
-              },
-              '&::-moz-range-track': {
-                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E6E6E9, #43434C))) 0)',
-                borderRadius: '100px',
-                h: '6px',
-              },
-              '&::-webkit-slider-thumb': {
-                appearance: 'none',
-                bg: 'var(--sliderHandle, #FFFFFF)',
-                border: 'none',
-                borderRadius: '100px',
-                boxShadow:
-                  '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px transparent',
-                boxSize: '16px',
-                mt: '-5px',
-                transition: 'box-shadow 150ms ease-out',
-              },
-              '&::-moz-range-thumb': {
-                appearance: 'none',
-                bg: 'var(--sliderHandle, #FFFFFF)',
-                border: 'none',
-                borderRadius: '100px',
-                boxShadow:
-                  '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px transparent',
-                boxSize: '16px',
-                transition: 'box-shadow 150ms ease-out',
-              },
-              '&:focus-visible::-webkit-slider-thumb': {
-                boxShadow:
-                  '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary50, light-dark(#614FC480, #7D6DD880))',
-              },
-              '&:active:enabled::-webkit-slider-thumb': {
-                boxShadow:
-                  '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary50, light-dark(#614FC480, #7D6DD880))',
-              },
-              '&:focus-visible::-moz-range-thumb': {
-                boxShadow:
-                  '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary50, light-dark(#614FC480, #7D6DD880))',
-              },
-              '&:active:enabled::-moz-range-thumb': {
-                boxShadow:
-                  '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary50, light-dark(#614FC480, #7D6DD880))',
-              },
-            }}
-            step={step}
-            styleOrder={1}
-            styleVars={{
-              sliderFill: disabled
-                ? 'var(--inputIcon, light-dark(#75757F, #93939B))'
-                : 'var(--primary, #634AF8)',
-              sliderShare: String(share),
-            }}
-            // Up and down, a finger scrolls the page
-            touchAction="pan-y"
-            type="range"
-            value={value}
-          />
-          {showRange && end(max, classNames?.max)}
-        </Flex>
-      </Flex>
-    </Box>
+              '&:hover:enabled:not(:active, :focus-visible)::-moz-range-thumb':
+                {
+                  boxShadow:
+                    '0 0 0 4px var(--sliderHover, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+                },
+            },
+          },
+        }}
+        appearance="none"
+        bg="transparent"
+        className={className}
+        cursor={disabled ? 'not-allowed' : 'pointer'}
+        disabled={disabled}
+        flex="1"
+        // As tall as what shows around the handle, for a finger to find it
+        h="32px"
+        m="-4px 0"
+        max={max}
+        min={min}
+        minW="0"
+        onChange={(event) => change(event.target.valueAsNumber)}
+        onPointerCancel={(event) => {
+          onPointerCancel?.(event)
+          // The finger scrolls the page, though it moved the handle as it came down
+          change(pressedAtRef.current)
+        }}
+        onPointerDown={(event) => {
+          onPointerDown?.(event)
+          pressedAtRef.current = value
+        }}
+        outline="none"
+        p="0"
+        selectors={{
+          '&::-webkit-slider-runnable-track': {
+            bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E6E6E9, #43434C))) 0)',
+            borderRadius: '2px',
+            h: '4px',
+          },
+          '&::-moz-range-track': {
+            bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E6E6E9, #43434C))) 0)',
+            borderRadius: '2px',
+            h: '4px',
+          },
+          '&::-webkit-slider-thumb': {
+            appearance: 'none',
+            bg: 'var(--sliderHandle, #FFFFFF)',
+            border: '2px solid var(--sliderFill)',
+            borderRadius: '100px',
+            boxShadow: '0 0 0 4px transparent',
+            boxSize: '16px',
+            boxSizing: 'border-box',
+            mt: '-6px',
+            transition: 'box-shadow 150ms ease-out',
+          },
+          '&::-moz-range-thumb': {
+            appearance: 'none',
+            bg: 'var(--sliderHandle, #FFFFFF)',
+            border: '2px solid var(--sliderFill)',
+            borderRadius: '100px',
+            boxShadow: '0 0 0 4px transparent',
+            boxSize: '16px',
+            boxSizing: 'border-box',
+            transition: 'box-shadow 150ms ease-out',
+          },
+          '&:focus-visible::-webkit-slider-thumb': {
+            outline:
+              '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+            outlineOffset: '2px',
+          },
+          '&:active:enabled::-webkit-slider-thumb': {
+            bg: 'var(--sliderFill)',
+            boxShadow:
+              '0 0 0 4px var(--sliderPressed, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+          },
+          '&:focus-visible::-moz-range-thumb': {
+            outline:
+              '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+            outlineOffset: '2px',
+          },
+          '&:active:enabled::-moz-range-thumb': {
+            bg: 'var(--sliderFill)',
+            boxShadow:
+              '0 0 0 4px var(--sliderPressed, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+          },
+        }}
+        step={step}
+        styleOrder={1}
+        styleVars={{
+          sliderFill: disabled
+            ? 'var(--toggleBg, light-dark(#93939B, #595963))'
+            : 'var(--primary, #634AF8)',
+          sliderShare: String(share),
+        }}
+        // Up and down, a finger scrolls the page
+        touchAction="pan-y"
+        type="range"
+        value={value}
+      />
+      {showRange && end(max, classNames?.max)}
+      {showInput && (
+        <ValueField
+          className={classNames?.input}
+          digits={longest(min, max, step)}
+          disabled={disabled}
+          label={inputLabel}
+          onValue={(next) => change(snap(next, min, max, step))}
+          value={value}
+        />
+      )}
+    </Flex>
   )
 })
 
 /** The field for the value, which takes what is typed once it is done */
 function ValueField({
   className,
+  digits,
   disabled,
   label,
   onValue,
   value,
 }: {
   className?: string
+  /** Of the longest value there is */
+  digits: number
   disabled?: boolean
   label: string
   onValue: (value: number) => void
@@ -315,16 +313,31 @@ function ValueField({
     <Input
       _disabled={{
         bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+        borderColor: 'var(--border, light-dark(#E6E6E9, #43434C))',
         color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
       }}
       _focus={{
         borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
-        outline: 'none',
+        boxShadow:
+          '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+        // Shadows are not drawn in forced colors, where this one is
+        outline: '2px solid transparent',
       }}
+      // A touch leaves hover behind
+      _media={{
+        '(hover: hover)': {
+          selectors: {
+            '&:hover:not(:focus, :disabled)': {
+              borderColor: 'var(--borderBold, light-dark(#93939B, #75757F))',
+            },
+          },
+        },
+      }}
+      _motionReduce={{ transition: 'none' }}
       aria-label={label}
       autoComplete="off"
       bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
-      border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
+      border="1px solid var(--border, light-dark(#D4D4D9, #595963))"
       borderRadius="8px"
       boxSizing="border-box"
       className={clsx(pageFont, iosText, className)}
@@ -332,10 +345,12 @@ function ValueField({
       disabled={disabled}
       flexShrink="0"
       fontSize="14px"
+      // It is as wide with any value
+      fontVariantNumeric="tabular-nums"
       h="40px"
       inputMode="decimal"
       letterSpacing="-0.02em"
-      lineHeight="1.2"
+      lineHeight="20px"
       onBlur={take}
       onChange={(event) => setDraft(event.target.value)}
       onKeyDown={(event) => {
@@ -347,9 +362,12 @@ function ValueField({
       px="11px"
       py="0"
       styleOrder={1}
+      styleVars={{ sliderDigits: digits }}
+      textAlign="center"
+      transition="border-color 0.15s, box-shadow 0.15s"
       type="text"
       value={draft ?? String(value)}
-      w="100px"
+      w="max(72px, calc(var(--sliderDigits) * 0.63em + 24px))"
     />
   )
 }

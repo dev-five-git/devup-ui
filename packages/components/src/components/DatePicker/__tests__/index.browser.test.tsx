@@ -418,6 +418,23 @@ describe('DatePicker', () => {
       expect(onChange.mock.calls).toEqual([['2024-12-01']])
     })
 
+    it('strikes a day that cannot be picked, and none of another month that can', () => {
+      render(
+        <DatePicker
+          defaultValue="2024-11-21"
+          isDateDisabled={(day) => [0, 6].includes(new Date(day).getUTCDay())}
+        />,
+      )
+      fireEvent.click(opener())
+      const struck = (name: RegExp) =>
+        cell(name).className.includes('line-through')
+      expect(struck(/November 23,/)).toBe(true)
+      expect(struck(/November 22,/)).toBe(false)
+      expect(struck(/October 27,/)).toBe(true)
+      expect(struck(/October 28,/)).toBe(false)
+      expect(cell(/October 28,/).className).toContain('--inputPlaceholder')
+    })
+
     it('turns years like a wheel, and months at once', () => {
       const scrollTo = mock()
       const restore = replace(HTMLElement.prototype, 'scrollTo', scrollTo)
@@ -433,7 +450,7 @@ describe('DatePicker', () => {
         fireEvent.scroll(wheel)
         return within(wheel).getByRole('option', { selected: true }).textContent
       }
-      expect(turn(50 * 40 + 15)).toBe('1950')
+      expect(turn(50 * 48 + 15)).toBe('1950')
       expect(turn(-30)).toBe('1900')
       expect(turn(99_999)).toBe('2100')
       fireEvent.click(button('Back'))
@@ -445,7 +462,7 @@ describe('DatePicker', () => {
       expect(scrollTo.mock.calls[0]?.[0]).toMatchObject({ behavior: 'smooth' })
       expect(shown()).toBeUndefined()
       fireEvent.scroll(within(calendar()!).getByRole('listbox'), {
-        target: { scrollTop: 130 * 40 },
+        target: { scrollTop: 130 * 48 },
       })
       fireEvent.click(button('Confirm'))
       expect(shown()).toBe('November 2030')

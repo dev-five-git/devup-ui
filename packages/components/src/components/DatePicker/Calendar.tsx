@@ -1,4 +1,4 @@
-import { Box, css, Flex } from '@devup-ui/react'
+import { css, Flex } from '@devup-ui/react'
 import { useMemo, useState } from 'react'
 
 import { Button } from '../Button'
@@ -42,8 +42,7 @@ interface CalendarProps {
   onCancel: () => void
 }
 
-const button = () =>
-  css({ flex: 1, h: '40px', minW: '0', px: '4px', styleOrder: 2 })
+const button = () => css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 
 /** A month of days, and the years and the months to get to another one */
 export function Calendar({
@@ -81,7 +80,8 @@ export function Calendar({
     toDay({ year: yearOf, month: monthOf, day: daysIn(yearOf, monthOf) }) >=
       min && toDay({ year: yearOf, month: monthOf, day: 1 }) <= max
   return (
-    <>
+    // The line around it is a part of the 16px
+    <Flex flexDirection="column" gap="8px" p="15px" styleOrder={1}>
       <CalendarHead
         beside={(count) => {
           const parts = partsOf(addMonths(cursor, count))!
@@ -97,56 +97,54 @@ export function Calendar({
         view={view}
         year={words.year(year)}
       />
-      <Box
-        boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
-        styleOrder={1}
-      >
-        {view === 'day' && (
-          <DayGrid
-            cursor={cursor}
-            dayClassName={dayClassName}
-            isAvailable={(day) =>
-              day >= min && day <= max && !isDateDisabled?.(day)
-            }
-            onMove={moveTo}
-            onPick={(day) => {
-              setCursor(day)
-              setDraft(day)
-              if (!touch) onPick(day)
-            }}
-            value={draft}
-            weekStart={weekStart}
-            words={words}
-          />
-        )}
-        {view === 'month' && (
-          <MonthGrid
-            isAvailable={(value) => hasDays(year, value)}
-            label={labels.month}
-            month={month}
-            onPick={(value) => showMonth(value - month)}
-            words={words}
-          />
-        )}
-        {view === 'year' && (
-          <YearList
-            first={firstYear}
-            label={labels.year}
-            last={lastYear}
-            onPick={(value) =>
-              touch ? setTurnedTo(value) : showMonth((value - year) * 12)
-            }
-            wheel={touch}
-            words={words}
-            year={touch ? turnedTo : year}
-          />
-        )}
-      </Box>
+      {view === 'day' && (
+        <DayGrid
+          cursor={cursor}
+          dayClassName={dayClassName}
+          isAvailable={(day) =>
+            day >= min && day <= max && !isDateDisabled?.(day)
+          }
+          onMove={moveTo}
+          onPick={(day) => {
+            setCursor(day)
+            setDraft(day)
+            if (!touch) onPick(day)
+          }}
+          touch={touch}
+          value={draft}
+          weekStart={weekStart}
+          words={words}
+        />
+      )}
+      {view === 'month' && (
+        <MonthGrid
+          isAvailable={(value) => hasDays(year, value)}
+          label={labels.month}
+          month={month}
+          onPick={(value) => showMonth(value - month)}
+          touch={touch}
+          words={words}
+        />
+      )}
+      {view === 'year' && (
+        <YearList
+          first={firstYear}
+          label={labels.year}
+          last={lastYear}
+          onPick={(value) =>
+            touch ? setTurnedTo(value) : showMonth((value - year) * 12)
+          }
+          wheel={touch}
+          words={words}
+          year={touch ? turnedTo : year}
+        />
+      )}
       {touch && (
-        <Flex gap="10px" p="10px" styleOrder={1}>
+        <Flex gap="8px" pt="8px" styleOrder={1}>
           <Button
             className={button()}
             onClick={view === 'day' ? onCancel : () => setView('day')}
+            size="lg"
           >
             {view === 'day' ? labels.cancel : labels.back}
           </Button>
@@ -159,6 +157,7 @@ export function Calendar({
                   ? onPick(draft)
                   : showMonth((turnedTo - year) * 12)
               }
+              size="lg"
               variant="primary"
             >
               {labels.confirm}
@@ -166,6 +165,6 @@ export function Calendar({
           )}
         </Flex>
       )}
-    </>
+    </Flex>
   )
 }

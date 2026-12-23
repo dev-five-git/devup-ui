@@ -1,12 +1,15 @@
 'use client'
 
-import { Box, Flex } from '@devup-ui/react'
+import { Box, css } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { type ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
 import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
+import { FieldFrame } from '../../utils/FieldFrame'
 import { FieldPopup } from '../../utils/FieldPopup'
 import { FormValue } from '../../utils/FormValue'
+import { IconChevronDown } from '../../utils/icons'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { hexOf, readCss, readHex } from './color'
@@ -39,8 +42,11 @@ export interface ColorPickerProps extends Omit<
   disabled?: boolean
   error?: boolean
   errorMessage?: string
+  /** Pixels, or a CSS width such as "100%". No wider than what it is in */
+  width?: number | string
   labels?: ColorPickerLabels
   classNames?: {
+    field?: string
     button?: string
     input?: string
     panel?: string
@@ -75,7 +81,9 @@ const LABELS = {
   title: 'Choose a color',
 }
 
-const PRIMARY = '#674DC7'
+const PRIMARY = '#634AF8'
+/** Room for the arrow at the end of the field, and 8px before it */
+const beforeArrow = css({ mr: '24px', styleOrder: 2 })
 
 /** A field for a color that is typed as a HEX code, or picked in a panel */
 export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
@@ -91,6 +99,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       disabled = false,
       error = false,
       errorMessage,
+      width = 200,
       labels,
       className,
       classNames,
@@ -121,10 +130,6 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       onChange?.(next)
     }
 
-    const text = disabled
-      ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
-      : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
-
     return (
       <Box
         aria-label={ariaLabel}
@@ -140,10 +145,14 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           onBlur?.(event)
           popup.handleBlur(event)
         }}
+        selectors={{ '&, & *': { boxSizing: 'border-box' } }}
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
-          primaryFocus: colors?.primaryFocus,
+          // Those of the theme belong to its own `primary`
+          primaryActive: colors?.primary && 'initial',
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
+          primaryHover: colors?.primary && 'initial',
           error: colors?.error,
           text: colors?.text,
           caption: colors?.caption,
@@ -152,7 +161,9 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           inputBackground: colors?.inputBackground,
           inputDisabledBackground: colors?.inputDisabledBackground,
           inputDisabledText: colors?.inputDisabledText,
+          colorWidth: typeof width === 'number' ? `${width}px` : width,
         }}
+        w="var(--colorWidth)"
       >
         <Box pos="relative" styleOrder={1}>
           <FormValue
@@ -167,21 +178,25 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             required={required}
             value={value}
           />
-          <Flex ref={popup.fieldRef} gap="8px" pos="relative" styleOrder={1}>
+          <FieldFrame
+            className={classNames?.field}
+            disabled={disabled}
+            frameRef={popup.fieldRef}
+            invalid={error}
+            onMouseDown={(event) => {
+              // The room beside the text belongs to it
+              if (event.target !== event.currentTarget || disabled) return
+              event.preventDefault()
+              document.getElementById(id)?.focus()
+            }}
+            open={popup.open}
+          >
             <Box
               ref={popup.buttonRef}
               _focusVisible={{
                 outline:
-                  '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-              }}
-              _media={{
-                '(hover: hover)': {
-                  _hover: !disabled &&
-                    !error && {
-                      borderColor:
-                        'var(--primary, light-dark(#634AF8, #7B6CFE))',
-                    },
-                },
+                  '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                outlineOffset: '2px',
               }}
               aria-controls={
                 popup.open && !popup.touch ? `${id}-panel` : undefined
@@ -190,24 +205,16 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
               aria-haspopup="dialog"
               aria-label={value ? `${words.open}, ${value}` : words.open}
               as="button"
-              bg={
-                disabled
-                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
-                  : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
-              }
-              border="1px solid"
-              borderColor={
-                error
-                  ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-                  : 'var(--border, light-dark(#E6E6E9, #43434C))'
-              }
-              borderRadius="8px"
-              boxSize="40px"
-              boxSizing="border-box"
+              bg="transparent"
+              border="none"
+              borderRadius="4px"
+              boxSize="24px"
               className={classNames?.button}
               cursor={disabled ? 'not-allowed' : 'pointer'}
               disabled={disabled}
               flexShrink="0"
+              // 8px from the end of the field
+              ml="-2px"
               onClick={() => {
                 setStart(
                   readCss(getComputedStyle(swatchRef.current!).color) ??
@@ -215,7 +222,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                 )
                 popup.toggle()
               }}
-              p="5px"
+              p="0"
               styleOrder={1}
               type="button"
             >
@@ -223,95 +230,76 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                 ref={swatchRef}
                 as="span"
                 borderRadius="4px"
+                boxShadow="inset 0 0 0 1px var(--border, light-dark(#E6E6E9, #43434C))"
                 boxSize="100%"
                 display="block"
                 opacity={disabled ? 0.5 : 1}
                 // Its own color is not seen, but tells the main one of the theme
                 style={{
                   background: overChecks(value),
-                  color: 'var(--primary, #674DC7)',
+                  color: 'var(--primary, #634AF8)',
                 }}
                 styleOrder={1}
               />
-            </Box>
-            <Flex
-              _focusWithin={
-                !error && {
-                  borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              {/* A part of the button at the other end of the field, larger to press than it looks */}
+              <Box
+                _before={{ content: '""', inset: '-8px', pos: 'absolute' }}
+                as="span"
+                color={
+                  disabled
+                    ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+                    : 'var(--inputIcon, light-dark(#75757F, #93939B))'
                 }
-              }
-              _media={{
-                '(hover: hover)': {
-                  _hover: !disabled &&
-                    !error && {
-                      borderColor:
-                        'var(--primary, light-dark(#634AF8, #7B6CFE))',
-                    },
-                },
-              }}
-              alignItems="center"
-              as="label"
-              bg={
-                disabled
-                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
-                  : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
-              }
-              border="1px solid"
-              borderColor={
-                error
-                  ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-                  : 'var(--border, light-dark(#E6E6E9, #43434C))'
-              }
-              borderRadius="8px"
-              boxSizing="border-box"
-              color={text}
-              cursor={disabled ? 'not-allowed' : 'text'}
-              fontSize="14px"
-              gap="8px"
-              h="40px"
-              letterSpacing="-0.02em"
-              minW={alpha ? '112px' : '92px'}
-              px="11px"
-              styleOrder={1}
-            >
-              <Box aria-hidden as="span" opacity="0.4" styleOrder={1}>
-                #
+                display="flex"
+                pos="absolute"
+                right="11px"
+                styleOrder={1}
+                top="calc(50% - 8px)"
+              >
+                <IconChevronDown
+                  className={css({
+                    _motionReduce: { transition: 'none' },
+                    transform: popup.open ? 'rotate(180deg)' : 'none',
+                    transition: popup.open
+                      ? 'transform 200ms ease-out'
+                      : 'transform 150ms ease-in',
+                  })}
+                />
               </Box>
-              <ColorText
-                aria-describedby={joinIds(
-                  describedBy,
-                  showsError && `${id}-error`,
-                )}
-                aria-invalid={error || undefined}
-                aria-label={words.code}
-                aria-required={required || undefined}
-                className={classNames?.input}
-                disabled={disabled}
-                hug
-                id={id}
-                onText={(typed, done) => {
-                  if (!typed.trim()) {
-                    if (value) change('')
-                    return true
-                  }
-                  const next = readHex(typed)
-                  if (!next || (!done && !isFull(typed, alpha))) return false
-                  const code = `#${hexOf(next, alpha)}`
-                  if (code !== value) change(code)
+            </Box>
+            <ColorText
+              aria-describedby={joinIds(
+                describedBy,
+                showsError && `${id}-error`,
+              )}
+              aria-invalid={error || undefined}
+              aria-label={words.code}
+              aria-required={required || undefined}
+              className={clsx(beforeArrow, classNames?.input)}
+              disabled={disabled}
+              id={id}
+              onText={(typed, done) => {
+                if (!typed.trim()) {
+                  if (value) change('')
                   return true
-                }}
-                value={value.slice(1)}
-              />
-            </Flex>
-          </Flex>
+                }
+                const next = readHex(typed)
+                if (!next || (!done && !isFull(typed, alpha))) return false
+                const code = `#${hexOf(next, alpha)}`
+                if (code !== value) change(code)
+                return true
+              }}
+              placeholder="#HEX"
+              value={value}
+            />
+          </FieldFrame>
           {!popup.touch && (popup.open || popup.leaving) && (
             <FieldPopup
               className={classNames?.panel}
               id={`${id}-panel`}
               label={words.title}
               popup={popup}
-              radius={6}
-              width={240}
+              width={256}
             >
               <ColorPanel
                 key={popup.count}
@@ -340,11 +328,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           />
         </Box>
         {showsError && (
-          <FieldError
-            className={classNames?.errorMessage}
-            id={`${id}-error`}
-            wide
-          >
+          <FieldError className={classNames?.errorMessage} id={`${id}-error`}>
             {errorMessage}
           </FieldError>
         )}

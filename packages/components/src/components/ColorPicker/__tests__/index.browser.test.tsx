@@ -66,7 +66,7 @@ describe('ColorPicker', () => {
       render(<ColorPicker onChange={onChange} {...props} />)
       type(field(), text)
       expect(onChange.mock.calls).toEqual([[value]])
-      expect(field().value).toBe(value.slice(1))
+      expect(field().value).toBe(value)
     })
 
     it.each([
@@ -80,7 +80,7 @@ describe('ColorPicker', () => {
       expect(field().value).toBe('F00')
       done()
       expect(onChange.mock.calls).toEqual([['#FF0000']])
-      expect(field().value).toBe('FF0000')
+      expect(field().value).toBe('#FF0000')
       done()
       expect(onChange).toHaveBeenCalledTimes(1)
     })
@@ -90,7 +90,7 @@ describe('ColorPicker', () => {
       render(<ColorPicker defaultValue="#774CC5" onChange={onChange} />)
       type(field(), 'violet')
       fireEvent.blur(field())
-      expect(field().value).toBe('774CC5')
+      expect(field().value).toBe('#774CC5')
       type(field(), '774cc5')
       expect(onChange).not.toHaveBeenCalled()
       type(field(), '')
@@ -131,7 +131,7 @@ describe('ColorPicker', () => {
       })
       fireEvent.pointerDown(area(), at(300, 100))
       expect(setPointerCapture).toHaveBeenCalledWith(7)
-      expect(field().value).toBe('5B00FF')
+      expect(field().value).toBe('#5B00FF')
       fireEvent.pointerMove(area(), at(200, 150))
       expect(area()).toHaveAttribute(
         'aria-valuetext',
@@ -141,13 +141,13 @@ describe('ColorPicker', () => {
       expect(area()).toHaveAttribute('aria-valuenow', '50')
       // Past the corner, which is black
       fireEvent.pointerMove(area(), at(50, 500))
-      expect(field().value).toBe('000000')
+      expect(field().value).toBe('#000000')
       expect(bar('Hue').value).toBe('261')
       fireEvent.pointerMove(area(), at(50, 50))
-      expect(field().value).toBe('FFFFFF')
+      expect(field().value).toBe('#FFFFFF')
       expect(bar('Hue').value).toBe('261')
       fireEvent.pointerMove(area(), at(300, 100))
-      expect(field().value).toBe('5B00FF')
+      expect(field().value).toBe('#5B00FF')
     })
 
     it.each<[string, object, string]>([
@@ -183,11 +183,12 @@ describe('ColorPicker', () => {
     })
 
     it.each([
-      ['HEX', '774CC5', '00f', '#0000FF'],
+      ['HEX', '#774CC5', '00f', '#0000FF'],
       ['RGB', '119, 76, 197', '0 0 255', '#0000FF'],
       ['RGB', '119, 76, 197', 'rgb(0, 0, 256)', undefined],
-      ['HSL', '261, 51, 54', '240, 100, 50', '#0000FF'],
-      ['HSL', '261, 51, 54', '240, 100', undefined],
+      ['RGB', '119, 76, 197', '0, 0, 255, 50%', '#0000FF'],
+      ['HSL', '261, 51%, 54%', '240, 100, 50', '#0000FF'],
+      ['HSL', '261, 51%, 54%', '240, 100%', undefined],
     ])('writes %s as %s, and reads "%s"', (format, shown, typed, value) => {
       const onChange = mock()
       render(<ColorPicker defaultValue="#774CC5" onChange={onChange} />)
@@ -201,34 +202,77 @@ describe('ColorPicker', () => {
       expect(onChange).not.toHaveBeenCalled()
       fireEvent.blur(text)
       expect(onChange.mock.calls.flat()).toEqual(value ? [value] : [])
-      expect(field().value).toBe(value?.slice(1) ?? '774CC5')
+      expect(field().value).toBe(value ?? '#774CC5')
     })
 
     it.each([
-      ['50', '#774CC580'],
-      ['0%', '#774CC500'],
-      ['200', undefined],
-      ['half', undefined],
-    ])('takes an opacity of "%s"', (typed, value) => {
-      const onChange = mock()
-      render(<ColorPicker alpha defaultValue="#774CC5" onChange={onChange} />)
+      ['HEX', '#774CC580', '0000FF40', '#0000FF40'],
+      // All of it where it does not say
+      ['HEX', '#774CC580', '#00F', '#0000FF'],
+      ['RGB', '119, 76, 197, 50%', '0, 0, 255, 25%', '#0000FF40'],
+      ['RGB', '119, 76, 197, 50%', '0 0 255 / .25', '#0000FF40'],
+      ['RGB', '119, 76, 197, 50%', '0, 0, 255, 25', '#0000FF40'],
+      ['RGB', '119, 76, 197, 50%', '0, 0, 255, 200%', '#0000FF'],
+      ['RGB', '119, 76, 197, 50%', '0, 0, 255, 1, 2', undefined],
+      ['HSL', '261, 51%, 54%, 50%', '240, 100%, 50%', '#0000FF'],
+      ['HSL', '261, 51%, 54%, 50%', '240, 100%, 50%, 0%', '#0000FF00'],
+    ])(
+      'writes %s with its opacity as %s, and reads "%s"',
+      (format, shown, typed, value) => {
+        const onChange = mock()
+        render(
+          <ColorPicker alpha defaultValue="#774CC580" onChange={onChange} />,
+        )
+        fireEvent.click(opener())
+        fireEvent.change(inside().getByRole('combobox', { name: 'Format' }), {
+          target: { value: format },
+        })
+        const text = code()[1]!
+        expect(text.value).toBe(shown)
+        type(text, typed)
+        fireEvent.blur(text)
+        expect(onChange.mock.calls.flat()).toEqual(value ? [value] : [])
+      },
+    )
+
+    it('does not write an opacity of all of it', () => {
+      render(<ColorPicker alpha defaultValue="#774CC5" />)
       fireEvent.click(opener())
-      const text = inside().getByRole('textbox', { name: 'Opacity' })
-      expect(text).toHaveValue('100%')
-      type(text, typed)
-      expect(onChange).not.toHaveBeenCalled()
-      fireEvent.blur(text)
-      expect(onChange.mock.calls.flat()).toEqual(value ? [value] : [])
+      for (const [format, shown] of [
+        ['HEX', '#774CC5'],
+        ['RGB', '119, 76, 197'],
+        ['HSL', '261, 51%, 54%'],
+      ] as const) {
+        fireEvent.change(inside().getByRole('combobox', { name: 'Format' }), {
+          target: { value: format },
+        })
+        expect(code()[1]!.value).toBe(shown)
+      }
     })
 
-    it('keeps the opacity as another code is typed', () => {
-      render(<ColorPicker alpha defaultValue="#774CC580" />)
-      fireEvent.click(opener())
-      type(code()[1]!, '0000FF')
-      expect(field().value).toBe('0000FF80')
-      type(field(), 'FF0000')
-      expect(bar('Opacity').value).toBe('100')
-      expect(bar('Hue').value).toBe('0')
+    it('gives a press beside its text to the text', () => {
+      const { rerender } = render(
+        <ColorPicker classNames={{ field: 'field' }} />,
+      )
+      const frame = () => document.querySelector('.field')!
+      expect(fireEvent.mouseDown(frame())).toBe(false)
+      expect(field()).toHaveFocus()
+      expect(fireEvent.mouseDown(field())).toBe(true)
+      rerender(<ColorPicker classNames={{ field: 'field' }} disabled />)
+      expect(fireEvent.mouseDown(frame())).toBe(true)
+    })
+
+    it.each([
+      [undefined, '200px'],
+      [300, '300px'],
+      ['100%', '100%'],
+    ])('is as wide as %p', (width, value) => {
+      const { container } = render(<ColorPicker width={width} />)
+      expect(
+        (container.firstElementChild as HTMLElement).style.getPropertyValue(
+          '--colorWidth',
+        ),
+      ).toBe(value)
     })
 
     it('starts from the main color where there is none, and takes it once it moves', () => {
@@ -237,7 +281,7 @@ describe('ColorPicker', () => {
         <ColorPicker colors={{ primary: '#2CA353' }} onChange={onChange} />,
       )
       fireEvent.click(opener())
-      expect(code()[1]!.value).toBe('2CA353')
+      expect(code()[1]!.value).toBe('#2CA353')
       expect(field().value).toBe('')
       expect(onChange).not.toHaveBeenCalled()
       fireEvent.keyDown(area(), { key: 'ArrowUp' })
@@ -283,7 +327,7 @@ describe('ColorPicker', () => {
       pass(150)
       expect(panel()).toBeNull()
       expect(field().value).toBe(picked)
-      expect(picked).not.toBe('804040')
+      expect(picked).not.toBe('#804040')
     })
   })
 
@@ -322,7 +366,7 @@ describe('ColorPicker', () => {
       fireEvent.click(inside().getByText('Cancel'))
       pass(160)
       expect(panel()).toBeNull()
-      expect(field().value).toBe('804040')
+      expect(field().value).toBe('#804040')
 
       fireEvent.click(opener())
       expect(area()).toHaveAttribute('aria-valuenow', '50')
@@ -350,7 +394,7 @@ describe('ColorPicker', () => {
       expect(opener()).toHaveAttribute('aria-expanded', 'true')
       act(cancel)
       expect(opener()).toHaveAttribute('aria-expanded', 'false')
-      expect(field().value).toBe('804040')
+      expect(field().value).toBe('#804040')
     })
 
     it('takes the color it starts from where there is none', () => {
@@ -379,11 +423,11 @@ describe('ColorPicker', () => {
     }
     render(<Owner />)
     // Not one that can be transparent
-    expect(field().value).toBe('774CC5')
+    expect(field().value).toBe('#774CC5')
     type(field(), '000000')
-    expect(field().value).toBe('774CC5')
+    expect(field().value).toBe('#774CC5')
     type(field(), '0000FF')
-    expect(field().value).toBe('0000FF')
+    expect(field().value).toBe('#0000FF')
     fireEvent.click(screen.getByText('Red'))
     expect(field().value).toBe('')
   })
@@ -406,7 +450,7 @@ describe('ColorPicker', () => {
     type(sent, 'red')
     expect([...new FormData(form).entries()]).toEqual([['brand', '#ABCDEF']])
     act(() => form.reset())
-    expect(field().value).toBe('774CC5')
+    expect(field().value).toBe('#774CC5')
   })
 
   it('takes an error, words, class names, colors, native props and a ref', () => {

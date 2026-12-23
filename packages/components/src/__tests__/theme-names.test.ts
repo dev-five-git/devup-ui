@@ -10,7 +10,7 @@ const theme = JSON.parse(
 
 /** Names of colors that components take, and the color of the theme each stands for */
 const names: Record<string, string> = {
-  dateActive: 'secondary',
+  dateActive: 'primaryBg',
   headerActive: 'secondary',
   inputBackground: 'inputBg',
   inputDisabledBackground: 'inputDisabledBg',

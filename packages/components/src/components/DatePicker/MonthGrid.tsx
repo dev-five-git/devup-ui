@@ -18,6 +18,8 @@ interface MonthGridProps {
   label: string
   words: Words
   isAvailable: (month: number) => boolean
+  /** Whether months are as large as a finger needs, and take the place of the days */
+  touch: boolean
   onPick: (month: number) => void
 }
 
@@ -27,6 +29,7 @@ export function MonthGrid({
   label,
   words,
   isAvailable,
+  touch,
   onPick,
 }: MonthGridProps) {
   const gridRef = useRef<HTMLDivElement>(null)
@@ -54,11 +57,10 @@ export function MonthGrid({
       aria-label={label}
       boxSizing="border-box"
       display="grid"
-      gap="12px"
+      gap="8px 4px"
       gridTemplateColumns="repeat(3, minmax(0, 1fr))"
-      h="288px"
+      h={touch ? '288px' : 'auto'}
       onKeyDown={handleKeyDown}
-      px="26px"
       role="listbox"
       styleOrder={1}
     >
@@ -69,14 +71,16 @@ export function MonthGrid({
           <Box
             key={value}
             _focusVisible={{
-              outline:
-                '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+              boxShadow:
+                'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              // Shadows are not drawn in forced colors, where this one is
+              outline: '2px solid transparent',
             }}
             _media={{
               '(hover: hover)': {
                 _hover: available &&
                   !chosen && {
-                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
+                    bg: 'var(--dateHover, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
                   },
               },
             }}
@@ -85,7 +89,7 @@ export function MonthGrid({
             as="button"
             bg={
               chosen
-                ? 'var(--dateActive, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
+                ? 'var(--dateActive, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
                 : 'transparent'
             }
             border="none"
@@ -99,10 +103,11 @@ export function MonthGrid({
                   : 'var(--inputDisabledText, light-dark(#93939B, #595963))'
             }
             cursor={available ? 'pointer' : 'not-allowed'}
-            fontSize="16px"
-            fontWeight={chosen ? 700 : 400}
-            h="43px"
-            letterSpacing="-0.01em"
+            fontSize="14px"
+            fontWeight={chosen ? 600 : 400}
+            h={touch ? '48px' : '40px'}
+            letterSpacing="-0.02em"
+            lineHeight="20px"
             onClick={() => available && onPick(value)}
             p="0"
             role="option"

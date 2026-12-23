@@ -7,7 +7,7 @@ import { Flex } from '@devup-ui/react'
  */
 export default function Default() {
   return (
-    <Flex flexDirection="column" gap="10px">
+    <Flex flexDirection="column" gap="8px">
       <Label htmlFor="budget">Budget</Label>
       <Slider defaultValue={315} id="budget" max={1000} min={1} />
     </Flex>

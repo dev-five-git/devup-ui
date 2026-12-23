@@ -15,6 +15,8 @@ interface DayGridProps {
   words: Words
   isAvailable: (day: Day) => boolean
   dayClassName?: string
+  /** Whether days are as large as a finger needs */
+  touch: boolean
   onMove: (day: Day) => void
   onPick: (day: Day) => void
 }
@@ -27,6 +29,7 @@ export function DayGrid({
   words,
   isAvailable,
   dayClassName,
+  touch,
   onMove,
   onPick,
 }: DayGridProps) {
@@ -60,14 +63,16 @@ export function DayGrid({
     <Box
       ref={gridRef}
       aria-label={words.monthOfYear(year, month)}
+      display="flex"
+      flexDirection="column"
+      gap="4px"
       onKeyDown={handleKeyDown}
-      p="12px"
       role="grid"
       styleOrder={1}
+      textAlign="center"
     >
       <Box
         display="grid"
-        gap="4px"
         gridTemplateColumns="repeat(7, minmax(0, 1fr))"
         role="row"
         styleOrder={1}
@@ -77,7 +82,9 @@ export function DayGrid({
             key={day}
             aria-label={words.longWeekday(weekday(day))}
             color="var(--caption, light-dark(#595963, #D4D4D9))"
-            lineHeight="30px"
+            fontSize="12px"
+            letterSpacing="-0.01em"
+            lineHeight="24px"
             role="columnheader"
             styleOrder={1}
           >
@@ -89,28 +96,40 @@ export function DayGrid({
         <Box
           key={week[0]}
           display="grid"
-          gap="4px"
           gridTemplateColumns="repeat(7, minmax(0, 1fr))"
-          py="3px"
           role="row"
           styleOrder={1}
         >
           {week.map((day) => {
             const available = isAvailable(day)
             const chosen = day === value
+            const isToday = day === now && !chosen
             const parts = partsOf(day)!
             return (
               <Box
                 key={day}
-                _focusVisible={{
-                  outline:
-                    '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-                }}
+                _focusVisible={
+                  chosen
+                    ? {
+                        // Its own color hides one that is next to it
+                        outline:
+                          '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                        outlineOffset: '2px',
+                        zIndex: 1,
+                      }
+                    : {
+                        boxShadow:
+                          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                        // Shadows are not drawn in forced colors, where this one is
+                        outline: '2px solid transparent',
+                        zIndex: 1,
+                      }
+                }
                 _media={{
                   '(hover: hover)': {
                     _hover: available &&
                       !chosen && {
-                        bg: 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
+                        bg: 'var(--dateHover, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
                       },
                   },
                 }}
@@ -122,11 +141,11 @@ export function DayGrid({
                 bg={chosen ? 'var(--primary, #634AF8)' : 'transparent'}
                 border="1px solid"
                 borderColor={
-                  chosen || day === now
-                    ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+                  isToday
+                    ? 'var(--borderBold, light-dark(#93939B, #75757F))'
                     : 'transparent'
                 }
-                borderRadius="4px"
+                borderRadius="8px"
                 boxSizing="border-box"
                 className={
                   dayClassName ? `${pageFont} ${dayClassName}` : pageFont
@@ -136,21 +155,26 @@ export function DayGrid({
                     ? '#FFF'
                     : !available
                       ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
-                      : parts.month === month
-                        ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
-                        : 'var(--caption, light-dark(#595963, #D4D4D9))'
+                      : isToday
+                        ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+                        : parts.month === month
+                          ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                          : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
                 }
                 cursor={available ? 'pointer' : 'not-allowed'}
                 fontSize="14px"
-                fontWeight={chosen ? 600 : 400}
-                h="33px"
+                fontWeight={chosen || isToday ? 600 : 400}
+                h={touch ? '40px' : '32px'}
                 letterSpacing="-0.02em"
-                lineHeight="1.2"
+                lineHeight="20px"
                 onClick={() => available && onPick(day)}
                 p="0"
+                pos="relative"
                 role="gridcell"
                 styleOrder={1}
                 tabIndex={day === cursor ? 0 : -1}
+                // Paler than a day of another month, which can be picked
+                textDecoration={available || chosen ? 'none' : 'line-through'}
                 type="button"
               >
                 {parts.day}

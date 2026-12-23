@@ -139,9 +139,9 @@ export function TimeField({
           ? 'inherit'
           : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
       }
-      fontSize={blank ? ['13px', null, null, null, '14px'] : 'inherit'}
-      letterSpacing={blank ? '-0.02em' : 'inherit'}
-      lineHeight="22px"
+      lineHeight="20px"
+      // Between two numbers with their units
+      mr={strong ? '4px' : '0'}
       styleOrder={1}
       whiteSpace="nowrap"
     >
@@ -156,7 +156,7 @@ export function TimeField({
       as="span"
       // A sheet has the time picked where there is no mouse
       display="none"
-      gap="10px"
+      gap="2px"
       onBlur={({ currentTarget, relatedTarget }) =>
         onLeave(!currentTarget.contains(relatedTarget))
       }
@@ -184,14 +184,10 @@ export function TimeField({
             cursor={disabled ? 'not-allowed' : 'pointer'}
             data-part={part}
             disabled={disabled}
-            fontSize={
-              blank && !typed.period
-                ? ['13px', null, null, null, '14px']
-                : 'inherit'
-            }
-            h="22px"
-            letterSpacing={blank && !typed.period ? '-0.02em' : 'inherit'}
-            lineHeight="1.2"
+            fontSize="inherit"
+            h="20px"
+            letterSpacing="inherit"
+            lineHeight="20px"
             onClick={turnPeriod}
             onKeyDown={(event) => handleKeyDown(event, part)}
             onMouseDown={(event) => {
@@ -210,7 +206,7 @@ export function TimeField({
           </Box>
         ) : (
           <Fragment key={part}>
-            {!units && part !== 'hour' && beside(':', !!typed[part])}
+            {!units && part !== 'hour' && beside(':', false)}
             <FieldPart
               aria-describedby={describedBy}
               aria-label={labels[part]}

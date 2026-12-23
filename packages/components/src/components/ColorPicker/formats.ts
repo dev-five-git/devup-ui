@@ -11,25 +11,35 @@ import {
 export type Format = 'HEX' | 'RGB' | 'HSL'
 export const FORMATS: Format[] = ['HEX', 'RGB', 'HSL']
 
-/** Three numbers in a text, none of them larger than it can be */
+/** How opaque a number says a color is: `50%`, `50` or `0.5`, and all of it without one */
+function shareOf(text = '100%') {
+  const number = Number.parseFloat(text)
+  const share = text.endsWith('%') || number > 1 ? number / 100 : number
+  return Math.min(share, 1)
+}
+
+/** Three numbers in a text, none of them larger than it can be, and how opaque a fourth one says it is */
 function numbersIn(text: string, most: [number, number, number]) {
-  const found = text.match(/\d+/g)?.map(Number) ?? []
-  const [a, b, c] = found
-  if (found.length !== 3 || a === undefined || b === undefined) return undefined
-  if (c === undefined || a > most[0] || b > most[1] || c > most[2]) {
-    return undefined
-  }
-  return [a, b, c] as const
+  const found = text.match(/\d*\.?\d+%?/g) ?? []
+  const [x = 0, y = 0, z = 0] = found.map((number) => Number.parseFloat(number))
+  if (found.length !== 3 && found.length !== 4) return undefined
+  if (x > most[0] || y > most[1] || z > most[2]) return undefined
+  return { x, y, z, a: shareOf(found[3]) }
 }
 
-export function write(format: Format, color: Hsva): string {
-  if (format === 'HEX') return hexOf(rgbOf(color))
-  if (format === 'HSL') return Object.values(hslOf(color)).join(', ')
+/** The code of a color, which tells how opaque it is where `alpha` counts and it is not all of it */
+export function write(format: Format, color: Hsva, alpha: boolean): string {
+  if (format === 'HEX') return `#${hexOf(rgbOf(color), alpha)}`
   const { r, g, b } = rgbOf(color)
-  return [r, g, b].join(', ')
+  const { h, s, l } = hslOf(color)
+  const share = Math.round(color.a * 100)
+  return [
+    ...(format === 'RGB' ? [r, g, b] : [h, `${s}%`, `${l}%`]),
+    ...(alpha && share < 100 ? [`${share}%`] : []),
+  ].join(', ')
 }
 
-/** The color in a text, as transparent as `near` where the text does not say */
+/** The color in a text. The hue and the saturation of `near` stay where it has none of its own */
 export function read(
   format: Format,
   text: string,
@@ -37,18 +47,19 @@ export function read(
 ): Hsva | undefined {
   if (format === 'HEX') {
     const color = readHex(text)
-    if (!color) return undefined
-    const says = /^#?(?:.{4}|.{8})$/.test(text.trim())
-    return hsvOf(says ? color : { ...color, a: near.a }, near)
+    return color && hsvOf(color, near)
   }
   if (format === 'RGB') {
     const found = numbersIn(text, [255, 255, 255])
     return (
-      found && hsvOf({ r: found[0], g: found[1], b: found[2], a: near.a }, near)
+      found && hsvOf({ r: found.x, g: found.y, b: found.z, a: found.a }, near)
     )
   }
   const found = numbersIn(text, [360, 100, 100])
-  return found && hsvOfHsl({ h: found[0], s: found[1], l: found[2] }, near)
+  return (
+    found &&
+    hsvOfHsl({ h: found.x, s: found.y, l: found.z }, { ...near, a: found.a })
+  )
 }
 
 /** Whether a HEX code has all its digits, so that it counts before it is left */

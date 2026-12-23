@@ -3,8 +3,8 @@ import type { MouseEventHandler, ReactNode, Ref } from 'react'
 
 interface FieldFrameProps {
   frameRef?: Ref<HTMLDivElement>
-  /** What it begins with: text has room of its own around it */
-  start: 'text' | 'icon'
+  /** Whether what it opens is there, which has focus in its place */
+  open?: boolean
   disabled: boolean
   invalid: boolean
   className?: string
@@ -15,7 +15,7 @@ interface FieldFrameProps {
 /** The line around the parts of a field, which looks as an `Input` does */
 export function FieldFrame({
   frameRef,
-  start,
+  open = false,
   disabled,
   invalid,
   className,
@@ -38,7 +38,8 @@ export function FieldFrame({
         '(hover: hover)': {
           selectors: {
             '&:hover:not(:focus-within)': !disabled &&
-              !invalid && {
+              !invalid &&
+              !open && {
                 borderColor: 'var(--borderBold, light-dark(#93939B, #75757F))',
               },
           },
@@ -57,9 +58,17 @@ export function FieldFrame({
           ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
           : disabled
             ? 'var(--border, light-dark(#E6E6E9, #43434C))'
-            : 'var(--border, light-dark(#D4D4D9, #595963))'
+            : open
+              ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+              : 'var(--border, light-dark(#D4D4D9, #595963))'
       }
       borderRadius="8px"
+      boxShadow={
+        open &&
+        (invalid
+          ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
+          : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))')
+      }
       className={className}
       color={
         disabled
@@ -71,10 +80,11 @@ export function FieldFrame({
       fontSize="14px"
       gap="8px"
       h="40px"
-      justifyContent={start === 'icon' ? 'flex-start' : 'space-between'}
+      justifyContent="space-between"
       letterSpacing="-0.02em"
       onMouseDown={onMouseDown}
-      pl={start === 'icon' ? '11px' : '9px'}
+      // The parts have 2px of their own around them
+      pl="9px"
       pos="relative"
       pr="11px"
       styleOrder={1}

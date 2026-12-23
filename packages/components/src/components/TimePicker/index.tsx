@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -17,7 +16,6 @@ import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'
 import { FormValue } from '../../utils/FormValue'
 import { IconClock } from '../../utils/icons'
-import { pickerSheet } from '../../utils/pickerSheet'
 import { useGroupName } from '../../utils/useGroupName'
 import { BottomSheet } from '../BottomSheet'
 import { focusParts, TimeField } from './TimeField'
@@ -229,7 +227,12 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         styleVars={{
           primary: colors?.primary,
           primaryText: colors?.primaryText ?? colors?.primary,
-          primaryFocus: colors?.primaryFocus,
+          // Those of the theme belong to its own `primary`
+          primaryActive: colors?.primary && 'initial',
+          primaryBg: colors?.primary && 'initial',
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
+          primaryHover: colors?.primary && 'initial',
+          secondary: colors?.primary && 'initial',
           primary20: colors?.primary20,
           timeIcon: colors?.icon,
           error: colors?.error,
@@ -280,9 +283,8 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
               event.preventDefault()
               focusParts(partsRef.current)
             }}
-            start="icon"
+            open={opened}
           >
-            <IconClock />
             <TimeField
               clock={clock}
               describedBy={errorIds}
@@ -309,6 +311,13 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
             >
               {time === undefined ? placeholder : say(time)}
             </FieldButton>
+            <IconClock
+              className={css({
+                color: disabled
+                  ? 'inherit'
+                  : 'var(--timeIcon, var(--inputIcon, light-dark(#75757F, #93939B)))',
+              })}
+            />
           </FieldFrame>
         </Box>
         {message && (
@@ -318,11 +327,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         )}
         <BottomSheet
           aria-describedby={undefined}
-          className={clsx(pickerSheet, classNames?.sheet)}
-          classNames={{
-            content: css({ px: '0', styleOrder: 2 }),
-            title: css({ pb: '10px', styleOrder: 2 }),
-          }}
+          className={classNames?.sheet}
           handleLabel={labelsOf.close}
           onClose={() => setOpened(false)}
           open={opened && !disabled}

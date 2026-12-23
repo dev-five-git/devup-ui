@@ -382,14 +382,14 @@ describe('PeriodPicker', () => {
       const corners = (of: string) =>
         /(?:^| )border-radius-0-(\S+?)--/.exec(look(of))?.[1]
       expect(['11-05', '11-06', '11-07', '11-08'].map(corners)).toEqual([
-        '4px_s_0_s_0_s_4px',
+        '8px_s_0_s_0_s_8px',
         '0',
-        '0_s_4px_s_4px_s_0',
-        '4px',
+        '0_s_8px_s_8px_s_0',
+        '8px',
       ])
       fireEvent.click(day('11-06'))
       fireEvent.click(day('11-06'))
-      expect(corners('11-06')).toBe('4px')
+      expect(corners('11-06')).toBe('8px')
       expect(day('11-06')).toHaveAccessibleName(
         'Wednesday, November 6, 2024, Start, End',
       )
@@ -423,8 +423,9 @@ describe('PeriodPicker', () => {
       fireEvent.pointerEnter(day('12-02'), { pointerType: 'mouse' })
       expect(look('11-20')).toBe(look('11-21'))
       fireEvent.click(day('11-29'))
-      // Between them it is told from the others by its color alone
-      expect(look('11-23')).not.toBe(look('11-22'))
+      // One that cannot be picked is struck, also between them
+      expect(look('11-23')).toContain('line-through')
+      expect(look('11-22')).not.toContain('line-through')
       fireEvent.click(button('Previous month'))
       expect(months()).toBe('October 2024 | November 2024')
       expect(button('Previous month')).toBeDisabled()
@@ -501,7 +502,7 @@ describe('PeriodPicker', () => {
     })
 
     it('has one month where there is no room for two', () => {
-      const restore = replace(window, 'innerWidth', 600)
+      const restore = replace(window, 'innerWidth', 527)
       open({ defaultValue: STAY })
       expect(months()).toBe('October 2024')
       fireEvent.click(button('Next month'))
@@ -514,7 +515,7 @@ describe('PeriodPicker', () => {
         window.dispatchEvent(new Event('resize'))
       })
       expect(months()).toBe('October 2024 | November 2024')
-      expect(stableAnimations(calendar()).outerHTML).toContain('640px')
+      expect(stableAnimations(calendar()).outerHTML).toContain('512px')
     })
   })
 
@@ -646,8 +647,7 @@ describe('PeriodPicker', () => {
       const parts = () => {
         const inside =
           calendar().querySelector<HTMLElement>('[role=grid]')!.parentElement!
-            .parentElement!
-        return { all: inside.parentElement!, inside }
+        return { all: inside.parentElement!.parentElement!, inside }
       }
       const resize = () =>
         act(() => {

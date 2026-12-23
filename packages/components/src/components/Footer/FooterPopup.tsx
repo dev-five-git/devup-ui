@@ -126,7 +126,6 @@ export function FooterPopup({
           id={id}
           label={label}
           popup={popup}
-          radius={4}
           role="group"
           width={width}
         >
