@@ -37,6 +37,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'default'`",
     },
     {
+      property: 'size',
+      description:
+        '28×16px, 36×20px, 50×28px. 각각 12px, 14px, 16px 글자와 어울립니다',
+      type: "`'sm' | 'md' | 'lg'`",
+      default: "`'md'`",
+    },
+    {
       property: 'labels',
       description: '꺼짐과 켜짐을 나타내는 글자. 각각 왼쪽과 오른쪽에 놓입니다',
       type: '`{ off?: React.ReactNode; on?: React.ReactNode }`',
@@ -69,7 +76,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '토글의 사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  bg?: string<br>  hoverBg?: string<br>  primaryHoverBg?: string<br>  disabledBg?: string<br>  switchHoverOutline?: string<br>  switchShadow?: string<br>  text?: string<br>  caption?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  bg?: string<br>  hoverBg?: string<br>  primaryHoverBg?: string<br>  disabledBg?: string<br>  switchHoverOutline?: string<br>  switchShadow?: string<br>  text?: string<br>  caption?: string<br>}```',
       default: '`undefined`',
     },
   ]}

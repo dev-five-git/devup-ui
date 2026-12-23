@@ -334,11 +334,11 @@ function PageButton({
         !props.disabled &&
         !selected && {
           bg: clear
-            ? 'var(--selectedBackground, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
-            : 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
+            ? 'var(--selectedBackground, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
+            : 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
           borderColor: clear
             ? 'transparent'
-            : 'var(--selectedBackground, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
+            : 'var(--selectedBackground, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
           color: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
         }
       }
@@ -347,7 +347,7 @@ function PageButton({
         selected
           ? clear
             ? 'var(--primary, #634AF8)'
-            : 'var(--selectedBackground, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
+            : 'var(--selectedBackground, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
           : clear
             ? 'transparent'
             : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'

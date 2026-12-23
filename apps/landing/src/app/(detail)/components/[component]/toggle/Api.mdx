@@ -37,6 +37,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'default'`",
     },
     {
+      property: 'size',
+      description:
+        '28px by 16px, 36px by 20px or 50px by 28px, for text of 12px, 14px and 16px',
+      type: "`'sm' | 'md' | 'lg'`",
+      default: "`'md'`",
+    },
+    {
       property: 'labels',
       description: 'What it is off and on, on its left and its right',
       type: '`{ off?: React.ReactNode; on?: React.ReactNode }`',
@@ -69,7 +76,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: 'Custom color variables for the toggle',
-      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  bg?: string<br>  hoverBg?: string<br>  primaryHoverBg?: string<br>  disabledBg?: string<br>  switchHoverOutline?: string<br>  switchShadow?: string<br>  text?: string<br>  caption?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  bg?: string<br>  hoverBg?: string<br>  primaryHoverBg?: string<br>  disabledBg?: string<br>  switchHoverOutline?: string<br>  switchShadow?: string<br>  text?: string<br>  caption?: string<br>}```',
       default: '`undefined`',
     },
   ]}

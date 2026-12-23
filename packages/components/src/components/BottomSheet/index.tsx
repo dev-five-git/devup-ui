@@ -423,7 +423,7 @@ function Option({
       aria-current={selected || undefined}
       bg={
         selected
-          ? 'var(--selectedBackground, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
+          ? 'var(--selectedBackground, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
           : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
       }
       border="1px solid"

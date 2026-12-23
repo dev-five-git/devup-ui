@@ -15,7 +15,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '버튼의 색상 변수(예: `var(--primary)`)',
-      type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  errorSolid?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>}```',
       default: '`undefined`',
     },
     {
@@ -27,7 +27,7 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'size',
-      description: '버튼의 크기',
+      description: '버튼의 높이. 32px, 40px, 48px이고 `xl`은 `lg`와 같습니다',
       type: "`'sm' | 'md' | 'lg' | 'xl'`",
       default: "`'md'`",
     },

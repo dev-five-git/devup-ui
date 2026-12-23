@@ -201,32 +201,22 @@ describe('RadioGroup', () => {
   })
 
   it.each([
-    [1, ['6px']],
-    [2, ['6px 0 0 6px', '0 6px 6px 0']],
-    [3, ['6px 0 0 6px', '', '0 6px 6px 0']],
-  ])('rounds the ends of %d buttons', (count, corners) => {
-    const { container } = render(
-      <RadioGroup
-        options={Array.from({ length: count }, (_, value) => ({
-          label: value,
-          value,
-        }))}
-        variant="button"
-      />,
-    )
-    const names = corners.map(
-      (corner) => corner && `border-radius-0-${corner.replaceAll(' ', '_s_')}-`,
-    )
-    const buttons = [...container.querySelectorAll('[data-radio-button]')]
-    expect(buttons).toHaveLength(count)
-    buttons.forEach((button, index) => {
-      const own = [...button.classList].find((name) =>
-        name.startsWith('border-radius-'),
+    ['button', { bg: 'teal' }, 'teal'],
+    ['button', undefined, ''],
+    ['default', { bg: 'teal' }, ''],
+  ] as const)(
+    'has a background under its buttons: %s with %p',
+    (variant, colors, bg) => {
+      const { getByRole } = render(
+        <RadioGroup
+          colors={colors}
+          options={[{ label: 'One', value: 1 }]}
+          variant={variant}
+        />,
       )
-      if (names[index]) expect(own).toStartWith(names[index])
-      else expect(own).toBeUndefined()
-    })
-  })
+      expect(getByRole('radiogroup').style.getPropertyValue('--bg')).toBe(bg)
+    },
+  )
 
   it('keeps an option that is disabled from being chosen', async () => {
     const onChange = mock()

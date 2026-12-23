@@ -494,7 +494,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                   as="li"
                   bg={
                     index === list.active
-                      ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))'
+                      ? 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
                       : 'transparent'
                   }
                   borderRadius="8px"

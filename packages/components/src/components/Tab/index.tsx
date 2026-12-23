@@ -6,9 +6,7 @@ import {
   type ComponentProps,
   createContext,
   forwardRef,
-  Fragment,
   type KeyboardEvent,
-  type ReactNode,
   useContext,
   useEffect,
   useId,
@@ -17,6 +15,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import { holdBoldWidth } from '../../utils/holdBoldWidth'
 import { pageFont } from '../../utils/pageFont'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
@@ -226,11 +225,19 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         ref={mergeRefs(ref, listRef)}
         _motionReduce={{ scrollBehavior: 'auto' }}
         aria-orientation="horizontal"
+        // The line under all of them, which stays as the row scrolls
+        backgroundImage="linear-gradient(var(--border, light-dark(#E6E6E9, #43434C)), var(--border, light-dark(#E6E6E9, #43434C)))"
+        backgroundOrigin="content-box"
+        backgroundPosition="bottom"
+        backgroundRepeat="no-repeat"
+        backgroundSize="100% 1px"
+        gap="8px"
         maskImage="linear-gradient(to right, transparent, #000 var(--tabFadeBefore), #000 calc(100% - var(--tabFadeAfter)), transparent)"
-        my="-2px"
+        // Room for the ring of a tab with focus
+        my="-3px"
         onKeyDown={handleKeyDown}
         overflowX="auto"
-        p="2px"
+        p="3px"
         role="tablist"
         scrollBehavior="smooth"
         scrollPaddingInline="56px"
@@ -240,7 +247,7 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
           primaryText: colors?.primaryText ?? colors?.primary,
           tabText: colors?.text,
           inputDisabledText: colors?.disabledText,
-          primaryFocus: colors?.focus,
+          primaryFocus: colors?.focus ?? (colors?.primary && 'initial'),
           tabFadeBefore: moreBefore ? '48px' : '0px',
           tabFadeAfter: moreAfter ? '48px' : '0px',
         }}
@@ -260,50 +267,6 @@ export interface TabTriggerProps extends Omit<
   value: string
 }
 
-/** Text as wide as it is in bold, so a tab turning bold does not move the ones after it */
-function BoldWidth({ text }: { text: string }) {
-  return (
-    <Box
-      _after={{
-        content: 'attr(data-text)',
-        fontWeight: 700,
-        h: '0',
-        letterSpacing: '-0.02em',
-        overflow: 'hidden',
-        visibility: 'hidden',
-      }}
-      as="span"
-      data-text={text}
-      display="inline-grid"
-      justifyItems="center"
-      styleOrder={1}
-      whiteSpace="pre"
-    >
-      {text}
-    </Box>
-  )
-}
-
-/** The content of a tab with each run of text in a `BoldWidth` */
-function holdBoldWidth(children: ReactNode) {
-  const content: ReactNode[] = []
-  let text = ''
-  const endText = () => {
-    if (text) content.push(<BoldWidth key={content.length} text={text} />)
-    text = ''
-  }
-  for (const child of Array.isArray(children) ? children : [children]) {
-    if (typeof child === 'string' || typeof child === 'number') {
-      text += child
-    } else if (child != null && typeof child !== 'boolean') {
-      endText()
-      content.push(<Fragment key={content.length}>{child}</Fragment>)
-    }
-  }
-  endText()
-  return content
-}
-
 /** One tab, which shows the panel with the same `value` */
 export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
   function TabTrigger(
@@ -321,14 +284,14 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
       <Button
         ref={ref}
         _after={{
-          bg: 'currentColor',
+          bg: 'var(--primary, #634AF8)',
+          bottom: '0',
           content: '""',
           h: '2px',
           left: '0',
           opacity: selected ? 1 : 0,
           pos: 'absolute',
           right: '0',
-          top: '100%',
           transformOrigin: 'left',
         }}
         _disabled={{
@@ -336,17 +299,28 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
           cursor: 'not-allowed',
         }}
         _focusVisible={{
-          fontWeight: 700,
-          letterSpacing: '-0.02em',
-          outline:
-            '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+          borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+          borderRadius: '8px',
+          boxShadow:
+            '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          // Shadows are not drawn in forced colors, where this one is
+          outline: '2px solid transparent',
         }}
-        _hover={!disabled && { fontWeight: 700, letterSpacing: '-0.02em' }}
+        // A touch leaves hover behind
+        _media={{
+          '(hover: hover)': {
+            _hover: !disabled &&
+              !selected && {
+                color: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
+              },
+          },
+        }}
         aria-controls={idOf(baseId, 'panel', value)}
         aria-selected={selected}
         bg="transparent"
-        border="none"
+        border="1px solid transparent"
         borderRadius="0"
+        boxSizing="border-box"
         className={clsx(pageFont, className)}
         color={
           selected
@@ -356,24 +330,19 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
         cursor="pointer"
         disabled={disabled}
         flexShrink="0"
-        fontSize={['14px', null, null, null, '15px']}
-        fontWeight={selected ? 700 : 400}
+        fontSize="14px"
+        fontWeight={selected ? 600 : 400}
         id={idOf(baseId, 'tab', value)}
-        letterSpacing={[
-          '-0.02em',
-          null,
-          null,
-          null,
-          selected ? '-0.02em' : '-0.03em',
-        ]}
-        lineHeight="1.2"
+        letterSpacing="-0.02em"
+        lineHeight="20px"
+        minH="40px"
         onClick={(event) => {
           onClick?.(event)
           if (!event.defaultPrevented) select(value)
         }}
         pos="relative"
-        px="20px"
-        py="12px"
+        px="11px"
+        py="9px"
         role="tab"
         styleOrder={1}
         tabIndex={selected ? 0 : -1}
@@ -404,8 +373,10 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
       <Box
         ref={ref}
         _focusVisible={{
-          outline:
-            '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+          borderRadius: '8px',
+          boxShadow:
+            '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          outline: '2px solid transparent',
         }}
         aria-labelledby={idOf(baseId, 'tab', value)}
         hidden={value !== selectedValue}

@@ -101,7 +101,7 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
   return (
     <Box
       _active={{
-        bg: 'var(--menuPressed, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
+        bg: 'var(--menuPressed, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
       }}
       _focusVisible={{
         outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
@@ -109,10 +109,10 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
       _media={{
         '(hover: hover)': {
           _hover: {
-            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
+            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
           },
           _active: {
-            bg: 'var(--menuPressed, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
+            bg: 'var(--menuPressed, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
           },
         },
       }}
@@ -120,7 +120,7 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
       as={as}
       bg={
         chosen && as !== 'button'
-          ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))'
+          ? 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
           : 'transparent'
       }
       border="none"

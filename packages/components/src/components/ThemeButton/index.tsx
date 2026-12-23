@@ -3,14 +3,13 @@
 import { Box, Button, css, getTheme, setTheme } from '@devup-ui/react'
 import { type ComponentProps, forwardRef } from 'react'
 
-import { IconMoon } from './IconMoon'
-import { IconSun } from './IconSun'
+import { IconMoon, IconSun } from '../../utils/icons'
 
 export interface ThemeButtonProps extends Omit<
   ComponentProps<'button'>,
   'children' | 'type'
 > {
-  /** The icon is 16px, 24px or 32px; the button takes presses in 32px at least */
+  /** 32px with an icon of 16px, 40px with one of 20px or 48px with one of 24px */
   size?: 'sm' | 'md' | 'lg'
   /** What a press does, for screen readers: goes to the `dark` theme, or to the `light` one */
   labels?: {
@@ -33,26 +32,31 @@ export const ThemeButton = forwardRef<HTMLButtonElement, ThemeButtonProps>(
     { size = 'md', labels, colors, onClick, ...props },
     ref,
   ) {
+    const iconSize = ({ sm: 16, md: 20, lg: 24 } as const)[size]
     return (
       <Button
         ref={ref}
-        _before={{
-          content: '""',
-          inset: { sm: '-8px', md: '-4px', lg: '0' }[size],
-          pos: 'absolute',
-        }}
         _focusVisible={{
-          outline:
-            '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-          outlineOffset: '2px',
+          borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+          boxShadow:
+            '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          // Shadows are not drawn in forced colors, where this one is
+          outline: '2px solid transparent',
         }}
-        // A touch leaves hover behind, and the icon would look disabled
-        _media={{ '(hover: hover)': { _hover: { opacity: 0.6 } } }}
+        // A touch leaves hover behind
+        _media={{
+          '(hover: hover)': {
+            _hover: {
+              bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+            },
+          },
+        }}
         bg="transparent"
-        border="none"
-        borderRadius="4px"
-        boxSize={{ sm: '16px', md: '24px', lg: '32px' }[size]}
-        color="var(--text, light-dark(#1B1B21, #FAFAFB))"
+        border="1px solid transparent"
+        borderRadius="8px"
+        boxSize={{ sm: '32px', md: '40px', lg: '48px' }[size]}
+        boxSizing="border-box"
+        color="var(--text, light-dark(#43434C, #E6E6E9))"
         cursor="pointer"
         display="inline-grid"
         flexShrink="0"
@@ -62,6 +66,7 @@ export const ThemeButton = forwardRef<HTMLButtonElement, ThemeButtonProps>(
           setTheme(getTheme() === 'dark' ? 'light' : 'dark')
         }}
         p="0"
+        placeItems="center"
         pos="relative"
         styleOrder={1}
         styleVars={{
@@ -80,11 +85,11 @@ export const ThemeButton = forwardRef<HTMLButtonElement, ThemeButtonProps>(
               transform: 'scale(0)',
               transition: 'transform 120ms ease-in',
             },
-            boxSize: '100%',
             gridArea: '1 / 1',
             transform: 'scale(1)',
             transition: 'transform 160ms ease-out 120ms',
           })}
+          size={iconSize}
         />
         <IconMoon
           className={css({
@@ -94,11 +99,11 @@ export const ThemeButton = forwardRef<HTMLButtonElement, ThemeButtonProps>(
               transform: 'scale(1)',
               transition: 'transform 160ms ease-out 120ms',
             },
-            boxSize: '100%',
             gridArea: '1 / 1',
             transform: 'scale(0)',
             transition: 'transform 120ms ease-in',
           })}
+          size={iconSize}
         />
         <Box
           _themeDark={{ display: 'none' }}

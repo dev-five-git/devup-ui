@@ -36,6 +36,8 @@ export interface CheckboxGroupProps<T extends CheckboxValue> {
   /** The id of what names the group on the page */
   'aria-labelledby'?: string
   className?: string
+  /** `check` is a check without a box */
+  variant?: ComponentProps<typeof Checkbox>['variant']
   colors?: ComponentProps<typeof Checkbox>['colors']
 }
 
@@ -51,6 +53,7 @@ function CheckboxGroupWithRef<T extends CheckboxValue>(
     label,
     'aria-labelledby': labelledBy,
     className,
+    variant,
     colors,
   }: CheckboxGroupProps<T>,
   ref: ForwardedRef<HTMLDivElement>,
@@ -72,11 +75,11 @@ function CheckboxGroupWithRef<T extends CheckboxValue>(
           : ['column', null, 'row']
       }
       flexWrap="wrap"
-      gap="16px 30px"
+      gap="16px 24px"
       role="group"
       selectors={{
         // Taller to press than one alone, short of the options next to it
-        '& > * > label + label::before': { inset: '-7.6px 0 -7.6px -18px' },
+        '& > * > label + label::before': { inset: '-6px 0 -6px -20px' },
       }}
       styleOrder={1}
     >
@@ -99,6 +102,7 @@ function CheckboxGroupWithRef<T extends CheckboxValue>(
             onChange?.(next)
           }}
           value={option.value}
+          variant={variant}
         >
           {option.label}
         </Checkbox>
