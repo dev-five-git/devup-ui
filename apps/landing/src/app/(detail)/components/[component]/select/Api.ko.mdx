@@ -67,13 +67,13 @@ select에 컨텍스트를 제공하는 루트 컴포넌트입니다.
     {
       property: 'options',
       description: '컴파운드 컴포넌트 없이 옵션을 정의하는 축약형',
-      type: '```{ label?: string; disabled?: boolean; value: string; showCheck?: boolean; onClick?: (value, e) => void }[]```',
+      type: '```{ label?: string; disabled?: boolean; value: string; showCheck?: boolean; icon?: ReactNode; danger?: boolean; onClick?: (value, e) => void }[]```',
       default: '`undefined`',
     },
     {
       property: 'colors',
       description: 'select의 사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  base10?: string<br>  title?: string<br>  selectDisabled?: string<br>  primaryBg?: string<br>  primary20?: string<br>  selectBoxBg?: string<br>  caption?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  title?: string<br>  selectDisabled?: string<br>  primaryBg?: string<br>  selectBoxBg?: string<br>}```',
       default: '`undefined`',
     },
   ]}
@@ -175,6 +175,19 @@ select 드롭다운 안의 개별 옵션입니다.
       description: '선택했을 때 체크 아이콘을 표시할지 여부',
       type: '`boolean`',
       default: '`true`',
+    },
+    {
+      property: 'icon',
+      description: '글자 앞에 표시할 16px 아이콘',
+      type: '`React.ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'danger',
+      description:
+        '지우기처럼 되돌릴 수 없는 일을 하는 옵션인지 여부. 빨간색으로 보입니다',
+      type: '`boolean`',
+      default: '`false`',
     },
     {
       property: 'onClick',

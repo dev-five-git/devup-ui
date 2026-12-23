@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Draw `Input`, `Search`, `Textarea`, `Dropdown`, `Select`, `Label` and `Stepper` after the new design. The line of a field is gray under a mouse and violet with focus, with a ring of 3px and the background it has without it. An error is a text of 12px with an icon. A `Textarea` without `rows` has three of them, where it was at least 200px tall, or 280px on a narrow screen: use `rows={9}` for about 200px. A `Stepper` is one field, 128px by 40px, as wide as its longest number needs, with `disabled` for all of it and `colors` on `StepperContainer`. Lists are 4px from what opens them, with options of 40px, or 48px for fingers. A `SelectOption` takes an `icon`, and `danger` for what cannot be undone, and a `Label` takes `required` for a star. `colors.base` and `colors.negative20` of an `Input`, and `colors.base10`, `colors.primary20` and `colors.caption` of a `Select` have no effect any more",
+  "date": "2026-12-23T06:30:00.000Z"
+}

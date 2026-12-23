@@ -32,7 +32,7 @@ export function FieldPart({
         color: disabled
           ? 'inherit'
           : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))',
-        fontSize: ['13px', null, null, null, '14px'],
+        fontSize: '14px',
         letterSpacing: '-0.02em',
         opacity: 1,
       }}

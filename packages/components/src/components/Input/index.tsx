@@ -50,15 +50,20 @@ export interface InputProps extends Omit<
     primary?: string
     error?: string
     text?: string
+    /** @deprecated Has no effect: the button that clears it has no circle */
     base?: string
+    /** Of its icon and of the button that clears it */
     iconBold?: string
     border?: string
     inputBackground?: string
     inputDisabledBackground?: string
     inputDisabledText?: string
     inputPlaceholder?: string
+    /** Of the field with focus, which has the background of any other without it */
     primaryBackground?: string
+    /** Of the ring around it with focus */
     primaryFocus?: string
+    /** @deprecated Has no effect: the button that clears it has no circle */
     negative20?: string
   }
   icon?: React.ReactNode
@@ -145,23 +150,23 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         flexDirection="column"
         maxW="100%"
         selectors={{ '&, & *': { boxSizing: 'border-box' } }}
+        styleOrder={1}
         styleVars={{
           primary: colors?.primary,
           error: colors?.error,
           text: colors?.text,
-          base: colors?.base,
-          iconBold: colors?.iconBold,
+          inputIcon: colors?.iconBold,
           border: colors?.border,
           inputBackground: colors?.inputBackground,
           inputDisabledBackground: colors?.inputDisabledBackground,
           inputDisabledText: colors?.inputDisabledText,
           inputPlaceholder: colors?.inputPlaceholder,
           primaryBackground: colors?.primaryBackground,
-          primaryFocus: colors?.primaryFocus,
-          negative20: colors?.negative20,
+          // That of the theme belongs to its own `primary`
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
           inputWidth: typeof width === 'number' ? `${width}px` : width,
-          // 5px after it and 10px before it, in place of 12px
-          inputEnd: hasEnd ? `${endWidth + 3}px` : '0px',
+          // 4px after it and 8px before it, in place of 12px
+          inputEnd: hasEnd ? `${endWidth}px` : '0px',
         }}
         w={width !== undefined && 'var(--inputWidth)'}
       >
@@ -169,11 +174,14 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
           {icon && (
             <Center
               aria-hidden
-              boxSize="24px"
+              boxSize="16px"
               className={classNames?.icon}
-              color="var(--iconBold, light-dark(#8D8C9A, #666577))"
+              color={
+                disabled
+                  ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+                  : 'var(--inputIcon, light-dark(#75757F, #93939B))'
+              }
               left="12px"
-              opacity={disabled ? 0.3 : 1}
               pos="absolute"
               styleOrder={1}
               top="50%"
@@ -189,36 +197,39 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
                 color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
               },
               bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
-              border: '1px solid var(--border, light-dark(#E6E6E9, #43434C))',
+              borderColor: 'var(--border, light-dark(#E6E6E9, #43434C))',
               color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
             }}
             _focus={{
-              bg: !error && [
-                null,
-                null,
-                null,
-                null,
+              bg:
+                !error &&
+                colors?.primaryBackground &&
                 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
-              ],
-              border: error
-                ? '1px solid var(--error, light-dark(#DB0F50, #FA6F84))'
-                : '1px solid var(--primary, light-dark(#634AF8, #7B6CFE))',
-              // Only seen where the system has colors of its own, which hide that of the border
+              borderColor: error
+                ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                : 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              boxShadow: error
+                ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
+                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              // Shadows are not drawn in forced colors, where this one is
               outline: '2px solid transparent',
             }}
             // A touch leaves hover behind
             _media={{
               '(hover: hover)': {
-                _hover: !error &&
-                  !disabled && {
-                    border:
-                      '1px solid var(--primary, light-dark(#634AF8, #7B6CFE))',
-                  },
+                selectors: {
+                  '&:hover:not(:focus)': !error &&
+                    !disabled && {
+                      borderColor:
+                        'var(--borderBold, light-dark(#93939B, #75757F))',
+                    },
+                },
               },
             }}
+            _motionReduce={{ transition: 'none' }}
             _placeholder={{
               color: 'var(--inputPlaceholder, light-dark(#75757F, #93939B))',
-              fontSize: !typography && ['13px', null, null, null, '14px'],
+              fontSize: !typography && '14px',
               letterSpacing: !typography && '-0.02em',
               opacity: 1,
             }}
@@ -231,7 +242,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             borderColor={
               error
                 ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-                : 'var(--border, light-dark(#E6E6E9, #43434C))'
+                : 'var(--border, light-dark(#D4D4D9, #595963))'
             }
             borderRadius="8px"
             borderStyle="solid"
@@ -251,20 +262,20 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             h="40px"
             id={id}
             letterSpacing={!typography && '-0.02em'}
-            lineHeight={!typography && '1.2'}
+            lineHeight={!typography && '20px'}
             maxW="100%"
             onChange={handleChange}
-            pl={icon ? '45px' : '11px'}
+            pl={icon ? '35px' : '11px'}
             // Room for the button that clears it while it is there
             pr={
               clearButtonVisible
-                ? 'calc(41px + var(--inputEnd))'
+                ? 'calc(35px + var(--inputEnd))'
                 : 'calc(11px + var(--inputEnd))'
             }
             py="9px"
             readOnly={readOnly}
             styleOrder={1}
-            transition="all 0.1s ease-in-out"
+            transition="border-color 0.15s, box-shadow 0.15s"
             typography={typography}
             value={innerValue}
             w={width === undefined ? '200px' : '100%'}
@@ -280,7 +291,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
                 <Box
                   ref={endRef}
                   pos="absolute"
-                  right="5px"
+                  right="4px"
                   styleOrder={1}
                   top="50%"
                   transform="translateY(-50%)"
@@ -313,18 +324,21 @@ export function ClearButton({
   return (
     <Button
       // Larger to press than it looks
-      _before={{ content: '""', inset: '-6px', pos: 'absolute' }}
-      alignItems="center"
+      _before={{ content: '""', inset: '-8px', pos: 'absolute' }}
+      _focusVisible={{
+        outline:
+          '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+        outlineOffset: '2px',
+      }}
       aria-label={label}
-      bg="var(--negative20, light-dark(#0003, #FFF6))"
+      bg="transparent"
       border="none"
-      borderRadius="50%"
-      boxSize="20px"
-      color="var(--base, light-dark(#FFF, #000))"
+      borderRadius="2px"
+      boxSize="16px"
+      color="var(--inputIcon, light-dark(#75757F, #93939B))"
       cursor="pointer"
       display="flex"
-      justifyContent="center"
-      p="2px"
+      p="0"
       pos="absolute"
       right="calc(12px + var(--inputEnd, 0px))"
       styleOrder={1}

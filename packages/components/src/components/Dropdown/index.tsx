@@ -13,7 +13,7 @@ import {
 
 import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
-import { IconChevronDown } from '../../utils/icons'
+import { IconCheck, IconChevronDown } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
@@ -22,31 +22,29 @@ import { type DropdownOption, labelOf, useListbox } from './useListbox'
 
 export type { DropdownOption } from './useListbox'
 
-// Cut at the field, with room for the shadow of the list on the other sides
+// With room for the shadow of the list
 const unfoldDown = keyframes({
-  from: { clipPath: 'inset(0 -8px 100%)' },
-  to: { clipPath: 'inset(0 -8px -8px)' },
+  from: { clipPath: 'inset(0 -32px 100%)' },
+  to: { clipPath: 'inset(-32px)' },
 })
 const foldDown = keyframes({
-  from: { clipPath: 'inset(0 -8px -8px)' },
-  to: { clipPath: 'inset(0 -8px 100%)' },
+  from: { clipPath: 'inset(-32px)' },
+  to: { clipPath: 'inset(0 -32px 100%)' },
 })
 const unfoldUp = keyframes({
-  from: { clipPath: 'inset(100% -8px 0)' },
-  to: { clipPath: 'inset(-8px -8px 0)' },
+  from: { clipPath: 'inset(100% -32px 0)' },
+  to: { clipPath: 'inset(-32px)' },
 })
 const foldUp = keyframes({
-  from: { clipPath: 'inset(-8px -8px 0)' },
-  to: { clipPath: 'inset(100% -8px 0)' },
+  from: { clipPath: 'inset(-32px)' },
+  to: { clipPath: 'inset(100% -32px 0)' },
 })
 /** Milliseconds a closed list takes to go */
 const LEAVE = 150
-/** The tallest a list gets where options are 44px high, on a narrow screen: five and a half of them, so that it shows there are more */
-const MAX_HEIGHT = 249
-/** The same for the options of a compact dropdown: 40px high and 4px apart */
-const COMPACT_MAX_HEIGHT = 246
-/** Pixels between a compact field and its list */
-const COMPACT_GAP = 4
+/** The tallest a list gets, with options of 48px for fingers: five and a half of them, so that it shows there are more */
+const MAX_HEIGHT = 269
+/** Pixels between the field and its list */
+const GAP = 4
 
 export interface DropdownProps extends Omit<
   ComponentProps<'button'>,
@@ -65,7 +63,7 @@ export interface DropdownProps extends Omit<
   required?: boolean
   error?: boolean
   errorMessage?: string
-  /** Whether it is small, for a value as short as a number, with its list apart from it */
+  /** Whether it is small, for a value as short as a number */
   compact?: boolean
   /** Pixels, or a CSS width such as "100%". 200 pixels without it, or 60 where it is compact, and no wider than what it is in */
   width?: number | string
@@ -131,8 +129,6 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
     const buttonRef = useRef<HTMLButtonElement>(null)
     const selectRef = useRef<HTMLSelectElement>(null)
     const listRef = useRef<HTMLUListElement>(null)
-    const maxHeight = compact ? COMPACT_MAX_HEIGHT : MAX_HEIGHT
-    const gap = compact ? COMPACT_GAP : 0
 
     const change = (next: string) => {
       setInnerValue(next)
@@ -151,8 +147,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       open,
       fieldRef: buttonRef,
       popupRef: listRef,
-      gap,
-      maxHeight,
+      gap: GAP,
+      maxHeight: MAX_HEIGHT,
       atEnd: compact,
       onLost: list.close,
     })
@@ -160,7 +156,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
     // The option it opened at, until another one is moved to
     const openedAtRef = useRef<number>(undefined)
     const byPointerRef = useRef(false)
-    const listHeight = Math.min(place.room, maxHeight)
+    const listHeight = Math.min(place.room, MAX_HEIGHT)
     // Scrolls the list alone: `scrollIntoView` would scroll the page too
     useBrowserLayoutEffect(() => {
       const element = listRef.current
@@ -222,11 +218,15 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
           primary: colors?.primary,
           primaryText: colors?.primaryText ?? colors?.primary,
           primaryBackground: colors?.primaryBackground,
-          primaryFocus: colors?.primaryFocus,
+          // Those of the theme belong to its own `primary`
+          primaryBg: colors?.primary && 'initial',
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
           error: colors?.error,
           text: colors?.text,
           border: colors?.border,
           inputBackground: colors?.inputBackground,
+          // A color of its own is that of the list as well, which has another one without it
+          listBackground: colors?.inputBackground,
           inputDisabledBackground: colors?.inputDisabledBackground,
           inputDisabledText: colors?.inputDisabledText,
           inputPlaceholder: colors?.inputPlaceholder,
@@ -269,19 +269,29 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             {...props}
             ref={mergeRefs(ref, buttonRef)}
             _focusVisible={{
-              // Open, the line around the field and its list shows where focus is
-              outline: open
-                ? 'none'
-                : '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+              borderColor: error
+                ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                : 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              boxShadow: error
+                ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
+                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              // Shadows are not drawn in forced colors, where this one is
+              outline: '2px solid transparent',
             }}
+            // A touch leaves hover behind
             _media={{
               '(hover: hover)': {
-                _hover: !disabled &&
-                  !error && {
-                    borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
-                  },
+                selectors: {
+                  '&:hover:not(:focus-visible)': !disabled &&
+                    !error &&
+                    !open && {
+                      borderColor:
+                        'var(--borderBold, light-dark(#93939B, #75757F))',
+                    },
+                },
               },
             }}
+            _motionReduce={{ transition: 'none' }}
             alignItems="center"
             aria-activedescendant={
               open && list.active >= 0 ? optionId(list.active) : undefined
@@ -303,14 +313,16 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
                 : open
                   ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
-                  : 'var(--border, light-dark(#E6E6E9, #43434C))'
+                  : disabled
+                    ? 'var(--border, light-dark(#E6E6E9, #43434C))'
+                    : 'var(--border, light-dark(#D4D4D9, #595963))'
             }
-            borderRadius={
-              open && !compact
-                ? place.up
-                  ? '0 0 8px 8px'
-                  : '8px 8px 0 0'
-                : '8px'
+            borderRadius="8px"
+            boxShadow={
+              open &&
+              (error
+                ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
+                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))')
             }
             className={clsx(pageFont, className)}
             color={
@@ -323,16 +335,14 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             cursor={disabled ? 'not-allowed' : 'pointer'}
             disabled={disabled}
             display="flex"
-            fontSize={
-              chosen || compact ? '14px' : ['13px', null, null, null, '14px']
-            }
+            fontSize="14px"
             fontWeight="400"
-            gap="10px"
+            gap="8px"
             h="var(--dropdownHeight)"
             id={id}
             justifyContent="space-between"
             letterSpacing="-0.02em"
-            lineHeight="1.2"
+            lineHeight="20px"
             onBlur={(event) => {
               onBlur?.(event)
               list.close()
@@ -361,6 +371,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             role="combobox"
             styleOrder={1}
             textAlign="left"
+            transition="border-color 0.15s, box-shadow 0.15s"
             type="button"
             w="100%"
           >
@@ -380,9 +391,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               color={
                 disabled
                   ? 'inherit'
-                  : compact
-                    ? 'var(--caption, light-dark(#595963, #D4D4D9))'
-                    : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                  : 'var(--inputIcon, light-dark(#75757F, #93939B))'
               }
               display="flex"
               flexShrink="0"
@@ -398,6 +407,11 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
           {(open || leaving) && (
             <Box
               ref={listRef}
+              _media={{
+                '(pointer: coarse)': {
+                  maxH: 'min(269px, var(--dropdownRoom))',
+                },
+              }}
               _motionReduce={{ animation: 'none' }}
               animation={
                 place.up
@@ -410,40 +424,25 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               }
               aria-labelledby={id}
               as="ul"
-              bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+              bg="var(--listBackground, var(--containerBackground, light-dark(#FFFFFF, #2A2A32)))"
               border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
-              borderRadius={
-                compact ? '8px' : place.up ? '8px 8px 0 0' : '0 0 8px 8px'
-              }
-              // Next to the line around the field
-              borderWidth={
-                compact ? '1px' : place.up ? '1px 1px 0' : '0 1px 1px'
-              }
-              bottom={place.up ? 'calc(100% + var(--dropdownGap))' : 'auto'}
-              boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
+              borderRadius="12px"
+              bottom={place.up ? 'calc(100% + 4px)' : 'auto'}
+              boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
               className={classNames?.list}
               data-side={place.up ? 'top' : 'bottom'}
               id={`${id}-list`}
               left={compact ? 'auto' : '0'}
               listStyle="none"
               m="0"
-              maxH={
-                compact
-                  ? 'min(246px, var(--dropdownRoom))'
-                  : [
-                      'min(249px, var(--dropdownRoom))',
-                      null,
-                      null,
-                      null,
-                      'min(227px, var(--dropdownRoom))',
-                    ]
-              }
+              maxH="min(225px, var(--dropdownRoom))"
               minW={compact ? 'max(100%, 70px)' : 'auto'}
               // Focus stays on the field
               onMouseDown={(event) => event.preventDefault()}
               overflowY="auto"
               overscrollBehavior="contain"
-              p={compact ? '3px' : place.up ? '7px 7px 6px' : '6px 7px 7px'}
+              // The line around it is a part of the 4px
+              p="3px"
               pointerEvents={leaving ? 'none' : 'auto'}
               pos="absolute"
               // The list may be wider than the field, which tends to be at the end of a row
@@ -471,31 +470,31 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                         bottom:
                           document.documentElement.clientHeight -
                           place.field.top +
-                          gap,
+                          GAP,
                       }
-                    : { top: place.field.bottom + gap, bottom: 'auto' }),
+                    : { top: place.field.bottom + GAP, bottom: 'auto' }),
                 }
               }
               styleOrder={1}
-              styleVars={{
-                dropdownGap: `${gap}px`,
-                dropdownRoom: `${place.room}px`,
-              }}
-              top={place.up ? 'auto' : 'calc(100% + var(--dropdownGap))'}
+              styleVars={{ dropdownRoom: `${place.room}px` }}
+              top={place.up ? 'auto' : 'calc(100% + 4px)'}
               w={compact ? 'max-content' : '100%'}
               zIndex={1}
             >
               {options.map((option, index) => (
                 <Box
                   key={option.value}
+                  _media={{ '(pointer: coarse)': { minH: '48px' } }}
                   alignItems="center"
                   aria-disabled={option.disabled || undefined}
                   aria-selected={option.value === value}
                   as="li"
                   bg={
-                    index === list.active
+                    option.value === value
                       ? 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
-                      : 'transparent'
+                      : index === list.active
+                        ? 'var(--containerHover, light-dark(#F4F4F6, #43434C))'
+                        : 'transparent'
                   }
                   borderRadius="8px"
                   className={classNames?.option}
@@ -510,12 +509,12 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                   data-active={index === list.active || undefined}
                   display="flex"
                   fontSize="14px"
-                  fontWeight={option.value === value ? 700 : 400}
+                  fontWeight={option.value === value ? 600 : 400}
+                  gap="8px"
                   id={optionId(index)}
                   letterSpacing="-0.02em"
-                  lineHeight="1.2"
-                  minH={compact ? '40px' : ['44px', null, null, null, '40px']}
-                  mt={compact && index > 0 ? '4px' : '0'}
+                  lineHeight="20px"
+                  minH="40px"
                   onClick={() => list.choose(index)}
                   onPointerMove={(event) => {
                     // A finger does not hover, and a list that scrolls under a mouse is not a move of it
@@ -526,11 +525,22 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                     list.setActive(index)
                   }}
                   overflowWrap="anywhere"
-                  p={compact ? '8px' : '8px 10px'}
+                  p="10px 8px"
                   role="option"
                   styleOrder={1}
                 >
-                  {labelOf(option)}
+                  <Box as="span" flex="1" minW="0" styleOrder={1}>
+                    {labelOf(option)}
+                  </Box>
+                  {option.value === value && (
+                    <IconCheck
+                      className={css({
+                        color: option.disabled
+                          ? 'inherit'
+                          : 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))',
+                      })}
+                    />
+                  )}
                 </Box>
               ))}
             </Box>

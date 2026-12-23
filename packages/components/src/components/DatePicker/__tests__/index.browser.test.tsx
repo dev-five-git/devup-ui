@@ -182,12 +182,16 @@ describe('DatePicker', () => {
         </form>,
       )
       const field = document.querySelector<HTMLInputElement>('[name="date"]')!
-      // The line of an error is not hidden by the one of focus
-      const ring = () => document.querySelector('.field')!.className
-      expect(ring()).toContain('focus-within')
+      // With focus, the line and the ring of an error stay red
+      const rings = () =>
+        [...document.querySelector('.field')!.classList]
+          .filter((name) => name.includes('_c_focus-within'))
+          .filter((name) => !name.includes('_at_media'))
+          .map((name) => name.includes('--error'))
+      expect(rings()).toEqual([false, false])
       part('Day').focus()
       type('Day', day)
-      expect(ring()).not.toContain('focus-within')
+      expect(rings()).toEqual([true, true])
       expect(onChange).not.toHaveBeenCalled()
       expect(screen.getByRole('alert')).toHaveTextContent(text)
       expect(part('Day')).toHaveAttribute('aria-invalid', 'true')

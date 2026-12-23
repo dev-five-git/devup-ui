@@ -243,7 +243,7 @@ describe('Select', () => {
     expect(selectContainer?.querySelectorAll('svg')).toHaveLength(1)
   })
 
-  it('should have 10px gap in an option when type is checkbox', () => {
+  it('should have 8px gap in an option when type is checkbox', () => {
     const { container } = render(
       <Select id="select" type="checkbox">
         {children}
@@ -252,10 +252,10 @@ describe('Select', () => {
     const selectToggle = container.querySelector('[aria-haspopup="listbox"]')
     fireEvent.click(selectToggle!)
     const option2 = container.querySelector('[data-value="Option 2"]')
-    expect(option2).toHaveClass('gap-0-10px--1')
+    expect(option2).toHaveClass('gap-0-8px--1')
   })
 
-  it('should have 6px gap in an option when type is radio', () => {
+  it('should have 8px gap in an option when type is radio', () => {
     const { container } = render(
       <Select id="select" type="radio">
         {children}
@@ -264,7 +264,7 @@ describe('Select', () => {
     const selectToggle = container.querySelector('[aria-haspopup="listbox"]')
     fireEvent.click(selectToggle!)
     const option2 = container.querySelector('[data-value="Option 2"]')
-    expect(option2).toHaveClass('gap-0-6px--1')
+    expect(option2).toHaveClass('gap-0-8px--1')
   })
 
   it('should have 0 gap in an option when type is default', () => {
@@ -317,7 +317,7 @@ describe('Select', () => {
     })
   })
 
-  it('should have disabled check color when type is checkbox and the option is disabled', () => {
+  it('should have a gray box when type is checkbox and the option is chosen but disabled', () => {
     const { container } = render(
       <Select defaultValue={['Option 1']} id="select" type="checkbox">
         <SelectTrigger>Select</SelectTrigger>
@@ -331,9 +331,50 @@ describe('Select', () => {
     const selectToggle = container.querySelector('[aria-haspopup="listbox"]')
     fireEvent.click(selectToggle!)
     const option1 = container.querySelector('[data-value="Option 1"]')
-    expect(option1?.querySelector('svg')).toHaveClass(
-      'color-0-var_lp_--caption_cm_light-dark_lp__h_595963_cm__h_D4D4D9_rp__rp_--255',
+    expect(option1?.firstElementChild?.className).toContain('--toggleBg')
+  })
+
+  it('has an icon before its text, and is red where it cannot be undone', () => {
+    const { getByRole } = render(
+      <Select
+        defaultOpen
+        options={[
+          { icon: <svg />, label: 'Rename', value: 'rename' },
+          { danger: true, icon: <svg />, label: 'Delete', value: 'delete' },
+          { danger: true, disabled: true, label: 'Erase', value: 'erase' },
+        ]}
+      >
+        Actions
+      </Select>,
     )
+    const option = (name: string) => getByRole('option', { name })
+    const icon = option('Rename').firstElementChild!
+    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    expect(icon.className).toContain('--inputIcon')
+    expect(option('Rename').className).not.toContain('--error')
+    expect(option('Rename')).toHaveClass('gap-0-8px--1')
+    expect(option('Delete').className).toContain('--error')
+    expect(option('Delete').firstElementChild!.className).not.toContain(
+      '--inputIcon',
+    )
+    expect(option('Erase').className).not.toContain('--error')
+  })
+
+  it.each([
+    [{ primary: 'green' }, 'initial'],
+    [{ primary: 'green', primaryBg: 'honeydew' }, 'honeydew'],
+    [undefined, ''],
+  ])('has a chosen option after the colors %p', (colors, background) => {
+    const { container } = render(
+      <Select colors={colors}>
+        <SelectTrigger>Pick</SelectTrigger>
+      </Select>,
+    )
+    expect(
+      (container.firstElementChild as HTMLElement).style.getPropertyValue(
+        '--primaryBg',
+      ),
+    ).toBe(background)
   })
 
   it('should show confirm button when type is checkbox and showConfirmButton is true', () => {

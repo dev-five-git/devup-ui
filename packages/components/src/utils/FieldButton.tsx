@@ -47,8 +47,8 @@ export function FieldButton({
       disabled={disabled}
       display="block"
       flex="1"
-      fontSize={empty ? ['13px', null, null, null, '14px'] : 'inherit'}
-      letterSpacing={empty ? '-0.02em' : 'inherit'}
+      fontSize="inherit"
+      letterSpacing="inherit"
       lineHeight="1.2"
       minW="0"
       onClick={onClick}
