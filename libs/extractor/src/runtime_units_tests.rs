@@ -118,7 +118,7 @@ fn wrap_calls_the_helper_only_for_a_unit(
 ) {
     let _guard = Guard::new(name.map(str::to_owned));
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let value = wrap(
         &builder,
         unit,

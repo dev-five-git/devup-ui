@@ -22,7 +22,7 @@ fn item(role: Role, reach: Reach) -> Item {
 #[case("3")]
 fn generated_length_guard_enters_capture_lowering_as_a_call(#[case] source: &str) {
     let arena = Allocator::default();
-    let ast = oxc_ast::builder::AstBuilder::new(&arena);
+    let ast = oxc_ast::builder::AstBuilder::new_fresh(&arena);
     let input = Parser::new(&arena, source, SourceType::tsx())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));

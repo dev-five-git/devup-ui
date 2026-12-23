@@ -6,7 +6,7 @@ fn undefined_when_reference_has_no_semantic_identity_is_opaque()
 -> Result<(), Box<dyn std::error::Error>> {
     // Given: raw parser AST cannot distinguish an unbound name from a shadowed one.
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let expression = oxc_parser::Parser::new(&allocator, "undefined", oxc_span::SourceType::tsx())
         .parse_expression()
         .map_err(|error| format!("{error:?}"))?;
@@ -33,7 +33,7 @@ fn undefined_when_semantics_proves_unbound_normalizes_to_empty_rules()
 -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     // When
     let normalized = normalize_source(&ast, "undefined;")?;
     // Then
@@ -135,7 +135,7 @@ fn props_lowering_oracle_when_rules_are_unnormalized_rejects(
 fn normalization_oracle_when_expression_statement_is_missing_rejects(#[case] source: &str) {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     // When
     let result = normalize_source(&ast, source);
     // Then
@@ -154,7 +154,7 @@ fn normalized_rules_when_sent_to_props_lowering_have_only_pure_branches_and_obje
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let source = format!("({source});");
     // When
     let normalized = normalize_source(&ast, &source)?;
@@ -177,7 +177,7 @@ fn normalized_literal_when_selected_produces_expected_rule_value(
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given: parser input is not pre-folded by the public extraction pipeline.
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let source = format!("({source});");
     // When
     let normalized = normalize_source(&ast, &source)?;
@@ -201,7 +201,7 @@ fn numeric_nan_when_short_circuited_does_not_read_unknown_rules()
 -> Result<(), Box<dyn std::error::Error>> {
     // Given: NaN is a numeric AST value even though source spells it as a name.
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let expression = Expression::new_logical_expression(
         SPAN,
         Expression::new_numeric_literal(SPAN, f64::NAN, None, &ast),

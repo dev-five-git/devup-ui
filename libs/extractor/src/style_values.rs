@@ -731,7 +731,7 @@ mod tests {
     ) -> Result<(), Box<dyn std::error::Error>> {
         // Given
         let allocator = Allocator::default();
-        let ast = AstBuilder::new(&allocator);
+        let ast = AstBuilder::new_fresh(&allocator);
         let source = format!(
             "import * as UI from './base'; const mixin = {{ color: 'red' }}; ({{ _hover: mixin, [{member}]: {{ color: 'blue' }} }});"
         );

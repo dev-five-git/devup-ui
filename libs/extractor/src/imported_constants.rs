@@ -2046,7 +2046,7 @@ impl<'p, 'a> ModuleScope<'p, 'a> {
             return None;
         }
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let mut composition = Composition::default();
         for argument in &call.arguments {
             let previous = self.resolving_css;

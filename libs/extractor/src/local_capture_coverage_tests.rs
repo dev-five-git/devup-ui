@@ -17,7 +17,7 @@ fn local_shape_when_callback_capture_is_unresolved_reports_binding_error(
     let offset = u32::try_from(source.find("inner =").ok_or("missing binding")?)?;
     // When
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut parsed.program,
         "capture.tsx",
         &ExtractOption::default(),
@@ -51,7 +51,7 @@ fn local_shape_when_callback_capture_is_resolved_retains_lexical_read() {
     assert_eq!(parsed.diagnostics.len(), 0);
     // When
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut parsed.program,
         "capture.tsx",
         &ExtractOption::default(),
@@ -97,7 +97,7 @@ fn renamed_shorthand_when_capture_alias_changes_preserves_public_key_and_value(
     };
     // When
     local_capture_reads::Rename {
-        builder: &AstBuilder::new(&allocator),
+        builder: &AstBuilder::new_fresh(&allocator),
         scoping: &scoping,
         aliases: &aliases,
     }
@@ -226,7 +226,7 @@ fn selected_jsx_style_spread_keeps_the_authored_winning_value() {
     let mut parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
     assert!(parsed.diagnostics.is_empty());
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut parsed.program,
         "spread.tsx",
         &ExtractOption::default(),
@@ -494,7 +494,7 @@ fn referenced_local_shapes_reject_eager_tdz_and_keep_safe_controls(
             modules: &mut modules,
             scoping: &scoping,
             found: &mut found,
-            builder: &AstBuilder::new(&arena),
+            builder: &AstBuilder::new_fresh(&arena),
             shapes: &mut shapes,
             ends: &ends.bindings,
             invalid: &mut invalid,
@@ -519,7 +519,7 @@ fn referenced_local_shapes_reject_eager_tdz_and_keep_safe_controls(
         );
     }
     let inlined = inline_constants(
-        &AstBuilder::new(&arena),
+        &AstBuilder::new_fresh(&arena),
         &mut parsed.program,
         "local-tdz.tsx",
         &ExtractOption::default(),
@@ -568,7 +568,7 @@ fn native_nested_spreads_inline_only_copy_exclusive_bindings(#[case] escapes: bo
     let mut parsed = Parser::new(&arena, &source, SourceType::tsx()).parse();
     assert!(parsed.diagnostics.is_empty());
     let inlined = inline_constants(
-        &AstBuilder::new(&arena),
+        &AstBuilder::new_fresh(&arena),
         &mut parsed.program,
         "native-copy.tsx",
         &ExtractOption::default(),

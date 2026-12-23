@@ -417,7 +417,7 @@ fn bridge_lowering_refuses_containers_without_scheduling_their_declarations(
         ..Plan::default()
     };
     let arena = oxc_allocator::Allocator::default();
-    let ast = oxc_ast::builder::AstBuilder::new(&arena);
+    let ast = oxc_ast::builder::AstBuilder::new_fresh(&arena);
     let slots = plan
         .slots
         .iter()

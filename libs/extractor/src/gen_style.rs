@@ -446,7 +446,7 @@ mod tests {
     #[serial]
     fn test_gen_styles_for_alternate_only_conditional() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let styles = [ExtractStyleProp::Conditional {
             condition: Expression::new_identifier(SPAN, "enabled", &builder),
             consequent: None,
@@ -466,7 +466,7 @@ mod tests {
     #[serial]
     fn test_gen_styles_guards_one_sided_reads_of_captured_values() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let styles = [ExtractStyleProp::Conditional {
             condition: Expression::new_identifier(SPAN, "enabled", &builder),
             consequent: Some(Box::new(ExtractStyleProp::StaticArray(vec![
@@ -497,7 +497,7 @@ mod tests {
     #[serial]
     fn test_gen_styles_for_dynamic_member_expression() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let mut map = BTreeMap::new();
         map.insert(
             "primary".to_string(),
@@ -524,7 +524,7 @@ mod tests {
     #[serial]
     fn test_gen_styles_for_conditional_with_distinct_properties() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let styles = [ExtractStyleProp::Conditional {
             condition: Expression::new_identifier(SPAN, "enabled", &builder),
             consequent: Some(Box::new(dynamic_style("color", "enabledColor"))),

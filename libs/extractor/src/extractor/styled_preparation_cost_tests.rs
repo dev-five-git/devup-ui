@@ -10,7 +10,7 @@ use oxc_span::SourceType;
 fn original_ast_when_no_property_callback_exists_uses_no_arena_storage(#[case] source: &str) {
     // Given
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut style = Parser::new(&allocator, source, SourceType::tsx())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));
@@ -31,7 +31,7 @@ fn original_ast_when_no_property_callback_exists_uses_no_arena_storage(#[case] s
 fn composition_admission_when_parts_are_written_uses_no_arena_storage() {
     // Given
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let expression = Parser::new(
         &allocator,
         "parts([{p:4,_hover:{ color: 'blue' }},on?{ p: 2 }:null],false)",
@@ -73,7 +73,7 @@ fn composition_admission_when_shape_varies_matches_extraction_without_rewriting_
 ) {
     // Given
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let expression = Parser::new(&allocator, source, SourceType::tsx())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));

@@ -10,7 +10,7 @@ fn direct_schedule_when_controller_is_unreadable_returns_the_original_error(
 ) {
     // Given
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let mut expression = oxc_parser::Parser::new(&arena, source, oxc_span::SourceType::tsx())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));
@@ -37,7 +37,7 @@ fn direct_schedule_when_controller_is_unreadable_returns_the_original_error(
 fn callback_record_when_later_spread_is_unknown_rolls_back_only_its_own_captures() {
     // Given
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let source = "({color:p=>p.color,...unknown})";
     let expression = oxc_parser::Parser::new(&arena, source, oxc_span::SourceType::tsx())
         .parse_expression()

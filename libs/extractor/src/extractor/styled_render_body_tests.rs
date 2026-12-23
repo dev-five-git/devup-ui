@@ -42,7 +42,7 @@ fn component<'a>(
 fn direct_body_when_generated_component_has_captures(#[values(false, true)] jsx: bool) {
     // Given: ordered captures with a dependency on the preceding binding.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let bindings = vec![
         ("first".to_string(), expression(&builder, "readFirst();")),
         (
@@ -121,7 +121,7 @@ fn direct_body_when_generated_component_has_captures(#[values(false, true)] jsx:
 fn concise_body_when_generated_component_has_no_captures(#[values(false, true)] jsx: bool) {
     // Given: no per-render captures.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
 
     // When: build the generated component without bindings.
     let render = component(
@@ -163,7 +163,7 @@ fn names_and_evaluation_when_captures_move_into_generated_render(
 ) {
     // Given: an anonymous definition and a dependent read of destructured rest props.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let class_name = Some(expression(&builder, "__devupRecord1;"));
     let bindings = vec![
         (

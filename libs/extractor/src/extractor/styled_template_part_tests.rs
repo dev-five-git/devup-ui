@@ -39,7 +39,7 @@ fn unknown_suffix_when_selector_prefix_is_nonempty_preserves_interpolation_index
 -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let source = "`&${suffix};`";
     let expression = oxc_parser::Parser::new(&allocator, source, oxc_span::SourceType::tsx())
         .parse_expression()

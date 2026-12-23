@@ -197,7 +197,7 @@ fn opaque_conditional_branch_when_contextualized_fails_instead_of_dropping_it(
 ) {
     // Given a conditional whose one branch the context cannot place
     let allocator = oxc_allocator::Allocator::default();
-    let ast = oxc_ast::builder::AstBuilder::new(&allocator);
+    let ast = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
     let readable = || {
         Box::new(ExtractStyleProp::Static(ExtractStyleValue::Static(
             ExtractStaticStyle::new("color", "red", 0, None),

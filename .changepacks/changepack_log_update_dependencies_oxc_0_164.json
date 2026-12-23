@@ -1,0 +1,8 @@
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "bindings/devup-ui-binding/package.json": "Patch"
+  },
+  "note": "Update Oxc to 0.164 and, in the native binding, napi to 3.18 and napi-derive to 3.9. Oxc 0.164 prints each comment with the node that owns it instead of by its offset, so the extractor now keeps comments with the nodes it copies, moves and generates.",
+  "date": "2026-12-23T16:00:00.000Z"
+}

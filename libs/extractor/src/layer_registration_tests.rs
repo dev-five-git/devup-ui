@@ -23,7 +23,7 @@ fn padding(layer: &str, value: &str) -> ExtractStyleProp<'static> {
 fn registrations_survive_when_override_and_cover_remove_first_atoms() {
     // Given: authored a precedes b, and a is later replaced then covered.
     let arena = Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let mut composition = Composition::default();
     AuthoredStyles(vec![padding("a", "4px"), padding("b", "8px")])
         .registered("actual.tsx")
@@ -54,7 +54,7 @@ fn registrations_survive_when_override_and_cover_remove_first_atoms() {
 fn metadata_is_transparent_when_typography_is_composed_and_covered() {
     // Given: a preset and registration share no cascade key.
     let arena = Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let mut composition = Composition::default();
     let order = registration("actual.tsx", &["a"]);
     composition.apply(
@@ -93,7 +93,7 @@ fn registration_has_no_overlap_when_other_part_sets_typography() {
 fn conditional_registration_is_unconditional_when_it_has_no_declaration() {
     // Given: only one branch carries a classless registration.
     let arena = Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let mut composition = Composition::default();
     let order = registration("actual.tsx", &["a", "a.inner"]);
     // When: a conditional is folded.

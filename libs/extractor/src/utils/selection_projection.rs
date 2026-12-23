@@ -211,7 +211,7 @@ mod tests {
     #[case("packet", false)]
     fn only_the_branch_tag_slot_is_projected(#[case] source: &str, #[case] expected: bool) {
         let arena = Allocator::default();
-        let builder = AstBuilder::new(&arena);
+        let builder = AstBuilder::new_fresh(&arena);
         assert_eq!(slot(&parse(&builder, source)).is_some(), expected);
     }
 
@@ -251,7 +251,7 @@ mod tests {
         #[case] expected: Option<&str>,
     ) {
         let arena = Allocator::default();
-        let builder = AstBuilder::new(&arena);
+        let builder = AstBuilder::new_fresh(&arena);
         let result = project(
             &builder,
             &parse(&builder, classes),
@@ -266,7 +266,7 @@ mod tests {
     #[test]
     fn authored_class_maps_and_packets_and_optional_tables_are_not_projected() {
         let arena = Allocator::default();
-        let builder = AstBuilder::new(&arena);
+        let builder = AstBuilder::new_fresh(&arena);
         let mut classes = parse(&builder, "{a:'x'}");
         let mut selection = parse(&builder, "{a:['a']}[key]");
         if let Expression::ObjectExpression(object) = &mut classes {
@@ -303,7 +303,7 @@ mod tests {
         #[case] expected: &str,
     ) {
         let arena = Allocator::default();
-        let builder = AstBuilder::new(&arena);
+        let builder = AstBuilder::new_fresh(&arena);
         let mut value = parse(&builder, source);
         direct(&builder, &mut value);
         assert_eq!(
@@ -327,7 +327,7 @@ mod tests {
         #[case] expected: &str,
     ) {
         let arena = Allocator::default();
-        let builder = AstBuilder::new(&arena);
+        let builder = AstBuilder::new_fresh(&arena);
         let mut value = parse(&builder, source);
         direct(&builder, &mut value);
         assert_eq!(

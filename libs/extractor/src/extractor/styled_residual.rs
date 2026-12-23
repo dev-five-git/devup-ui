@@ -17,7 +17,7 @@ impl StyledDefinition<'_> {
 
     pub(super) fn residual_shape(&self) -> Shape {
         let arena = oxc_allocator::Allocator::default();
-        let ast = AstBuilder::new(&arena);
+        let ast = AstBuilder::new_fresh(&arena);
         let own = shape(&ast, self.composition_styles());
         match &self.execution {
             Execution::Staged { shape, .. } => shape.union(&own),

@@ -12,7 +12,7 @@ use crate::utils::readable_code;
 fn callback_preparation_when_a_responsive_spread_refuses_capture_keeps_the_authored_schedule() {
     // Given: the callback can be lowered, but its enclosing record cannot be captured.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = "styled({color:p=>p.color,margin:[...values]})";
     let mut scope = Parser::new(&allocator, source, SourceType::mjs())
         .parse_expression()
@@ -68,7 +68,7 @@ fn repair_745_styled_arguments_keep_spread_capture_order(
 ) {
     // Given: spread rules preceding a callback or a conditional rule array.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut scope = Parser::new(&allocator, source, SourceType::mjs())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));
@@ -116,7 +116,7 @@ fn repair_745_styled_arguments_keep_suspending_fallback(
 ) {
     // Given: a suspending sibling that preparation must leave at its original seam.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut scope = Parser::new(&allocator, source, SourceType::mjs())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));
@@ -148,7 +148,7 @@ fn repair_745_styled_arguments_keep_suspending_fallback(
 fn repair_745_nested_callback_keeps_unmapped_theme_error() {
     // Given: a nested property callback with its own, different props root.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = "styled(p=>({color:q=>q.theme.colors[key]}))";
     let mut scope = Parser::new(&allocator, source, SourceType::mjs())
         .parse_expression()

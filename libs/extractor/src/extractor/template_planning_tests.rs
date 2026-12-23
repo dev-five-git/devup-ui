@@ -4,7 +4,7 @@ use super::*;
 fn template_when_opaque_callback_reads_unmapped_theme_retains_the_located_error() {
     // Given
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let expression = oxc_parser::Parser::new(
         &arena,
         "`${p=>p.theme.brand()};`",
@@ -35,7 +35,7 @@ fn template_when_opaque_callback_reads_unmapped_theme_retains_the_located_error(
 fn projected_selectors_when_key_is_dynamic_keep_the_refusal_in_both_views() {
     // Given
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let mut expression = oxc_parser::Parser::new(
         &arena,
         "({[selector]:{color:'red'}})",

@@ -12,7 +12,7 @@ use crate::utils::readable_code;
 fn repair_745_empty_captures_keep_the_callers_arguments() {
     // Given: an expression whose arguments belong to its enclosing function.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let body = Parser::new(&allocator, "arguments[0]", SourceType::mjs())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));
@@ -42,7 +42,7 @@ fn boolean_choice_when_test_is_captured(
     #[values(false, true)] on: bool,
 ) {
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = "(trace.push('test'), on);";
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);

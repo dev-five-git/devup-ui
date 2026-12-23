@@ -55,7 +55,7 @@ pub(super) fn share<'a>(
         );
         let mut module = parse(ast, &function).parse().program;
         // The function is generated: its offsets map to no authored source.
-        crate::utils::clear_generated_program_spans(&mut module);
+        crate::utils::clear_generated_program_spans(&mut module, ast.counter());
         if let Ok(predicate) = parse(ast, predicate).parse_expression()
             && let Some(function) = module.body.into_iter().next()
         {
@@ -259,7 +259,7 @@ fn fresh(declared: &FxHashSet<String>, index: &mut usize) -> String {
 
 fn code(expression: &Expression<'_>) -> String {
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let statement =
         Statement::new_expression_statement(SPAN, unwrapped(expression).clone_in(&allocator), &ast);
     let program = Program::new(

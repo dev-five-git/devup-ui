@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 fn overlap_when_runtime_key_map_is_unresolved_is_conservative() {
     // Given: disjoint atoms would not compete, but runtime maps have unknown keys.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let color = ExtractStyleProp::Static(ExtractStyleValue::Static(ExtractStaticStyle::new(
         "color", "red", 0, None,
     )));

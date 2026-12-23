@@ -42,7 +42,7 @@ fn conditional_target_when_a_later_axis_wins_prunes_each_branch_independently(
     #[case] expected: (bool, bool, bool),
 ) {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut style = ExtractStyleProp::Conditional {
         condition: Expression::new_boolean_literal(SPAN, true, &ast),
         consequent: Some(Box::new(ExtractStyleProp::StaticArray(vec![
@@ -108,7 +108,7 @@ fn unreadable_target_when_pruning_other_axes_preserves_the_diagnostic() {
 #[test]
 fn authored_props_when_a_computed_dom_key_is_unknown_keep_its_evaluation() {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut expression = Parser::new(
         &allocator,
         "({[key()]:value(),color:'red',id:'kept'})",
@@ -177,7 +177,7 @@ fn written_keys_when_a_spread_is_nested_require_the_entire_shape_to_be_known(
 #[test]
 fn flattening_when_known_spreads_are_nested_preserves_effect_order_and_opaque_spreads() {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let mut expression = Parser::new(
         &allocator,
         "({...{color:read('a','red'),...{id:read('b','kept')}},...rest,title:read('c','last')})",

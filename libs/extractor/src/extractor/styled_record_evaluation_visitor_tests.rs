@@ -113,7 +113,7 @@ fn assert_payload(style: &ExtractStyleProp<'_>, expected: &str) {
 fn identifier_guard_rejects_when_expression_is_null() {
     // Given: an AST expression with the wrong shape.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let expression = Expression::new_null_literal(SPAN, &builder);
     // When/Then: the existing identifier assertion rejects it at its shape guard.
     assert_identifier(&expression, "__devupRecord0");
@@ -133,7 +133,7 @@ fn payload_guard_rejects_when_container_is_an_array() {
 fn payload_guard_rejects_when_first_declaration_is_static() {
     // Given: a valid payload with only its first declaration's shape changed.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut style = payload(&builder, "__devupRecord0");
     if let ExtractStyleProp::Expression { styles, .. } = &mut style {
         styles[0] = styles[2].clone();
@@ -147,7 +147,7 @@ fn payload_guard_rejects_when_first_declaration_is_static() {
 fn payload_guard_rejects_when_second_declaration_is_static() {
     // Given: a valid payload with only its second declaration's shape changed.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut style = payload(&builder, "__devupRecord0");
     if let ExtractStyleProp::Expression { styles, .. } = &mut style {
         styles[1] = styles[2].clone();
@@ -165,7 +165,7 @@ fn payload_guard_rejects_when_second_declaration_is_static() {
 fn payloads_are_rewritten_when_style_expressions_are_visited(#[case] container: Container) {
     // Given: two distinct nested captures, including serialized dynamic code.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let first = payload(&builder, "__devupRecord0");
     let second = payload(&builder, "__devupRecord1");
     let control = identifier(&builder, "__devupRecord2");
@@ -253,7 +253,7 @@ fn metadata_is_unchanged_when_style_expressions_are_visited(
 ) {
     // Given: metadata and unreadable diagnostics are not expressions, even with capture-like text.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut style = ExtractStyleProp::StaticArray(vec![
         ExtractStyleProp::Static(static_value.clone()),
         ExtractStyleProp::Unreadable {
@@ -317,7 +317,7 @@ fn metadata_is_unchanged_when_style_expressions_are_visited(
 fn dynamic_value_visitor_rejects_when_generated_identifier_is_not_an_expression() {
     // Given: a dynamic declaration whose generated code is no expression.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut style = ExtractStyleProp::Static(ExtractStyleValue::Dynamic(ExtractDynamicStyle::new(
         "width", 0, "(", None,
     )));

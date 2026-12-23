@@ -15,7 +15,7 @@ fn lowered(values: &[(&str, &str)], body: &str) -> (String, usize) {
 
 fn lowered_slots(values: &[(&str, &str)], body: &str, slots: &[(&str, &str)]) -> (String, usize) {
     let arena = Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let parse = |source: &str| {
         let wrapped = arena.alloc_str(&format!("async function* parse(){{return ({source});}}"));
         let parsed = Parser::new(&arena, wrapped, SourceType::tsx()).parse();

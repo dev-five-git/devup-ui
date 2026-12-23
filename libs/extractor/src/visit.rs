@@ -1376,7 +1376,7 @@ impl<'a> DevupVisitor<'a> {
             own_rules: FxHashMap::default(),
             own_failures: Vec::new(),
             jsx: crate::jsx_emission::Outcome::default(),
-            ast: AstBuilder::new(allocator),
+            ast: AstBuilder::new_fresh(allocator),
             filename: filename.to_string(),
             bindings: Bindings::default(),
             package: package.to_string(),
@@ -3689,6 +3689,8 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
     }
 
     fn visit_program(&mut self, it: &mut Program<'a>) {
+        // Codegen finds a comment by its node's ID, so new nodes take unused ones
+        self.ast.set_counter(it.next_node_id);
         self.exports = Exports::scan(it);
         self.styled_jsx = StyledJsx::reserve(it);
         self.styled_capability
@@ -3768,7 +3770,7 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                 oxc_parser::Parser::new(self.ast.allocator(), source, oxc_span::SourceType::mjs())
                     .parse()
                     .program;
-            crate::utils::clear_generated_program_spans(&mut program);
+            crate::utils::clear_generated_program_spans(&mut program, self.ast.counter());
             for statement in program.body.into_iter().rev() {
                 it.body.insert(0, statement);
             }
@@ -5265,7 +5267,7 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                     &self.ast,
                 );
                 let mut props_styles = vec![];
-                let ast = AstBuilder::new(self.ast.allocator());
+                let ast = AstBuilder::from_counter(self.ast.allocator(), self.ast.counter());
                 let absence = self.style_values.absence_proof();
                 let mut branches = FxHashSet::default();
                 if let Expression::ObjectExpression(object) =

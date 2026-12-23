@@ -18,7 +18,7 @@ fn compiled_css_shorthand_when_inlined_keeps_the_css_property_name() {
     };
     // When: ordinary constant inlining rewrites the value at the compiled CSS-prop root.
     let result = inline_constants(
-        &AstBuilder::new(&arena),
+        &AstBuilder::new_fresh(&arena),
         &mut parsed.program,
         "shorthand.ts",
         &options,
@@ -70,7 +70,7 @@ fn pixel_rules_when_nested_selectors_are_arrays_preserve_unitless_values()
         .ok_or("missing rules initializer")?;
     // When: the production pixel traversal prepares the complete rule tree.
     px_rules(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         rules,
         crate::library_arrays::Library::Emotion,
     );
@@ -112,7 +112,7 @@ fn shape_accounting_when_selection_erases_a_read_counts_original_sites(
     let offset = u32::try_from(source.find(&format!("{name} =")).ok_or("missing binding")?)?;
     // When: selection erases one site and shape expansion consumes the other.
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut parsed.program,
         "join.tsx",
         &ExtractOption::default(),
@@ -156,7 +156,7 @@ fn scoping_when_a_bound_callback_captures_a_local_is_returned_for_reuse()
     assert_eq!(parsed.diagnostics.len(), 0);
     // When: the callback is cloned and its captured binding is renamed.
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut parsed.program,
         "join.tsx",
         &ExtractOption::default(),

@@ -37,7 +37,7 @@ fn repair_745_rule_array_captures_preserve_evaluation(
 ) {
     // Given: authored evaluations with observable order and short circuiting.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let expression = Parser::new(&allocator, source, SourceType::mjs())
         .parse_expression()
         .unwrap_or_else(|error| panic!("{error:?}"));
@@ -71,7 +71,7 @@ fn repair_745_rule_array_captures_preserve_evaluation(
 fn repair_745_rule_array_refuses_unpreparable_values(#[case] source: &str) {
     // Given: a parsed suspension or non-data property that cannot be captured.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = if source.contains("yield") {
         format!("function*(){{return {source};}}")
     } else {

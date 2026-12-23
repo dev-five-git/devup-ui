@@ -532,7 +532,7 @@ fn probe_when_all_three_exact_local_cases_share_a_module_compiles_exactly()
 fn runtime_shape_when_keys_are_fully_written_is_prepared(#[case] code: &str, #[case] known: bool) {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let builder = oxc_ast::builder::AstBuilder::new(&allocator);
+    let builder = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
     let source = format!("({code});");
     let parsed = oxc_parser::Parser::new(&allocator, &source, oxc_span::SourceType::tsx()).parse();
     let oxc_ast::ast::Statement::ExpressionStatement(statement) = &parsed.program.body[0] else {
