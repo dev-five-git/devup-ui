@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, css, Flex, keyframes } from '@devup-ui/react'
+import { Box, Center, css, Flex, keyframes } from '@devup-ui/react'
 import {
   type ComponentProps,
   forwardRef,
@@ -10,7 +10,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
-import { IconInfo } from '../../utils/icons'
+import { IconInfo, IconTrash2 } from '../../utils/icons'
 import {
   dismissEvents,
   useLeaving,
@@ -46,7 +46,9 @@ export interface ConfirmProps extends Omit<
   onCancel?: () => void
   confirmLabel?: ReactNode
   cancelLabel?: ReactNode
-  /** Above the title, a caution sign when left out; `null` for none */
+  /** Makes the confirm button red, for what cannot be undone, with a trash can above the title */
+  danger?: boolean
+  /** Above the title, in a circle: a sign when left out, and `null` for none */
   icon?: ReactNode
   classNames?: {
     icon?: string
@@ -59,9 +61,11 @@ export interface ConfirmProps extends Omit<
     title?: string
     text?: string
     primary?: string
-    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
-    primaryText?: string
+    /** The button of one with `danger`, and its icon */
+    error?: string
     icon?: string
+    /** The circle around the icon. A light `icon` without it */
+    iconBackground?: string
     /** What covers the page behind it */
     backdrop?: string
   }
@@ -89,6 +93,7 @@ const Dialog = forwardRef<
     onCancel,
     confirmLabel = 'Confirm',
     cancelLabel = 'Cancel',
+    danger = false,
     icon,
     classNames,
     colors,
@@ -106,12 +111,15 @@ const Dialog = forwardRef<
   useModal(dialogRef, () => firstRef.current?.focus())
   const scrolls = useScrolls(messageRef, children)
 
+  // 48px tall on a phone, where they share the row
   const button = css({
-    flex: ['1 0 calc(50% - 5px)', null, null, null, '0 0 auto'],
+    flex: ['1 0 calc(50% - 4px)', null, null, null, '0 0 auto'],
+    fontSize: ['16px', null, null, null, '14px'],
+    lineHeight: ['24px', null, null, null, '20px'],
     maxW: '100%',
-    minH: '40px',
     minW: 'fit-content',
-    px: ['16px', null, null, null, '40px'],
+    px: ['23px', null, null, null, '15px'],
+    py: ['11px', null, null, null, '9px'],
     styleOrder: 2,
   })
 
@@ -135,19 +143,19 @@ const Dialog = forwardRef<
       aria-labelledby={`${id}title`}
       as="dialog"
       bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
-      border="none"
-      borderRadius="20px"
-      boxShadow="0 4px 4px #0000001A"
+      border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
+      borderRadius="16px"
+      boxShadow="0 16px 48px light-dark(#1010151F, #00000080)"
       boxSizing="border-box"
       display="flex"
       flexDirection="column"
-      gap={['30px', null, null, null, '40px']}
+      gap="24px"
       h="fit-content"
       inset="0"
       m="auto"
       maxH="calc(100dvh - 32px)"
       maxW="calc(100vw - 32px)"
-      p={['20px 30px', null, null, null, '40px']}
+      p="23px"
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="fixed"
       role="alertdialog"
@@ -156,9 +164,19 @@ const Dialog = forwardRef<
         containerBackground: colors?.background,
         title: colors?.title,
         text: colors?.text,
+        caption: colors?.text,
         primary: colors?.primary,
-        primaryText: colors?.primaryText ?? colors?.primary,
+        // Those of the theme belong to its own `primary`
+        primaryActive: colors?.primary && 'initial',
+        primaryFocus: colors?.primary && 'initial',
+        primaryHover: colors?.primary && 'initial',
+        error: colors?.error,
+        errorSolid: colors?.error,
         confirmIcon: colors?.icon,
+        confirmIconBg:
+          colors?.iconBackground ??
+          (colors?.icon &&
+            'color-mix(in srgb, var(--confirmIcon) 10%, transparent)'),
         confirmBackdrop: colors?.backdrop,
       }}
       w={['320px', null, null, null, '400px']}
@@ -173,19 +191,31 @@ const Dialog = forwardRef<
         styleOrder={1}
       >
         {icon !== null && (
-          <Flex
+          <Center
+            bg={
+              danger
+                ? 'var(--confirmIconBg, light-dark(#FEF3F3, #F138632E))'
+                : 'var(--confirmIconBg, light-dark(#F1F7FF, #2E8AF42E))'
+            }
+            borderRadius="50%"
+            boxSize="40px"
             className={classNames?.icon}
-            color="var(--confirmIcon, #F3B238)"
+            color={
+              danger
+                ? 'var(--confirmIcon, var(--error, light-dark(#DB0F50, #FA6F84)))'
+                : 'var(--confirmIcon, light-dark(#005DB6, #65A7FA))'
+            }
             flexShrink="0"
             styleOrder={1}
           >
-            {icon ?? <IconInfo size={20} />}
-          </Flex>
+            {icon ??
+              (danger ? <IconTrash2 size={20} /> : <IconInfo size={20} />)}
+          </Center>
         )}
         <Flex
           flexDirection="column"
-          gap="8px"
-          lineHeight="1.2"
+          gap="4px"
+          letterSpacing="-0.02em"
           minH="0"
           overflowWrap="anywhere"
           styleOrder={1}
@@ -199,10 +229,10 @@ const Dialog = forwardRef<
             className={classNames?.title}
             color="var(--title, light-dark(#1B1B21, #FAFAFB))"
             flexShrink="0"
-            fontSize={['15px', null, null, null, '16px']}
-            fontWeight="700"
+            fontSize="16px"
+            fontWeight="600"
             id={`${id}title`}
-            letterSpacing={['0', null, null, null, '-0.01em']}
+            lineHeight="24px"
             styleOrder={1}
           >
             {title}
@@ -212,16 +242,16 @@ const Dialog = forwardRef<
               ref={messageRef}
               _focusVisible={{
                 outline:
-                  '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+                  '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
                 outlineOffset: '4px',
               }}
               borderRadius="2px"
               className={classNames?.message}
-              color="var(--text, light-dark(#1B1B21, #FAFAFB))"
-              fontSize={['14px', null, null, null, '15px']}
+              color="var(--caption, light-dark(#595963, #D4D4D9))"
+              fontSize="14px"
               fontWeight="400"
               id={`${id}message`}
-              letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+              lineHeight="20px"
               minH="0"
               overflowY="auto"
               overscrollBehavior="contain"
@@ -239,7 +269,7 @@ const Dialog = forwardRef<
         className={classNames?.buttons}
         flexShrink="0"
         flexWrap="wrap-reverse"
-        gap="10px"
+        gap="8px"
         justifyContent="flex-end"
         styleOrder={1}
       >
@@ -251,10 +281,9 @@ const Dialog = forwardRef<
         <Button
           ref={onCancel ? undefined : firstRef}
           className={button}
-          colors={{
-            text: 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))',
-          }}
+          danger={danger}
           onClick={onConfirm}
+          variant="primary"
         >
           {confirmLabel}
         </Button>

@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Minor"
+  },
+  "note": "`Tooltip`, `ProgressBar`, `Snackbar` and `Confirm` are drawn after the new design. `ProgressBar` has a `label`, which names it, and a `status`: a bar is green with a check once it is full, unless `status` says otherwise, and red with `error`. `Confirm` has `danger` for what cannot be undone, and its confirm button is filled. A `Snackbar` is 400px wide at most. An open `Tooltip` stays beside its trigger while the page scrolls",
+  "date": "2026-12-23T08:30:00.000Z"
+}

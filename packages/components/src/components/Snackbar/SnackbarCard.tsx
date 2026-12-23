@@ -42,7 +42,7 @@ export interface SnackbarProps extends Omit<ComponentProps<'div'>, 'role'> {
   }
 }
 
-/** The box of a snackbar. It fades itself, because a box fading around it would keep its blur from what is behind them both */
+/** The box of a snackbar */
 export const SnackbarCard = forwardRef<
   HTMLDivElement,
   SnackbarProps & { motion?: 'enter' | 'leave' }
@@ -63,21 +63,20 @@ export const SnackbarCard = forwardRef<
             ? `${enter} 200ms ease-out`
             : undefined
       }
-      backdropFilter="blur(10px)"
       bg="var(--snackBg, light-dark(#1B1B21, #43434C))"
-      borderRadius="10px"
+      borderRadius="12px"
+      boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
       boxSizing="border-box"
       color="var(--snackText, #FFFFFF)"
-      fontSize={['15px', null, null, null, '16px']}
+      fontSize="14px"
       fontWeight="400"
-      gap="13px"
-      letterSpacing="-0.01em"
-      lineHeight="24px"
-      maxW="580px"
-      pl="10px"
+      gap="12px"
+      letterSpacing="-0.02em"
+      lineHeight="20px"
+      maxW="400px"
       pointerEvents={motion === 'leave' ? 'none' : 'auto'}
-      pr={action ? ['10px', null, null, null, '12px'] : '20px'}
-      py={['10px', null, null, null, '16px']}
+      px="16px"
+      py="14px"
       role={type === 'error' ? 'alert' : 'status'}
       styleOrder={1}
       styleVars={{
@@ -120,8 +119,8 @@ export const SnackbarCard = forwardRef<
           // Room to press around the short text
           _before={{ content: '""', inset: '-8px', pos: 'absolute' }}
           _focusVisible={{
-            outline:
-              '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+            // It is dark behind it in either theme
+            outline: '2px solid var(--snackLink, #C3BBFF)',
             outlineOffset: '4px',
           }}
           bg="transparent"
@@ -134,7 +133,7 @@ export const SnackbarCard = forwardRef<
           fontSize="14px"
           fontWeight="600"
           letterSpacing="-0.02em"
-          lineHeight="1.2"
+          lineHeight="20px"
           onClick={action.onClick}
           p="0"
           pos="relative"
