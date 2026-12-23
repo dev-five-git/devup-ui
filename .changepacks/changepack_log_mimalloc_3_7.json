@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "bindings/devup-ui-binding/package.json": "Patch"
+  },
+  "note": "Update the allocator of the native binding from mimalloc 2.3 to 3.7. The bug that made blocks of 1 MiB and more go to the system allocator is not in 3.x, so mimalloc serves them again.",
+  "date": "2026-12-23T17:00:00.000Z"
+}
