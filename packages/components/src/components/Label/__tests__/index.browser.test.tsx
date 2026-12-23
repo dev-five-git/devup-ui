@@ -103,6 +103,21 @@ describe('Label', () => {
     },
   )
 
+  it('has a star that is not a part of its name', () => {
+    const { container, getByRole, rerender } = render(
+      <>
+        <Label htmlFor="name" required>
+          Name
+        </Label>
+        <input id="name" required />
+      </>,
+    )
+    expect(getByRole('textbox')).toHaveAccessibleName('Name')
+    expect(container.querySelector('label span')).toHaveTextContent('*')
+    rerender(<Label htmlFor="name">Name</Label>)
+    expect(container.querySelector('label')).toHaveTextContent(/^Name$/)
+  })
+
   it('takes class names and a color for its icon', () => {
     const { container, getByRole } = render(
       <Label
@@ -117,6 +132,6 @@ describe('Label', () => {
 
     expect(container.firstElementChild).toHaveClass('container')
     expect(icon).toHaveClass('icon')
-    expect(icon.getAttribute('style')).toContain('--inputCaption: blue')
+    expect(icon.getAttribute('style')).toContain('--inputIcon: blue')
   })
 })

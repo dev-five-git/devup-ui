@@ -19,7 +19,7 @@ fn shared(source: &str) -> String {
     let mut program = Parser::new(&allocator, source, SourceType::tsx())
         .parse()
         .program;
-    simplify_with(&AstBuilder::new(&allocator), &mut program, Some("S"));
+    simplify_with(&AstBuilder::new_fresh(&allocator), &mut program, Some("S"));
     Codegen::new()
         .with_options(CodegenOptions {
             single_quote: false,

@@ -68,7 +68,7 @@ fn direct_lookup_rejects_when_object_is_not_literal() {
 fn selection_rejects_without_mutation_or_capture_when_object_is_unsupported(#[case] source: &str) {
     // Given: an unsupported object and an index whose evaluation would require capture.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);
     let Statement::ExpressionStatement(statement) = &parsed.program.body[0] else {

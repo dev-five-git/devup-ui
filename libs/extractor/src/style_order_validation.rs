@@ -309,7 +309,7 @@ mod tests {
     #[test]
     fn style_order_generated_literals_use_readable_fallbacks() {
         let allocator = Allocator::default();
-        let builder = oxc_ast::builder::AstBuilder::new(&allocator);
+        let builder = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
         let bindings = StyleValues::default();
         let mut errors = Vec::new();
         let value = Expression::new_string_literal(oxc_span::SPAN, "01", None, &builder);

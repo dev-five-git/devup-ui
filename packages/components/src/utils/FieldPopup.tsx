@@ -1,33 +1,35 @@
 import { Box, keyframes } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 
+import { mergeRefs } from './dom'
+import { popupScrollbar, useScrollbar } from './scrollbar'
 import { type FieldPopupState, POPUP_GAP } from './useFieldPopup'
 
+// With room for the shadow of the popup
 const unfoldDown = keyframes({
-  from: { clipPath: 'inset(0 -8px 100%)' },
-  to: { clipPath: 'inset(-8px -8px -8px)' },
+  from: { clipPath: 'inset(0 -32px 100%)' },
+  to: { clipPath: 'inset(-32px)' },
 })
 const foldDown = keyframes({
-  from: { clipPath: 'inset(-8px -8px -8px)' },
-  to: { clipPath: 'inset(0 -8px 100%)' },
+  from: { clipPath: 'inset(-32px)' },
+  to: { clipPath: 'inset(0 -32px 100%)' },
 })
 const unfoldUp = keyframes({
-  from: { clipPath: 'inset(100% -8px 0)' },
-  to: { clipPath: 'inset(-8px -8px -8px)' },
+  from: { clipPath: 'inset(100% -32px 0)' },
+  to: { clipPath: 'inset(-32px)' },
 })
 const foldUp = keyframes({
-  from: { clipPath: 'inset(-8px -8px -8px)' },
-  to: { clipPath: 'inset(100% -8px 0)' },
+  from: { clipPath: 'inset(-32px)' },
+  to: { clipPath: 'inset(100% -32px 0)' },
 })
 
 interface FieldPopupProps {
   popup: FieldPopupState
   id: string
   label: string
-  /** Pixels, or as wide as the field */
-  width: number | 'field'
-  /** Pixels */
-  radius: number
+  /** Pixels with the line around it */
+  width: number
   role?: 'dialog' | 'group'
   className?: string
   children: ReactNode
@@ -39,14 +41,14 @@ export function FieldPopup({
   id,
   label,
   width,
-  radius,
   role = 'dialog',
   className,
   children,
 }: FieldPopupProps) {
+  const scrollbarRef = useScrollbar()
   return (
     <Box
-      ref={popupRef}
+      ref={mergeRefs(popupRef, scrollbarRef)}
       _motionReduce={{ animation: 'none' }}
       animation={
         place.up
@@ -58,12 +60,13 @@ export function FieldPopup({
             : `${unfoldDown} 200ms ease-out`
       }
       aria-label={label}
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
-      border="none"
-      borderRadius="var(--popupRadius)"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
+      border="1px solid var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
+      borderRadius="12px"
       bottom={place.up ? 'calc(100% + 4px)' : 'auto'}
-      boxShadow="0 0 0 1px var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343))), 0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
-      className={className}
+      boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
+      boxSizing="border-box"
+      className={clsx(popupScrollbar, className)}
       color="inherit"
       data-side={place.up ? 'top' : 'bottom'}
       id={id}
@@ -71,6 +74,7 @@ export function FieldPopup({
       m="0"
       maxH="var(--popupRoom)"
       maxW="calc(100vw - 16px)"
+      overflowX="hidden"
       overflowY="auto"
       p="0"
       pointerEvents={leaving ? 'none' : 'auto'}
@@ -81,7 +85,6 @@ export function FieldPopup({
         place.field && {
           position: 'fixed',
           left: place.field.left - place.shift,
-          ...(width === 'field' && { width: place.field.width }),
           ...(place.up
             ? {
                 top: 'auto',
@@ -95,16 +98,18 @@ export function FieldPopup({
       }
       styleOrder={1}
       styleVars={{
-        popupRadius: `${radius}px`,
         popupRoom: Number.isFinite(place.room) ? `${place.room}px` : 'none',
         popupShift: `${place.shift}px`,
-        popupWidth: width === 'field' ? '100%' : `${width}px`,
+        popupWidth: `${width}px`,
       }}
       top={place.up ? 'auto' : 'calc(100% + 4px)'}
       w="var(--popupWidth)"
       zIndex={1}
     >
-      {children}
+      {/* As wide with a scrollbar, which is over the room at the end of it */}
+      <Box mr="calc(-1px * var(--scrollbar, 0))" styleOrder={1}>
+        {children}
+      </Box>
     </Box>
   )
 }

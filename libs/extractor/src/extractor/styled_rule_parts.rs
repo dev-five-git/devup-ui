@@ -87,7 +87,7 @@ mod coverage_tests {
     -> Result<(), Box<dyn std::error::Error>> {
         // Given
         let allocator = oxc_allocator::Allocator::default();
-        let ast = AstBuilder::new(&allocator);
+        let ast = AstBuilder::new_fresh(&allocator);
         let parsed = oxc_parser::Parser::new(
             &allocator,
             "parts(undefined, on ? { color: 'red' } : null)",
@@ -120,7 +120,7 @@ mod coverage_tests {
     ) -> Result<(), Box<dyn std::error::Error>> {
         // Given
         let allocator = oxc_allocator::Allocator::default();
-        let ast = AstBuilder::new(&allocator);
+        let ast = AstBuilder::new_fresh(&allocator);
         let parsed = oxc_parser::Parser::new(
             &allocator,
             "parts(external, { color: 'red' }, on ? { color: 'blue' } : null)",

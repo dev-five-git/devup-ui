@@ -20,6 +20,7 @@ mod class_selection_state;
 mod class_selection_support;
 #[cfg(test)]
 mod class_selection_tests;
+mod comment_owners;
 mod component;
 mod component_markers;
 mod composition;
@@ -41,6 +42,8 @@ mod emotion_retargets;
 mod evaluation_sandbox;
 pub mod extract_style;
 pub use component_markers::ComponentMarkers;
+#[cfg(test)]
+mod comment_owner_tests;
 mod extractor;
 mod fresh_name;
 mod gen_class_name;
@@ -889,7 +892,7 @@ fn extract_source(
     let header_pragmas = jsx_pragmas::HeaderPragmas::capture(&program);
     let styled_capability = extractor::styled_capability::StyledCapability::reserve(&program);
     let mut inlined = if processed_code.is_none() {
-        let ast_builder = oxc_ast::builder::AstBuilder::new(&allocator);
+        let ast_builder = oxc_ast::builder::AstBuilder::from_program(&allocator, &program);
         match scoping {
             Some(scoping) => imported_constants::inline_scoped(
                 scoping,
@@ -940,7 +943,7 @@ fn extract_source(
         retargeted
     } else if processed_code.is_none() {
         imported_styled::read(
-            &oxc_ast::builder::AstBuilder::new(&allocator),
+            &oxc_ast::builder::AstBuilder::from_program(&allocator, &program),
             &program,
             filename,
             &option,
@@ -1106,13 +1109,10 @@ fn extract_source(
     } else {
         CodegenOptions::default()
     };
-    unwrap_iife::unwrap(&oxc_ast::builder::AstBuilder::new(&allocator), &mut program);
+    let ast_builder = oxc_ast::builder::AstBuilder::from_program(&allocator, &program);
+    unwrap_iife::unwrap(&ast_builder, &mut program);
     let styled_component = fresh_name::fresh_name(peephole::STYLED_COMPONENT, code_to_parse);
-    peephole::simplify_with(
-        &oxc_ast::builder::AstBuilder::new(&allocator),
-        &mut program,
-        Some(&styled_component),
-    );
+    peephole::simplify_with(&ast_builder, &mut program, Some(&styled_component));
     unread_imports::drop_unread(&mut program, &inlined_imports.0, &inlined_imports.1);
     runtime_units::import_export(
         &allocator,
@@ -1126,6 +1126,7 @@ fn extract_source(
     if let Some(helper) = &units_helper {
         runtime_units::import(&allocator, &mut program, &option.package, helper);
     }
+    comment_owners::follow_copies(&program);
     header_pragmas.reanchor(&mut program);
     let result = Codegen::new().with_options(codegen_options).build(&program);
     // A stylesheet's output is generated, so its map stays on that code
@@ -1833,7 +1834,7 @@ mod tests {
     #[test]
     fn extract_style_prop_conditional_collects_present_branches() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let condition = || Expression::new_identifier(SPAN, "condition", &builder);
         let style = |value: &str| {
             ExtractStyleProp::Static(ExtractStyleValue::Typography(value.to_string()))
@@ -1876,7 +1877,7 @@ mod tests {
     #[test]
     fn extract_style_prop_empty_conditional_is_empty_for_borrowed_and_owned_extraction() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let empty = ExtractStyleProp::Conditional {
             condition: Expression::new_identifier(SPAN, "condition", &builder),
             consequent: None,
@@ -1890,7 +1891,7 @@ mod tests {
     #[test]
     fn extract_style_prop_expression_and_enum_collect_all_styles() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let expression = || Expression::new_identifier(SPAN, "variant", &builder);
         let expression_style = ExtractStyleValue::Typography("expression".to_string());
         let expression_prop = ExtractStyleProp::Expression {
@@ -18646,7 +18647,7 @@ export { c as Lib };"#,
         use oxc_span::SPAN;
 
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
 
         let make_cond = || Expression::new_identifier(SPAN, "cond", &builder);
         let make_str = |s| Expression::new_string_literal(SPAN, Str::from(s), None, &builder);

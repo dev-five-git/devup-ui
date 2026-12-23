@@ -268,7 +268,7 @@ pub(crate) fn import_export<'a>(
     let mut statements = oxc_parser::Parser::new(allocator, source, SourceType::mjs())
         .parse()
         .program;
-    crate::utils::clear_generated_program_spans(&mut statements);
+    crate::utils::clear_generated_program_spans(&mut statements, program.next_node_id);
     let at = program
         .body
         .iter()

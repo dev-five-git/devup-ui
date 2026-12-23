@@ -36,6 +36,8 @@ export interface RadioGroupProps<T extends RadioValue> {
   className?: string
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     border?: string
     text?: string
     bg?: string
@@ -92,6 +94,12 @@ function RadioGroupWithRef<T extends RadioValue>(
       aria-disabled={disabled}
       aria-label={label}
       aria-labelledby={labelledBy}
+      bg={
+        variant === 'button' &&
+        'var(--bg, var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21))))'
+      }
+      borderRadius={variant === 'button' && '8px'}
+      boxSizing="border-box"
       className={classNames?.container}
       display={variant === 'button' ? 'grid' : 'flex'}
       flexDirection={
@@ -100,28 +108,30 @@ function RadioGroupWithRef<T extends RadioValue>(
           : ['column', null, 'row']
       }
       flexWrap={variant === 'button' ? undefined : 'wrap'}
-      gap={variant === 'button' ? 0 : '16px 30px'}
-      // As wide as the widest of them, and at least 100px where there is room
+      gap={variant === 'button' ? 0 : '16px 24px'}
+      // As wide as the widest of them, and at least 96px where there is room, of which 1px is that of the next one
       gridAutoColumns={
         variant === 'button'
-          ? ['minmax(0, 1fr)', null, 'minmax(100px, 1fr)']
+          ? ['minmax(0, 1fr)', null, 'minmax(95px, 1fr)']
           : undefined
       }
       gridAutoFlow={variant === 'button' ? 'column' : undefined}
+      pr={variant === 'button' && '1px'}
       role="radiogroup"
       selectors={
         variant === 'button'
           ? undefined
           : {
               // Taller to press than one alone, short of the options next to it
-              '& > label::before': { inset: '-7px 0' },
+              '& > label::before': { inset: '-6px 0' },
             }
       }
       style={styles?.container}
       styleOrder={1}
+      styleVars={{ bg: variant === 'button' ? colors?.bg : undefined }}
       w={variant === 'button' ? ['100%', null, 'fit-content'] : undefined}
     >
-      {options.map((option, idx) => {
+      {options.map((option, index) => {
         const { value: optionValue, label } = option
         const blocked = disabled || option.disabled
         const stringValue = String(optionValue)
@@ -136,19 +146,22 @@ function RadioGroupWithRef<T extends RadioValue>(
           styles,
           style,
         } as const
-        return variant === 'button' ? (
+        if (variant !== 'button') {
+          return (
+            <Radio key={stringValue} colors={colors} {...props}>
+              {label}
+            </Radio>
+          )
+        }
+        return (
           <Radio
             key={stringValue}
             colors={colors}
-            firstButton={idx === 0}
-            lastButton={idx === options.length - 1}
-            variant={variant}
+            firstButton={index === 0}
+            lastButton={index === options.length - 1}
+            variant="button"
             {...props}
           >
-            {label}
-          </Radio>
-        ) : (
-          <Radio key={stringValue} colors={colors} variant={variant} {...props}>
             {label}
           </Radio>
         )

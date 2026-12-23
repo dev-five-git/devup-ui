@@ -4,10 +4,10 @@ import type { ComponentProps, ElementType } from 'react'
 interface TextLinkProps extends ComponentProps<'a'> {
   as?: ElementType
   /**
-   * What takes a press: a `tall` part around the text, or, where the footer is narrow, that part of a
-   * text that is among others (`touch`) or a whole `row`
+   * What takes a press: 32px around a text with room over and under it (`tall`), 24px around one with
+   * another right under it (`line`), or, where the footer is narrow, a whole `row` of 40px
    */
-  press?: 'tall' | 'touch' | 'row'
+  press?: 'tall' | 'line' | 'row'
 }
 
 /** A link in the look of the text around it, with a line under it where a mouse is on it */
@@ -19,27 +19,28 @@ export function TextLink({
   return (
     <Box
       _container={{
-        '(min-width: 1280px)': press !== 'tall' && {
-          display: press === 'row' ? 'inline-block' : 'inline',
-          px: '0',
-          py: press === 'row' ? '7px' : '0',
+        '(min-width: 1280px)': press === 'row' && {
+          display: 'inline-block',
+          my: '-6px',
+          py: '6px',
         },
       }}
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+        outline: '2px solid var(--primaryFocus, #7B6CFE)',
         outlineOffset: press === 'row' ? '-2px' : '1px',
       }}
       _media={{
         '(hover: hover)': {
-          _hover: { textDecoration: 'underline 1px #FFFFFF' },
+          _hover: { textDecoration: 'underline 1px currentColor' },
         },
       }}
       as={as}
-      borderRadius="2px"
+      borderRadius="4px"
       color="inherit"
       display={press === 'row' ? 'block' : 'inline-block'}
-      px={press === 'row' ? '30px' : '0'}
-      py={press === 'row' ? '14px' : '7px'}
+      // The room for a press takes none from the text around it
+      my={{ line: '-2px', row: '0', tall: '-6px' }[press]}
+      py={{ line: '2px', row: '10px', tall: '6px' }[press]}
       styleOrder={1}
       textDecoration="none"
       textUnderlineOffset="4px"

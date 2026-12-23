@@ -2,7 +2,7 @@ import { RadioGroup } from '@devup-ui/components'
 
 /**
  * **Variant**
- * Use `variant="button"` to display radio options as a segmented button group. Options are displayed inline with connected borders.
+ * Use `variant="button"` for buttons that are joined, and as wide as each other. The one that is chosen has a line of its own.
  */
 export default function ButtonVariant() {
   return (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { snap, typedNumber } from '../values'
+import { longest, snap, typedNumber } from '../values'
 
 describe('snap', () => {
   it.each([
@@ -20,6 +20,18 @@ describe('snap', () => {
   ])('puts %p between %p and %p by %p at %p', (...args) => {
     const [value, min, max, step, expected] = args
     expect(snap(value, min, max, step)).toBe(expected)
+  })
+})
+
+describe('longest', () => {
+  it.each([
+    [1, 1000, 1, 4],
+    [-1000, 0, 1, 5],
+    [0, 1, 0.1, 3],
+    [0, 100, 0.25, 6],
+    [0.5, 9, 1, 3],
+  ])('is of a value between %p and %p by %p', (min, max, step, digits) => {
+    expect(longest(min, max, step)).toBe(digits)
   })
 })
 

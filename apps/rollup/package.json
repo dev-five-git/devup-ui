@@ -24,7 +24,7 @@
     "@swc/core": "^1.16.32",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "rollup": "^5.1.0",
+    "rollup": "^5.2.1",
     "typescript": "^7.1.2"
   }
 }

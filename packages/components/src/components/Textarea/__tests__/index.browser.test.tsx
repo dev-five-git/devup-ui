@@ -33,7 +33,7 @@ describe('Textarea', () => {
     const { container } = render(<Textarea error />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('textarea')).toHaveClass(
-      'border-color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_-_a__lb_aria-invalid_eq__dq_true_dq__rb_-1',
+      'border-color-0-var_lp_--error_cm_light-dark_lp__h_DB0F50_cm__h_FA6F84_rp__rp_--1',
     )
   })
 
@@ -177,24 +177,26 @@ describe('Textarea', () => {
   })
 
   it.each([
-    [undefined, undefined, '280px', undefined],
-    [3, undefined, 'calc(var(--textareaRows)', undefined],
-    [3, 6, 'calc(var(--textareaRows)', 'calc(var(--textareaMaxRows)'],
-  ])('with the rows %p and at most %p is at least %p tall', (rows, maxRows) => {
-    const { container, getByRole } = render(
-      <Textarea maxRows={maxRows} rows={rows} />,
-    )
-    const names = [...getByRole('textbox').classList]
-    const vars = (container.firstElementChild as HTMLElement).style
-    expect(names.includes('min-height-0-280px--1')).toBe(rows === undefined)
-    expect(names.some((name) => name.startsWith('max-height-'))).toBe(
-      maxRows !== undefined,
-    )
-    expect(vars.getPropertyValue('--textareaRows')).toBe(String(rows ?? ''))
-    expect(vars.getPropertyValue('--textareaMaxRows')).toBe(
-      String(maxRows ?? ''),
-    )
-  })
+    [undefined, undefined],
+    [2, undefined],
+    [3, 6],
+  ])(
+    'with the rows %p and at most %p has three rows without them',
+    (rows, maxRows) => {
+      const { container, getByRole } = render(
+        <Textarea maxRows={maxRows} rows={rows} />,
+      )
+      const names = [...getByRole('textbox').classList]
+      const vars = (container.firstElementChild as HTMLElement).style
+      expect(names.some((name) => name.startsWith('max-height-'))).toBe(
+        maxRows !== undefined,
+      )
+      expect(vars.getPropertyValue('--textareaRows')).toBe(String(rows ?? 3))
+      expect(vars.getPropertyValue('--textareaMaxRows')).toBe(
+        String(maxRows ?? ''),
+      )
+    },
+  )
 
   it.each([
     [undefined, '2', '5'],
@@ -231,18 +233,17 @@ describe('Textarea', () => {
     expect(field).toHaveAccessibleDescription('3')
   })
 
+  // What the theme has for focus belongs to its own primary color
   it.each([
-    [undefined, 0],
-    ['plum', 1],
-  ])(
-    'has a ring with focus only with a color for it: %p',
-    (focusRing, rings) => {
-      const { getByRole } = render(<Textarea colors={{ focusRing }} />)
-      expect(
-        [...getByRole('textbox').classList].filter((name) =>
-          name.startsWith('box-shadow-'),
-        ),
-      ).toHaveLength(rings)
-    },
-  )
+    [{ focusRing: 'plum' }, 'plum'],
+    [{ primary: 'green' }, 'initial'],
+    [undefined, ''],
+  ])('has a ring with focus after the colors %p', (colors, ring) => {
+    const { container } = render(<Textarea colors={colors} />)
+    expect(
+      (container.firstElementChild as HTMLElement).style.getPropertyValue(
+        '--primaryFocus',
+      ),
+    ).toBe(ring)
+  })
 })

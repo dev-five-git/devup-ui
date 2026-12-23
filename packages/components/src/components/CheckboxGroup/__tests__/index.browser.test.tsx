@@ -61,7 +61,9 @@ describe('CheckboxGroup', () => {
     )
     expect(screen.getByRole('group', { name: 'Fruit' })).toBe(ref.current!)
     expect(ref.current).toHaveClass('fruit')
-    expect(box('Apple').style.getPropertyValue('--primary')).toBe('teal')
+    expect(
+      box('Apple').parentElement!.style.getPropertyValue('--primary'),
+    ).toBe('teal')
     expect(
       new FormData(container.querySelector('form')!).getAll('fruit'),
     ).toEqual(['apple', 'plum'])

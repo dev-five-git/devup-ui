@@ -147,15 +147,86 @@ describe('Stepper', () => {
     ).toHaveAttribute('data-value', '0')
   })
 
+  const digits = (element: HTMLElement) =>
+    element.style.getPropertyValue('--stepperDigits')
+
   it.each([
-    ['input', '8px'],
-    ['text', '20px'],
-  ] as const)('of the type %s is %s away from its buttons', (type, gap) => {
-    const { container } = render(
-      <Stepper type={type}>
-        <StepperContainer />
+    ['its most', {}, '3'],
+    ['its least', { max: 0, min: -1000 }, '5'],
+    // Where nothing ends it, as the number itself
+    ['itself', { defaultValue: 42, max: Infinity, min: -Infinity }, '2'],
+  ])('has room for a number as long as %s', (_, props, length) => {
+    const { getByLabelText, rerender } = render(
+      <Stepper {...props}>
+        <StepperInput />
       </Stepper>,
     )
-    expect(container.firstElementChild?.className).toContain(`gap-0-${gap}`)
+    expect(digits(getByLabelText('Stepper value'))).toBe(length)
+    rerender(
+      <Stepper {...props} type="text">
+        <StepperInput style={{ color: 'red' }} />
+      </Stepper>,
+    )
+    expect(digits(getByLabelText('Stepper value'))).toBe(length)
+    expect(getByLabelText('Stepper value').style.color).toBe('red')
+  })
+
+  it.each(['input', 'text'] as const)(
+    'cannot be used while it is disabled, of the type %s',
+    (type) => {
+      const onValueChange = mock()
+      const { container, getAllByRole, getByLabelText } = render(
+        <Stepper
+          defaultValue={3}
+          disabled
+          onValueChange={onValueChange}
+          type={type}
+        >
+          <StepperContainer>
+            <StepperDecreaseButton />
+            <StepperInput />
+            <StepperIncreaseButton />
+          </StepperContainer>
+        </Stepper>,
+      )
+      for (const button of getAllByRole('button')) {
+        expect(button).toBeDisabled()
+        fireEvent.click(button)
+      }
+      expect(onValueChange).not.toHaveBeenCalled()
+      const number = getByLabelText('Stepper value')
+      if (type === 'input') expect(number).toBeDisabled()
+      else expect(number).toHaveAttribute('data-disabled', 'true')
+      expect(container).toMatchSnapshot()
+    },
+  )
+
+  it('keeps class names of its own and those it is given', () => {
+    const { container, getAllByRole, getByLabelText, getByRole } = render(
+      <Stepper>
+        <StepperContainer className="field" colors={{ primary: 'green' }}>
+          <StepperDecreaseButton className="less" />
+          <StepperInput
+            className="number"
+            classNames={{ errorMessage: 'wrong' }}
+            error
+            errorMessage="Too few"
+          />
+          <StepperIncreaseButton className="more" />
+        </StepperContainer>
+      </Stepper>,
+    )
+    const [less, more] = getAllByRole('button')
+    expect(less).toHaveClass('less')
+    expect(more).toHaveClass('more')
+    expect(less.className).toContain('width-0-40px')
+    expect(more.className).toContain('width-0-40px')
+    expect(getByLabelText('Stepper value')).toHaveClass('number')
+    // Under all of the field, not under the number alone
+    expect(getByRole('alert')).toHaveClass('wrong')
+    expect(getByRole('alert').className).toContain('order-0-1-')
+    const field = container.querySelector<HTMLElement>('.field')!
+    expect(field.style.getPropertyValue('--primary')).toBe('green')
+    expect(field.style.getPropertyValue('--primaryFocus')).toBe('initial')
   })
 })

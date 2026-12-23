@@ -1,7 +1,11 @@
-import { Box, Flex } from '@devup-ui/react'
+import { Box, css, Flex } from '@devup-ui/react'
 
+import {
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+} from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconChevron } from './IconChevron'
 
 interface MonthArrowProps {
   to: 'previous' | 'next'
@@ -15,17 +19,20 @@ export function MonthArrow({ to, label, disabled, onClick }: MonthArrowProps) {
   return (
     <Box
       _disabled={{
-        color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+        color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
         cursor: 'not-allowed',
       }}
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+        boxShadow:
+          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+        // Shadows are not drawn in forced colors, where this one is
+        outline: '2px solid transparent',
       }}
       _media={{
         '(hover: hover)': {
           selectors: {
             '&:hover:not(:disabled)': {
-              color: 'var(--text, light-dark(#272727, #F6F6F6))',
+              bg: 'var(--dateHover, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
             },
           },
         },
@@ -36,19 +43,19 @@ export function MonthArrow({ to, label, disabled, onClick }: MonthArrowProps) {
       bg="transparent"
       border="none"
       borderRadius="8px"
-      color="var(--caption, #787878)"
+      boxSize="32px"
+      color="var(--inputIcon, light-dark(#75757F, #93939B))"
       cursor="pointer"
       disabled={disabled}
       display="flex"
-      h="31px"
+      flexShrink="0"
       justifyContent="center"
       onClick={onClick}
       p="0"
       styleOrder={1}
       type="button"
-      w="36px"
     >
-      <IconChevron to={to} />
+      {to === 'previous' ? <IconChevronLeft /> : <IconChevronRight />}
     </Box>
   )
 }
@@ -83,13 +90,15 @@ export function CalendarHead({
     return (
       <Box
         _focusVisible={{
-          outline:
-            '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+          boxShadow:
+            'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          // Shadows are not drawn in forced colors, where this one is
+          outline: '2px solid transparent',
         }}
         _media={{
           '(hover: hover)': {
             _hover: !open && {
-              bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+              bg: 'var(--dateHover, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
             },
           },
         }}
@@ -99,7 +108,7 @@ export function CalendarHead({
         as="button"
         bg={
           open
-            ? 'var(--dateActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
+            ? 'var(--dateActive, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
             : 'transparent'
         }
         border="none"
@@ -107,17 +116,17 @@ export function CalendarHead({
         className={pageFont}
         color={
           open
-            ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-            : 'var(--text, light-dark(#272727, #F6F6F6))'
+            ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+            : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
         }
         cursor="pointer"
         display="flex"
-        fontSize="16px"
-        fontWeight="700"
+        fontSize="14px"
+        fontWeight="600"
         gap="4px"
-        h="31px"
-        letterSpacing="-0.01em"
-        lineHeight="1.2"
+        h="32px"
+        letterSpacing="-0.02em"
+        lineHeight="20px"
         onClick={() => onView(open ? 'day' : of)}
         pl="8px"
         pr="4px"
@@ -127,27 +136,30 @@ export function CalendarHead({
         whiteSpace="nowrap"
       >
         {text}
-        <IconChevron to="down" />
+        <IconChevronDown
+          className={css({
+            color: open
+              ? 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))'
+              : 'var(--inputIcon, light-dark(#75757F, #93939B))',
+            transform: open ? 'rotate(180deg)' : 'none',
+          })}
+        />
       </Box>
     )
   }
 
   return (
-    <Flex
-      alignItems="center"
-      gap="14px"
-      h="51px"
-      justifyContent="center"
-      styleOrder={1}
-    >
+    <Flex alignItems="center" justifyContent="space-between" styleOrder={1}>
       <MonthArrow
         disabled={view !== 'day' || !beside(-1)}
         label={labels.previousMonth}
         onClick={() => onTurn(-1)}
         to="previous"
       />
-      {heading('year', year)}
-      {heading('month', month)}
+      <Flex styleOrder={1}>
+        {heading('year', year)}
+        {heading('month', month)}
+      </Flex>
       <MonthArrow
         disabled={view !== 'day' || !beside(1)}
         label={labels.nextMonth}

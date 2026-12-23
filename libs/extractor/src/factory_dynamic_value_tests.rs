@@ -105,7 +105,7 @@ fn render_observation(output: &ExtractOutput, invocation: &str, filename: Option
     let arena = Allocator::default();
     let mut parsed = Parser::new(&arena, &output.code, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0, "{}", output.code);
-    Syntax(AstBuilder::new(&arena)).visit_program(&mut parsed.program);
+    Syntax(AstBuilder::new_fresh(&arena)).visit_program(&mut parsed.program);
     let javascript = ExtractOutput {
         styles: output.styles.clone(),
         code: Codegen::new().build(&parsed.program).code,

@@ -9,8 +9,7 @@ use oxc_ast::ast::{
     SimpleAssignmentTarget,
 };
 use oxc_ast::builder::AstBuilder;
-use oxc_parser::Parser;
-use oxc_span::{SPAN, SourceType};
+use oxc_span::SPAN;
 use oxc_syntax::{
     identifier::is_identifier_name,
     operator::{BinaryOperator, UnaryOperator},
@@ -496,12 +495,7 @@ pub(crate) fn inline<'a>(
     rewrite_expression(body, &mut |expression| {
         if let Expression::Identifier(identifier) = expression
             && !is_identifier_name(identifier.name.as_str())
-            && let Ok(mut parsed) = Parser::new(
-                builder.allocator(),
-                identifier.name.as_str(),
-                SourceType::tsx(),
-            )
-            .parse_expression()
+            && let Some(mut parsed) = super::parse_generated(builder, identifier.name.as_str())
             && reads(&mut parsed, "", Scan::Argument { can_suspend: false }).is_some()
         {
             super::clear_generated_spans(&mut parsed);

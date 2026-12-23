@@ -1,6 +1,6 @@
 'use client'
 
-import { Header } from '@devup-ui/components'
+import { Button, Header } from '@devup-ui/components'
 import { Box, css } from '@devup-ui/react'
 import { useState } from 'react'
 
@@ -25,32 +25,21 @@ export default function End() {
 
   return (
     <Box
-      border="1px solid $border"
+      border="1px solid light-dark(#E6E6E9, #43434C)"
       h="300px"
       isolation="isolate"
       overflowY="auto"
     >
       <Header
-        classNames={{ bar: css({ px: '10px' }) }}
+        classNames={{ bar: css({ px: '16px' }) }}
         current={current}
-        end={
-          <Box
-            as="button"
-            bg="$primary"
-            border="none"
-            borderRadius="8px"
-            color="#FFF"
-            cursor="pointer"
-            px="16px"
-            py="8px"
-            type="button"
-            typography="buttonS"
-          >
-            Sign in
+        end={<Button variant="primary">Sign in</Button>}
+        items={ITEMS}
+        logo={
+          <Box as="b" fontSize="20px" fontWeight="600" lineHeight="28px">
+            Devfive
           </Box>
         }
-        items={ITEMS}
-        logo={<b>Devfive</b>}
         onNavigate={(href, event) => {
           event.preventDefault()
           setCurrent(href)

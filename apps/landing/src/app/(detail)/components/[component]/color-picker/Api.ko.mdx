@@ -64,6 +64,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: '`undefined`',
     },
     {
+      property: 'width',
+      description:
+        '픽셀 수나 `100%` 같은 CSS 너비. 놓인 자리보다 넓어지지 않습니다',
+      type: '`number | string`',
+      default: '`200`',
+    },
+    {
       property: 'labels',
       description: '버튼과 창에 쓸 문구, 화면 낭독기 이름',
       type: '```{<br>  open?: string<br>  title?: string<br>  area?: string<br>  saturation?: string<br>  brightness?: string<br>  hue?: string<br>  alpha?: string<br>  format?: string<br>  code?: string<br>  cancel?: string<br>  confirm?: string<br>}```',
@@ -72,7 +79,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'classNames',
       description: '내부 요소에 적용할 사용자 정의 클래스 이름',
-      type: '```{<br>  button?: string<br>  input?: string<br>  panel?: string<br>  errorMessage?: string<br>}```',
+      type: '```{<br>  field?: string<br>  button?: string<br>  input?: string<br>  panel?: string<br>  errorMessage?: string<br>}```',
       default: '`undefined`',
     },
     {

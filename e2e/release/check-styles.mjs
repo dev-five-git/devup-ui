@@ -35,7 +35,7 @@ export async function checkStyles(page, url) {
   // `color-scheme`, does not name
   assert.equal(await style('button', 'background-color'), 'rgb(255, 255, 255)')
   assert.equal(await style('button', 'height'), '40px')
-  assert.equal(await style('field', 'color'), 'rgb(39, 39, 39)')
+  assert.equal(await style('field', 'color'), 'rgb(27, 27, 33)')
   assert.equal(await style('field', 'height'), '40px')
   await page.setViewportSize({ width: 320, height: 720 })
   assert.equal(await style('responsive', 'width'), '100px')

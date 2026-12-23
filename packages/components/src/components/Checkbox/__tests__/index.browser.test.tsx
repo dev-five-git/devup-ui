@@ -488,4 +488,22 @@ describe('Checkbox', () => {
     )
     expect(text).toBe(styled)
   })
+
+  it.each([
+    ['box', false, false],
+    ['box', true, true],
+    ['check', false, true],
+    ['check', true, true],
+  ] as const)(
+    'a %s one that is checked is %p has a check: %p',
+    (variant, checked, has) => {
+      const { container, getByRole } = render(
+        <Checkbox checked={checked} readOnly variant={variant}>
+          Terms
+        </Checkbox>,
+      )
+      expect(getByRole('checkbox').matches(':checked')).toBe(checked)
+      expect(container.querySelector('svg') !== null).toBe(has)
+    },
+  )
 })

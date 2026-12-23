@@ -22,7 +22,7 @@ fn simplified(source: &str) -> String {
         .parse()
         .program;
     Generated.visit_program(&mut program);
-    simplify(&AstBuilder::new(&allocator), &mut program);
+    simplify(&AstBuilder::new_fresh(&allocator), &mut program);
     Codegen::new()
         .with_options(CodegenOptions {
             single_quote: false,

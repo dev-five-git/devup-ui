@@ -32,7 +32,11 @@ export default function Wide() {
           ]}
           linksDivider="line"
           logo={
-            <strong style={{ fontSize: 28, lineHeight: 1.2 }}>DEVFIVE</strong>
+            <strong
+              style={{ fontSize: 20, fontWeight: 600, lineHeight: '28px' }}
+            >
+              DEVFIVE
+            </strong>
           }
           onNavigate={stay}
         >

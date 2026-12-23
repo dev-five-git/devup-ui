@@ -8,12 +8,12 @@ import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'
 import { FieldPopup } from '../../utils/FieldPopup'
 import { FormValue } from '../../utils/FormValue'
+import { IconCalendar } from '../../utils/icons'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { Calendar, type CalendarLabels } from './Calendar'
 import { DateField } from './DateField'
 import { type Day, partsOf } from './dates'
-import { IconCalendar } from './IconCalendar'
 import { type Problem, useTyped } from './useTyped'
 
 export interface DatePickerLabels extends Partial<CalendarLabels> {
@@ -58,7 +58,7 @@ export interface DatePickerProps extends Omit<
   disabled?: boolean
   error?: boolean
   errorMessage?: string
-  /** As wide as what is around it when left out */
+  /** Pixels, or a CSS width such as "100%". No wider than what it is in */
   width?: number | string
   labels?: DatePickerLabels
   classNames?: {
@@ -69,6 +69,8 @@ export interface DatePickerProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     /** Under the mouse */
     primaryBackground?: string
     primaryFocus?: string
@@ -194,8 +196,14 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
-          primaryBackground: colors?.primaryBackground,
-          primaryFocus: colors?.primaryFocus,
+          primaryText: colors?.primaryText ?? colors?.primary,
+          // Those of the theme belong to its own `primary`
+          primaryActive: colors?.primary && 'initial',
+          primaryBg: colors?.primary && 'initial',
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
+          primaryHover: colors?.primary && 'initial',
+          secondary: colors?.primary && 'initial',
+          dateHover: colors?.primaryBackground,
           primary20: colors?.primary20,
           dateActive: colors?.active,
           error: colors?.error,
@@ -240,7 +248,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               event.preventDefault()
               document.getElementById(id)?.focus()
             }}
-            start="text"
+            open={popup.open}
           >
             <DateField
               describedBy={joinIds(describedBy, message && `${id}-error`)}
@@ -259,7 +267,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
               _focusVisible={{
                 outline:
-                  '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+                  '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                outlineOffset: '2px',
               }}
               aria-controls={popup.open ? `${id}-calendar` : undefined}
               aria-expanded={popup.open}
@@ -269,7 +278,11 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               bg="transparent"
               border="none"
               borderRadius="4px"
-              color="inherit"
+              color={
+                disabled
+                  ? 'inherit'
+                  : 'var(--dateIcon, var(--inputIcon, light-dark(#75757F, #93939B)))'
+              }
               cursor={disabled ? 'not-allowed' : 'pointer'}
               disabled={disabled}
               display="flex"
@@ -280,7 +293,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               styleOrder={1}
               type="button"
             >
-              <IconCalendar disabled={disabled} />
+              <IconCalendar />
             </Box>
           </FieldFrame>
           {(popup.open || popup.leaving) && (
@@ -289,8 +302,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               id={`${id}-calendar`}
               label={words.calendar}
               popup={popup}
-              radius={10}
-              width={popup.touch ? 340 : 300}
+              width={popup.touch ? 312 : 256}
             >
               <Calendar
                 key={popup.count}

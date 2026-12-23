@@ -20,7 +20,7 @@ fn expression_layers_keep_authored_first_use_before_styles_are_inserted() {
 
     // Given: an expression payload repeats a nested layer around a dynamic layer.
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let first = ExtractStyleValue::Static(ExtractStaticStyle::new_with_layer(
         "color",
         "red",

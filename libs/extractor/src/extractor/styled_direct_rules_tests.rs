@@ -5,7 +5,7 @@ use oxc_ast::ast::{ObjectPropertyKind, Statement};
 fn discarded_rules_when_cloned_preserve_the_original_semantic_reference() {
     // Given: a real module binding and the object expression that reads it.
     let arena = oxc_allocator::Allocator::default();
-    let builder = AstBuilder::new(&arena);
+    let builder = AstBuilder::new_fresh(&arena);
     let parsed = oxc_parser::Parser::new(
         &arena,
         "const tone='red'; ({ color: tone });",

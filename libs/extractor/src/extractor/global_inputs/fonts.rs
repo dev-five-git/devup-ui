@@ -214,7 +214,7 @@ mod tests {
     ) {
         // Given a descriptor array before any public-call prevalidation.
         let arena = Allocator::default();
-        let ast = AstBuilder::new(&arena);
+        let ast = AstBuilder::new_fresh(&arena);
         let mut expression = Parser::new(&arena, source, SourceType::tsx())
             .parse_expression()
             .unwrap_or_else(|error| panic!("{error:?}"));

@@ -39,6 +39,10 @@ export function LeftMenu() {
           { to: '/components/footer', children: 'Footer' },
           { to: '/components/tooltip', children: 'Tooltip' },
           { to: '/components/tab', children: 'Tab' },
+          {
+            to: '/components/segmented-control',
+            children: 'Segmented Control',
+          },
           { to: '/components/menu', children: 'Menu' },
           { to: '/components/header', children: 'Header' },
           { to: '/components/confirm', children: 'Confirm' },

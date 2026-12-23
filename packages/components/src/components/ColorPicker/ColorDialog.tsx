@@ -1,7 +1,10 @@
 import { Box, css, Flex, keyframes } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { useId, useRef, useState } from 'react'
 
+import { mergeRefs } from '../../utils/dom'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'
+import { popupScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { Button } from '../Button'
 import { ColorPanel, type ColorPanelLabels } from './ColorPanel'
 
@@ -54,21 +57,16 @@ function Dialog({
 }: Omit<ColorDialogProps, 'open'> & { leaving: boolean }) {
   const id = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const scrollbarRef = useScrollbar()
   const [draft, setDraft] = useState(value || start)
   useModal(dialogRef, (dialog) =>
     dialog.querySelector<HTMLElement>('[role="slider"]')?.focus(),
   )
-  const button = css({
-    flex: 1,
-    h: '40px',
-    minW: '0',
-    px: '4px',
-    styleOrder: 2,
-  })
+  const button = css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 
   return (
     <Box
-      ref={dialogRef}
+      ref={mergeRefs(dialogRef, scrollbarRef)}
       _backdrop={{
         _motionReduce: { animation: 'none' },
         animation: leaving
@@ -84,13 +82,13 @@ function Dialog({
       }
       aria-labelledby={id}
       as="dialog"
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
-      border="none"
-      borderRadius="10px"
-      boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
+      border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
+      borderRadius="16px"
+      boxShadow="0 16px 48px light-dark(#1010151F, #00000080)"
       boxSizing="border-box"
-      className={className}
-      color="var(--text, light-dark(#272727, #F6F6F6))"
+      className={clsx(popupScrollbar, className)}
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       h="fit-content"
       inset="0"
       m="auto"
@@ -101,42 +99,44 @@ function Dialog({
         if (event.target === event.currentTarget) onCancel()
       }}
       overflowY="auto"
-      p="0"
+      // The line around it is a part of the 24px
+      pb="23px"
+      pl="23px"
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="fixed"
+      pr="calc(23px - 1px * var(--scrollbar, 0))"
+      pt="23px"
       styleOrder={1}
-      w="328px"
+      w="320px"
       {...dismissEvents(onCancel)}
     >
       <Box
-        fontSize="15px"
-        fontWeight="700"
+        fontSize="16px"
+        fontWeight="600"
         id={id}
-        letterSpacing="-0.01em"
+        letterSpacing="-0.02em"
         lineHeight="24px"
-        py="16px"
+        pb="16px"
         styleOrder={1}
-        textAlign="center"
       >
         {labels.title}
       </Box>
-      <Box maxW="100%" mx="auto" styleOrder={1} w="240px">
-        <ColorPanel
-          alpha={alpha}
-          labels={labels}
-          onChange={setDraft}
-          start={start}
-          touch
-          value={draft}
-        />
-      </Box>
-      <Flex gap="10px" p="10px" styleOrder={1}>
-        <Button className={button} onClick={onCancel}>
+      <ColorPanel
+        alpha={alpha}
+        labels={labels}
+        onChange={setDraft}
+        start={start}
+        touch
+        value={draft}
+      />
+      <Flex gap="8px" pt="24px" styleOrder={1}>
+        <Button className={button} onClick={onCancel} size="lg">
           {labels.cancel}
         </Button>
         <Button
           className={button}
           onClick={() => onConfirm(draft)}
+          size="lg"
           variant="primary"
         >
           {labels.confirm}

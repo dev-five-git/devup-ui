@@ -191,25 +191,38 @@ describe('rollup watch mode', () => {
         }
         watcher.on('event', listener)
       })
+    // Rollup starts to watch a file without telling when it does, and misses
+    // what is written right after a build: write it again until it is seen
+    const rebuilt = async (files: Record<string, string>) => {
+      const build = built()
+      const again = setInterval(() => write(files), 500)
+      const seen = () => clearInterval(again)
+      watcher.on('change', seen)
+      write(files)
+      try {
+        await build
+      } finally {
+        seen()
+        watcher.off('change', seen)
+      }
+    }
     try {
       await built()
       expect(sheet()).toContain('--primary:#17395B')
       expect(sheet()).toContain('color:#13579B')
 
-      write({
+      await rebuilt({
         'src/styles.ts': `import { css } from '@devup-ui/react'
 export const badge = css({ color: '#2468ac' })
 `,
       })
-      await built()
       expect(sheet()).toContain('color:#2468AC')
 
-      write({
+      await rebuilt({
         'devup.json': JSON.stringify({
           theme: { colors: { default: { primary: '#5b3917' } } },
         }),
       })
-      await built()
       expect(sheet()).toContain('--primary:#5B3917')
       expect(sheet()).toContain('color:#2468AC')
     } finally {

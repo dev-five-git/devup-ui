@@ -272,7 +272,7 @@ fn dynamic_expr_code<'a>(expr: &Expression<'a>, allocator: &'a Allocator) -> Str
         Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
     );
     let code = if is_function {
-        let ast_builder = AstBuilder::new(allocator);
+        let ast_builder = AstBuilder::new_fresh(allocator);
         expression_to_code(&wrap_direct_call(
             &ast_builder,
             expr,

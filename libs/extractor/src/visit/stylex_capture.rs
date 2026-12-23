@@ -144,7 +144,7 @@ mod tests {
         let program = Parser::new(&allocator, source, SourceType::mjs())
             .parse()
             .program;
-        let ast = AstBuilder::new(&allocator);
+        let ast = AstBuilder::new_fresh(&allocator);
         let mut captures = Captures::default();
         captures.reserve(&program);
         captures.push_frame();

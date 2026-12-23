@@ -19,9 +19,9 @@ export function SocialIcon({ type }: { type: SocialType }) {
     <svg
       aria-hidden
       fill="currentColor"
-      height="32"
+      height="28"
       viewBox="-2.67 -2.67 32 32"
-      width="32"
+      width="28"
       xmlns="http://www.w3.org/2000/svg"
     >
       <path clipRule="evenodd" d={SOCIAL_PATHS[type]} fillRule="evenodd" />

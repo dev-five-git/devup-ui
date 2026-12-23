@@ -80,8 +80,8 @@ assert.deepEqual(batch, sequential)
 assert.equal(cjs.getCss(null, false), batchCss)
 assert.match(batchCss, /red/)
 cjs.resetStateForTesting()
-// Output over 16 MiB that workers produce and the calling thread frees: such
-// blocks must stay out of mimalloc 2.x huge segments (microsoft/mimalloc#1510).
+// Output over 16 MiB that workers produce and the calling thread frees.
+// mimalloc 2.x could zero such blocks later (microsoft/mimalloc#1510).
 const hugeRows = [
   ['/huge.tsx', 'import { Box } from "@devup-ui/react"; export const text = "' + 'a'.repeat(17 * 1024 * 1024) + '"; export const H = () => <Box p={3} />', 'df'],
   ['/small.tsx', 'import { Box } from "@devup-ui/react"; export const S = () => <Box m={2} />', 'df'],

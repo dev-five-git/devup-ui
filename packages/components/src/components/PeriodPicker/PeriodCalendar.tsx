@@ -59,8 +59,8 @@ export interface PeriodCalendarProps extends PeriodProps {
 
 const PLACES = ['left', 'right']
 
-const button = () =>
-  css({ flex: '1 1 50%', h: '40px', minW: '0', px: '4px', styleOrder: 2 })
+/** Of one month, which has a half of its width for each */
+const half = css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 
 /** One month of days, or two, to pick a period in with a mouse or keys. It counts once it is confirmed */
 export function PeriodCalendar({
@@ -156,90 +156,93 @@ export function PeriodCalendar({
     </>
   )
 
+  /** As wide as an arrow, for the name of the month to be in the middle */
+  const room = <Box flexShrink="0" styleOrder={1} w="32px" />
+
   return (
-    <Box p="10px 10px 0" styleOrder={1}>
-      <Flex ref={monthsRef} gap="20px" onKeyDown={handleKeyDown} styleOrder={1}>
+    // The line around it is a part of the 16px
+    <Flex flexDirection="column" gap="16px" p="15px" styleOrder={1}>
+      <Flex ref={monthsRef} gap="32px" onKeyDown={handleKeyDown} styleOrder={1}>
         {months.map((month, index) => {
           const { year, month: number } = partsOf(month)!
           return (
-            <Box key={PLACES[index]} flex="1 1 0" minW="0" styleOrder={1}>
+            <Flex
+              key={PLACES[index]}
+              flex="1 1 0"
+              flexDirection="column"
+              gap="8px"
+              minW="0"
+              styleOrder={1}
+            >
               <Flex
                 alignItems="center"
-                h="50px"
+                h="32px"
                 justifyContent="space-between"
                 styleOrder={1}
               >
-                {!two && arrow(-1)}
+                {index === 0 ? arrow(-1) : room}
                 <Box
                   aria-hidden
-                  color="var(--text, light-dark(#272727, #F6F6F6))"
-                  fontSize="16px"
-                  fontWeight="700"
-                  letterSpacing="-0.01em"
-                  lineHeight="1.2"
-                  pl={two ? '8px' : '0'}
+                  color="var(--text, light-dark(#1B1B21, #FAFAFB))"
+                  fontSize="14px"
+                  fontWeight="600"
+                  letterSpacing="-0.02em"
+                  lineHeight="20px"
                   styleOrder={1}
                 >
                   {words.monthOfYear(year, number)}
                 </Box>
-                {!two && arrow(1)}
-                {two && index > 0 && (
-                  <Flex styleOrder={1}>
-                    {arrow(-1)}
-                    {arrow(1)}
-                  </Flex>
-                )}
+                {index === months.length - 1 ? arrow(1) : room}
               </Flex>
-              <Box
-                boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
-                styleOrder={1}
-              >
-                <PeriodMonth
-                  cursor={from}
-                  dayClassName={dayClassName}
-                  isAvailable={isAvailable}
-                  labels={labels}
-                  month={month}
-                  onPick={(day) => {
-                    setCursor(day)
-                    setPointed('')
-                    onChange(picked(period, day))
-                  }}
-                  onPoint={setPointed}
-                  period={period}
-                  preview={
-                    anchor && pointed && pointed !== anchor
-                      ? between(anchor, pointed)
-                      : undefined
-                  }
-                  weekStart={weekStart}
-                  words={words}
-                />
-              </Box>
-            </Box>
+              <PeriodMonth
+                cursor={from}
+                dayClassName={dayClassName}
+                isAvailable={isAvailable}
+                labels={labels}
+                month={month}
+                onPick={(day) => {
+                  setCursor(day)
+                  setPointed('')
+                  onChange(picked(period, day))
+                }}
+                onPoint={setPointed}
+                period={period}
+                preview={
+                  anchor && pointed && pointed !== anchor
+                    ? between(anchor, pointed)
+                    : undefined
+                }
+                weekStart={weekStart}
+                words={words}
+              />
+            </Flex>
           )
         })}
       </Flex>
-      {!two && (
-        <Flex justifyContent="flex-end" pt="4px" styleOrder={1}>
+      {two ? (
+        <Box
+          bg="var(--border, light-dark(#E6E6E9, #43434C))"
+          h="1px"
+          styleOrder={1}
+        />
+      ) : (
+        <Flex justifyContent="flex-end" my="-8px" styleOrder={1}>
           {shortcuts}
         </Flex>
       )}
       <Flex
         alignItems="center"
-        gap="20px"
-        h="60px"
+        gap="8px"
         justifyContent="space-between"
-        mt={two ? '10px' : '0'}
         styleOrder={1}
       >
         {two && <Flex styleOrder={1}>{shortcuts}</Flex>}
-        <Flex flex={two ? '0 0 300px' : '1'} gap="10px" minW="0" styleOrder={1}>
-          <Button className={button()} onClick={onCancel}>
+        <Flex flex={two ? 'none' : '1'} gap="8px" minW="0" styleOrder={1}>
+          <Button className={two ? undefined : half} onClick={onCancel}>
             {labels.cancel}
           </Button>
           <Button
-            className={button()}
+            className={two ? undefined : half}
             disabled={!ready}
             onClick={onConfirm}
             variant="primary"
@@ -248,6 +251,6 @@ export function PeriodCalendar({
           </Button>
         </Flex>
       </Flex>
-    </Box>
+    </Flex>
   )
 }

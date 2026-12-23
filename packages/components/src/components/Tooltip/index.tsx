@@ -13,8 +13,8 @@ import {
 } from 'react'
 
 import { elementRef, joinIds, loadedChild, mergeRefs } from '../../utils/dom'
+import { IconX } from '../../utils/icons'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { IconClose } from './IconClose'
 import {
   placeTooltip,
   restingPosition,
@@ -124,7 +124,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       return () => clearTimeout(timer)
     }, [closing])
 
-    // Before it is painted, and again when the screen changes size
+    // Before it is painted, and again when the screen changes size or something scrolls
     useBrowserLayoutEffect(() => {
       const wrapper = wrapperRef.current
       const bubble = bubbleRef.current
@@ -132,18 +132,28 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       const place = () => {
         // Without a layout there is nothing to measure
         if (!bubble.offsetWidth) return
-        setPosition(
-          placeTooltip(
-            placement,
-            wrapper.getBoundingClientRect(),
-            { width: bubble.offsetWidth, height: bubble.offsetHeight },
-            visibleArea(wrapper),
-          ),
+        const next = placeTooltip(
+          placement,
+          wrapper.getBoundingClientRect(),
+          { width: bubble.offsetWidth, height: bubble.offsetHeight },
+          visibleArea(wrapper),
+        )
+        setPosition((now) =>
+          now?.side === next.side &&
+          now.align === next.align &&
+          now.shift === next.shift
+            ? now
+            : next,
         )
       }
       place()
       window.addEventListener('resize', place)
-      return () => window.removeEventListener('resize', place)
+      // The page, or anything in it that is around the trigger
+      window.addEventListener('scroll', place, { capture: true, passive: true })
+      return () => {
+        window.removeEventListener('resize', place)
+        window.removeEventListener('scroll', place, { capture: true })
+      }
     }, [open, placement, content])
 
     useEffect(() => () => clearTimeout(timerRef.current), [])
@@ -203,34 +213,33 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
           <Box
             ref={mergeRefs(ref, bubbleRef)}
             _after={{
-              bg: 'var(--tooltipBackground, #000000BF)',
+              bg: 'var(--tooltipBackground, light-dark(#1B1B21, #43434C))',
               content: '""',
               pos: 'absolute',
             }}
             _motionReduce={{ animation: 'none' }}
             alignItems="flex-start"
             animation={`${fadeIn} 150ms ease-out`}
-            backdropFilter="blur(10px)"
-            bg="var(--tooltipBackground, #000000BF)"
-            borderRadius="4px"
-            boxShadow="0 2px 3px #0000001A"
+            bg="var(--tooltipBackground, light-dark(#1B1B21, #43434C))"
+            borderRadius="8px"
             boxSizing="border-box"
             color="var(--tooltipText, #FFFFFF)"
             data-align={align}
             data-closing={closing || undefined}
             data-side={side}
             display="flex"
-            fontSize={['13px', null, null, null, '14px']}
+            fontSize="12px"
             fontWeight="400"
             gap="8px"
             hidden={!open}
-            letterSpacing="-0.03em"
-            lineHeight="1.4"
+            letterSpacing="-0.01em"
+            lineHeight="16px"
             maxW="min(282px, calc(100vw - 16px))"
             overflowWrap="anywhere"
-            pl="10px"
+            pl="12px"
             pos="absolute"
-            pr={['8px', null, null, null, '10px']}
+            // The button is there on a small screen
+            pr={['8px', null, null, null, '12px']}
             py="8px"
             selectors={{
               '&[hidden]:not([data-closing])': { display: 'none' },
@@ -245,29 +254,31 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
               '&[data-side=bottom]': { top: 'calc(100% + 10px)' },
               '&[data-side=left]': { right: 'calc(100% + 10px)' },
               '&[data-side=right]': { left: 'calc(100% + 10px)' },
+              // 12px by 6px of it are seen. It goes on for 1px inside the bubble, and there is 1px beyond its tip,
+              // as a browser may move either of them by a part of a pixel
               '&[data-side=top]::after': {
-                clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                h: '6px',
-                top: '100%',
-                w: '10px',
+                clipPath: 'polygon(0 0, 100% 0, 50% 7px)',
+                h: '8px',
+                top: 'calc(100% - 1px)',
+                w: '14px',
               },
               '&[data-side=bottom]::after': {
-                bottom: '100%',
-                clipPath: 'polygon(50% 0, 100% 100%, 0 100%)',
-                h: '6px',
-                w: '10px',
+                bottom: 'calc(100% - 1px)',
+                clipPath: 'polygon(50% 1px, 100% 100%, 0 100%)',
+                h: '8px',
+                w: '14px',
               },
               '&[data-side=left]::after': {
-                clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-                h: '10px',
-                left: '100%',
-                w: '6px',
+                clipPath: 'polygon(0 0, 7px 50%, 0 100%)',
+                h: '14px',
+                left: 'calc(100% - 1px)',
+                w: '8px',
               },
               '&[data-side=right]::after': {
-                clipPath: 'polygon(100% 0, 100% 100%, 0 50%)',
-                h: '10px',
-                right: '100%',
-                w: '6px',
+                clipPath: 'polygon(1px 50%, 100% 0, 100% 100%)',
+                h: '14px',
+                right: 'calc(100% - 1px)',
+                w: '8px',
               },
               // Centered on the trigger
               '&:is([data-side=top], [data-side=bottom])[data-align=center]': {
@@ -280,11 +291,11 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
               },
               '&:is([data-side=top], [data-side=bottom])[data-align=center]::after':
                 {
-                  left: 'clamp(10px, calc(50% - 5px - var(--tooltipShift)), calc(100% - 20px))',
+                  left: 'clamp(7px, calc(50% - 7px - var(--tooltipShift)), calc(100% - 21px))',
                 },
               '&:is([data-side=left], [data-side=right])[data-align=center]::after':
                 {
-                  top: 'clamp(6px, calc(50% - 5px - var(--tooltipShift)), calc(100% - 16px))',
+                  top: 'clamp(7px, calc(50% - 7px - var(--tooltipShift)), calc(100% - 21px))',
                 },
               // Lined up with an edge of the trigger
               '&:is([data-side=top], [data-side=bottom])[data-align=start]': {
@@ -305,21 +316,21 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
               },
               '&:is([data-side=top], [data-side=bottom])[data-align=start]::after':
                 {
-                  left: 'clamp(10px, calc(10px - var(--tooltipShift)), calc(100% - 20px))',
+                  left: 'clamp(7px, calc(9px - var(--tooltipShift)), calc(100% - 21px))',
                 },
               '&:is([data-side=top], [data-side=bottom])[data-align=end]::after':
                 {
                   right:
-                    'clamp(10px, calc(10px + var(--tooltipShift)), calc(100% - 20px))',
+                    'clamp(7px, calc(9px + var(--tooltipShift)), calc(100% - 21px))',
                 },
               '&:is([data-side=left], [data-side=right])[data-align=start]::after':
                 {
-                  top: 'clamp(6px, calc(6px - var(--tooltipShift)), calc(100% - 16px))',
+                  top: 'clamp(7px, calc(9px - var(--tooltipShift)), calc(100% - 21px))',
                 },
               '&:is([data-side=left], [data-side=right])[data-align=end]::after':
                 {
                   bottom:
-                    'clamp(6px, calc(6px + var(--tooltipShift)), calc(100% - 16px))',
+                    'clamp(7px, calc(9px + var(--tooltipShift)), calc(100% - 21px))',
                 },
             }}
             styleOrder={1}
@@ -356,7 +367,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
               tabIndex={-1}
               type="button"
             >
-              <IconClose />
+              <IconX />
             </Button>
           </Box>
         )}

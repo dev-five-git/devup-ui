@@ -1,11 +1,12 @@
 //! Keep file-level JSX compiler instructions attached to emitted program nodes.
 use oxc_allocator::Allocator;
 use oxc_ast::{
-    Comment, CommentContent, CommentPosition,
+    Comment, CommentContent, CommentPlacement, CommentPosition,
     ast::{Program, Statement},
 };
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, Span};
+use oxc_syntax::node::NodeId;
 
 /// The original header ends at the first body statement, not the first directive.
 pub(crate) struct HeaderPragmas {
@@ -56,14 +57,22 @@ impl HeaderPragmas {
         let body_anchor = program
             .body
             .first()
-            .map_or(program.span.end, |node| node.span().start);
+            .map_or((program.span.end, NodeId::ROOT), |node| {
+                (node.span().start, node.node_id())
+            });
         for comment in &mut program.comments {
             if self.contains(comment, program.source_text) {
-                comment.attached_to = program
+                // Codegen prints a comment with the node that owns it
+                let (start, owner) = program
                     .directives
                     .iter()
                     .find(|directive| comment.span.end <= directive.span.start)
-                    .map_or(body_anchor, |directive| directive.span.start);
+                    .map_or(body_anchor, |directive| {
+                        (directive.span.start, directive.node_id.get())
+                    });
+                comment.attached_to = start;
+                comment.node_id.set(Some(owner));
+                comment.placement = CommentPlacement::Leading;
                 comment.position = CommentPosition::Leading;
                 comment.set_followed_by_newline(true);
                 // The authored node retains its annotation flag; header comments

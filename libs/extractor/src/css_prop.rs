@@ -1025,7 +1025,7 @@ mod tests {
     #[test]
     fn test_theme_rules() {
         let allocator = Allocator::default();
-        let ast = AstBuilder::new(&allocator);
+        let ast = AstBuilder::new_fresh(&allocator);
         for (code, expected) in [
             (
                 "theme => ({ color: theme.colors.primary })",
@@ -1086,7 +1086,7 @@ mod tests {
     #[test]
     fn test_template_parts() {
         let allocator = Allocator::default();
-        let ast = AstBuilder::new(&allocator);
+        let ast = AstBuilder::new_fresh(&allocator);
         let parts = |code: &'static str, mixins: bool| {
             let Expression::TemplateLiteral(template) = parsed(&allocator, code) else {
                 panic!("{code}");
@@ -1120,7 +1120,7 @@ mod tests {
     fn quoted_boundaries_keep_mixins_top_level(#[case] code: &str) {
         // Given quoted braces, including a string split across quasis.
         let allocator = Allocator::default();
-        let ast = AstBuilder::new(&allocator);
+        let ast = AstBuilder::new_fresh(&allocator);
         let Expression::TemplateLiteral(template) = parsed(&allocator, code) else {
             panic!("expected template literal");
         };

@@ -1,0 +1,59 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`SegmentedControl` props extend the div HTML attributes, which go to the box around its options along with the ref. Name it with `aria-label`, or with `aria-labelledby` where a title of it is on the page.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: 'What there is to choose from',
+      type: '```{<br>  value: string | number | boolean<br>  label: ReactNode<br>  disabled?: boolean<br>}[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: 'The value of the option chosen, for a controlled one',
+      type: '`string | number | boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'The value chosen at first, for an uncontrolled one',
+      type: '`string | number | boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description: 'Called with the value of the option the user chooses',
+      type: '`(value) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether none of it can be chosen',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: 'The name its radios share, generated when left out',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description:
+        'Custom class names for what is behind the option that is chosen, and for each option',
+      type: '```{<br>  thumb?: string<br>  option?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  background?: string<br>  text?: string<br>  hoverBackground?: string<br>  selectedBackground?: string<br>  selectedBorder?: string<br>  selectedText?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

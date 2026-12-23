@@ -5,7 +5,7 @@ import { useState } from 'react'
 
 /**
  * **Action**
- * Use `action` for a button at the bottom, and `cancelLabel` for a text under it that closes the sheet.
+ * Use `action` for a button at the bottom, and `cancelLabel` for one before it that closes the sheet.
  */
 export default function Action() {
   const [open, setOpen] = useState(false)

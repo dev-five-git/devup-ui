@@ -308,7 +308,13 @@ describe('Tooltip', () => {
     expect(ref.current?.style.getPropertyValue('--tooltipShift')).toBe(shift)
   })
 
-  it('finds its place again when the screen changes size', () => {
+  it.each([
+    ['the screen changes size', () => fireEvent(window, new Event('resize'))],
+    [
+      'something around it scrolls',
+      () => fireEvent(document.body, new Event('scroll')),
+    ],
+  ])('finds its place again when %s', (_, happens) => {
     const screen = { width: 1440 }
     layOut(screen, 300)
     const ref = createRef<HTMLDivElement>()
@@ -319,8 +325,11 @@ describe('Tooltip', () => {
     )
     expect(ref.current).toHaveAttribute('data-side', 'right')
 
+    // Where it is already
+    happens()
+    expect(ref.current).toHaveAttribute('data-side', 'right')
     screen.width = 390
-    fireEvent(window, new Event('resize'))
+    happens()
     expect(ref.current).toHaveAttribute('data-side', 'left')
   })
 

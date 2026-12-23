@@ -97,7 +97,7 @@ pub(crate) fn has_build_time_values(
         return false;
     };
     let inlined = crate::imported_constants::inline_constants(
-        &oxc_ast::builder::AstBuilder::new(&allocator),
+        &oxc_ast::builder::AstBuilder::new_fresh(&allocator),
         &mut program,
         filename,
         option,

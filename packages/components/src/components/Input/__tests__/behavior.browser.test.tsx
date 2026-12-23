@@ -212,9 +212,9 @@ describe('Input looks', () => {
     expect(getByRole('button')).toHaveAccessibleName(name)
   })
 
-  // A larger one on iPhones and iPads, and placeholders by width of the screen
+  // A larger one on iPhones and iPads, where placeholders stay as they are
   it.each([
-    [undefined, 2, 2],
+    [undefined, 2, 1],
     ['inlineLabelS', 0, 0],
   ])(
     'sets its own size of text with the typography %p',
@@ -242,20 +242,50 @@ describe('Input looks', () => {
   ])('has room for its clear button with %s: %p', (_, props, room) => {
     const { getByRole } = render(<Input {...props} />)
     expect(classes(getByRole('textbox'), 'padding-right-')[0]).toContain(
-      room ? '41px' : '11px',
+      room ? '35px' : '11px',
     )
   })
 
   it.each([
-    [false, 1],
-    [true, 0],
-  ])('has a background with focus with an error of %p: %p', (error, count) => {
-    const { getByRole } = render(<Input error={error} />)
+    [undefined, false, 0],
+    ['ivory', false, 1],
+    ['ivory', true, 0],
+  ])(
+    'has the background %p with focus, with an error of %p',
+    (primaryBackground, error, count) => {
+      const { getByRole } = render(
+        <Input colors={{ primaryBackground }} error={error} />,
+      )
+      expect(
+        classes(getByRole('textbox'), 'background-').filter((item) =>
+          item.includes('_focus'),
+        ),
+      ).toHaveLength(count)
+    },
+  )
+
+  // What the theme has for focus belongs to its own primary color
+  it.each([
+    [{ primary: 'green' }, 'initial'],
+    [{ primary: 'green', primaryFocus: 'lime' }, 'lime'],
+    [undefined, ''],
+  ])('has a ring with focus after the colors %p', (colors, ring) => {
+    const { container } = render(<Input colors={colors} />)
     expect(
-      classes(getByRole('textbox'), 'background-').filter((item) =>
-        item.includes('_focus'),
+      (container.firstElementChild as HTMLElement).style.getPropertyValue(
+        '--primaryFocus',
       ),
-    ).toHaveLength(count)
+    ).toBe(ring)
+  })
+
+  it('has its clear button where the field ends, not where what is around it does', () => {
+    const { getByRole } = render(
+      <InputField defaultValue="a" end={<b>km</b>} />,
+    )
+    const place = getByRole('button').parentElement!
+    expect(place.previousElementSibling).toBe(getByRole('textbox'))
+    expect(place).toContainElement(document.querySelector('b'))
+    expect(place).toHaveClass('width-0-0--1')
   })
 
   it('has its clear button where the field ends, not where what is around it does', () => {
@@ -331,10 +361,10 @@ describe('InputField', () => {
           (container.firstElementChild as HTMLElement).style.getPropertyValue(
             '--inputEnd',
           )
-        expect(end()).toBe('69px')
+        expect(end()).toBe('66px')
         wide = 90
         act(() => resize())
-        expect(end()).toBe(observes ? '93px' : '69px')
+        expect(end()).toBe(observes ? '90px' : '66px')
         rerender(<InputField />)
         expect(end()).toBe('0px')
         expect(disconnect).toHaveBeenCalledTimes(observes ? 1 : 0)

@@ -11,7 +11,6 @@ export default function InfoIcon() {
       <Flex alignItems="center" gap="4px">
         <Box
           as="label"
-          color="$text"
           fontSize="14px"
           fontWeight="500"
           htmlFor="tooltip-demo-nickname"
@@ -27,7 +26,7 @@ export default function InfoIcon() {
             as="button"
             bg="transparent"
             border="none"
-            color="$caption"
+            color="$captionBold"
             cursor="pointer"
             display="inline-flex"
             p="0"

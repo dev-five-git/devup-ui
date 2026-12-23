@@ -37,6 +37,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: '`undefined`',
     },
     {
+      property: 'variant',
+      description:
+        '`check`는 네모 없이 체크만 있는 모양입니다. 전체 동의 아래의 약관처럼 줄이 많을 때 씁니다',
+      type: "`'box' | 'check'`",
+      default: "`'box'`",
+    },
+    {
       property: 'colors',
       description: '체크박스의 사용자 정의 색상 변수',
       type: '```{<br>  primary?: string<br>  border?: string<br>  text?: string<br>  inputBg?: string<br>  checkIcon?: string<br>}```',
@@ -101,6 +108,13 @@ import { PropsTable } from '@/components/PropsTable'
         '묶음의 접근 가능한 이름. 화면에 제목이 있으면 `aria-labelledby`를 쓰세요',
       type: '`string`',
       default: '`undefined`',
+    },
+    {
+      property: 'variant',
+      description:
+        '`check`는 네모 없이 체크만 있는 모양입니다. 전체 동의 아래의 약관처럼 줄이 많을 때 씁니다',
+      type: "`'box' | 'check'`",
+      default: "`'box'`",
     },
     {
       property: 'colors',

@@ -11,6 +11,8 @@ export interface UploaderFile {
   file?: File
   /** The address of its picture, for one that is */
   src?: string
+  /** Bytes, for one that is. That of what the user picked is known */
+  size?: number
   /** How much of it is sent, from 0 to 1, or `unknown`; left out once it is done */
   progress?: number | 'unknown'
   /** Why it is not uploaded */
@@ -22,6 +24,8 @@ interface UseFilesOptions {
   defaultFiles: UploaderFile[]
   /** The most files there can be */
   max: number
+  /** Whether another file takes the place of the only one */
+  replaces: boolean
   rules: FileRules
   /** Says why a file is refused */
   explain: (refusal: Refusal) => string
@@ -44,6 +48,7 @@ export function useFiles({
   files: filesProp,
   defaultFiles,
   max,
+  replaces,
   rules,
   explain,
   onFilesChange,
@@ -56,6 +61,7 @@ export function useFiles({
   const [innerFiles, setInnerFiles] = useState(defaultFiles)
   const [gone, setGone] = useState<Gone[]>([])
   const [crowded, setCrowded] = useState(false)
+  const [refused, setRefused] = useState<UploaderFile>()
   const files = filesProp ?? innerFiles
 
   useEffect(() => {
@@ -84,11 +90,13 @@ export function useFiles({
     shown,
     /** Whether there were more files than room for them */
     crowded,
-    full: files.length >= max,
+    /** One that could not take the place of the file there is */
+    refused,
+    full: !replaces && files.length >= max,
     add: (picked: File[]) => {
       if (picked.length === 0) return
       const added = picked
-        .slice(0, Math.max(max - files.length, 0))
+        .slice(0, replaces ? 1 : Math.max(max - files.length, 0))
         .map((file): UploaderFile => {
           const refusal = refusalOf(file, rules)
           countRef.current += 1
@@ -100,8 +108,15 @@ export function useFiles({
           }
         })
       setCrowded(added.length < picked.length)
-      if (added.length === 0) return
-      change([...files, ...added])
+      const [first] = added
+      if (!first) return
+      const old = replaces ? files[0] : undefined
+      // What is there stays where the other one cannot be uploaded
+      const stays = !!old && !old.error && !!first.error
+      setRefused(stays ? first : undefined)
+      if (stays) return
+      if (old) onRemove?.(old)
+      change(replaces ? added : [...files, ...added])
       const sound = added.filter(({ error }) => !error)
       if (sound.length > 0) onAdd?.(sound)
     },
@@ -117,12 +132,14 @@ export function useFiles({
       )
       timersRef.current.add(timer)
       setCrowded(false)
+      setRefused(undefined)
       onRemove?.(file)
       change(files.filter(({ id }) => id !== file.id))
     },
     reset: () => {
       setInnerFiles(defaultFiles)
       setCrowded(false)
+      setRefused(undefined)
     },
   }
 }

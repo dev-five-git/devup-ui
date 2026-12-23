@@ -3,14 +3,18 @@
 import { Footer } from '@devup-ui/components'
 
 function Logo() {
-  return <strong style={{ fontSize: 28, lineHeight: 1.2 }}>DEVFIVE</strong>
+  return (
+    <strong style={{ fontSize: 20, fontWeight: 600, lineHeight: '28px' }}>
+      DEVFIVE
+    </strong>
+  )
 }
 
 const stay = (_: string, event: React.MouseEvent) => event.preventDefault()
 
 /**
  * **Menus**
- * With `menus` the pages of the site are in columns, which fold where the footer is narrow. The company is under them, without `highlight`, `contact` and `awards`.
+ * With `menus` the pages of the site are in columns beside the company, which fold under it where the footer is narrow. They are there in place of `contact` and `awards`.
  */
 export default function Menus() {
   return (

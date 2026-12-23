@@ -26,13 +26,13 @@ export function FieldPart({
   return (
     <Input
       _focus={{
-        bg: 'var(--primary20, light-dark(#614FC433, #7D6DD833))',
+        bg: 'var(--primary20, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
       }}
       _placeholder={{
         color: disabled
           ? 'inherit'
-          : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
-        fontSize: ['13px', null, null, null, '14px'],
+          : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))',
+        fontSize: '14px',
         letterSpacing: '-0.02em',
         opacity: 1,
       }}
@@ -50,10 +50,10 @@ export function FieldPart({
       fontSize="inherit"
       // 11 is as wide as 28, so that the parts are as far apart
       fontVariantNumeric="tabular-nums"
-      h="22px"
+      h="20px"
       inputMode="numeric"
       letterSpacing="inherit"
-      lineHeight="1.2"
+      lineHeight="20px"
       onFocus={(event) => event.target.select()}
       outline="none"
       p="0"

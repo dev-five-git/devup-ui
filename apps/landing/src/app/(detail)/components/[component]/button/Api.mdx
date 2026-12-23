@@ -15,7 +15,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: 'The color variables of the button, i.e. `var(--primary)`',
-      type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  errorSolid?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>}```',
       default: '`undefined`',
     },
     {
@@ -27,7 +27,8 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'size',
-      description: 'The size of the button',
+      description:
+        'The size of the button: 32px, 40px or 48px tall. `xl` is as large as `lg`',
       type: "`'sm' | 'md' | 'lg' | 'xl'`",
       default: "`'md'`",
     },

@@ -1,6 +1,8 @@
 import { Box, css, Input, Text } from '@devup-ui/react'
 import { forwardRef } from 'react'
 
+import { holdBoldWidth } from '../../utils/holdBoldWidth'
+
 type RadioProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   checked?: boolean
   classNames?: {
@@ -13,6 +15,8 @@ type RadioProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     border?: string
     text?: string
     bg?: string
@@ -34,6 +38,7 @@ type RadioProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {
       }
     | {
         variant: 'button'
+        /** Whether it is at one of the ends of buttons that are joined, which are round */
         firstButton?: boolean
         lastButton?: boolean
       }
@@ -46,7 +51,7 @@ const pressArea = css({
   styleOrder: 1,
   _before: {
     content: '""',
-    inset: '-3px 0',
+    inset: '-2px 0',
     pos: 'absolute',
     // Under a link in the text
     zIndex: -1,
@@ -63,8 +68,8 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
     classNames,
     styles,
     style,
-    firstButton,
-    lastButton,
+    firstButton = false,
+    lastButton = false,
     colors,
     color,
     hoverColor,
@@ -73,6 +78,13 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
   ref,
 ) {
   const isButton = variant === 'button'
+  const ends = firstButton
+    ? lastButton
+      ? 'both'
+      : 'first'
+    : lastButton
+      ? 'last'
+      : 'none'
   return (
     <Box
       // Beside the first line of a longer text
@@ -82,11 +94,33 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
       className={isButton ? undefined : pressArea}
       cursor={isButton ? undefined : 'pointer'}
       display={isButton ? undefined : 'inline-flex'}
-      gap={isButton ? undefined : 2}
+      gap={isButton ? undefined : '8px'}
+      // Two buttons share the line between them
+      mr={isButton ? '-1px' : undefined}
       selectors={{
         '&[aria-disabled=true]': {
           cursor: 'default',
         },
+      }}
+      styleVars={{
+        primary: colors?.primary,
+        radioBorder: colors?.border,
+        text: colors?.text ?? color,
+        radioText: colors?.text ?? color,
+        bg: colors?.bg,
+        hoverBg: colors?.hoverBg,
+        hoverBorder: colors?.hoverBorder,
+        hoverColor: colors?.hoverColor ?? hoverColor,
+        checkedBg: colors?.checkedBg,
+        checkedBorder: colors?.checkedBorder,
+        checkedColor: colors?.checkedColor,
+        disabledBg: colors?.disabledBg,
+        disabledColor: colors?.disabledColor,
+        // Those of the theme belong to its own `primary`
+        primaryFocus: colors?.primary && 'initial',
+        primaryHover: colors?.primary && 'initial',
+        primaryText: colors?.primaryText ?? colors?.primary,
+        secondary: colors?.primary && 'initial',
       }}
     >
       {isButton ? (
@@ -110,173 +144,186 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
       ) : (
         <Input
           ref={ref}
-          _focusVisible={{
-            outline:
-              '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-          }}
+          _focusVisible={{ outlineWidth: '2px' }}
           // A touch leaves hover behind
           _media={{
             '(hover: hover)': {
               selectors: {
-                '&:hover:not(:disabled,:checked)': {
-                  border:
-                    '1px solid var(--hoverBorder, var(--primary, light-dark(#674DC7, #8163E1)))',
-                  bg: 'var(--hoverBg, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+                '&:hover:not(:disabled, :checked, :focus-visible)': {
+                  bg: 'var(--hoverBg, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
+                  boxShadow:
+                    'inset 0 0 0 1.5px var(--hoverBorder, var(--inputIcon, light-dark(#75757F, #93939B)))',
+                },
+                '&:checked:hover:not(:disabled)': {
+                  bgColor:
+                    'var(--checkedBg, var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848))))',
                 },
               },
             },
           }}
           appearance="none"
-          bg="var(--bg, var(--inputBg, light-dark(#fff, #2E2E2E)))"
-          border="1px solid"
-          borderColor="var(--border, light-dark(#E4E4E4, #434343))"
+          bg="var(--bg, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+          border="none"
           borderRadius="100%"
+          // Not a border, which browsers draw 1px thick where it is 1.5px
+          boxShadow="inset 0 0 0 1.5px var(--radioBorder, var(--borderBold, light-dark(#93939B, #75757F)))"
+          boxSizing="border-box"
           checked={checked}
           className={className}
           data-radio-input
           disabled={disabled}
           flexShrink="0"
-          height="18px"
+          height="20px"
           m={0}
+          // Shadows are not drawn in forced colors, where this is the circle
+          outline="1px solid transparent"
+          outlineOffset="-1px"
           selectors={{
-            // checked
-            '&:checked:not(:disabled)': {
-              bg: 'var(--checkedBg, var(--primary, light-dark(#674DC7, #8163E1)))',
-              borderColor:
-                'var(--checkedBorder, var(--primary, light-dark(#674DC7, #8163E1)))',
-              // Room around a dot of 12px
+            '&:focus-visible:not(:checked)': {
               boxShadow:
-                'inset 0 0 0 2px var(--bg, var(--inputBg, light-dark(#fff, #2E2E2E)))',
+                'inset 0 0 0 1.5px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
             },
-            // disabled
+            // One that is filled hides a ring next to it
+            '&:checked:focus-visible': {
+              boxShadow: 'none',
+              outline:
+                '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+              outlineOffset: '2px',
+            },
+            // A dot of 8px, which the color around it does not reach
+            '&:checked': {
+              backgroundImage:
+                'radial-gradient(circle, #FFF 3.75px, transparent 4.25px)',
+            },
+            '&:checked:not(:disabled)': {
+              bgColor: 'var(--checkedBg, var(--primary, #634AF8))',
+            },
+            // A line of its own only where it is given one
+            '&:checked:not(:disabled, :focus-visible)': {
+              boxShadow: 'inset 0 0 0 1.5px var(--checkedBorder, transparent)',
+            },
             '&:is(:disabled, [aria-disabled=true])': {
-              bg: 'var(--disabledBg, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
+              bgColor:
+                'var(--disabledBg, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+              boxShadow:
+                'inset 0 0 0 1.5px var(--border, light-dark(#E6E6E9, #43434C))',
             },
             '&:checked:disabled': {
-              bg: 'var(--caption, #787878)',
-              boxShadow:
-                'inset 0 0 0 2px var(--disabledBg, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
+              bgColor: 'var(--toggleBg, light-dark(#93939B, #595963))',
+              boxShadow: 'none',
             },
           }}
           styleOrder={1}
-          styleVars={{
-            primary: colors?.primary,
-            border: colors?.border,
-            text: colors?.text ?? color,
-            bg: colors?.bg,
-            hoverBg: colors?.hoverBg,
-            hoverBorder: colors?.hoverBorder,
-            hoverColor: colors?.hoverColor ?? hoverColor,
-            checkedBg: colors?.checkedBg,
-            checkedBorder: colors?.checkedBorder,
-            checkedColor: colors?.checkedColor,
-            disabledBg: colors?.disabledBg,
-            disabledColor: colors?.disabledColor,
-          }}
-          transition=".25s"
+          transition="background-color 0.25s, box-shadow 0.25s"
           type="radio"
-          width="18px"
+          width="20px"
           {...props}
         />
       )}
-      {variant === 'button' ? (
+      {isButton ? (
         <Box
+          // The ring around one that is chosen, 2px apart, of which the corners are round as well
+          _after={{
+            border: '2px solid transparent',
+            borderRadius: {
+              both: '12px',
+              first: '12px 4px 4px 12px',
+              last: '4px 12px 12px 4px',
+              none: '4px',
+            }[ends],
+            content: '""',
+            inset: '-5px',
+            pointerEvents: 'none',
+            pos: 'absolute',
+          }}
           // A touch leaves hover behind
           _media={{
             '(hover: hover)': {
               selectors: {
-                '&:hover:not([aria-disabled=true])': {
-                  bg: 'var(--hoverBg, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
-                  borderColor:
-                    'var(--hoverBorder, var(--primary, light-dark(#674DC7, #8163E1)))',
-                  zIndex: 1,
-                },
                 '[data-radio-input]:not(:checked, :disabled) + &:hover': {
+                  bg: 'var(--hoverBg, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
+                  borderColor:
+                    'var(--hoverBorder, var(--radioBorder, var(--border, light-dark(#D4D4D9, #595963))))',
                   color:
-                    'var(--hoverColor, var(--text, light-dark(#272727, #F6F6F6)))',
+                    'var(--hoverColor, var(--radioText, var(--text, light-dark(#1B1B21, #FAFAFB))))',
                 },
               },
             },
           }}
+          _motionReduce={{ transition: 'none' }}
           alignItems="center"
           aria-disabled={disabled}
-          bg="var(--bg, var(--inputBg, light-dark(#fff, #2E2E2E)))"
           border="1px solid"
-          borderColor="var(--border, light-dark(#E4E4E4, #434343))"
+          borderColor="var(--radioBorder, var(--border, light-dark(#D4D4D9, #595963)))"
           borderRadius={
-            firstButton && lastButton
-              ? '6px'
-              : firstButton
-                ? '6px 0 0 6px'
-                : lastButton
-                  ? '0 6px 6px 0'
-                  : undefined
+            {
+              both: '8px',
+              first: '8px 0 0 8px',
+              last: '0 8px 8px 0',
+              none: '0',
+            }[ends]
           }
           boxSizing="border-box"
           className={className}
-          color="var(--text, light-dark(#272727, #F6F6F6))"
+          color="var(--radioText, var(--text, light-dark(#1B1B21, #FAFAFB)))"
           cursor="pointer"
           data-radio-button
           display="flex"
-          fontSize={['14px', null, null, null, '15px']}
+          fontSize="14px"
           justifyContent="center"
-          letterSpacing={['-0.02em', null, null, null, '-0.03em']}
-          lineHeight="1.2"
-          minH="50px"
-          // One line between two of them, that of the one over the other
-          ml={isButton && !firstButton ? '-1px' : 0}
+          letterSpacing="-0.02em"
+          lineHeight="20px"
+          minH="40px"
           overflowWrap="anywhere"
           pos="relative"
-          px="11px"
+          px="15px"
           py="9px"
           selectors={{
-            // checked
-            '[data-radio-input]:checked + &:not([aria-disabled=true])': {
-              fontWeight: 700,
-              letterSpacing: '-0.02em',
-              zIndex: 1,
-              bg: 'var(--checkedBg, var(--secondary, light-dark(#E3E0F2, #272331)))',
+            // Over the ones beside it, for its line to be seen on both sides
+            '[data-radio-input]:checked + &': {
+              bg: 'var(--checkedBg, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
               borderColor:
-                'var(--checkedBorder, var(--primary, light-dark(#674DC7, #8163E1)))',
+                'var(--checkedBorder, var(--primary, light-dark(#634AF8, #7B6CFE)))',
               color:
-                'var(--checkedColor, var(--primary, light-dark(#674DC7, #8163E1)))',
+                'var(--checkedColor, var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF))))',
+              fontWeight: 600,
+              zIndex: 1,
             },
             // keyboard focus on the visually hidden radio
             '[data-radio-input]:focus-visible + &': {
-              outline:
-                '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+              outline: '2px solid transparent',
               zIndex: 2,
             },
-            // disabled
+            '[data-radio-input]:focus-visible:not(:checked) + &': {
+              borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              boxShadow:
+                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+            },
+            '[data-radio-input]:checked:focus-visible + &::after': {
+              borderColor:
+                'var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+            },
             '[data-radio-input]:disabled + &': {
-              cursor: 'not-allowed',
-              bg: 'var(--disabledBg, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
+              bg: 'var(--disabledBg, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+              borderColor: 'var(--border, light-dark(#E6E6E9, #43434C))',
               color:
-                'var(--disabledColor, var(--inputDisabledText, light-dark(#D6D7DE, #373737)))',
+                'var(--disabledColor, var(--inputDisabledText, light-dark(#93939B, #595963)))',
+              cursor: 'not-allowed',
+            },
+            '[data-radio-input]:checked:disabled + &': {
+              bg: 'var(--disabledBg, light-dark(#E6E6E9, #43434C))',
+              color:
+                'var(--disabledColor, var(--inputPlaceholder, light-dark(#75757F, #93939B)))',
             },
           }}
           style={{ ...style, ...styles?.label }}
           styleOrder={1}
-          styleVars={{
-            primary: colors?.primary,
-            border: colors?.border,
-            text: colors?.text ?? color,
-            bg: colors?.bg,
-            hoverBg: colors?.hoverBg,
-            hoverBorder: colors?.hoverBorder,
-            hoverColor: colors?.hoverColor ?? hoverColor,
-            checkedBg: colors?.checkedBg,
-            checkedBorder: colors?.checkedBorder,
-            checkedColor: colors?.checkedColor,
-            disabledBg: colors?.disabledBg,
-            disabledColor: colors?.disabledColor,
-          }}
           textAlign="center"
-          transition="background-color 0.25s, border-color 0.25s"
+          transition="background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s"
           w="100%"
           wordBreak="keep-all"
         >
-          {children}
+          {holdBoldWidth(children)}
         </Box>
       ) : (
         <Text
@@ -286,47 +333,33 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
               selectors: {
                 '[data-radio-input]:hover:not(:checked, :disabled) + &': {
                   color:
-                    'var(--hoverColor, var(--text, light-dark(#272727, #F6F6F6)))',
+                    'var(--hoverColor, var(--text, light-dark(#1B1B21, #FAFAFB)))',
                 },
               },
             },
           }}
           aria-disabled={disabled}
           className={classNames?.label}
-          color="var(--text, light-dark(#272727, #F6F6F6))"
-          fontSize={['14px', null, null, null, '15px']}
-          letterSpacing={['-0.02em', null, null, null, '-0.03em']}
-          lineHeight="1.2"
-          // The middle of its first line is that of the radio, 18px tall
-          mt="calc((18px - 1lh) / 2)"
+          color="var(--text, light-dark(#1B1B21, #FAFAFB))"
+          fontSize="14px"
+          letterSpacing="-0.02em"
+          lineHeight="20px"
+          // The middle of its first line is that of the radio, 20px tall
+          mt="calc((20px - 1lh) / 2)"
           // Lines end between words, and within one that is too long for a line
           overflowWrap="anywhere"
           selectors={{
             '[data-radio-input]:checked:not(:disabled) + &': {
               color:
-                'var(--checkedColor, var(--text, light-dark(#272727, #F6F6F6)))',
+                'var(--checkedColor, var(--text, light-dark(#1B1B21, #FAFAFB)))',
             },
             '&[aria-disabled=true]': {
               color:
-                'var(--disabledColor, var(--inputIcon, light-dark(#C3C2C8, #696A6F)))',
+                'var(--disabledColor, var(--inputDisabledText, light-dark(#93939B, #595963)))',
             },
           }}
           style={{ ...style, ...styles?.label }}
           styleOrder={1}
-          styleVars={{
-            primary: colors?.primary,
-            border: colors?.border,
-            text: colors?.text ?? color,
-            bg: colors?.bg,
-            hoverBg: colors?.hoverBg,
-            hoverBorder: colors?.hoverBorder,
-            hoverColor: colors?.hoverColor ?? hoverColor,
-            checkedBg: colors?.checkedBg,
-            checkedBorder: colors?.checkedBorder,
-            checkedColor: colors?.checkedColor,
-            disabledBg: colors?.disabledBg,
-            disabledColor: colors?.disabledColor,
-          }}
           wordBreak="keep-all"
         >
           {children}

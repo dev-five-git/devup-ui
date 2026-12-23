@@ -99,13 +99,15 @@ export function authorize(env) {
   assert.ok(env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, 'OIDC token required')
 }
 
-// npm answers E404 for a version for a few seconds after publishing it, so the
-// root publication asks again before deciding a sibling is missing. Any other
-// failure, and an E404 that outlasts the attempts, still fails.
+// npm accepts a version, then processes it before serving it, and answers E404
+// until then, so the root publication asks again before deciding a sibling is
+// missing. The 1.1.4 release needed 5 minutes; 90 attempts allow about 15 and
+// stay inside the release job's 45. Any other failure, and an E404 that
+// outlasts the attempts, still fails.
 export function waitForRegistry(
   lookup,
   {
-    attempts = 18,
+    attempts = 90,
     delay = 10_000,
     sleep = (ms) =>
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms),
@@ -133,15 +135,13 @@ const boundary = {
   inspect: verifyTarball,
   manifest: (directory) => readJson(join(directory, 'package.json')),
   registry: (pack) =>
-    waitForRegistry(() =>
-      JSON.parse(
-        command('npm', [
-          'view',
-          `${pack.name}@${pack.version}`,
-          '--json',
-          '--registry=https://registry.npmjs.org',
-        ]),
-      ),
+    JSON.parse(
+      command('npm', [
+        'view',
+        `${pack.name}@${pack.version}`,
+        '--json',
+        '--registry=https://registry.npmjs.org',
+      ]),
     ),
   publish: (file) =>
     command('npm', [
@@ -190,21 +190,33 @@ export function publishSelected(options, io = boundary) {
       integrity: selected.integrity,
     }
   // Root can only follow all eight exact, already-published optional siblings.
-  if (!selectedRow)
-    for (const pack of packs.filter((item) => item.suffix)) {
-      const published = io.registry(pack)
-      assert.equal(
-        published.name,
-        pack.name,
-        'registry package missing/mismatched',
-      )
-      assert.equal(published.version, pack.version, 'registry version mismatch')
-      assert.equal(
-        published.dist?.integrity,
-        pack.integrity,
-        'registry integrity mismatch',
-      )
-    }
+  // They share one wait, so eight slow siblings cannot add up to eight waits,
+  // and a sibling that passed is not looked up again.
+  if (!selectedRow) {
+    const pending = packs.filter((item) => item.suffix)
+    waitForRegistry(() => {
+      while (pending.length > 0) {
+        const [pack] = pending
+        const published = io.registry(pack)
+        assert.equal(
+          published.name,
+          pack.name,
+          'registry package missing/mismatched',
+        )
+        assert.equal(
+          published.version,
+          pack.version,
+          'registry version mismatch',
+        )
+        assert.equal(
+          published.dist?.integrity,
+          pack.integrity,
+          'registry integrity mismatch',
+        )
+        pending.shift()
+      }
+    }, io.wait)
+  }
   // No catch: arbitrary npm failures are never treated as already-published success.
   verifySource(options.bundle.source, io.source())
   assert.deepEqual(

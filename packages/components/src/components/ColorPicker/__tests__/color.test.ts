@@ -5,6 +5,7 @@ import {
   hslOf,
   hsvOf,
   hsvOfHsl,
+  overWhite,
   readCss,
   readHex,
   type Rgba,
@@ -38,6 +39,16 @@ describe('hexOf', () => {
     [rgb(0, 0, 0, 0.999), true, '000000'],
   ])('writes %p with alpha %p as %s', (color, alpha, text) => {
     expect(hexOf(color, alpha)).toBe(text)
+  })
+})
+
+describe('overWhite', () => {
+  it.each([
+    [rgb(119, 76, 197), '#774CC5'],
+    [rgb(119, 76, 197, 0), '#FFFFFF'],
+    [rgb(0, 0, 0, 0.5), '#808080'],
+  ])('looks through %p', (color, code) => {
+    expect(overWhite(color)).toBe(code)
   })
 })
 

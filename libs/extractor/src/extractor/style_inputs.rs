@@ -93,7 +93,7 @@ mod tests {
     ) {
         // Given an optional selector without any lexical absence metadata.
         let arena = Allocator::default();
-        let ast = AstBuilder::new(&arena);
+        let ast = AstBuilder::new_fresh(&arena);
         let source = format!("({{params:{params},color:'red'}})");
         let mut expression = Parser::new(&arena, &source, SourceType::tsx())
             .parse_expression()
