@@ -1,3 +1,5 @@
+'use client'
+
 import { Checkbox } from '@devup-ui/components'
 import { VStack } from '@devup-ui/react'
 import { useState } from 'react'
