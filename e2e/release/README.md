@@ -37,8 +37,10 @@ runs the packed Webpack plugin) through the Rspack CLI installed for
 native CSS support.
 
 The browser checks layout primitives, static spacing/color, an imported styling
-module, responsive rules, hover selectors, extended theme tokens, and a dynamic
-value delivered through the compiler's CSS variable path. A browser error or
+module, responsive rules, hover selectors, extended theme tokens, a dynamic
+value delivered through the compiler's CSS variable path, and components of the
+packed `@devup-ui/components` in colors the theme does not name. The theme has
+one variant, so the page has no `color-scheme`. A browser error or
 missing style fails the gate even if the bundler exited successfully.
 
 Each consumer also rebuilds after same-length style and extended-theme edits and

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button, Input } from '@devup-ui/components'
 import { Box, Flex, globalCss } from '@devup-ui/react'
 import { useState } from 'react'
 
@@ -27,6 +28,8 @@ export function Fixture() {
         Dynamic CSS variable
       </Box>
       <button onClick={() => setColor('#654321')}>Change value</button>
+      <Button data-testid="button">Packed component</Button>
+      <Input aria-label="Field" data-testid="field" defaultValue="Text" />
       <div data-testid="imported" className={badge}>Imported module</div>
     </Flex>
   )

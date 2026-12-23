@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Components have their colors in Next.js on a site without a dark theme. Colors that `devup.json` does not name were missing there, so a primary `Button` was white text on no background, unless the site had a `color-scheme`",
+  "date": "2026-12-23T00:00:00.000Z"
+}
