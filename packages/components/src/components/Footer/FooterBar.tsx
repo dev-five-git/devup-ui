@@ -127,11 +127,14 @@ export function FooterBar({
         >
           {social.length > 0 && (
             <Flex
+              // The icons start where the text over them does, not the room around them
+              _container={{ '(min-width: 1280px)': { ml: '0' } }}
               as="ul"
               flexWrap="wrap"
               gap="4px"
               listStyle="none"
               m="0"
+              ml="-6px"
               p="0"
               styleOrder={1}
             >

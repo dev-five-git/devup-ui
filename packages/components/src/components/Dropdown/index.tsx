@@ -16,6 +16,7 @@ import { FieldError } from '../../utils/FieldError'
 import { IconCheck, IconChevronDown } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
+import { popupScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { usePopupPlace } from '../../utils/usePopupPlace'
 import { type DropdownOption, labelOf, useListbox } from './useListbox'
@@ -129,6 +130,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
     const buttonRef = useRef<HTMLButtonElement>(null)
     const selectRef = useRef<HTMLSelectElement>(null)
     const listRef = useRef<HTMLUListElement>(null)
+    const scrollbarRef = useScrollbar()
 
     const change = (next: string) => {
       setInnerValue(next)
@@ -406,7 +408,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
           </Button>
           {(open || leaving) && (
             <Box
-              ref={listRef}
+              ref={mergeRefs(listRef, scrollbarRef)}
               _media={{
                 '(pointer: coarse)': {
                   maxH: 'min(269px, var(--dropdownRoom))',
@@ -429,7 +431,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               borderRadius="12px"
               bottom={place.up ? 'calc(100% + 4px)' : 'auto'}
               boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
-              className={classNames?.list}
+              className={clsx(popupScrollbar, classNames?.list)}
               data-side={place.up ? 'top' : 'bottom'}
               id={`${id}-list`}
               left={compact ? 'auto' : '0'}
@@ -441,10 +443,12 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               onMouseDown={(event) => event.preventDefault()}
               overflowY="auto"
               overscrollBehavior="contain"
-              // The line around it is a part of the 4px
-              p="3px"
+              // The line around it is a part of the 4px, and so is a scrollbar
+              pl="3px"
               pointerEvents={leaving ? 'none' : 'auto'}
               pos="absolute"
+              pr="max(0px, calc(3px - 1px * var(--scrollbar, 0)))"
+              py="3px"
               // The list may be wider than the field, which tends to be at the end of a row
               right={compact ? '0' : 'auto'}
               role="listbox"

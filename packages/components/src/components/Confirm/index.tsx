@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Center, css, Flex, keyframes } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -17,6 +18,7 @@ import {
   useModal,
   useScrolls,
 } from '../../utils/modal'
+import { slimScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { Button } from '../Button'
 
 const dialogIn = keyframes({
@@ -106,6 +108,7 @@ const Dialog = forwardRef<
   const dialogRef = useRef<HTMLDialogElement>(null)
   const firstRef = useRef<HTMLButtonElement>(null)
   const messageRef = useRef<HTMLDivElement>(null)
+  const scrollbarRef = useScrollbar()
   const dismiss = onCancel ?? onConfirm
 
   useModal(dialogRef, () => firstRef.current?.focus())
@@ -239,22 +242,25 @@ const Dialog = forwardRef<
           </Box>
           {children && (
             <Box
-              ref={messageRef}
+              ref={mergeRefs(messageRef, scrollbarRef)}
               _focusVisible={{
                 outline:
                   '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
                 outlineOffset: '4px',
               }}
               borderRadius="2px"
-              className={classNames?.message}
+              className={clsx(slimScrollbar, classNames?.message)}
               color="var(--caption, light-dark(#595963, #D4D4D9))"
               fontSize="14px"
               fontWeight="400"
               id={`${id}message`}
               lineHeight="20px"
               minH="0"
+              // A scrollbar is in the room beside the text
+              mr="-12px"
               overflowY="auto"
               overscrollBehavior="contain"
+              pr="max(0px, calc(12px - 1px * var(--scrollbar, 0)))"
               styleOrder={1}
               // Keys scroll what has focus, and not every browser gives it to what scrolls
               tabIndex={scrolls ? 0 : undefined}

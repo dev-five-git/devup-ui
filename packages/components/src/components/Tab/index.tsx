@@ -106,15 +106,19 @@ export interface TabListProps extends Omit<ComponentProps<'div'>, 'role'> {
 }
 
 const FOCUSABLE_TAB = '[role="tab"]:not(:disabled)'
-/** Pixels kept beside a tab scrolled into view: the fade, and room for the focus ring */
-const PEEK = 56
+/** Pixels kept beside a tab scrolled into view, as far as there is room: 8px between tabs, 32px of the next one and the fade */
+const PEEK = 88
 
 /** Scrolls the row to a tab, and only the row: `scrollIntoView` would move the page too */
 function reveal(list: Element, tab: Element, behavior?: ScrollBehavior) {
   const row = list.getBoundingClientRect()
   const { left, right } = tab.getBoundingClientRect()
-  const before = left - PEEK - row.left
-  const after = right + PEEK - row.right
+  const peek = Math.max(
+    Math.min(PEEK, (row.right - row.left - (right - left)) / 2),
+    0,
+  )
+  const before = left - peek - row.left
+  const after = right + peek - row.right
   // Also when it is in view: the row may be on its way to another tab
   list.scrollTo?.({
     behavior,
@@ -239,8 +243,11 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         overflowX="auto"
         p="3px"
         role="tablist"
+        // A row that fades out has more of it, and a scrollbar would be as tall as the tabs
+        scrollbarWidth="none"
         scrollBehavior="smooth"
-        scrollPaddingInline="56px"
+        scrollPaddingInline="88px"
+        selectors={{ '&::-webkit-scrollbar': { display: 'none' } }}
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
