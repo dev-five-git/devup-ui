@@ -22,7 +22,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "typescript": "^7.1.2"
   }
 }

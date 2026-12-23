@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/eslint-plugin/package.json": "Patch"
+  },
+  "note": "Update typescript-eslint and @typescript-eslint/utils to 8.77. Peer dependency ranges are unchanged.",
+  "date": "2026-12-23T15:35:00.000Z"
+}
