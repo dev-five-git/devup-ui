@@ -1,6 +1,6 @@
 {
   "changes": {
-    "packages/components/package.json": "Minor"
+    "packages/components/package.json": "Patch"
   },
   "note": "New default colors and icons. `primary` is `#634AF8` (`#674DC7` and `#8163E1` in the dark theme before), and text, lines, backgrounds, errors and disabled ones are of a new gray and red. Colors that `devup.json` or `colors` name stay as they are. `primaryText` is new: it is `primary` where that is text or an icon, and follows `primary` without a color of its own. Icons are lines of 1.5px from Lucide, whose licenses are in `THIRD_PARTY_LICENSES`",
   "date": "2026-12-23T00:00:00.000Z"
