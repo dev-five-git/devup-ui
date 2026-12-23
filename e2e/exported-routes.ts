@@ -51,6 +51,7 @@ const ENGLISH_EXPORTED_ROUTES = [
   '/components/textarea',
   '/components/textbox',
   '/components/theme-button',
+  '/components/time-picker',
   '/components/toggle',
   '/components/tooltip',
   '/components/uploader',

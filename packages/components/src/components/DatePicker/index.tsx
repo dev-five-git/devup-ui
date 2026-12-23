@@ -1,18 +1,13 @@
 'use client'
 
-import { Box, css } from '@devup-ui/react'
-import {
-  type ComponentProps,
-  forwardRef,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react'
+import { Box } from '@devup-ui/react'
+import { type ComponentProps, forwardRef, useId, useState } from 'react'
 
 import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
+import { FieldFrame } from '../../utils/FieldFrame'
 import { FieldPopup } from '../../utils/FieldPopup'
+import { FormValue } from '../../utils/FormValue'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { Calendar, type CalendarLabels } from './Calendar'
@@ -145,7 +140,6 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
   ) {
     const generatedId = useId()
     const id = idProp ?? generatedId
-    const formRef = useRef<HTMLInputElement>(null)
     const [innerValue, setInnerValue] = useState(defaultValue)
     const given = valueProp ?? innerValue
     const value = partsOf(given) ? given : ''
@@ -180,22 +174,6 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         : undefined
     const invalid = error || !!problem
     useGroupName(popup.rootRef, id, ariaLabel, labelledBy)
-
-    // What a form cannot see for itself: a day that is written and not taken
-    useEffect(() => {
-      formRef.current?.setCustomValidity(problem ? (message ?? '') : '')
-    }, [message, problem])
-    const resetRef = useRef<() => void>(undefined)
-    resetRef.current = () => {
-      setInnerValue(defaultValue)
-      restore()
-    }
-    useEffect(() => {
-      const owner = formRef.current?.form
-      const reset = () => resetRef.current?.()
-      owner?.addEventListener('reset', reset)
-      return () => owner?.removeEventListener('reset', reset)
-    }, [form])
 
     return (
       <Box
@@ -235,88 +213,34 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         w="var(--dateWidth)"
       >
         <Box pos="relative" styleOrder={1}>
-          {/* Sends the day with a form, and keeps one that is missing or wrong from being sent */}
-          <input
-            ref={formRef}
-            aria-hidden
-            className={css({
-              border: 'none',
-              boxSize: '100%',
-              inset: '0',
-              opacity: 0,
-              p: '0',
-              pointerEvents: 'none',
-              pos: 'absolute',
-              styleOrder: 1,
-            })}
+          <FormValue
             disabled={disabled}
             form={form}
             name={name}
-            onChange={(event) => {
-              // The browser fills it in
-              if (partsOf(event.target.value)) change(event.target.value)
+            onFill={(day) => {
+              if (partsOf(day)) change(day)
             }}
             onFocus={() => document.getElementById(id)?.focus()}
+            onReset={() => {
+              setInnerValue(defaultValue)
+              restore()
+            }}
+            problem={problem && message}
             required={required}
-            tabIndex={-1}
-            type="text"
             value={value}
           />
-          <Box
-            ref={popup.fieldRef}
-            _focusWithin={
-              !invalid && {
-                borderColor: 'transparent',
-                boxShadow:
-                  '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
-              }
-            }
-            _media={{
-              '(hover: hover)': {
-                _hover: !disabled &&
-                  !invalid && {
-                    borderColor: 'transparent',
-                    boxShadow:
-                      '0 0 0 1px var(--primary, light-dark(#674DC7, #8163E1))',
-                  },
-              },
-            }}
-            alignItems="center"
-            bg={
-              disabled
-                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
-                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
-            }
-            border="1px solid"
-            borderColor={
-              invalid
-                ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-                : 'var(--border, light-dark(#E4E4E4, #434343))'
-            }
-            borderRadius="6px"
+          <FieldFrame
             className={classNames?.field}
-            color={
-              disabled
-                ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
-                : 'var(--text, light-dark(#272727, #F6F6F6))'
-            }
-            cursor={disabled ? 'not-allowed' : 'text'}
-            display="flex"
-            fontSize={['14px', null, null, null, '15px']}
-            gap="10px"
-            h="50px"
-            justifyContent="space-between"
-            letterSpacing={['-0.02em', null, null, null, '-0.03em']}
+            disabled={disabled}
+            frameRef={popup.fieldRef}
+            invalid={invalid}
             onMouseDown={(event) => {
               // The room beside the parts belongs to them
               if (event.target !== event.currentTarget || disabled) return
               event.preventDefault()
               document.getElementById(id)?.focus()
             }}
-            pl="9px"
-            pos="relative"
-            pr="11px"
-            styleOrder={1}
+            start="text"
           >
             <DateField
               describedBy={joinIds(describedBy, message && `${id}-error`)}
@@ -358,7 +282,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             >
               <IconCalendar disabled={disabled} />
             </Box>
-          </Box>
+          </FieldFrame>
           {(popup.open || popup.leaving) && (
             <FieldPopup
               className={classNames?.calendar}

@@ -1,9 +1,7 @@
-import { Box, Input } from '@devup-ui/react'
-import { clsx } from 'clsx'
+import { Box } from '@devup-ui/react'
 import { Fragment, type KeyboardEvent, useRef } from 'react'
 
-import { iosText } from '../../utils/iosText'
-import { pageFont } from '../../utils/pageFont'
+import { FieldPart } from '../../utils/FieldPart'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type Day, partsOf, today } from './dates'
 import {
@@ -17,7 +15,7 @@ import {
   typedOf,
 } from './typed'
 
-const PLACEHOLDERS = { year: 'YYYY', month: 'MM', day: 'DD' }
+const PLACEHOLDERS = { year: 'YYYY', month: 'MM', day: 'DD' } as const
 
 interface DateFieldProps {
   id: string
@@ -102,38 +100,14 @@ export function DateField({
               -
             </Box>
           )}
-          <Input
-            _focus={{
-              bg: 'var(--primary20, light-dark(#614FC433, #7D6DD833))',
-            }}
-            _placeholder={{
-              color: disabled
-                ? 'inherit'
-                : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
-              fontSize: ['14px', null, null, null, '15px'],
-              opacity: 1,
-            }}
+          <FieldPart
             aria-describedby={describedBy}
-            aria-invalid={invalid || undefined}
             aria-label={labels[segment]}
             aria-required={required || undefined}
-            autoComplete="off"
-            bg="transparent"
-            border="none"
-            borderRadius="4px"
-            boxSizing="border-box"
-            className={clsx(pageFont, iosText)}
-            color="inherit"
             data-part={segment}
             disabled={disabled}
-            fontSize="inherit"
-            // 11 is as wide as 28, so that the parts are as far apart
-            fontVariantNumeric="tabular-nums"
-            h="22px"
             id={segment === 'year' ? id : undefined}
-            inputMode="numeric"
-            letterSpacing="inherit"
-            lineHeight="1.2"
+            invalid={invalid}
             onBlur={(event) =>
               onLeave(segment, !fieldRef.current?.contains(event.relatedTarget))
             }
@@ -147,7 +121,6 @@ export function DateField({
               }
               onType({ ...typed, [segment]: text })
             }}
-            onFocus={(event) => event.target.select()}
             onKeyDown={(event) => handleKeyDown(event, segment)}
             onPaste={(event) => {
               const date = pastedDate(event.clipboardData.getData('text'))
@@ -155,14 +128,8 @@ export function DateField({
               event.preventDefault()
               onType(date)
             }}
-            outline="none"
-            p="0"
             placeholder={PLACEHOLDERS[segment]}
-            styleOrder={1}
-            textAlign="center"
-            type="text"
             value={typed[segment]}
-            w={{ year: '41px', month: '28px', day: '24px' }[segment]}
           />
         </Fragment>
       ))}

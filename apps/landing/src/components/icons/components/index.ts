@@ -23,6 +23,7 @@ import IconTabComp from '@/components/icons/components/IconTabComp'
 import IconTextareaComp from '@/components/icons/components/IconTextareaComp'
 import IconTextboxComp from '@/components/icons/components/IconTextboxComp'
 import IconThemeButtonComp from '@/components/icons/components/IconThemeButtonComp'
+import IconTimePickerComp from '@/components/icons/components/IconTimePickerComp'
 import IconToggleComp from '@/components/icons/components/IconToggleComp'
 import IconTooltipComp from '@/components/icons/components/IconTooltipComp'
 import IconUploaderComp from '@/components/icons/components/IconUploaderComp'
@@ -54,6 +55,7 @@ export const Icons: Record<
   IconTextareaComp,
   IconTextboxComp,
   IconThemeButtonComp,
+  IconTimePickerComp,
   IconToggleComp,
   IconTooltipComp,
   IconUploaderComp,

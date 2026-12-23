@@ -37,6 +37,7 @@ export {
 export { Tab, TabList, TabPanel, TabTrigger } from './components/Tab'
 export { Textarea } from './components/Textarea'
 export { ThemeButton } from './components/ThemeButton'
+export { TimePicker } from './components/TimePicker'
 export { Toggle } from './components/Toggle'
 export { Tooltip } from './components/Tooltip'
 export { Uploader, type UploaderFile } from './components/Uploader'

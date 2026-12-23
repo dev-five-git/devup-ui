@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'bun:test'
 
-const root = join(import.meta.dir, '../components')
+const root = join(import.meta.dir, '..')
 const theme = JSON.parse(
   readFileSync(join(import.meta.dir, '../../devup.json'), 'utf8'),
 ).theme.colors.light

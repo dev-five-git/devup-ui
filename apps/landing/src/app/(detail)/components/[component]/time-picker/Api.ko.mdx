@@ -1,0 +1,133 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`TimePicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 잇는 데 씁니다. 마우스를 쓰지 않는 기기에서는 입력칸을 누르면 시트가 열리고, 고른 시간을 확인해야 적용됩니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        '시간 (제어 컴포넌트). `15:43` 모양이고 `seconds`를 쓰면 `15:43:11`, 없으면 빈 문자열입니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '처음 시간 (비제어 컴포넌트)',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '고르거나 다 입력한 시간으로 호출됩니다. 비우면 빈 문자열로 호출됩니다',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: '고를 수 있는 첫 시간',
+      type: '`string`',
+      default: "`'00:00'`",
+    },
+    {
+      property: 'max',
+      description: '고를 수 있는 마지막 시간. 같은 날 `min`보다 뒤여야 합니다',
+      type: '`string`',
+      default: "`'23:59:59'`",
+    },
+    {
+      property: 'minuteStep',
+      description: '정각부터 세는 분 간격',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'seconds',
+      description: '초를 쓰는지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'hour12',
+      description: '오전과 오후로 나누는지 여부. 끄면 0시부터 23시까지입니다',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'separator',
+      description: '숫자 사이에 쓸 것. 쌍점이나, 숫자 뒤의 단위입니다',
+      type: "`'colon' | 'unit'`",
+      default: "`'colon'`",
+    },
+    {
+      property: 'locale',
+      description: '오전, 오후의 언어. 놓이는 자리도 언어를 따릅니다',
+      type: '`string`',
+      default: "`'en'`",
+    },
+    {
+      property: 'placeholder',
+      description: '마우스를 쓰지 않는 기기에서 시간이 없을 때 보이는 문구',
+      type: '`string`',
+      default: "`'Select a time'`",
+    },
+    {
+      property: 'name',
+      description: '폼으로 보낼 때의 이름',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: '폼을 보내기 전에 시간이 있어야 하는지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: '비활성 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: '오류 상태인지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        '오류 메시지. 없는 시간이나 고를 수 없는 시간을 입력하면 `labels`의 문구가 대신 보입니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description: '입력칸의 폭',
+      type: '`number | string`',
+      default: "`'100%'`",
+    },
+    {
+      property: 'labels',
+      description: '단위, 버튼과 오류에 쓸 문구, 화면 낭독기 이름',
+      type: '```{<br>  period?: string<br>  hour?: string<br>  minute?: string<br>  second?: string<br>  hourUnit?: string<br>  minuteUnit?: string<br>  secondUnit?: string<br>  title?: string<br>  cancel?: string<br>  confirm?: string<br>  close?: string<br>  missing?: string<br>  outOfRange?: (min: string, max: string) => string<br>  offStep?: (minutes: number) => string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  field?: string<br>  sheet?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  icon?: string<br>  error?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
