@@ -20,6 +20,7 @@ import {
   type ImportAliases,
   loadCompiler,
   loadDevupConfig,
+  loadDevupConfigSync,
   mergeImportAliases,
   normalizeShorthands,
   normalizeStylexOptions,
@@ -476,6 +477,22 @@ export function DevupUI({
   function registerTheme(theme: object) {
     registeredTheme = theme
     compiler.registerTheme(theme)
+  }
+  /**
+   * The default theme of the project at `root`. Vite asks for it before it
+   * resolves the config, when nothing has registered the theme yet. One that
+   * cannot be loaded is left to `configResolved`, which reports it.
+   */
+  function loadDefaultTheme(root = process.cwd()): string | undefined {
+    try {
+      const file = resolveDevupFile(resolve(root), devupFileOption)
+      const { theme = {} } = loadDevupConfigSync(file)
+      touchEngine(compiler)
+      registerTheme(theme)
+    } catch {
+      return
+    }
+    return compiler.getDefaultTheme()
   }
   /** The project root and source directories the config resolved */
   let projectRoot = process.cwd()
@@ -1321,7 +1338,7 @@ export function DevupUI({
         this.addWatchFile(dependency)
     },
     config(this: { meta?: ConfigHookMeta } | void, userConfig: UserConfig) {
-      const theme = compiler.getDefaultTheme()
+      const theme = loadDefaultTheme(userConfig?.root)
       const define: Record<string, string> = {}
       if (theme) {
         define['process.env.DEVUP_UI_DEFAULT_THEME'] = JSON.stringify(theme)
