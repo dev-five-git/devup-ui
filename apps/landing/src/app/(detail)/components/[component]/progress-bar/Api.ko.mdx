@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`ProgressBar` props는 div HTML 속성(`children`, `role` 제외)을 확장합니다. `aria-valuemin`, `aria-valuemax`, `aria-valuenow`를 갖춘 `progressbar`를 렌더링합니다.
+`ProgressBar` props는 div HTML 속성(`children`, `role` 제외)을 확장합니다. `aria-valuemin`, `aria-valuemax`, `aria-valuenow`를 갖춘 `progressbar`를 렌더링합니다. 단계형에는 `3/6` 같은 `aria-valuetext`도 있습니다.
 
 <PropsTable
   componentProps={[
@@ -16,7 +16,7 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'max',
       description: '완료를 의미하는 값. `step` variant에서는 단계 수입니다',
       type: '`number`',
-      default: '`100`',
+      default: '`100`, 단계형은 `6`',
     },
     {
       property: 'variant',

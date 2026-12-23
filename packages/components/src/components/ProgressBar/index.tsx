@@ -7,7 +7,7 @@ export interface ProgressBarProps extends Omit<
 > {
   /** How much is done, between 0 and `max` */
   value: number
-  /** The value that means done; the number of steps for the `step` variant */
+  /** The value that means done, 100 by default; the number of steps for the `step` variant, 6 by default */
   max?: number
   /** One continuous bar, or one segment per step */
   variant?: 'bar' | 'step'
@@ -26,15 +26,15 @@ export interface ProgressBarProps extends Omit<
 }
 
 const PRIMARY = 'var(--primary, light-dark(#674DC7, #8163E1))'
-const TRACK = 'var(--track, light-dark(#E4E4E4, #434343))'
+const TRACK = 'var(--track, var(--border, light-dark(#E4E4E4, #434343)))'
 
 /** Progress of a task or a multi-step flow, exposed as a `progressbar` */
 export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
   function ProgressBar(
     {
       value,
-      max: maxProp = 100,
       variant = 'bar',
+      max: maxProp = variant === 'step' ? 6 : 100,
       showValue = false,
       classNames,
       colors,
@@ -54,7 +54,8 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
         ref={ref}
         aria-valuemax={max}
         aria-valuemin={0}
-        aria-valuenow={current}
+        aria-valuenow={isStep ? filledSteps : current}
+        aria-valuetext={isStep ? `${filledSteps}/${max}` : undefined}
         role="progressbar"
         styleVars={{
           primary: colors?.primary,
@@ -67,7 +68,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
           <Text
             aria-hidden
             className={classNames?.value}
-            color="var(--text, light-dark(#8D8C9A, #A9A8AB))"
+            color="var(--text, light-dark(#272727, #F6F6F6))"
             display="block"
             fontSize="14px"
             lineHeight="1.4"
@@ -79,12 +80,13 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
           </Text>
         )}
         {isStep ? (
-          <Flex gap="8px">
+          // Round at both ends, where the steps between are not
+          <Flex borderRadius="100px" gap="4px" overflow="hidden" styleOrder={1}>
             {Array.from({ length: max }, (_, index) => (
               <Box
                 key={index}
                 bg={index < filledSteps ? PRIMARY : TRACK}
-                borderRadius="4px"
+                borderRadius="2px"
                 className={
                   index < filledSteps
                     ? classNames?.indicator
@@ -92,7 +94,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
                 }
                 data-filled={index < filledSteps || undefined}
                 flex="1"
-                h="8px"
+                h={['6px', null, null, null, '8px']}
                 styleOrder={1}
                 transition="background-color 0.2s ease-in-out"
               />
@@ -103,7 +105,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
             bg={TRACK}
             borderRadius="4px"
             className={classNames?.track}
-            h="8px"
+            h={['6px', null, null, null, '8px']}
             overflow="hidden"
             styleOrder={1}
           >

@@ -56,6 +56,9 @@ describe('ProgressBar', () => {
     )
 
     expect(getByRole('progressbar')).toHaveAttribute('aria-valuemax', '4')
+    // What is read is what is seen
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuetext', '2/4')
     expect(container.querySelectorAll('[data-filled]')).toHaveLength(2)
     expect(container.querySelector('[aria-hidden]')?.textContent).toBe('2/4')
   })
@@ -75,6 +78,20 @@ describe('ProgressBar', () => {
 
     expect(getByRole('progressbar')).toHaveAttribute('aria-valuemax', '1')
   })
+
+  it.each([
+    ['bar', '100', null],
+    ['step', '6', '1/6'],
+  ] as const)(
+    'as a %s it goes to %s without a max, and reads %p',
+    (variant, max, text) => {
+      const { getByRole } = render(<ProgressBar value={1} variant={variant} />)
+      const bar = getByRole('progressbar')
+
+      expect(bar).toHaveAttribute('aria-valuemax', max)
+      expect(bar.getAttribute('aria-valuetext')).toBe(text)
+    },
+  )
 
   it('hides the value unless asked', () => {
     const { container } = render(<ProgressBar value={10} />)

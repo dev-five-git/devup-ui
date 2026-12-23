@@ -79,12 +79,10 @@ describe('Stepper', () => {
       </Stepper>,
     )
     const decreaseButton = container.querySelector(
-      '[aria-label="Decrease button"] svg',
+      '[aria-label="Decrease button"]',
     )
     // Initial value is 0 (min), so decrease button should be disabled
-    expect(decreaseButton).toHaveClass(
-      'color-0-var_lp_--base10_cm_var_lp_--negative10_cm_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp__rp__rp_--255',
-    )
+    expect(decreaseButton).toBeDisabled()
   })
 
   it('should have disabled increase button when value is at max', async () => {
@@ -96,13 +94,11 @@ describe('Stepper', () => {
       </Stepper>,
     )
     const increaseButton = container.querySelector(
-      '[aria-label="Increase button"] svg',
+      '[aria-label="Increase button"]',
     )
     const input = container.querySelector('[aria-label="Stepper value"]')!
     await userEvent.type(input, '100')
-    expect(increaseButton).toHaveClass(
-      'color-0-var_lp_--base10_cm_var_lp_--negative10_cm_light-dark_lp__h_0000001A_cm__h_FFFFFF1A_rp__rp__rp_--255',
-    )
+    expect(increaseButton).toBeDisabled()
   })
 
   it('should export components', async () => {
@@ -149,5 +145,17 @@ describe('Stepper', () => {
     expect(
       container.querySelector('[aria-label="Stepper value"]'),
     ).toHaveAttribute('data-value', '0')
+  })
+
+  it.each([
+    ['input', '8px'],
+    ['text', '20px'],
+  ] as const)('of the type %s is %s away from its buttons', (type, gap) => {
+    const { container } = render(
+      <Stepper type={type}>
+        <StepperContainer />
+      </Stepper>,
+    )
+    expect(container.firstElementChild?.className).toContain(`gap-0-${gap}`)
   })
 })

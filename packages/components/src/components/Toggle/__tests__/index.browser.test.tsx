@@ -123,4 +123,84 @@ describe('Toggle', () => {
     expect(onChange).not.toHaveBeenCalled()
     expect(container.querySelector('input')).toBeDisabled()
   })
+
+  it.each([
+    ['off', 'ON', false, [[true]]],
+    ['off', 'OFF', false, []],
+    ['on', 'OFF', true, [[false]]],
+    ['on', 'ON', true, []],
+  ])('when %s, a press on %s asks for that', (_, text, value, calls) => {
+    const onChange = mock()
+    const { getByText, getByRole } = render(
+      <Toggle
+        aria-label="Sound"
+        defaultValue={value}
+        labels={{ off: 'OFF', on: 'ON' }}
+        onChange={onChange}
+      />,
+    )
+    fireEvent.click(getByText(text))
+    expect(onChange.mock.calls).toEqual(calls)
+    expect(getByRole('switch')).toHaveAttribute(
+      'aria-checked',
+      String(text === 'ON'),
+    )
+  })
+
+  it('does nothing by a press on its labels when disabled', () => {
+    const onChange = mock()
+    const { getByText, container } = render(
+      <Toggle disabled labels={{ off: 'OFF', on: 'ON' }} onChange={onChange} />,
+    )
+    fireEvent.click(getByText('ON'))
+    expect(onChange).not.toHaveBeenCalled()
+    expect(container).toMatchSnapshot()
+  })
+
+  it('takes one label alone, and class names for what is around', () => {
+    const { container, getByRole } = render(
+      <Toggle
+        classNames={{ container: 'around', label: 'text' }}
+        colors={{ caption: 'gray', text: 'black' }}
+        labels={{ on: 'ON' }}
+      />,
+    )
+    expect(container.querySelector('.around')).toContainElement(
+      getByRole('switch'),
+    )
+    const labels = container.querySelectorAll('.text')
+    expect(labels).toHaveLength(1)
+    expect(labels[0]).toHaveAttribute('aria-hidden', 'true')
+    expect(labels[0].getAttribute('style')).toContain('--caption: gray')
+    expect(labels[0].getAttribute('style')).toContain('--text: black')
+  })
+
+  it.each([
+    ['on', true, <Toggle key="t" defaultValue />],
+    ['off', false, <Toggle key="t" />],
+    [
+      'on with labels',
+      false,
+      <Toggle key="t" defaultValue labels={{ on: 'ON' }} />,
+    ],
+    ['on as a switch', false, <Toggle key="t" defaultValue variant="switch" />],
+  ])('%s, whether it has a check is %p', (_, has, toggle) => {
+    const { container } = render(toggle)
+    expect(container.querySelector('svg') !== null).toBe(has)
+  })
+
+  it.each([
+    [undefined, false],
+    ['orange', true],
+  ])(
+    'with a primary of %p, leaving out the hover of the theme is %p',
+    (primary, leaves) => {
+      const { getByRole } = render(<Toggle colors={{ primary }} defaultValue />)
+      expect(
+        (getByRole('switch').getAttribute('style') ?? '').includes(
+          '--primaryHover: initial',
+        ),
+      ).toBe(leaves)
+    },
+  )
 })
