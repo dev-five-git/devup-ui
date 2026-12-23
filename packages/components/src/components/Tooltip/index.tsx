@@ -227,6 +227,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
             letterSpacing="-0.03em"
             lineHeight="1.4"
             maxW="min(282px, calc(100vw - 16px))"
+            overflowWrap="anywhere"
             pl="10px"
             pos="absolute"
             pr={['8px', null, null, null, '10px']}
@@ -328,6 +329,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
               tooltipShift: `${shift}px`,
             }}
             w="max-content"
+            // Korean goes to the next line between words
+            wordBreak="keep-all"
             zIndex={10}
             {...props}
           >

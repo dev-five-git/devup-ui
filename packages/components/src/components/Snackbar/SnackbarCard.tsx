@@ -99,6 +99,8 @@ export const SnackbarCard = forwardRef<
         overflowWrap="anywhere"
         styleOrder={1}
         whiteSpace="pre-line"
+        // Korean goes to the next line between words
+        wordBreak="keep-all"
       >
         {children}
       </Box>

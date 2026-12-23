@@ -15,7 +15,7 @@ exports[`Confirm renders a question 1`] = `
           </path>
         </svg>
       </div>
-      <div class="display-0-flex--0 flex-direction-0-column--1 gap-0-8px--1 line-height-0-1_d_2--1 min-height-0-0--1 overflow-wrap-0-anywhere--1 text-align-0-center--1 text-align-4-left--1 width-0-100_pc_--1 white-space-0-pre-line--1">
+      <div class="display-0-flex--0 flex-direction-0-column--1 gap-0-8px--1 line-height-0-1_d_2--1 min-height-0-0--1 overflow-wrap-0-anywhere--1 text-align-0-center--1 text-align-4-left--1 width-0-100_pc_--1 white-space-0-pre-line--1 word-break-0-keep-all--1">
         <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1A1A1A_cm__h_FAFAFA_rp__rp_--1 flex-shrink-0-0--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-700--1 letter-spacing-0-0--1 letter-spacing-4--_d_01em--1">
           Delete it?
         </div>
@@ -51,7 +51,7 @@ exports[`Confirm renders something to read 1`] = `
   </button>
   <dialog aria-labelledby="id" role="alertdialog" class=" animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp__s__a__c__c_backdrop-1 background-0-var_lp_--confirmBackdrop_cm__h_00000080_rp_-_a__c__c_backdrop-1 animation-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1E1E1E_rp__rp_--1 border-0-none--1 border-radius-0-20px--1 box-shadow-0-0_s_4px_s_4px_s__h_0000001A--1 box-sizing-0-border-box--1 display-0-flex--1 flex-direction-0-column--1 gap-0-30px--1 gap-4-40px--1 height-0-fit-content--1 inset-0-0--1 margin-0-auto--1 max-height-0-calc_lp_100dvh_s_-_s_32px_rp_--1 max-width-0-calc_lp_100vw_s_-_s_32px_rp_--1 padding-0-20px_s_30px--1 padding-4-40px--1 position-0-fixed--1 width-0-320px--1 width-4-400px--1 animation-0-name_s_200ms_s_ease-out-_a__c__c_backdrop-1 animation-0-name_s_200ms_s_ease-out--1 pointer-events-0-auto--1" open="">
     <div class="display-0-flex--0 align-items-0-center--1 align-items-4-flex-start--1 flex-direction-0-column--1 gap-0-16px--1 min-height-0-0--1">
-      <div class="display-0-flex--0 flex-direction-0-column--1 gap-0-8px--1 line-height-0-1_d_2--1 min-height-0-0--1 overflow-wrap-0-anywhere--1 text-align-0-center--1 text-align-4-left--1 width-0-100_pc_--1 white-space-0-pre-line--1">
+      <div class="display-0-flex--0 flex-direction-0-column--1 gap-0-8px--1 line-height-0-1_d_2--1 min-height-0-0--1 overflow-wrap-0-anywhere--1 text-align-0-center--1 text-align-4-left--1 width-0-100_pc_--1 white-space-0-pre-line--1 word-break-0-keep-all--1">
         <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1A1A1A_cm__h_FAFAFA_rp__rp_--1 flex-shrink-0-0--1 font-size-0-15px--1 font-size-4-16px--1 font-weight-0-700--1 letter-spacing-0-0--1 letter-spacing-4--_d_01em--1">
           Delete it?
         </div>

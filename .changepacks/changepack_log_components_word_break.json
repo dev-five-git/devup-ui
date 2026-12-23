@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Break the text of `Confirm`, `Snackbar`, `BottomSheet` and `Tooltip`, and of the error under a field, between words in Korean. A word that is too long for a line still breaks within itself, which it did not in a `Tooltip`",
+  "date": "2026-12-23T00:00:00.000Z"
+}

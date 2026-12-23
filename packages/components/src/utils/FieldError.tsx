@@ -35,6 +35,8 @@ export function FieldError({
       role="alert"
       styleOrder={1}
       w={wide || inRow ? 'auto' : '0'}
+      // Korean goes to the next line between words
+      wordBreak="keep-all"
     >
       {children}
     </Text>
