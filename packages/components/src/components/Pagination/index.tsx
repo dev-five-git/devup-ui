@@ -21,7 +21,14 @@ import {
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { clampPage, FEWER_PAGES, MANY_PAGES, PAGES, pagesAround } from './pages'
+import {
+  clampPage,
+  FEWER_PAGES,
+  MANY_PAGES,
+  PAGES,
+  pagesAround,
+  pagesWithEnds,
+} from './pages'
 
 type PaginationVariant = 'square' | 'circle' | 'clear'
 
@@ -39,6 +46,8 @@ export interface PaginationProps extends Omit<
   onPageChange?: (page: number) => void
   /** Whether to move with page numbers, or by typing the page into a field */
   type?: 'pages' | 'input'
+  /** How the first and the last page are reached: with buttons where there are many pages, or with their numbers, always there with `…` before the others */
+  ends?: 'buttons' | 'numbers'
   variant?: PaginationVariant
   /** Whether the user cannot move */
   disabled?: boolean
@@ -95,6 +104,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       defaultPage = 1,
       onPageChange,
       type = 'pages',
+      ends = 'buttons',
       variant = 'square',
       disabled = false,
       labels,
@@ -148,7 +158,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         if (element) observer.observe(element)
       }
       return () => observer.disconnect()
-    }, [page, totalPages, type, variant])
+    }, [ends, page, totalPages, type, variant])
 
     const arrow = (to: keyof typeof CHEVRONS, target: number) => {
       const Chevron = CHEVRONS[to]
@@ -165,7 +175,12 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         </PageButton>
       )
     }
-    const many = type === 'pages' && totalPages > MANY_PAGES
+    const many =
+      type === 'pages' && ends === 'buttons' && totalPages > MANY_PAGES
+    const items =
+      ends === 'numbers'
+        ? pagesWithEnds(page, totalPages)
+        : pagesAround(page, totalPages, PAGES)
     const fewer = pagesAround(page, totalPages, FEWER_PAGES)
 
     return (
@@ -214,24 +229,30 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           )}
           <Item>{arrow('previous', Math.max(page - 1, 1))}</Item>
           {type === 'pages' ? (
-            pagesAround(page, totalPages, PAGES).map((item) => (
-              <Item
-                key={item}
-                extra={!fewer.includes(item)}
-                hidden={gone > 0 && !fewer.includes(item)}
-              >
-                <PageButton
-                  aria-current={item === page ? 'page' : undefined}
-                  aria-label={getPageLabel(item)}
-                  className={classNames?.button}
-                  disabled={disabled}
-                  onClick={() => goTo(item)}
-                  variant={variant}
+            items.map((item) =>
+              typeof item === 'string' ? (
+                <Item key={item} extra hidden={gone > 0}>
+                  <Ellipsis disabled={disabled} />
+                </Item>
+              ) : (
+                <Item
+                  key={item}
+                  extra={!fewer.includes(item)}
+                  hidden={gone > 0 && !fewer.includes(item)}
                 >
-                  {item}
-                </PageButton>
-              </Item>
-            ))
+                  <PageButton
+                    aria-current={item === page ? 'page' : undefined}
+                    aria-label={getPageLabel(item)}
+                    className={classNames?.button}
+                    disabled={disabled}
+                    onClick={() => goTo(item)}
+                    variant={variant}
+                  >
+                    {item}
+                  </PageButton>
+                </Item>
+              ),
+            )
           ) : (
             <PageField
               className={classNames?.input}
@@ -280,6 +301,29 @@ function Item({
       styleOrder={1}
     >
       <Flex styleOrder={1}>{children}</Flex>
+    </Box>
+  )
+}
+
+/** Stands for the numbers that are left out */
+function Ellipsis({ disabled }: { disabled: boolean }) {
+  return (
+    <Box
+      aria-hidden="true"
+      as="span"
+      className={pageFont}
+      color={
+        disabled
+          ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+          : 'var(--caption, light-dark(#595963, #D4D4D9))'
+      }
+      fontSize="14px"
+      lineHeight="32px"
+      styleOrder={1}
+      textAlign="center"
+      w="32px"
+    >
+      …
     </Box>
   )
 }

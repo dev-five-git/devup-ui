@@ -17,6 +17,10 @@ export const ManyPages: Story = {
   args: { defaultPage: 7, totalPages: 30 },
 }
 
+export const Ends: Story = {
+  args: { defaultPage: 6, ends: 'numbers', totalPages: 12 },
+}
+
 export const Circle: Story = {
   args: { defaultPage: 3, totalPages: 10, variant: 'circle' },
 }
