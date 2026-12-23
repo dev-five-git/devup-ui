@@ -76,7 +76,7 @@ export function MonthGrid({
               '(hover: hover)': {
                 _hover: available &&
                   !chosen && {
-                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
+                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
                   },
               },
             }}
@@ -85,7 +85,7 @@ export function MonthGrid({
             as="button"
             bg={
               chosen
-                ? 'var(--dateActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
+                ? 'var(--dateActive, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
                 : 'transparent'
             }
             border="none"

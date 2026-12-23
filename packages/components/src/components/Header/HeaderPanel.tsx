@@ -42,7 +42,7 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
   return (
     <Box
       _active={{
-        bg: 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
+        bg: 'var(--headerActive, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
       }}
       _focusVisible={{
         outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
@@ -53,11 +53,11 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
           _hover: {
             bg:
               chosen && as !== 'button'
-                ? 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
-                : 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
+                ? 'var(--headerActive, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
+                : 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
           },
           _active: {
-            bg: 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
+            bg: 'var(--headerActive, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
           },
         },
       }}
@@ -65,7 +65,7 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
       as={as}
       bg={
         chosen && as !== 'button'
-          ? 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
+          ? 'var(--headerActive, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
           : 'transparent'
       }
       border="none"

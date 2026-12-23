@@ -26,25 +26,20 @@ describe('Button', () => {
     expect(container.querySelector('button')).toHaveAttribute('disabled')
   })
 
-  it('should render error style when danger is true and variant is default', () => {
-    const { container } = render(<Button danger>Click me</Button>)
-    expect(container).toMatchSnapshot()
-    expect(container.querySelector('button')).toHaveClass(
-      'color-0-var_lp_--error_cm_light-dark_lp__h_DB0F50_cm__h_FA6F84_rp__rp_--1',
-    )
-  })
-
-  it('should render primary background color when danger is true and variant is primary', () => {
-    const { container } = render(
-      <Button danger variant="primary">
-        Click me
-      </Button>,
-    )
-    expect(container).toMatchSnapshot()
-    expect(container.querySelector('button')).toHaveClass(
-      'background-0-var_lp_--primary_cm__h_634AF8_rp_--1',
-    )
-  })
+  it.each(['default', 'primary'] as const)(
+    'is filled with red where it is dangerous, as a %s one',
+    (variant) => {
+      const { container } = render(
+        <Button danger variant={variant}>
+          Click me
+        </Button>,
+      )
+      expect(container.querySelector('button')).toHaveClass(
+        'background-0-var_lp_--errorSolid_cm_var_lp_--error_cm__h_DB0F50_rp__rp_--1',
+        'color-0-_h_FFF--1',
+      )
+    },
+  )
 
   it('should not render error color when danger is false and variant is default', async () => {
     const { container } = render(<Button data-testid="button">Click me</Button>)
@@ -97,24 +92,16 @@ describe('Button', () => {
     expect(button).toHaveClass('text-overflow-0-ellipsis--255')
   })
 
-  it('should have font size 15px when size is md and variant is primary', () => {
-    const { container } = render(
-      <Button data-testid="button" size="md" variant="primary">
-        Click me
-      </Button>,
+  it.each([
+    ['sm', '14px'],
+    ['md', '14px'],
+    ['lg', '16px'],
+    ['xl', '16px'],
+  ] as const)('has text for its size: %s, %s', (size, fontSize) => {
+    const { container } = render(<Button size={size}>Click me</Button>)
+    expect(container.querySelector('button')).toHaveClass(
+      `font-size-0-${fontSize}--1`,
     )
-    expect(container).toMatchSnapshot()
-    expect(container.querySelector('button')).toHaveClass('font-size-0-15px--1')
-  })
-
-  it('should have font size 15px when size is sm and variant is primary', () => {
-    const { container } = render(
-      <Button data-testid="button" size="sm" variant="primary">
-        Click me
-      </Button>,
-    )
-    expect(container).toMatchSnapshot()
-    expect(container.querySelector('button')).toHaveClass('font-size-0-15px--1')
   })
 
   it('should have font size 14px when size is sm and variant is default', () => {

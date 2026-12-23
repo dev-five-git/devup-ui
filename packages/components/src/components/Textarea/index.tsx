@@ -121,7 +121,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             cursor: 'not-allowed',
           }}
           _focus={{
-            bg: !error && 'var(--primaryBg, light-dark(#F6F4FE, #766EFF38))',
+            bg:
+              !error &&
+              'var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent)))',
             borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
             boxShadow: colors?.focusRing && '0 0 0 3px var(--focusRing)',
             // Only seen where the system has colors of its own, which hide that of the border

@@ -44,7 +44,7 @@ const stepButton = css({
     '(hover: hover)': {
       selectors: {
         '&:hover:not(:active, :disabled)': {
-          bg: 'var(--secondary, light-dark(#EEE9FF, #766EFF47))',
+          bg: 'var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent)))',
         },
       },
     },

@@ -198,7 +198,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
                 null,
                 null,
                 null,
-                'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
+                'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
               ],
               border: error
                 ? '1px solid var(--error, light-dark(#DB0F50, #FA6F84))'

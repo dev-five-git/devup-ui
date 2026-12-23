@@ -26,7 +26,7 @@ export function FieldPart({
   return (
     <Input
       _focus={{
-        bg: 'var(--primary20, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
+        bg: 'var(--primary20, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
       }}
       _placeholder={{
         color: disabled
