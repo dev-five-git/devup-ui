@@ -261,8 +261,17 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
         (h || b == b'#', z || b == b'0', d || b == b'.')
     });
     if has_hash {
-        let replaced =
-            COLOR_HASH.replace_all(&ret, |c: &regex_lite::Captures| optimize_color(&c[1]));
+        let replaced = COLOR_HASH.replace_all(&ret, |c: &regex_lite::Captures| {
+            if c.get(0).is_some_and(|m| {
+                m.start().checked_sub(4).is_some_and(|start| {
+                    ret.as_bytes()[start..m.start()].eq_ignore_ascii_case(b"url(")
+                })
+            }) {
+                c[0].to_string()
+            } else {
+                optimize_color(&c[1])
+            }
+        });
         if let std::borrow::Cow::Owned(s) = replaced {
             ret = s;
         }
@@ -668,6 +677,9 @@ mod tests {
     #[case("red", "red")]
     #[case("blue", "blue")]
     #[case("transparent", "transparent")]
+    #[case("url(#clip0)", "url(#clip0)")]
+    #[case("url( #aabbcc )", "url(#aabbcc)")]
+    #[case("URL(#bg) #ffffff", "URL(#bg) #FFF")]
     fn test_optimize_color(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
     }

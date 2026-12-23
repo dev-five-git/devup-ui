@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch"
+  },
+  "note": "An SVG reference such as `url(#clip0)` was written as `url(#CLIP0)`, which no longer matches its id.",
+  "date": "2026-12-23T00:00:00.000Z"
+}
