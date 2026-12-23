@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `Dropdown` component: a field for one of many options, which unfold under it. It moves and types ahead like a native `select`, is sent, asked for and reset with a form, and opens up where there is no room under it",
-  "date": "2026-12-22T00:00:00.000Z"
-}

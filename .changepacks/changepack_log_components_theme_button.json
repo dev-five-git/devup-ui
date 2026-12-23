@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `ThemeButton` component: a sun or a moon for the theme the page is in, which switches to the other one. The theme on the page picks the icon and its name in CSS alone, so both are right from the first paint",
-  "date": "2026-12-22T00:00:00.000Z"
-}

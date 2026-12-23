@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `ColorPicker` component: a color that is typed as a HEX code or picked in a panel, with an area for its saturation and brightness, a bar for its hue and, with `alpha`, one for its opacity. It reads HEX, RGB and HSL, and is sent, asked for and reset with a form",
-  "date": "2026-12-22T00:00:00.000Z"
-}

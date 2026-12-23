@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Minor"
-  },
-  "note": "`Input` and `Search` take a `width`, and `Search` a button with `showButton`. A `Textarea` grows with its text, up to `maxRows` if there are any, and tells how long it is with `showCount`. It can no longer be resized by hand, and `rows` is how tall it is at least. With a `maxRows` of as many rows its height stays as it was",
-  "date": "2026-12-22T00:00:00.000Z"
-}

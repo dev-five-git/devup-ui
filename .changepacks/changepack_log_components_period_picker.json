@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `PeriodPicker` component: the first and the last day of a period, typed part by part or picked in a calendar of two months, or one after the other in a sheet where there is no mouse, with a first and a last day, days it cannot start or end on, and the most days it can have. It is confirmed before it counts, and is sent, asked for and reset with a form",
-  "date": "2026-12-23T00:00:00.000Z"
-}

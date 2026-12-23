@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Buttons and fields take the font of the page. Browsers draw them in a font of their own, so `Button`, `Input`, `Textarea`, `Pagination`, `Snackbar`, `Tab` and what is made of them were not in the font around them. A `typography` still decides the font where one is given",
-  "date": "2026-12-22T00:00:00.000Z"
-}

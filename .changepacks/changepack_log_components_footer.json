@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `Footer` component: the end of a site, with the company, how to reach it, its awards or the pages of the site in columns, and rows of links, languages, other places and other sites over it. The colors of a footer in `devup.json` are as dark in the dark theme as in the light one",
-  "date": "2026-12-22T00:00:00.000Z"
-}

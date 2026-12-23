@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `PaginationBar` component: a `Pagination` between the items on the page and a choice of how many a page has, which keeps the first item of the page in view. `Dropdown` takes `compact` for a small field with its list apart from it",
-  "date": "2026-12-22T00:00:00.000Z"
-}

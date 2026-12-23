@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `Menu` component: the pages of a site in groups, for the side of a screen, with icons, badges and items that unfold. It marks the current page and what it is under, and draws its links with the component of a router where one is given",
-  "date": "2026-12-22T00:00:00.000Z"
-}

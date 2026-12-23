@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `Header` component: the top of a site, with its logo, pages, pages under them and the `ThemeButton`. Items move closer as there is less room, and go to a panel where they do not fit. With `overlay` it lies over the first screen without a background until the page scrolls",
-  "date": "2026-12-22T00:00:00.000Z"
-}

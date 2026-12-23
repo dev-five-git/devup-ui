@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add the `Confirm` component: a modal `alertdialog` that asks before something is done, or without `onCancel` tells something that has to be read. It starts on the cancel button, takes Escape as cancel, scrolls a message taller than the screen and gives focus back",
-  "date": "2026-12-22T00:00:00.000Z"
-}
