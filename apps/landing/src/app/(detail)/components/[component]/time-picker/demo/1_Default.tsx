@@ -7,7 +7,7 @@ import { Flex } from '@devup-ui/react'
  */
 export default function Default() {
   return (
-    <Flex flexDirection="column" gap="10px">
+    <Flex flexDirection="column" gap="8px">
       <Label htmlFor="meeting">Start of the meeting</Label>
       <TimePicker defaultValue="15:43" id="meeting" />
     </Flex>

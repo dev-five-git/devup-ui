@@ -7,7 +7,7 @@ import { Flex } from '@devup-ui/react'
  */
 export default function Default() {
   return (
-    <Flex flexDirection="column" gap="10px">
+    <Flex flexDirection="column" gap="8px">
       <Label htmlFor="visit">Date of the visit</Label>
       <DatePicker defaultValue="2024-11-21" id="visit" />
     </Flex>

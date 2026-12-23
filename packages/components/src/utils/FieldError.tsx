@@ -6,8 +6,6 @@ import { IconCircleAlert } from './icons'
 interface FieldErrorProps {
   id: string
   className?: string
-  /** For a field too narrow to break it in: it is as wide as the place the field is in */
-  wide?: boolean
   /** In a row that takes the room under the field for it */
   inRow?: boolean
   children: ReactNode
@@ -17,7 +15,6 @@ interface FieldErrorProps {
 export function FieldError({
   id,
   className,
-  wide,
   inRow,
   children,
 }: FieldErrorProps) {
@@ -33,12 +30,12 @@ export function FieldError({
       // As tall as the icon, which is beside the first line
       lineHeight="16px"
       maxW="100%"
-      minW={wide || inRow ? '0' : '100%'}
+      minW={inRow ? '0' : '100%'}
       mt={inRow ? '0' : '4px'}
       overflowWrap="anywhere"
       role="alert"
       styleOrder={1}
-      w={wide || inRow ? 'auto' : '0'}
+      w={inRow ? 'auto' : '0'}
       // Korean goes to the next line between words
       wordBreak="keep-all"
     >

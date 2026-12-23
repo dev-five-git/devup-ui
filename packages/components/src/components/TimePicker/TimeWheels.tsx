@@ -28,8 +28,7 @@ const SIXTY = range(60)
 
 const HALF_DAY = 12 * 60 * 60
 
-const button = () =>
-  css({ flex: '1 1 50%', h: '40px', minW: '0', px: '4px', styleOrder: 2 })
+const button = () => css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 
 interface TimeWheelsProps {
   value: Time | undefined
@@ -73,22 +72,6 @@ export function TimeWheels({
   })
   const half = hour < 12 ? 0 : 12
 
-  const unit = (text: string) => (
-    <Box
-      aria-hidden
-      boxSizing="border-box"
-      flexShrink="0"
-      fontSize="16px"
-      fontWeight="700"
-      letterSpacing="-0.01em"
-      pl="8px"
-      styleOrder={1}
-      w="38px"
-      whiteSpace="nowrap"
-    >
-      {text}
-    </Box>
-  )
   const period = hour12 && (
     <Wheel
       index={half / 12}
@@ -97,13 +80,27 @@ export function TimeWheels({
         setDraft((time) => (time % HALF_DAY) + index * HALF_DAY)
       }
       values={[words.am, words.pm]}
-      width="period"
     />
   )
 
   return (
     <>
-      <Flex alignItems="center" justifyContent="center" p="10px" styleOrder={1}>
+      <Flex
+        gap={seconds ? '8px' : '16px'}
+        justifyContent="center"
+        pos="relative"
+        styleOrder={1}
+      >
+        {/* Behind what is picked */}
+        <Box
+          aria-hidden
+          bg="var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent)))"
+          borderRadius="8px"
+          h="48px"
+          inset="48px 0 auto"
+          pos="absolute"
+          styleOrder={1}
+        />
         {words.periodFirst && period}
         <Wheel
           key={String(hour12)}
@@ -120,9 +117,7 @@ export function TimeWheels({
           }
           unit={units.hourUnit}
           values={hour12 ? HOURS_OF_HALF : HOURS}
-          width="number"
         />
-        {unit(units.hourUnit)}
         <Wheel
           key={limits.step}
           around
@@ -131,33 +126,28 @@ export function TimeWheels({
           onTurn={(index) => turn({ minute: index * limits.step })}
           unit={units.minuteUnit}
           values={SIXTY.filter((_, at) => at % limits.step === 0)}
-          width="number"
         />
-        {unit(units.minuteUnit)}
         {seconds && (
-          <>
-            <Wheel
-              around
-              index={second}
-              {...wheel('second')}
-              onTurn={(index) => turn({ second: index })}
-              unit={units.secondUnit}
-              values={SIXTY}
-              width="number"
-            />
-            {unit(units.secondUnit)}
-          </>
+          <Wheel
+            around
+            index={second}
+            {...wheel('second')}
+            onTurn={(index) => turn({ second: index })}
+            unit={units.secondUnit}
+            values={SIXTY}
+          />
         )}
         {!words.periodFirst && period}
       </Flex>
-      <Flex gap="10px" p="10px 10px 0" styleOrder={1}>
-        <Button className={button()} onClick={onCancel}>
+      <Flex gap="8px" pt="16px" styleOrder={1}>
+        <Button className={button()} onClick={onCancel} size="lg">
           {labels.cancel}
         </Button>
         <Button
           className={button()}
           // It may still be turning
           onClick={() => onPick(nearest(draft, limits))}
+          size="lg"
           variant="primary"
         >
           {labels.confirm}

@@ -50,10 +50,10 @@ export function FieldPart({
       fontSize="inherit"
       // 11 is as wide as 28, so that the parts are as far apart
       fontVariantNumeric="tabular-nums"
-      h="22px"
+      h="20px"
       inputMode="numeric"
       letterSpacing="inherit"
-      lineHeight="1.2"
+      lineHeight="20px"
       onFocus={(event) => event.target.select()}
       outline="none"
       p="0"

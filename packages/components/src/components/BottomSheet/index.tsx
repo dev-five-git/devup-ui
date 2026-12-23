@@ -1,6 +1,12 @@
 'use client'
 
-import { Box, Button as DevupButton, Flex, keyframes } from '@devup-ui/react'
+import {
+  Box,
+  Button as DevupButton,
+  css,
+  Flex,
+  keyframes,
+} from '@devup-ui/react'
 import { clsx } from 'clsx'
 import {
   type ComponentProps,
@@ -13,6 +19,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import { IconCheck } from '../../utils/icons'
 import {
   dismissEvents,
   useLeaving,
@@ -34,6 +41,8 @@ const sheetOut = keyframes({
 })
 const fadeIn = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
 const fadeOut = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
+/** Two buttons beside each other are as wide */
+const half = () => css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 /** Milliseconds a closed sheet takes to go */
 const LEAVE = 200
 
@@ -63,7 +72,7 @@ export interface BottomSheetProps extends Omit<
     label: ReactNode
     onClick: () => void
   }
-  /** The text at the very bottom that closes the sheet; there is none when left out */
+  /** The text of the button before it, which closes the sheet; there is none when left out */
   cancelLabel?: ReactNode
   /** The accessible name of the handle, which is a button that closes the sheet */
   handleLabel?: string
@@ -132,10 +141,6 @@ const Sheet = forwardRef<
   const pressedOutsideRef = useRef(false)
   const { dragged, handlers } = useDragToClose(dialogRef, onClose)
   const scrolls = useScrolls(contentRef, children)
-  const inset = title || options ? '36px' : '20px'
-  // Text needs more room under it than options, which have borders
-  const endsInText = !!children && !options
-  const buttons = !!(action || cancelLabel)
 
   // Opened again on its way out, it comes back to its place
   useEffect(() => {
@@ -169,9 +174,9 @@ const Sheet = forwardRef<
       aria-labelledby={title ? `${id}title` : undefined}
       as="dialog"
       bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
-      border="none"
-      borderRadius="30px 30px 0 0"
-      boxShadow="0 -2px 4px light-dark(#0000001A, #FFFFFF1A)"
+      border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
+      borderBottom="none"
+      borderRadius="16px 16px 0 0"
       boxSizing="border-box"
       color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       data-leaving={leaving || undefined}
@@ -193,27 +198,29 @@ const Sheet = forwardRef<
       }}
       outline="none"
       overflow="hidden"
-      pb={
-        endsInText && !buttons
-          ? 'calc(24px + env(safe-area-inset-bottom))'
-          : 'calc(10px + env(safe-area-inset-bottom))'
-      }
+      pb="calc(24px + env(safe-area-inset-bottom))"
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="fixed"
       pt="0"
+      // The line around it is a part of the 24px, and what is in it has room for a ring around it
       px="0"
       styleOrder={1}
       styleVars={{
         containerBackground: colors?.background,
-        toggleBg: colors?.handle,
+        sheetHandle: colors?.handle,
         title: colors?.title,
         text: colors?.text,
         primary: colors?.primary,
         primaryText: colors?.primaryText ?? colors?.primary,
+        // Those of the theme belong to its own `primary`
+        primaryActive: colors?.primary && 'initial',
+        primaryBg: colors?.primary && 'initial',
+        primaryFocus: colors?.primary && 'initial',
+        primaryHover: colors?.primary && 'initial',
         border: colors?.border,
         caption: colors?.caption,
-        inputBackground: colors?.optionBackground,
-        selectedBackground: colors?.selectedBackground,
+        sheetOption: colors?.optionBackground,
+        sheetSelected: colors?.selectedBackground,
         sheetBackdrop: colors?.backdrop,
       }}
       tabIndex={-1}
@@ -226,7 +233,7 @@ const Sheet = forwardRef<
       <Box
         cursor="grab"
         flexShrink="0"
-        minH="50px"
+        minH="23px"
         pos="relative"
         styleOrder={1}
         touchAction="none"
@@ -234,17 +241,19 @@ const Sheet = forwardRef<
       >
         <DevupButton
           _focusVisible={{
-            outline:
-              '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-            outlineOffset: '-4px',
+            boxShadow:
+              'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+            // Shadows are not drawn in forced colors, where this one is
+            outline: '2px solid transparent',
           }}
           aria-label={handleLabel}
           bg="transparent"
           border="none"
-          borderRadius="12px"
+          borderRadius="8px"
           className={classNames?.handle}
           cursor="inherit"
           display="flex"
+          // Larger to press than the 24px it takes
           h="32px"
           justifyContent="center"
           left="50%"
@@ -260,12 +269,12 @@ const Sheet = forwardRef<
         >
           <Box
             as="span"
-            bg="var(--toggleBg, light-dark(#93939B, #595963))"
+            bg="var(--sheetHandle, var(--border, light-dark(#D4D4D9, #595963)))"
             borderRadius="100px"
             display="block"
             h="4px"
             styleOrder={1}
-            w="60px"
+            w="32px"
           />
         </DevupButton>
         {title && (
@@ -273,13 +282,13 @@ const Sheet = forwardRef<
             className={classNames?.title}
             color="var(--title, light-dark(#1B1B21, #FAFAFB))"
             fontSize="16px"
-            fontWeight="700"
+            fontWeight="600"
             id={`${id}title`}
-            lineHeight="1.2"
+            letterSpacing="-0.02em"
+            lineHeight="24px"
             overflowWrap="anywhere"
-            p="46px 36px 28px"
+            p="39px 23px 0"
             styleOrder={1}
-            textAlign="center"
             userSelect="none"
             // Korean goes to the next line between words
             wordBreak="keep-all"
@@ -292,28 +301,36 @@ const Sheet = forwardRef<
         ref={contentRef}
         _focusVisible={{
           outline:
-            '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+            '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
           outlineOffset: '-2px',
         }}
         className={classNames?.content}
         flexDirection="column"
-        fontSize="15px"
-        gap="20px"
-        letterSpacing="-0.01em"
-        lineHeight="24px"
+        fontSize="14px"
+        gap="16px"
+        letterSpacing="-0.02em"
+        lineHeight="20px"
+        mb="-4px"
         minH="0"
-        // Room for the focus ring of what is in it
-        my="-2px"
+        // A text is a part of what the title says. Without 4px, which are room for the ring around what is in it
+        mt={title && typeof children === 'string' ? '0' : '12px'}
         overflowWrap="anywhere"
         overflowY="auto"
         overscrollBehavior="contain"
-        px={inset}
-        py="2px"
+        px="23px"
+        py="4px"
         styleOrder={1}
         tabIndex={scrolls && !options ? 0 : undefined}
       >
         {children && (
-          <Box id={`${id}content`} styleOrder={1} wordBreak="keep-all">
+          <Box
+            color={
+              title ? 'var(--caption, light-dark(#595963, #D4D4D9))' : 'inherit'
+            }
+            id={`${id}content`}
+            styleOrder={1}
+            wordBreak="keep-all"
+          >
             {children}
           </Box>
         )}
@@ -321,7 +338,6 @@ const Sheet = forwardRef<
           <Flex
             as="ul"
             flexDirection="column"
-            gap="10px"
             listStyle="none"
             m="0"
             p="0"
@@ -342,50 +358,26 @@ const Sheet = forwardRef<
           </Flex>
         )}
       </Flex>
-      {options && <Box flexShrink="0" h="8px" styleOrder={1} />}
-      {buttons && (
-        <Flex
-          flexDirection="column"
-          flexShrink="0"
-          gap="10px"
-          pt={endsInText ? '20px' : '10px'}
-          px="20px"
-          styleOrder={1}
-        >
+      {(action || cancelLabel) && (
+        <Flex flexShrink="0" gap="8px" pt="16px" px="23px" styleOrder={1}>
+          {cancelLabel && (
+            <Button
+              className={clsx(half(), classNames?.cancel)}
+              onClick={onClose}
+              size="lg"
+            >
+              {cancelLabel}
+            </Button>
+          )}
           {action && (
             <Button
-              className={classNames?.action}
+              className={clsx(half(), classNames?.action)}
               onClick={action.onClick}
               size="lg"
               variant="primary"
             >
               {action.label}
             </Button>
-          )}
-          {cancelLabel && (
-            <DevupButton
-              _focusVisible={{
-                outline:
-                  '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-              }}
-              bg="transparent"
-              border="none"
-              borderRadius="8px"
-              className={clsx(pageFont, classNames?.cancel)}
-              color="var(--caption, light-dark(#595963, #D4D4D9))"
-              cursor="pointer"
-              fontSize="14px"
-              fontWeight="600"
-              letterSpacing="-0.02em"
-              lineHeight="1.2"
-              minH="33px"
-              onClick={onClose}
-              p="8px 0"
-              styleOrder={1}
-              type="button"
-            >
-              {cancelLabel}
-            </DevupButton>
           )}
         </Flex>
       )}
@@ -407,6 +399,7 @@ function isOutside(event: MouseEvent<HTMLDialogElement>) {
 }
 
 function Option({
+  children,
   className,
   selected,
   ...props
@@ -418,20 +411,28 @@ function Option({
         cursor: 'not-allowed',
       }}
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+        boxShadow:
+          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+        // Shadows are not drawn in forced colors, where this one is
+        outline: '2px solid transparent',
       }}
+      _media={{
+        '(hover: hover)': {
+          selectors: {
+            '&:hover:not(:disabled)': !selected && {
+              bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+            },
+          },
+        },
+      }}
+      alignItems="center"
       aria-current={selected || undefined}
       bg={
         selected
-          ? 'var(--selectedBackground, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
-          : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
+          ? 'var(--sheetSelected, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
+          : 'var(--sheetOption, transparent)'
       }
-      border="1px solid"
-      borderColor={
-        selected
-          ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
-          : 'var(--border, light-dark(#E6E6E9, #43434C))'
-      }
+      border="none"
       borderRadius="8px"
       boxSizing="border-box"
       className={clsx(pageFont, className)}
@@ -442,17 +443,31 @@ function Option({
       }
       cursor="pointer"
       data-option=""
-      display="block"
-      fontSize={selected ? '16px' : '15px'}
-      fontWeight={selected ? 700 : 400}
-      letterSpacing={selected ? '0' : '-0.01em'}
-      lineHeight="24px"
-      minH="50px"
-      p="12px 16px"
+      display="flex"
+      fontSize="14px"
+      fontWeight={selected ? 600 : 400}
+      gap="8px"
+      letterSpacing="-0.02em"
+      lineHeight="20px"
+      minH="48px"
+      p="8px"
       styleOrder={1}
+      textAlign="left"
       type="button"
       w="100%"
       {...props}
-    />
+    >
+      <Box as="span" flex="1" minW="0" styleOrder={1}>
+        {children}
+      </Box>
+      {selected && (
+        <IconCheck
+          className={css({
+            color:
+              'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))',
+          })}
+        />
+      )}
+    </DevupButton>
   )
 }

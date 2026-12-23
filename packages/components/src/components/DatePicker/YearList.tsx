@@ -6,8 +6,8 @@ import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import type { Words } from './words'
 
-/** Pixels a year is tall */
-const ROW = 40
+/** Pixels a year of a wheel is tall */
+const ROW = 48
 const STEPS: Record<string, number> = {
   ArrowUp: -1,
   ArrowDown: 1,
@@ -74,31 +74,38 @@ export function YearList({
   }
 
   return (
-    <Box h="288px" pos="relative" styleOrder={1}>
+    <Box
+      // A wheel takes the place of the days
+      h={wheel ? '288px' : 'auto'}
+      pos="relative"
+      py={wheel ? '24px' : '0'}
+      styleOrder={1}
+    >
       {wheel && (
         <Box
           aria-hidden
-          bg="var(--dateActive, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))"
-          borderRadius="10px"
-          h="40px"
-          left="20px"
+          bg="var(--dateActive, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))"
+          borderRadius="8px"
+          h="48px"
+          left="0"
           pos="absolute"
-          right="20px"
+          right="0"
           styleOrder={1}
-          top="124px"
+          top="120px"
         />
       )}
       <Box
         ref={listRef}
         aria-label={label}
         boxSizing="border-box"
-        h={wheel ? '200px' : '210px'}
-        // The years at both ends fade, as there are more
-        maskImage={
-          wheel
-            ? 'linear-gradient(#0000004D, #000 80px, #000 120px, #0000004D)'
-            : 'linear-gradient(#0000004D, #000 40px, #000 170px, #0000004D)'
-        }
+        display="flex"
+        flexDirection="column"
+        gap={wheel ? '0' : '4px'}
+        // Six years, or as many as show halves of others at both ends
+        h={wheel ? '240px' : '212px'}
+        // Room for the ring around a year, and for the scrollbar beside them
+        ml={wheel ? '0' : '-4px'}
+        mr={wheel ? '0' : '-12px'}
         onKeyDown={handleKeyDown}
         onScroll={(event) => {
           if (!wheel) return
@@ -108,26 +115,20 @@ export function YearList({
         }}
         overflowY="auto"
         overscrollBehavior="contain"
-        pos="absolute"
-        px={wheel ? '20px' : '10px'}
-        py={wheel ? '80px' : '0'}
-        right={wheel ? '0' : '10px'}
+        pl={wheel ? '0' : '4px'}
+        pos="relative"
+        pr={wheel ? '0' : '8px'}
+        py={wheel ? '96px' : '0'}
         role="listbox"
         scrollSnapType={wheel ? 'y mandatory' : 'none'}
         selectors={{
-          '&::-webkit-scrollbar': { w: wheel ? '0' : '6px' },
+          '&::-webkit-scrollbar': { w: wheel ? '0' : '4px' },
           '&::-webkit-scrollbar-thumb': {
-            bg: 'var(--caption, light-dark(#595963, #D4D4D9))',
-            borderRadius: '100px',
-          },
-          '&::-webkit-scrollbar-track': {
-            bg: 'var(--dateTrack, light-dark(#F5F5F5, #2E2E2E))',
-            borderRadius: '100px',
+            bg: 'var(--borderBold, light-dark(#93939B, #75757F))',
+            borderRadius: '2px',
           },
         }}
         styleOrder={1}
-        top={wheel ? '44px' : '39px'}
-        w={wheel ? '100%' : 'calc(100% - 10px)'}
       >
         {years.map((value) => {
           const chosen = value === year
@@ -135,20 +136,26 @@ export function YearList({
             <Box
               key={value}
               _focusVisible={{
-                outline:
-                  '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-                outlineOffset: '-2px',
+                boxShadow:
+                  'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                // Shadows are not drawn in forced colors, where this one is
+                outline: '2px solid transparent',
               }}
               _media={{
                 '(hover: hover)': {
-                  _hover: !wheel && {
-                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
-                  },
+                  _hover: !wheel &&
+                    !chosen && {
+                      bg: 'var(--dateHover, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
+                    },
                 },
               }}
               aria-selected={chosen}
               as="button"
-              bg="transparent"
+              bg={
+                chosen && !wheel
+                  ? 'var(--dateActive, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
+                  : 'transparent'
+              }
               border="none"
               borderRadius="8px"
               className={pageFont}
@@ -156,15 +163,17 @@ export function YearList({
                 chosen
                   ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
                   : wheel
-                    ? 'var(--caption, light-dark(#595963, #D4D4D9))'
+                    ? 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
                     : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
               }
               cursor="pointer"
-              display="block"
-              fontSize="16px"
-              fontWeight={chosen ? 700 : 400}
-              h="40px"
-              letterSpacing="-0.01em"
+              flexShrink="0"
+              fontSize={wheel ? '16px' : '14px'}
+              fontWeight={chosen ? 600 : 400}
+              h={wheel ? '48px' : '32px'}
+              letterSpacing="-0.02em"
+              lineHeight={wheel ? '24px' : '20px'}
+              maxW="100%"
               onClick={() =>
                 wheel
                   ? showYear(
@@ -179,7 +188,8 @@ export function YearList({
               styleOrder={1}
               tabIndex={chosen ? 0 : -1}
               type="button"
-              w="100%"
+              // The scrollbar is beside them, not in place of a part of them
+              w={wheel ? '100%' : '224px'}
             >
               {words.year(value)}
             </Box>

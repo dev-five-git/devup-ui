@@ -58,13 +58,7 @@ function Dialog({
   useModal(dialogRef, (dialog) =>
     dialog.querySelector<HTMLElement>('[role="slider"]')?.focus(),
   )
-  const button = css({
-    flex: 1,
-    h: '40px',
-    minW: '0',
-    px: '4px',
-    styleOrder: 2,
-  })
+  const button = css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 
   return (
     <Box
@@ -85,9 +79,9 @@ function Dialog({
       aria-labelledby={id}
       as="dialog"
       bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
-      border="none"
-      borderRadius="10px"
-      boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
+      border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
+      borderRadius="16px"
+      boxShadow="0 16px 48px light-dark(#1010151F, #00000080)"
       boxSizing="border-box"
       className={className}
       color="var(--text, light-dark(#1B1B21, #FAFAFB))"
@@ -101,42 +95,41 @@ function Dialog({
         if (event.target === event.currentTarget) onCancel()
       }}
       overflowY="auto"
-      p="0"
+      // The line around it is a part of the 24px
+      p="23px"
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="fixed"
       styleOrder={1}
-      w="328px"
+      w="320px"
       {...dismissEvents(onCancel)}
     >
       <Box
-        fontSize="15px"
-        fontWeight="700"
+        fontSize="16px"
+        fontWeight="600"
         id={id}
-        letterSpacing="-0.01em"
+        letterSpacing="-0.02em"
         lineHeight="24px"
-        py="16px"
+        pb="16px"
         styleOrder={1}
-        textAlign="center"
       >
         {labels.title}
       </Box>
-      <Box maxW="100%" mx="auto" styleOrder={1} w="240px">
-        <ColorPanel
-          alpha={alpha}
-          labels={labels}
-          onChange={setDraft}
-          start={start}
-          touch
-          value={draft}
-        />
-      </Box>
-      <Flex gap="10px" p="10px" styleOrder={1}>
-        <Button className={button} onClick={onCancel}>
+      <ColorPanel
+        alpha={alpha}
+        labels={labels}
+        onChange={setDraft}
+        start={start}
+        touch
+        value={draft}
+      />
+      <Flex gap="8px" pt="24px" styleOrder={1}>
+        <Button className={button} onClick={onCancel} size="lg">
           {labels.cancel}
         </Button>
         <Button
           className={button}
           onClick={() => onConfirm(draft)}
+          size="lg"
           variant="primary"
         >
           {labels.confirm}

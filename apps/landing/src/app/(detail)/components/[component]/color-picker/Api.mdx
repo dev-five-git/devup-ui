@@ -63,6 +63,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: '`undefined`',
     },
     {
+      property: 'width',
+      description:
+        'Pixels, or a CSS width such as `100%`. It gets no wider than what it is in',
+      type: '`number | string`',
+      default: '`200`',
+    },
+    {
       property: 'labels',
       description:
         'Words for the panel and its buttons, and names for screen readers',
@@ -72,7 +79,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'classNames',
       description: 'Custom class names for inner elements',
-      type: '```{<br>  button?: string<br>  input?: string<br>  panel?: string<br>  errorMessage?: string<br>}```',
+      type: '```{<br>  field?: string<br>  button?: string<br>  input?: string<br>  panel?: string<br>  errorMessage?: string<br>}```',
       default: '`undefined`',
     },
     {

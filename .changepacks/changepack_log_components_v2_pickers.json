@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Draw `DatePicker`, `TimePicker`, `PeriodPicker`, `ColorPicker`, `Slider` and `BottomSheet` after the new design. A field keeps its violet line and ring while its calendar, sheet or panel is open. Days are 32px, or 40px for fingers, and today has a gray line. A `PeriodPicker` shows two months from 528px on, where it was 656px. A `ColorPicker` is one field of 200px with a `width`, where it was a button and a field beside each other. With `alpha`, the code in its panel has the opacity in it, as `#7C5CFF80` or `124, 92, 255, 50%`, and a code without one is opaque. The field of a `Slider` is after the track, also where there is little room, and is as wide as its longest value needs. A `BottomSheet` has its title on the left, options without lines around them, and its two buttons beside each other, of which `cancelLabel` is the first one",
+  "date": "2026-12-23T07:00:00.000Z"
+}

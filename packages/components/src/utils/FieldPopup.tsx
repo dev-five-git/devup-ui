@@ -3,31 +3,30 @@ import type { ReactNode } from 'react'
 
 import { type FieldPopupState, POPUP_GAP } from './useFieldPopup'
 
+// With room for the shadow of the popup
 const unfoldDown = keyframes({
-  from: { clipPath: 'inset(0 -8px 100%)' },
-  to: { clipPath: 'inset(-8px -8px -8px)' },
+  from: { clipPath: 'inset(0 -32px 100%)' },
+  to: { clipPath: 'inset(-32px)' },
 })
 const foldDown = keyframes({
-  from: { clipPath: 'inset(-8px -8px -8px)' },
-  to: { clipPath: 'inset(0 -8px 100%)' },
+  from: { clipPath: 'inset(-32px)' },
+  to: { clipPath: 'inset(0 -32px 100%)' },
 })
 const unfoldUp = keyframes({
-  from: { clipPath: 'inset(100% -8px 0)' },
-  to: { clipPath: 'inset(-8px -8px -8px)' },
+  from: { clipPath: 'inset(100% -32px 0)' },
+  to: { clipPath: 'inset(-32px)' },
 })
 const foldUp = keyframes({
-  from: { clipPath: 'inset(-8px -8px -8px)' },
-  to: { clipPath: 'inset(100% -8px 0)' },
+  from: { clipPath: 'inset(-32px)' },
+  to: { clipPath: 'inset(100% -32px 0)' },
 })
 
 interface FieldPopupProps {
   popup: FieldPopupState
   id: string
   label: string
-  /** Pixels, or as wide as the field */
+  /** Pixels with the line around it, or as wide as the field */
   width: number | 'field'
-  /** Pixels */
-  radius: number
   role?: 'dialog' | 'group'
   className?: string
   children: ReactNode
@@ -39,7 +38,6 @@ export function FieldPopup({
   id,
   label,
   width,
-  radius,
   role = 'dialog',
   className,
   children,
@@ -59,10 +57,11 @@ export function FieldPopup({
       }
       aria-label={label}
       bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
-      border="none"
-      borderRadius="var(--popupRadius)"
+      border="1px solid var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
+      borderRadius="12px"
       bottom={place.up ? 'calc(100% + 4px)' : 'auto'}
-      boxShadow="0 0 0 1px var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C))), 0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
+      boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
+      boxSizing="border-box"
       className={className}
       color="inherit"
       data-side={place.up ? 'top' : 'bottom'}
@@ -95,7 +94,6 @@ export function FieldPopup({
       }
       styleOrder={1}
       styleVars={{
-        popupRadius: `${radius}px`,
         popupRoom: Number.isFinite(place.room) ? `${place.room}px` : 'none',
         popupShift: `${place.shift}px`,
         popupWidth: width === 'field' ? '100%' : `${width}px`,

@@ -1,7 +1,6 @@
 'use client'
 
-import { Box, css, Flex } from '@devup-ui/react'
-import { clsx } from 'clsx'
+import { Box, Flex } from '@devup-ui/react'
 import {
   type ComponentProps,
   forwardRef,
@@ -18,7 +17,6 @@ import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'
 import { FormValue } from '../../utils/FormValue'
 import { IconCalendar } from '../../utils/icons'
-import { pickerSheet } from '../../utils/pickerSheet'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { BottomSheet } from '../BottomSheet'
@@ -292,7 +290,12 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
           primary: colors?.primary,
           primaryText: colors?.primaryText ?? colors?.primary,
           primaryBackground: colors?.primaryBackground,
-          primaryFocus: colors?.primaryFocus,
+          // Those of the theme belong to its own `primary`
+          primaryActive: colors?.primary && 'initial',
+          primaryBg: colors?.primary && 'initial',
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
+          primaryHover: colors?.primary && 'initial',
+          secondary: colors?.primary && 'initial',
           primary20: colors?.primary20,
           dateActive: colors?.active,
           error: colors?.error,
@@ -300,7 +303,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
           caption: colors?.caption,
           border: colors?.border,
           dateIcon: colors?.icon,
-          inputIcon: colors?.inputIcon,
+          otherDays: colors?.inputIcon,
           containerBackground: colors?.background,
           inputBackground: colors?.inputBackground,
           inputDisabledBackground: colors?.inputDisabledBackground,
@@ -347,7 +350,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
               event.preventDefault()
               focusSide('start')
             }}
-            start="text"
+            open={popup.open || opened}
           >
             <Flex
               _media={{
@@ -361,20 +364,19 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
               minW="0"
               styleOrder={1}
             >
-              <Flex
-                // 16px on both sides of what is between two days
-                flex="0 1 226px"
-                justifyContent="space-between"
-                minW="0"
-                styleOrder={1}
-              >
+              <Flex gap="8px" minW="0" styleOrder={1}>
                 {SIDES.map((side) => (
                   <Fragment key={side}>
                     {side === 'end' && (
                       <Box
                         aria-hidden
                         as="span"
-                        lineHeight="22px"
+                        color={
+                          disabled
+                            ? 'inherit'
+                            : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
+                        }
+                        lineHeight="20px"
                         styleOrder={1}
                       >
                         ~
@@ -409,7 +411,8 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                 _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
                 _focusVisible={{
                   outline:
-                    '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+                    '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                  outlineOffset: '2px',
                 }}
                 aria-controls={popup.open ? `${id}-calendar` : undefined}
                 aria-expanded={popup.open}
@@ -419,7 +422,11 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                 bg="transparent"
                 border="none"
                 borderRadius="4px"
-                color="inherit"
+                color={
+                  disabled
+                    ? 'inherit'
+                    : 'var(--dateIcon, var(--inputIcon, light-dark(#75757F, #93939B)))'
+                }
                 cursor={disabled ? 'not-allowed' : 'pointer'}
                 disabled={disabled}
                 display="flex"
@@ -433,16 +440,6 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                 <IconCalendar />
               </Box>
             </Flex>
-            <Flex
-              _media={{
-                '(hover: hover) and (pointer: fine)': { display: 'none' },
-              }}
-              flexShrink="0"
-              pl="2px"
-              styleOrder={1}
-            >
-              <IconCalendar />
-            </Flex>
             <FieldButton
               buttonRef={touchRef}
               describedBy={errorIds}
@@ -455,6 +452,20 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                 ? `${names.brief(value.start)} ~ ${names.brief(value.end)}`
                 : placeholder}
             </FieldButton>
+            <Flex
+              _media={{
+                '(hover: hover) and (pointer: fine)': { display: 'none' },
+              }}
+              color={
+                disabled
+                  ? 'inherit'
+                  : 'var(--dateIcon, var(--inputIcon, light-dark(#75757F, #93939B)))'
+              }
+              flexShrink="0"
+              styleOrder={1}
+            >
+              <IconCalendar />
+            </Flex>
           </FieldFrame>
           {(popup.open || popup.leaving) && (
             <PeriodPopup
@@ -482,8 +493,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
         <BottomSheet
           aria-describedby={undefined}
           aria-label={words.calendar}
-          className={clsx(pickerSheet, classNames?.calendar)}
-          classNames={{ content: css({ mt: '-12px', px: '0', styleOrder: 2 }) }}
+          className={classNames?.calendar}
           handleLabel={words.close}
           onClose={() => setOpened(false)}
           open={opened && !disabled}
