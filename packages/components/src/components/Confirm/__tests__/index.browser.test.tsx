@@ -43,7 +43,9 @@ describe('Confirm', () => {
 
   it.each([
     ['a question', { children: 'It cannot be undone.' }],
-    ['something to read', { icon: null, onCancel: undefined }],
+    ['what cannot be undone', { danger: true }],
+    ['something to read', { onCancel: undefined }],
+    ['no sign', { icon: null }],
   ])('renders %s', (_, props) => {
     const { container } = render(<Page {...props} />)
     // React numbers its ids in the order components render

@@ -50,10 +50,18 @@ import { PropsTable } from '@/components/PropsTable'
       default: '`Cancel`',
     },
     {
+      property: 'danger',
+      description:
+        '되돌릴 수 없는 일에 씁니다. 확인 버튼이 빨간색이 되고 제목 위에 휴지통 아이콘이 나옵니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'icon',
-      description: '제목 위에 보여 줄 것. `null`이면 표시하지 않습니다',
+      description:
+        '제목 위의 동그라미 안에 보여 줄 것. `null`이면 표시하지 않습니다',
       type: '`ReactNode`',
-      default: '주의 아이콘',
+      default: '안내 아이콘, `danger`면 휴지통',
     },
     {
       property: 'classNames',
@@ -64,7 +72,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '사용자 정의 색상 변수',
-      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  primaryText?: string<br>  icon?: string<br>  backdrop?: string<br>}```',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  error?: string<br>  icon?: string<br>  iconBackground?: string<br>  backdrop?: string<br>}```',
       default: '`undefined`',
     },
   ]}

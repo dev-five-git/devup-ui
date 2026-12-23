@@ -83,6 +83,7 @@ export default async function MdxCard({
           inputDisabledText: 'initial',
           primary: 'initial',
           secondary: 'initial',
+          success: 'initial',
           text: 'initial',
           title: 'initial',
         }}

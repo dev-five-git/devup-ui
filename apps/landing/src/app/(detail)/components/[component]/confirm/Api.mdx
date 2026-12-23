@@ -50,10 +50,17 @@ import { PropsTable } from '@/components/PropsTable'
       default: '`Cancel`',
     },
     {
+      property: 'danger',
+      description:
+        'For what cannot be undone. The confirm button is red, with a trash can above the title',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'icon',
-      description: 'What shows above the title; `null` for nothing',
+      description: 'What is in the circle above the title, or `null` for none',
       type: '`ReactNode`',
-      default: 'a caution sign',
+      default: 'a sign, or a trash can with `danger`',
     },
     {
       property: 'classNames',
@@ -64,7 +71,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: 'Custom color variables',
-      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  primaryText?: string<br>  icon?: string<br>  backdrop?: string<br>}```',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  error?: string<br>  icon?: string<br>  iconBackground?: string<br>  backdrop?: string<br>}```',
       default: '`undefined`',
     },
   ]}

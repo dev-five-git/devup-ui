@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`ProgressBar` props extend the div HTML attributes (except `children` and `role`). It renders a `progressbar` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, and for steps `aria-valuetext`, as `3/6`.
+`ProgressBar` props extend the div HTML attributes (except `children` and `role`). It renders a `progressbar` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, and for steps `aria-valuetext`, as `3 / 6`. A `label` names it.
 
 <PropsTable
   componentProps={[
@@ -26,22 +26,36 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'bar'`",
     },
     {
+      property: 'label',
+      description:
+        'What is being done, above the start of the bar. It names the bar, unless `aria-label` does',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'status',
+      description:
+        '`success` is green with a check, and `error` red with a sign. Without it, a bar is a `success` once it is full. Steps are not',
+      type: "`'progress' | 'success' | 'error'`",
+      default: '`undefined`',
+    },
+    {
       property: 'showValue',
       description:
-        'Whether to show the progress above the bar (`50%`, or `3/6` for steps)',
+        'Whether to show the progress above the end of the bar (`50%`, or `3 / 6` for steps)',
       type: '`boolean`',
-      default: '`false`',
+      default: '`true` with a `label`',
     },
     {
       property: 'classNames',
       description: 'Custom class names for inner elements',
-      type: '```{<br>  track?: string<br>  indicator?: string<br>  value?: string<br>}```',
+      type: '```{<br>  track?: string<br>  indicator?: string<br>  label?: string<br>  value?: string<br>}```',
       default: '`undefined`',
     },
     {
       property: 'colors',
       description: 'Custom color variables for the progress bar',
-      type: '```{<br>  primary?: string<br>  track?: string<br>  text?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  success?: string<br>  error?: string<br>  track?: string<br>  text?: string<br>}```',
       default: '`undefined`',
     },
   ]}

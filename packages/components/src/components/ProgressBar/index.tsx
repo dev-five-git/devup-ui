@@ -1,5 +1,7 @@
-import { Box, Flex, Text } from '@devup-ui/react'
-import { type ComponentProps, forwardRef } from 'react'
+import { Box, css, Flex } from '@devup-ui/react'
+import { type ComponentProps, forwardRef, type ReactNode, useId } from 'react'
+
+import { IconCircleAlert, IconCircleCheck } from '../../utils/icons'
 
 export interface ProgressBarProps extends Omit<
   ComponentProps<'div'>,
@@ -11,21 +13,27 @@ export interface ProgressBarProps extends Omit<
   max?: number
   /** One continuous bar, or one segment per step */
   variant?: 'bar' | 'step'
-  /** Shows the progress above the bar: `3/6` for steps, `50%` for a bar */
+  /** What is being done, above the bar. It names the bar, unless `aria-label` does */
+  label?: ReactNode
+  /** `success` is green with a check, and `error` red with a sign. Without it, a `bar` is a success once it is full */
+  status?: 'progress' | 'success' | 'error'
+  /** Shows the progress above the bar: `3 / 6` for steps, `50%` for a bar. It is shown with a `label` unless it is `false` */
   showValue?: boolean
   classNames?: {
     track?: string
     indicator?: string
+    label?: string
     value?: string
   }
   colors?: {
     primary?: string
+    success?: string
+    error?: string
     track?: string
     text?: string
   }
 }
 
-const PRIMARY = 'var(--primary, #634AF8)'
 const TRACK = 'var(--track, var(--border, light-dark(#E6E6E9, #43434C)))'
 
 /** Progress of a task or a multi-step flow, exposed as a `progressbar` */
@@ -35,58 +43,130 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
       value,
       variant = 'bar',
       max: maxProp = variant === 'step' ? 6 : 100,
-      showValue = false,
+      label,
+      status: statusProp,
+      showValue = !!label,
       classNames,
       colors,
+      'aria-label': ariaLabel,
+      'aria-labelledby': labelledBy,
       ...props
     },
     ref,
   ) {
+    const labelId = useId()
     const isStep = variant === 'step'
     // A step count is whole; a non-positive or missing max would divide by zero
     const max = Math.max(isStep ? Math.floor(maxProp) : maxProp, 0) || 1
     const current = Math.min(Math.max(value || 0, 0), max)
     const filledSteps = Math.floor(current)
     const percent = (current / max) * 100
+    const status =
+      statusProp ?? (!isStep && current === max ? 'success' : 'progress')
+    const fill = {
+      progress: 'var(--primary, #634AF8)',
+      success: 'var(--success, light-dark(#008D6E, #21AC88))',
+      error: 'var(--errorSolid, var(--error, #DB0F50))',
+    }[status]
+    const steps = `${filledSteps} / ${max}`
+    const sign =
+      status === 'success' ? (
+        <IconCircleCheck
+          className={css({
+            color: 'var(--success, light-dark(#008D6E, #21AC88))',
+            my: '2px',
+          })}
+        />
+      ) : status === 'error' ? (
+        <IconCircleAlert
+          className={css({
+            color: 'var(--error, light-dark(#DB0F50, #FA6F84))',
+            my: '2px',
+          })}
+        />
+      ) : null
 
     return (
       <Box
         ref={ref}
+        aria-label={ariaLabel}
+        aria-labelledby={
+          labelledBy ?? (label && !ariaLabel ? labelId : undefined)
+        }
         aria-valuemax={max}
         aria-valuemin={0}
         aria-valuenow={isStep ? filledSteps : current}
-        aria-valuetext={isStep ? `${filledSteps}/${max}` : undefined}
+        aria-valuetext={isStep ? steps : undefined}
         role="progressbar"
         styleVars={{
           primary: colors?.primary,
+          success: colors?.success,
+          error: colors?.error,
+          errorSolid: colors?.error,
           track: colors?.track,
           text: colors?.text,
+          caption: colors?.text,
         }}
         {...props}
       >
-        {showValue && (
-          <Text
-            aria-hidden
-            className={classNames?.value}
-            color="var(--text, light-dark(#1B1B21, #FAFAFB))"
-            display="block"
+        {(label || showValue) && (
+          <Flex
             fontSize="14px"
-            lineHeight="1.4"
+            gap="8px"
+            justifyContent="space-between"
+            letterSpacing="-0.02em"
+            lineHeight="20px"
             mb="8px"
             styleOrder={1}
-            textAlign="right"
           >
-            {isStep ? `${filledSteps}/${max}` : `${Math.round(percent)}%`}
-          </Text>
+            {label && (
+              <Flex gap="8px" minW="0" styleOrder={1}>
+                {sign}
+                <Box
+                  className={classNames?.label}
+                  color="var(--text, light-dark(#1B1B21, #FAFAFB))"
+                  fontWeight="400"
+                  id={labelId}
+                  minW="0"
+                  overflowWrap="anywhere"
+                  styleOrder={1}
+                  // Korean goes to the next line between words
+                  wordBreak="keep-all"
+                >
+                  {label}
+                </Box>
+              </Flex>
+            )}
+            {showValue && (
+              <Flex
+                aria-hidden
+                flexShrink="0"
+                gap="8px"
+                ml="auto"
+                styleOrder={1}
+              >
+                {!label && sign}
+                <Box
+                  as="span"
+                  className={classNames?.value}
+                  color="var(--caption, light-dark(#595963, #D4D4D9))"
+                  fontWeight="600"
+                  styleOrder={1}
+                >
+                  {isStep ? steps : `${Math.round(percent)}%`}
+                </Box>
+              </Flex>
+            )}
+          </Flex>
         )}
         {isStep ? (
-          // Round at both ends, where the steps between are not
-          <Flex borderRadius="100px" gap="4px" overflow="hidden" styleOrder={1}>
+          <Flex gap="4px" styleOrder={1}>
             {Array.from({ length: max }, (_, index) => (
               <Box
                 key={index}
-                bg={index < filledSteps ? PRIMARY : TRACK}
-                borderRadius="2px"
+                _motionReduce={{ transition: 'none' }}
+                bg={index < filledSteps ? fill : TRACK}
+                borderRadius="4px"
                 className={
                   index < filledSteps
                     ? classNames?.indicator
@@ -94,7 +174,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
                 }
                 data-filled={index < filledSteps || undefined}
                 flex="1"
-                h={['6px', null, null, null, '8px']}
+                h="8px"
                 styleOrder={1}
                 transition="background-color 0.2s ease-in-out"
               />
@@ -105,17 +185,18 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
             bg={TRACK}
             borderRadius="4px"
             className={classNames?.track}
-            h={['6px', null, null, null, '8px']}
+            h="8px"
             overflow="hidden"
             styleOrder={1}
           >
             <Box
-              bg={PRIMARY}
+              _motionReduce={{ transition: 'none' }}
+              bg={fill}
               borderRadius="4px"
               className={classNames?.indicator}
               h="100%"
               styleOrder={1}
-              transition="width 0.2s ease-in-out"
+              transition="width 0.2s ease-in-out, background-color 0.2s ease-in-out"
               w={`${percent}%`}
             />
           </Box>
