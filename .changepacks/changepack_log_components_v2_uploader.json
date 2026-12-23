@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Minor"
+  },
+  "note": "`Uploader` is drawn after the new design. Files are dropped on a box that is 200px tall, or 72px with `size=\"sm\"`, and the list under it tells the size, the progress and the error of each file in its own row. Pictures are in a row that scrolls. Without `multiple` the only file takes the place of the box, and another one that is picked or dropped replaces it. Add `size` to `UploaderFile`, and words for the new parts to `labels`. `labels.add` has no effect",
+  "date": "2026-12-23T08:00:00.000Z"
+}

@@ -13,6 +13,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'file'`",
     },
     {
+      property: 'size',
+      description:
+        '높이 200px 또는 72px. 마우스가 없거나 폭이 480px보다 좁으면 저절로 낮은 모양이 됩니다',
+      type: "`'sm' | 'md'`",
+      default: "`'md'`",
+    },
+    {
       property: 'files',
       description: '파일 목록 (제어 컴포넌트)',
       type: '`UploaderFile[]`',
@@ -59,7 +66,8 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'multiple',
-      description: '여러 파일을 받을지 여부',
+      description:
+        '여러 파일을 받을지 여부. 없으면 하나만 받고, 다른 파일을 올리면 바뀝니다',
       type: '`boolean`',
       default: '`false`',
     },
@@ -103,7 +111,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'labels',
       description: '버튼, 안내, 오류에 쓸 문구',
-      type: '```{<br>  drop?: string<br>  pick?: string<br>  add?: string<br>  remove?: (name: string) => string<br>  wrongType?: string<br>  tooLarge?: (maxSize: string) => string<br>  tooMany?: (maxFiles: number) => string<br>}```',
+      type: '```{<br>  drop?: string<br>  upload?: string<br>  dropHere?: string<br>  dropToReplace?: string<br>  full?: (maxFiles: number) => string<br>  fullHint?: string<br>  pick?: string<br>  count?: (count: number, maxFiles?: number) => string<br>  uploading?: (percent?: number) => string<br>  replace?: string<br>  delete?: string<br>  cancel?: string<br>  remove?: (name: string) => string<br>  wrongType?: string<br>  tooLarge?: (maxSize: string) => string<br>  tooMany?: (maxFiles: number) => string<br>}```',
       default: '`undefined`',
     },
     {
@@ -148,6 +156,13 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'src',
       description: '이미 올라간 그림의 주소',
       type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'size',
+      description:
+        '이미 올라간 파일의 크기(바이트). 사용자가 고른 파일의 크기는 저절로 압니다',
+      type: '`number`',
       default: '`undefined`',
     },
     {

@@ -1,160 +1,20 @@
 import { Box, css, keyframes } from '@devup-ui/react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
-import { splitName } from './files'
-import { Icon } from './Icon'
+import {
+  IconCircleAlert,
+  IconFileText,
+  IconImage,
+  IconX,
+} from '../../utils/icons'
+import { hasPicture, noteOf } from './files'
+import { Name } from './Name'
+import { Picture } from './Picture'
+import { Ring } from './Ring'
 import type { UploaderFile } from './useFiles'
 
 const appear = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
 const vanish = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
-const turn = keyframes({
-  from: { transform: 'rotate(0deg)' },
-  to: { transform: 'rotate(360deg)' },
-})
-
-/** A ring that fills from the top as a file is sent, and turns while there is no telling how far it is */
-function Ring({
-  name,
-  progress,
-}: {
-  name: string
-  progress: number | 'unknown'
-}) {
-  const known = progress !== 'unknown'
-  const share = known ? Math.min(Math.max(progress, 0), 1) : 0.3
-  return (
-    <Box
-      animation={known ? 'none' : `${turn} 1s linear infinite`}
-      aria-label={name}
-      aria-valuemax={100}
-      aria-valuemin={0}
-      aria-valuenow={known ? Math.round(share * 100) : undefined}
-      as="span"
-      boxSize="18px"
-      display="flex"
-      flexShrink="0"
-      role="progressbar"
-      styleOrder={1}
-    >
-      <svg aria-hidden fill="none" height="18" viewBox="0 0 18 18" width="18">
-        <circle
-          className={css({
-            stroke:
-              'var(--uploaderBorder, var(--border, light-dark(#E6E6E9, #43434C)))',
-            styleOrder: 1,
-          })}
-          cx="9"
-          cy="9"
-          r="6.75"
-          strokeWidth="4.5"
-        />
-        <circle
-          className={css({
-            _motionReduce: { transition: 'none' },
-            stroke:
-              'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))',
-            styleOrder: 1,
-            transition: 'stroke-dashoffset 200ms ease-out',
-          })}
-          cx="9"
-          cy="9"
-          pathLength={1}
-          r="6.75"
-          strokeDasharray="1"
-          strokeWidth="4.5"
-          style={{ strokeDashoffset: 1 - share }}
-          transform="rotate(-90 9 9)"
-        />
-      </svg>
-    </Box>
-  )
-}
-
-/** The name of a file in one row, cut short before its extension */
-function Name({ name }: { name: string }) {
-  const [start, end] = splitName(name)
-  return (
-    <Box as="span" display="flex" minW="0" styleOrder={1} title={name}>
-      <Box
-        aria-hidden
-        as="span"
-        minW="0"
-        overflow="hidden"
-        styleOrder={1}
-        textOverflow="ellipsis"
-        whiteSpace="pre"
-      >
-        {start}
-      </Box>
-      <Box
-        aria-hidden
-        as="span"
-        flexShrink="0"
-        maxW="100%"
-        overflow="hidden"
-        styleOrder={1}
-        textOverflow="ellipsis"
-        whiteSpace="pre"
-      >
-        {end}
-      </Box>
-      {/* Two parts would be read as two words */}
-      <Box
-        as="span"
-        clipPath="inset(50%)"
-        h="1px"
-        overflow="hidden"
-        pos="absolute"
-        styleOrder={1}
-        w="1px"
-        whiteSpace="nowrap"
-      >
-        {name}
-      </Box>
-    </Box>
-  )
-}
-
-/** The picture of a file, or a gray box where there is none to show */
-function Picture({ file, src, error }: UploaderFile) {
-  const pictureRef = useRef<HTMLImageElement>(null)
-  const [failed, setFailed] = useState(false)
-  const empty = !!error || failed || (!src && !file)
-
-  useEffect(() => {
-    if (empty || src || !file || !pictureRef.current) return
-    const url = URL.createObjectURL(file)
-    pictureRef.current.src = url
-    return () => URL.revokeObjectURL(url)
-  }, [empty, file, src])
-
-  return empty ? (
-    <Box
-      alignItems="center"
-      as="span"
-      bg="var(--uploaderBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
-      boxSize="100%"
-      color="var(--inputIcon, light-dark(#75757F, #93939B))"
-      display="flex"
-      justifyContent="center"
-      styleOrder={1}
-    >
-      <Icon of="image" />
-    </Box>
-  ) : (
-    <Box
-      ref={pictureRef}
-      alt=""
-      as="img"
-      boxSize="100%"
-      display="block"
-      objectFit="cover"
-      onError={() => setFailed(true)}
-      src={src}
-      styleOrder={1}
-    />
-  )
-}
 
 interface UploaderItemProps {
   type: 'file' | 'image'
@@ -165,11 +25,13 @@ interface UploaderItemProps {
   leaving: boolean
   className?: string
   removeLabel: string
+  /** Tells how much of it is sent */
+  uploading: (percent?: number) => string
   /** Not there where files cannot be removed */
   onRemove?: (item: Element | null) => void
 }
 
-/** A file of an uploader: its name in a pill, or under its picture */
+/** One of the files of an uploader: a row, or a picture with its name under it */
 export function UploaderItem({
   type,
   file,
@@ -177,91 +39,63 @@ export function UploaderItem({
   leaving,
   className,
   removeLabel,
+  uploading,
   onRemove,
 }: UploaderItemProps) {
   const { name, error, progress } = file
   const image = type === 'image'
-  const mark: ReactNode = error ? (
+  // Another picture gets another chance
+  const [missing, setMissing] = useState<string>()
+  const drawn = image && hasPicture(file) && missing !== (file.src ?? '')
+  const note = noteOf(file, uploading)
+
+  const text = (
     <Box
       as="span"
-      display="flex"
-      flexShrink="0"
-      // 4px from the name, and not 6px as a ring
-      mr="-2px"
-      styleOrder={1}
-    >
-      <Icon of="caution" />
-    </Box>
-  ) : (
-    progress !== undefined && <Ring name={name} progress={progress} />
-  )
-  const removeButton = onRemove && (
-    <Box
-      _before={{ content: '""', inset: '-6px', pos: 'absolute' }}
-      _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-      }}
-      alignItems="center"
-      aria-label={removeLabel}
-      as="button"
-      bg="var(--black50, #00000080)"
-      border="none"
-      borderRadius="50%"
-      boxSize="20px"
-      color="#FFF"
-      cursor="pointer"
-      display="flex"
-      flexShrink="0"
-      justifyContent="center"
-      onClick={(event) => onRemove(event.currentTarget.closest('li'))}
-      p="0"
-      pos={image ? 'absolute' : 'relative'}
-      right={image ? '5px' : 'auto'}
-      styleOrder={1}
-      top={image ? '6px' : 'auto'}
-      type="button"
-    >
-      <Icon of="close" />
-    </Box>
-  )
-  const label = (
-    <Box
-      alignItems="center"
-      as="span"
-      color={
-        error
-          ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
-      }
-      display="flex"
-      gap="6px"
-      h="18px"
-      maxW="100%"
+      display="block"
+      flex={image ? 'none' : '1'}
       minW="0"
-      px={image || mark ? '0' : '10px'}
       styleOrder={1}
     >
-      {mark}
-      <Name name={name} />
+      <Box
+        as="span"
+        color="var(--text, light-dark(#1B1B21, #FAFAFB))"
+        display="block"
+        fontSize={image ? '12px' : '14px'}
+        letterSpacing={image ? '-0.01em' : '-0.02em'}
+        lineHeight={image ? '16px' : '20px'}
+        styleOrder={1}
+      >
+        <Name name={name} />
+      </Box>
+      {note && (
+        <Box
+          as="span"
+          color={
+            error
+              ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+              : 'var(--caption, light-dark(#595963, #D4D4D9))'
+          }
+          display="block"
+          fontSize="12px"
+          letterSpacing="-0.01em"
+          lineHeight="16px"
+          overflowWrap="anywhere"
+          role={error ? 'alert' : undefined}
+          styleOrder={1}
+          wordBreak="keep-all"
+        >
+          {note}
+        </Box>
+      )}
     </Box>
   )
 
   return (
     <Box
-      _media={{
-        '(hover: hover) and (pointer: fine)': {
-          _container: {
-            '(min-width: 480px)': {
-              fontSize: '15px',
-              letterSpacing: '-0.03em',
-              maxW: image ? '180px' : '240px',
-              w: image ? '180px' : 'auto',
-            },
-          },
-        },
-      }}
+      _container={{ '(min-width: 480px)': { w: image ? '104px' : '100%' } }}
       _motionReduce={{ animation: 'none' }}
-      alignItems={image ? 'flex-start' : 'center'}
+      alignItems={image ? 'stretch' : 'center'}
       animation={
         leaving
           ? `${vanish} 100ms ease-in forwards`
@@ -273,69 +107,174 @@ export function UploaderItem({
       bg={
         image
           ? 'transparent'
-          : 'var(--containerBackground, light-dark(#FFFFFF, #2A2A32))'
+          : 'var(--containerBackground, light-dark(#FFFFFF, #1B1B21))'
       }
       border={image ? 'none' : '1px solid'}
       borderColor={
         error
           ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-          : 'var(--inputIcon, light-dark(#75757F, #93939B))'
+          : 'var(--border, light-dark(#E6E6E9, #43434C))'
       }
-      borderRadius={image ? '0' : '100px'}
+      borderRadius={image ? '0' : '8px'}
       boxSizing="border-box"
       className={className}
       data-leaving={leaving || undefined}
       display="flex"
       flexDirection={image ? 'column' : 'row'}
       flexShrink="0"
-      fontSize="14px"
-      gap={image ? '4px' : '20px'}
-      h={image ? 'auto' : '40px'}
-      justifyContent="space-between"
-      letterSpacing="-0.02em"
-      lineHeight="1.2"
-      maxW="100%"
-      p={image ? '0' : '9px'}
+      gap={image ? '4px' : '12px'}
+      minH={image ? '0' : '48px'}
+      p={image ? '0' : '5px 7px 5px 11px'}
       pointerEvents={leaving ? 'none' : 'auto'}
-      pos="relative"
       styleOrder={1}
-      w={image ? '160px' : '100%'}
+      w={image ? '88px' : '100%'}
     >
       {image ? (
         <>
           <Box
-            _media={{
-              '(hover: hover) and (pointer: fine)': {
-                _container: { '(min-width: 480px)': { h: '140px' } },
-              },
-            }}
+            _container={{ '(min-width: 480px)': { h: '104px' } }}
+            alignItems="center"
             as="span"
-            bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
+            bg={
+              error
+                ? 'light-dark(#FEF3F3, #F138632E)'
+                : 'var(--uploaderBackground, light-dark(#F4F4F6, #101015))'
+            }
             border="1px solid"
             borderColor={
               error
                 ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-                : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                : 'var(--border, light-dark(#E6E6E9, #43434C))'
             }
-            borderRadius="4px"
+            borderRadius="8px"
             boxSizing="border-box"
-            display="block"
-            h="120px"
-            p="3px"
+            color={
+              error
+                ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                : 'var(--inputIcon, light-dark(#75757F, #93939B))'
+            }
+            display="flex"
+            h="88px"
+            justifyContent="center"
             pos="relative"
             styleOrder={1}
-            w="100%"
           >
-            {/* Another picture gets another chance */}
-            <Picture key={file.src} {...file} />
-            {removeButton}
+            {progress !== undefined && !error ? (
+              <Ring name={name} progress={progress} size={24} />
+            ) : drawn ? (
+              <Box
+                as="span"
+                borderRadius="7px"
+                boxSize="100%"
+                overflow="hidden"
+                styleOrder={1}
+              >
+                <Picture
+                  key={file.src}
+                  file={file.file}
+                  onMissing={() => setMissing(file.src ?? '')}
+                  src={file.src}
+                />
+              </Box>
+            ) : (
+              <IconImage size={24} />
+            )}
+            {onRemove && (
+              <Box
+                // Larger to press than it looks
+                _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
+                _focusVisible={{
+                  // It is seen on any picture
+                  boxShadow: '0 0 0 2px #FFF',
+                  outline:
+                    '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                  outlineOffset: '2px',
+                }}
+                alignItems="center"
+                aria-label={removeLabel}
+                as="button"
+                bg="var(--snackBg, light-dark(#1B1B21, #43434C))"
+                border="none"
+                borderRadius="50%"
+                boxSize="24px"
+                color="#FFF"
+                cursor="pointer"
+                display="flex"
+                justifyContent="center"
+                onClick={(event) => onRemove(event.currentTarget.closest('li'))}
+                onFocus={({ currentTarget }) => {
+                  // The browser is content with the button, at the end of the picture
+                  if (currentTarget.matches(':focus-visible'))
+                    currentTarget
+                      .closest('li')
+                      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+                }}
+                p="0"
+                pos="absolute"
+                right="3px"
+                styleOrder={1}
+                top="3px"
+                type="button"
+              >
+                <IconX />
+              </Box>
+            )}
           </Box>
-          {label}
+          {text}
         </>
       ) : (
         <>
-          {label}
-          {removeButton}
+          {error ? (
+            <IconCircleAlert
+              className={css({
+                color: 'var(--error, light-dark(#DB0F50, #FA6F84))',
+              })}
+            />
+          ) : progress === undefined ? (
+            <IconFileText
+              className={css({
+                color: 'var(--inputIcon, light-dark(#75757F, #93939B))',
+              })}
+            />
+          ) : (
+            <Ring name={name} progress={progress} size={16} />
+          )}
+          {text}
+          {onRemove && (
+            <Box
+              _focusVisible={{
+                boxShadow:
+                  'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                // Shadows are not drawn in forced colors, where this one is
+                outline: '2px solid transparent',
+              }}
+              _media={{
+                '(hover: hover)': {
+                  _hover: {
+                    bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+                  },
+                },
+              }}
+              alignItems="center"
+              aria-label={removeLabel}
+              as="button"
+              bg="transparent"
+              border="none"
+              borderRadius="8px"
+              boxSize="32px"
+              color="var(--inputIcon, light-dark(#75757F, #93939B))"
+              cursor="pointer"
+              display="flex"
+              flexShrink="0"
+              justifyContent="center"
+              onClick={(event) => onRemove(event.currentTarget.closest('li'))}
+              p="0"
+              styleOrder={1}
+              type="button"
+            >
+              <IconX />
+            </Box>
+          )}
         </>
       )}
     </Box>

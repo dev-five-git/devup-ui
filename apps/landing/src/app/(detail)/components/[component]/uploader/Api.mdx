@@ -14,6 +14,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'file'`",
     },
     {
+      property: 'size',
+      description:
+        '200px tall, or 72px. It is the low one by itself where there is no mouse, or less than 480px of room',
+      type: "`'sm' | 'md'`",
+      default: "`'md'`",
+    },
+    {
       property: 'files',
       description: 'The files there are, for a controlled uploader',
       type: '`UploaderFile[]`',
@@ -61,7 +68,8 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'multiple',
-      description: 'Whether there can be more than one file',
+      description:
+        'Whether there can be more than one file. Another one takes the place of the only one without it',
       type: '`boolean`',
       default: '`false`',
     },
@@ -106,7 +114,7 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'labels',
       description:
         'Words for the button, the box and what is wrong with a file',
-      type: '```{<br>  drop?: string<br>  pick?: string<br>  add?: string<br>  remove?: (name: string) => string<br>  wrongType?: string<br>  tooLarge?: (maxSize: string) => string<br>  tooMany?: (maxFiles: number) => string<br>}```',
+      type: '```{<br>  drop?: string<br>  upload?: string<br>  dropHere?: string<br>  dropToReplace?: string<br>  full?: (maxFiles: number) => string<br>  fullHint?: string<br>  pick?: string<br>  count?: (count: number, maxFiles?: number) => string<br>  uploading?: (percent?: number) => string<br>  replace?: string<br>  delete?: string<br>  cancel?: string<br>  remove?: (name: string) => string<br>  wrongType?: string<br>  tooLarge?: (maxSize: string) => string<br>  tooMany?: (maxFiles: number) => string<br>}```',
       default: '`undefined`',
     },
     {
@@ -151,6 +159,13 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'src',
       description: 'The address of a picture that is uploaded already',
       type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'size',
+      description:
+        'Bytes of a file that is uploaded already. That of what the user picked is known',
+      type: '`number`',
       default: '`undefined`',
     },
     {

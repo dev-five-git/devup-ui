@@ -42,15 +42,21 @@ const drag = (
 }
 const over = () => document.querySelectorAll('[data-over]').length
 const names = () =>
-  screen
-    .queryAllByRole('listitem')
-    .map((item) => item.querySelector('[title]')?.getAttribute('title'))
+  [...document.querySelectorAll('[title]')].map((name) =>
+    name.getAttribute('title'),
+  )
+const alerts = () =>
+  screen.queryAllByRole('alert').map(({ textContent }) => textContent)
 const button = (name: string) => screen.getByRole('button', { name })
 const remove = (name: string) => fireEvent.click(button(`Remove ${name}`))
 
 describe('Uploader', () => {
+  let scrollTo = mock()
   beforeEach(() => {
     jest.useFakeTimers()
+    // A smooth one takes time of its own, which a clock that stands still never has
+    scrollTo = mock()
+    spyOn(Element.prototype, 'scrollTo').mockImplementation(scrollTo)
   })
   afterEach(() => {
     jest.useRealTimers()
@@ -60,7 +66,7 @@ describe('Uploader', () => {
   const states: UploaderFile[] = [
     { id: '1', name: 'waiting.pdf', progress: 0 },
     { id: '2', name: 'unknown.pdf', progress: 'unknown' },
-    { id: '3', name: 'done.pdf' },
+    { id: '3', name: 'done.pdf', size: 1536 },
     { error: 'Too large', id: '4', name: 'wrong.pdf' },
   ]
   it.each<[string, UploaderProps]>([
@@ -70,11 +76,27 @@ describe('Uploader', () => {
     [
       'pictures',
       {
-        files: states.map((item) => ({ ...item, src: '/a.png' })),
+        files: states.map((item) => ({ ...item, src: 'blob:a' })),
+        multiple: true,
         type: 'image',
       },
     ],
+    ['no room', { files: states, maxFiles: 4, multiple: true }],
+    [
+      'no room, low',
+      { files: states, maxFiles: 4, multiple: true, size: 'sm' },
+    ],
     ['nothing to do', { disabled: true }],
+    ['a low one', { size: 'sm' }],
+    ['the only file', { defaultFiles: [states[2]!] }],
+    ['the only file, low', { defaultFiles: [states[2]!], size: 'sm' }],
+    ['the only file on its way', { defaultFiles: [states[1]!] }],
+    ['the only file, which failed', { defaultFiles: [states[3]!] }],
+    [
+      'the only picture',
+      { defaultFiles: [{ ...states[2]!, src: 'blob:a' }], type: 'image' },
+    ],
+    ['the only file to keep', { defaultFiles: [states[2]!], disabled: true }],
   ])('renders %s', (_, props) => {
     const { container } = render(<Uploader id="files" {...props} />)
     expect(stableAnimations(container)).toMatchSnapshot()
@@ -83,12 +105,12 @@ describe('Uploader', () => {
   it('opens the dialog of the browser from its button', () => {
     render(<Uploader accept=".pdf" maxSize={1024} multiple />)
     const click = spyOn(picker(), 'click').mockImplementation(() => {})
-    const open = button('Choose from device')
+    const open = button('Choose files')
     fireEvent.click(open)
     expect(click).toHaveBeenCalledTimes(1)
     expect(picker()).toHaveAttribute('accept', '.pdf')
     expect(picker()).toHaveAttribute('multiple')
-    expect(open).toHaveAccessibleDescription('Up to 1KB · pdf')
+    expect(open).toHaveAccessibleDescription('pdf · up to 1KB')
   })
 
   it.each<[string, UploaderProps, string | null]>([
@@ -117,10 +139,13 @@ describe('Uploader', () => {
     pick(good, file('large.pdf', undefined, 6), file('text.txt', 'text/plain'))
 
     expect(names()).toEqual(['good.pdf', 'large.pdf', 'text.txt'])
-    expect(screen.getByRole('alert').textContent).toBe(
-      'large.pdf: Larger than 5Btext.txt: Not a type that can be uploaded',
-    )
-    expect(group()).toHaveTextContent('3/10')
+    // Each where it is
+    expect(alerts()).toEqual([
+      'Larger than 5B',
+      'Not a type that can be uploaded',
+    ])
+    expect(screen.getByRole('list', { name: 'Files 3 / 10' })).toBeVisible()
+    expect(group()).toHaveTextContent('good.pdf1B')
     expect(onAdd.mock.calls[0]?.[0].map((item) => item.file)).toEqual([good])
     const [all] = onFilesChange.mock.calls[0]!
     expect(all.map(({ error }) => !!error)).toEqual([false, true, true])
@@ -139,35 +164,182 @@ describe('Uploader', () => {
     expect(names()).toEqual([])
   })
 
-  it.each<[string, UploaderProps, string[], string[], string]>([
-    [
-      'the most files',
-      { maxFiles: 2, multiple: true },
-      ['a.pdf', 'b.pdf', 'c.pdf'],
-      ['a.pdf', 'b.pdf'],
-      'No more than 2 files',
-    ],
-    ['one file', {}, ['a.pdf', 'b.pdf'], ['a.pdf'], 'No more than 1 file'],
-  ])('has no room for more than %s', (_, props, dropped, kept, text) => {
-    render(<Uploader {...props} />)
-    drag('drop', { files: dropped.map((name) => file(name)) })
-    expect(names()).toEqual(kept)
-    expect(screen.getByRole('alert')).toHaveTextContent(text)
-    if (props.multiple) expect(button('Add files')).toBeDisabled()
+  it('has no room for more than the most files', () => {
+    render(<Uploader maxFiles={2} multiple />)
+    drag('drop', {
+      files: ['a.pdf', 'b.pdf', 'c.pdf'].map((name) => file(name)),
+    })
+    expect(names()).toEqual(['a.pdf', 'b.pdf'])
+    expect(alerts()).toEqual(['No more than 2 files'])
+    expect(button('Choose files')).toBeDisabled()
+    expect(group()).toHaveTextContent('All 2 files are there')
+    expect(group()).toHaveTextContent('Remove one from the list')
 
     expect(drag('dragOver')).toEqual({ dropEffect: 'none', taken: true })
     drag('dragEnter')
     expect(over()).toBe(0)
     drag('drop')
-    expect(names()).toEqual(kept)
+    expect(names()).toEqual(['a.pdf', 'b.pdf'])
 
     remove('a.pdf')
-    expect(screen.queryByRole('alert')).toBeNull()
+    expect(alerts()).toEqual([])
+    expect(button('Choose files')).toBeEnabled()
+  })
+
+  describe('with one file', () => {
+    it('takes another one in its place, picked or dropped', () => {
+      const onAdd = mock<NonNullable<UploaderProps['onAdd']>>()
+      const onFilesChange = mock<NonNullable<UploaderProps['onFilesChange']>>()
+      const onRemove = mock<NonNullable<UploaderProps['onRemove']>>()
+      render(
+        <Uploader
+          onAdd={onAdd}
+          onFilesChange={onFilesChange}
+          onRemove={onRemove}
+        />,
+      )
+      drag('drop', { files: [file('a.pdf'), file('b.pdf')] })
+      expect(names()).toEqual(['a.pdf'])
+      expect(alerts()).toEqual(['No more than 1 file'])
+      expect(drag('dragOver')).toEqual({ dropEffect: 'copy', taken: true })
+      act(() => button('Replace a.pdf').focus())
+      drag('dragEnter')
+      expect(over()).toBe(1)
+      expect(group()).toHaveTextContent('Drop to replace it')
+      // Only out of sight, with the focus in it
+      expect(button('Replace a.pdf')).toHaveFocus()
+      drag('dragLeave')
+      expect(over()).toBe(0)
+      expect(group()).not.toHaveTextContent('Drop to replace it')
+      drag('dragEnter')
+      drag('drop', { files: [file('c.pdf')] })
+      expect(over()).toBe(0)
+      expect(names()).toEqual(['c.pdf'])
+      expect(alerts()).toEqual([])
+
+      const click = spyOn(picker(), 'click').mockImplementation(() => {})
+      fireEvent.click(button('Replace c.pdf'))
+      expect(click).toHaveBeenCalledTimes(1)
+      pick(file('d.pdf'))
+      expect(names()).toEqual(['d.pdf'])
+      expect(button('Replace d.pdf')).toHaveFocus()
+
+      const all = (calls: UploaderFile[][]) =>
+        calls.map((files) => files.map(({ name }) => name))
+      expect(all(onAdd.mock.calls.map(([files]) => files))).toEqual([
+        ['a.pdf'],
+        ['c.pdf'],
+        ['d.pdf'],
+      ])
+      expect(all(onFilesChange.mock.calls.map(([files]) => files))).toEqual([
+        ['a.pdf'],
+        ['c.pdf'],
+        ['d.pdf'],
+      ])
+      expect(onRemove.mock.calls.map(([{ name }]) => name)).toEqual([
+        'a.pdf',
+        'c.pdf',
+      ])
+    })
+
+    it('keeps it where another one cannot be uploaded, and tells why', () => {
+      const onFilesChange = mock()
+      render(<Uploader accept=".pdf" onFilesChange={onFilesChange} />)
+      const wrong = file('wrong.txt', 'text/plain')
+      pick(wrong)
+      expect(alerts()).toEqual(['Not a type that can be uploaded'])
+      // Nothing is lost with one that failed
+      pick(file('worse.txt', 'text/plain'))
+      expect(names()).toEqual(['worse.txt'])
+      pick(file('a.pdf'))
+      expect(alerts()).toEqual([])
+      expect(onFilesChange).toHaveBeenCalledTimes(3)
+
+      pick(wrong)
+      expect(names()).toEqual(['a.pdf'])
+      expect(alerts()).toEqual(['wrong.txt: Not a type that can be uploaded'])
+      expect(onFilesChange).toHaveBeenCalledTimes(3)
+      expect(button('Replace a.pdf')).toHaveAccessibleDescription(
+        'wrong.txt: Not a type that can be uploaded',
+      )
+      remove('a.pdf')
+      expect(screen.queryByText(/wrong.txt/)).toBeNull()
+      // Pressed twice
+      remove('a.pdf')
+      expect(onFilesChange).toHaveBeenCalledTimes(4)
+    })
+
+    it('can only be cancelled while it is on its way', () => {
+      const onRemove = mock()
+      render(
+        <Uploader
+          defaultFiles={[{ id: '1', name: 'a.pdf', progress: 0.64 }]}
+          onRemove={onRemove}
+        />,
+      )
+      expect(group()).toHaveTextContent('64% uploaded')
+      expect(screen.getAllByRole('button')).toEqual([button('Cancel a.pdf')])
+      fireEvent.click(button('Cancel a.pdf'))
+      expect(onRemove).toHaveBeenCalledTimes(1)
+      pass(100)
+      expect(button('Choose a file')).toHaveFocus()
+    })
+
+    it('has the picture of its file, and gives another one a chance', () => {
+      const picture = (src: string): UploaderFile[] => [
+        { id: '1', name: 'a.png', src },
+      ]
+      const { rerender } = render(
+        <Uploader files={picture('blob:a')} type="image" />,
+      )
+      const image = () => group().querySelector('img')
+      expect(image()).toHaveAttribute('src', 'blob:a')
+      fireEvent.error(image()!)
+      expect(image()).toBeNull()
+      rerender(<Uploader files={picture('blob:b')} type="image" />)
+      expect(image()).toHaveAttribute('src', 'blob:b')
+    })
+  })
+
+  it.each([
+    [false, 'smooth'],
+    [true, 'instant'],
+  ])(
+    'brings a picture that comes in into view, with reduced motion %p',
+    (reduced, behavior) => {
+      spyOn(window, 'matchMedia').mockImplementation(
+        (query) => ({ matches: reduced, media: query }) as MediaQueryList,
+      )
+      render(<Uploader defaultFiles={sent('a.png')} multiple type="image" />)
+      expect(scrollTo).not.toHaveBeenCalled()
+      pick(file('b.png', 'image/png'))
+      expect(scrollTo.mock.calls).toEqual([[{ behavior, left: 0 }]])
+      remove('a.png')
+      pass(100)
+      expect(scrollTo).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('brings all of a picture into view as the keys get to it, and not as it is pressed', () => {
+    const into = mock()
+    spyOn(Element.prototype, 'scrollIntoView').mockImplementation(into)
+    render(
+      <Uploader defaultFiles={sent('a.png', 'b.png')} multiple type="image" />,
+    )
+    const cross = button('Remove a.png')
+    const matches = spyOn(cross, 'matches').mockReturnValue(true)
+    act(() => cross.focus())
+    expect(matches).toHaveBeenCalledWith(':focus-visible')
+    expect(into.mock.calls).toEqual([[{ block: 'nearest', inline: 'nearest' }]])
+    act(() => cross.blur())
+    matches.mockReturnValue(false)
+    act(() => cross.focus())
+    expect(into).toHaveBeenCalledTimes(1)
   })
 
   it('stays marked while files are over what is in it', () => {
     render(<Uploader />)
-    const inner = button('Choose from device')
+    const inner = button('Choose a file')
     drag('dragEnter', { target: inner })
     expect(over()).toBe(1)
     drag('dragLeave', { target: inner })
@@ -194,8 +366,8 @@ describe('Uploader', () => {
 
   it('takes and gives up nothing while it is disabled', () => {
     render(<Uploader defaultFiles={sent('a.pdf')} disabled multiple />)
-    expect(screen.getAllByRole('button')).toEqual([button('Add files')])
-    expect(button('Add files')).toBeDisabled()
+    expect(screen.getAllByRole('button')).toEqual([button('Choose files')])
+    expect(button('Choose files')).toBeDisabled()
     drag('dragEnter')
     expect(over()).toBe(0)
     // The browser would open the file
@@ -224,7 +396,7 @@ describe('Uploader', () => {
     remove('b.pdf')
     expect(onRemove).toHaveBeenCalledWith({ id: 'b.pdf', name: 'b.pdf' })
     expect(onFilesChange).toHaveBeenCalledWith(sent('a.pdf', 'c.pdf'))
-    expect(group()).toHaveTextContent('2/10')
+    expect(group()).toHaveTextContent('Files 2 / 10')
     if (until) pass(until)
     expect(names()).toEqual(['a.pdf', 'b.pdf', 'c.pdf'])
     // Pressed twice
@@ -253,25 +425,24 @@ describe('Uploader', () => {
     remove('c')
     expect(button('Remove a')).toHaveFocus()
     remove('a')
-    pass(100)
-    expect(button('Choose from device')).toHaveFocus()
+    expect(button('Choose files')).toHaveFocus()
   })
 
   it('moves focus between the button and the only file', () => {
     render(<Uploader />)
-    button('Choose from device').focus()
+    button('Choose a file').focus()
     pick(file('a.pdf'))
-    expect(screen.queryByRole('button', { name: /Choose|Add/ })).toBeNull()
-    expect(button('Remove a.pdf')).toHaveFocus()
+    expect(screen.queryByRole('button', { name: /Choose/ })).toBeNull()
+    expect(button('Replace a.pdf')).toHaveFocus()
     remove('a.pdf')
     pass(100)
-    expect(button('Choose from device')).toHaveFocus()
+    expect(button('Choose a file')).toHaveFocus()
   })
 
   it('leaves focus alone when a file is dropped', () => {
     render(<Uploader />)
     drag('drop')
-    expect(button('Remove a.pdf')).not.toHaveFocus()
+    expect(button('Replace a.pdf')).not.toHaveFocus()
   })
 
   it('leaves its files to an owner', () => {
@@ -318,7 +489,7 @@ describe('Uploader', () => {
       new FormData(form).getAll('files').map((item) => (item as File).name)
     expect(field.required).toBe(true)
     field.focus()
-    expect(button('Choose from device')).toHaveFocus()
+    expect(button('Choose files')).toHaveFocus()
 
     pick(file('wrong.txt', 'text/plain'))
     expect(field.required).toBe(true)
@@ -330,6 +501,18 @@ describe('Uploader', () => {
     pass(0)
     expect(names()).toEqual([])
     expect(field.files).toHaveLength(0)
+  })
+
+  it('asks for another file where the only one failed', () => {
+    render(
+      <form>
+        <Uploader accept=".pdf" name="file" required />
+      </form>,
+    )
+    pick(file('wrong.txt', 'text/plain'))
+    act(() => button('Remove wrong.txt').focus())
+    document.querySelector<HTMLInputElement>('[name="file"]')!.focus()
+    expect(button('Replace wrong.txt')).toHaveFocus()
   })
 
   it('shows pictures of files, and lets go of them', () => {
@@ -346,9 +529,7 @@ describe('Uploader', () => {
     fireEvent.error(images()[0]!)
     expect(images()).toEqual([])
     expect(revoke).toHaveBeenCalledWith('blob:a')
-    expect(screen.getByRole('alert').textContent).toBe(
-      'a.pdf: Not a type that can be uploaded',
-    )
+    expect(alerts()).toEqual(['Not a type that can be uploaded'])
   })
 
   it('takes words, class names, colors, native props and a ref', () => {
@@ -380,12 +561,20 @@ describe('Uploader', () => {
       error: '파일을 첨부해 주세요',
       hint: '최대 10MB',
       labels: {
-        add: '파일 추가 첨부하기',
-        drop: '이 곳에 놓아 주세요',
+        cancel: '취소',
+        count: (count, max) => `파일 ${count} / ${max}`,
+        delete: '지우기',
+        drop: '파일을 끌어다 놓아 주세요',
+        dropHere: '여기에 놓아 주세요',
+        full: (max) => `파일을 ${max}개 모두 올렸습니다`,
+        fullHint: '더 올리려면 목록에서 지워 주세요',
         pick: '내 기기에서 가져오기',
         remove: (name) => `${name} 지우기`,
+        replace: '바꾸기',
         tooLarge: (size) => `${size}보다 큽니다`,
         tooMany: (max) => `최대 ${max}개까지 첨부할 수 있습니다`,
+        upload: '파일을 올려 주세요',
+        uploading: (percent) => `${percent}% 올리는 중`,
         wrongType: '첨부할 수 없는 형식입니다',
       },
       maxFiles: 2,
@@ -397,24 +586,31 @@ describe('Uploader', () => {
       container.querySelectorAll(`.${name}`).length
     expect(ref.current).toBe(screen.getByRole('group', { name: '첨부' }))
     expect(ref.current).toHaveClass('own')
-    expect(ref.current).toHaveTextContent('이 곳에 놓아 주세요최대 10MB')
+    expect(ref.current).toHaveTextContent(
+      '파일을 끌어다 놓아 주세요파일을 올려 주세요최대 10MB',
+    )
+    drag('dragEnter')
+    expect(ref.current).toHaveTextContent('여기에 놓아 주세요')
+    drag('dragLeave')
     expect(button('내 기기에서 가져오기')).toHaveAccessibleDescription(
       '최대 10MB 파일을 첨부해 주세요',
     )
     expect(['zone', 'button', 'list'].map(count)).toEqual([1, 1, 0])
 
     pick(file('a.pdf', '', 1025), file('b.pdf'), file('c.pdf'))
-    expect(button('파일 추가 첨부하기')).toHaveClass('button')
+    expect(button('내 기기에서 가져오기')).toHaveAccessibleDescription(
+      '더 올리려면 목록에서 지워 주세요 최대 2개까지 첨부할 수 있습니다 파일을 첨부해 주세요',
+    )
+    expect(ref.current).toHaveTextContent('파일을 2개 모두 올렸습니다')
+    expect(ref.current).toHaveTextContent('파일 2 / 2')
     expect(button('b.pdf 지우기')).toBeInTheDocument()
-    expect(
-      [...screen.getByRole('alert').children].map((line) => line.textContent),
-    ).toEqual([
-      'a.pdf: 1KB보다 큽니다',
+    expect(alerts()).toEqual([
       '최대 2개까지 첨부할 수 있습니다',
       '파일을 첨부해 주세요',
+      '1KB보다 큽니다',
     ])
     expect(['zone', 'list', 'item', 'message', 'count'].map(count)).toEqual([
-      0, 1, 2, 1, 1,
+      1, 1, 2, 1, 1,
     ])
     const style = ref.current?.getAttribute('style')
     for (const color of Object.values(colors)) {
