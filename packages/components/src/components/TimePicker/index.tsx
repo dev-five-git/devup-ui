@@ -16,10 +16,10 @@ import { FieldButton } from '../../utils/FieldButton'
 import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'
 import { FormValue } from '../../utils/FormValue'
+import { IconClock } from '../../utils/icons'
 import { pickerSheet } from '../../utils/pickerSheet'
 import { useGroupName } from '../../utils/useGroupName'
 import { BottomSheet } from '../BottomSheet'
-import { IconClock } from './IconClock'
 import { focusParts, TimeField } from './TimeField'
 import {
   LAST,
@@ -96,6 +96,8 @@ export interface TimePickerProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     primaryFocus?: string
     /** Behind the part that is typed */
     primary20?: string
@@ -226,6 +228,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           primaryFocus: colors?.primaryFocus,
           primary20: colors?.primary20,
           timeIcon: colors?.icon,
@@ -279,7 +282,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
             }}
             start="icon"
           >
-            <IconClock disabled={disabled} />
+            <IconClock />
             <TimeField
               clock={clock}
               describedBy={errorIds}

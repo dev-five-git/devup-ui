@@ -12,10 +12,15 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconChevronsLeft,
+  IconChevronsRight,
+} from '../../utils/icons'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { type ChevronTo, IconChevron } from './IconChevron'
 import { clampPage, FEWER_PAGES, MANY_PAGES, PAGES, pagesAround } from './pages'
 
 type PaginationVariant = 'square' | 'circle' | 'clear'
@@ -38,7 +43,7 @@ export interface PaginationProps extends Omit<
   /** Whether the user cannot move */
   disabled?: boolean
   /** The accessible names of the arrows and of the field */
-  labels?: Partial<Record<ChevronTo | 'input', string>>
+  labels?: Partial<Record<keyof typeof CHEVRONS | 'input', string>>
   /** The accessible name of a page number */
   getPageLabel?: (page: number) => string
   classNames?: {
@@ -48,6 +53,8 @@ export interface PaginationProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     text?: string
     border?: string
     caption?: string
@@ -60,7 +67,14 @@ export interface PaginationProps extends Omit<
   }
 }
 
-const LABELS: Record<ChevronTo | 'input', string> = {
+const CHEVRONS = {
+  previous: IconChevronLeft,
+  next: IconChevronRight,
+  first: IconChevronsLeft,
+  last: IconChevronsRight,
+}
+
+const LABELS: Record<keyof typeof CHEVRONS | 'input', string> = {
   first: 'First page',
   previous: 'Previous page',
   next: 'Next page',
@@ -134,18 +148,21 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       return () => observer.disconnect()
     }, [page, totalPages, type, variant])
 
-    const arrow = (to: ChevronTo, target: number) => (
-      <PageButton
-        aria-label={labels?.[to] ?? LABELS[to]}
-        arrow
-        className={classNames?.button}
-        disabled={disabled || target === page}
-        onClick={() => goTo(target)}
-        variant={variant}
-      >
-        <IconChevron to={to} />
-      </PageButton>
-    )
+    const arrow = (to: keyof typeof CHEVRONS, target: number) => {
+      const Chevron = CHEVRONS[to]
+      return (
+        <PageButton
+          aria-label={labels?.[to] ?? LABELS[to]}
+          arrow
+          className={classNames?.button}
+          disabled={disabled || target === page}
+          onClick={() => goTo(target)}
+          variant={variant}
+        >
+          <Chevron />
+        </PageButton>
+      )
+    }
     const many = type === 'pages' && totalPages > MANY_PAGES
     const fewer = pagesAround(page, totalPages, FEWER_PAGES)
 
@@ -159,6 +176,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           text: colors?.text,
           border: colors?.border,
           caption: colors?.caption,
@@ -302,11 +320,11 @@ function PageButton({
       _disabled={{
         bg: clear
           ? 'transparent'
-          : 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
+          : 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
         borderColor: clear
           ? 'transparent'
-          : 'var(--border, light-dark(#E4E4E4, #434343))',
-        color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+          : 'var(--border, light-dark(#E6E6E9, #43434C))',
+        color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
         cursor: 'not-allowed',
       }}
       _focusVisible={{
@@ -316,29 +334,29 @@ function PageButton({
         !props.disabled &&
         !selected && {
           bg: clear
-            ? 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))'
-            : 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+            ? 'var(--selectedBackground, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
+            : 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
           borderColor: clear
             ? 'transparent'
-            : 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))',
-          color: 'var(--text, light-dark(#272727, #F6F6F6))',
+            : 'var(--selectedBackground, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
+          color: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
         }
       }
       alignItems="center"
       bg={
         selected
           ? clear
-            ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-            : 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))'
+            ? 'var(--primary, #634AF8)'
+            : 'var(--selectedBackground, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
           : clear
             ? 'transparent'
-            : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+            : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
       }
       border="1px solid transparent"
       borderColor={
         selected || clear
           ? 'transparent'
-          : 'var(--border, light-dark(#E4E4E4, #434343))'
+          : 'var(--border, light-dark(#E6E6E9, #43434C))'
       }
       borderRadius={variant === 'circle' ? '100px' : '8px'}
       boxSizing="border-box"
@@ -347,10 +365,10 @@ function PageButton({
         selected
           ? clear
             ? '#FFFFFF'
-            : 'var(--primary, light-dark(#674DC7, #8163E1))'
+            : 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
           : clear && arrow
-            ? 'var(--caption, #787878)'
-            : 'var(--text, light-dark(#272727, #F6F6F6))'
+            ? 'var(--caption, light-dark(#595963, #D4D4D9))'
+            : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       cursor="pointer"
       display="flex"
@@ -404,22 +422,22 @@ function PageField({
       <Item>
         <Input
           _disabled={{
-            bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
-            color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+            bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+            color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
           }}
           _focus={{
-            borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
             outline: 'none',
           }}
           aria-describedby={totalId}
           aria-label={label}
           autoComplete="off"
-          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-          border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
+          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+          border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
           borderRadius="8px"
           boxSizing="border-box"
           className={clsx(pageFont, iosText, className)}
-          color="var(--text, light-dark(#272727, #F6F6F6))"
+          color="var(--text, light-dark(#1B1B21, #FAFAFB))"
           disabled={disabled}
           fontSize="14px"
           h="40px"
@@ -446,7 +464,7 @@ function PageField({
       <Item>
         <Box
           as="span"
-          color="var(--caption, #787878)"
+          color="var(--caption, light-dark(#595963, #D4D4D9))"
           fontSize="16px"
           id={totalId}
           letterSpacing="-0.01em"

@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from '@storybook/react-vite'
 
+import { IconSearch } from '../../utils/icons'
 import { Controlled } from './Controlled'
-import { GlassIcon } from './GlassIcon'
 import { Input } from './index'
 
 type Story = StoryObj<typeof meta>
@@ -51,7 +51,7 @@ export const WithIcon: Story = {
   args: {
     placeholder: 'Input text',
     allowClear: true,
-    icon: <GlassIcon />,
+    icon: <IconSearch />,
   },
 }
 

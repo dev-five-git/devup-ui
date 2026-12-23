@@ -58,11 +58,11 @@ export function FieldPopup({
             : `${unfoldDown} 200ms ease-out`
       }
       aria-label={label}
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
       border="none"
       borderRadius="var(--popupRadius)"
       bottom={place.up ? 'calc(100% + 4px)' : 'auto'}
-      boxShadow="0 0 0 1px var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343))), 0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
+      boxShadow="0 0 0 1px var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C))), 0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
       className={className}
       color="inherit"
       data-side={place.up ? 'top' : 'bottom'}

@@ -117,8 +117,8 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
       className={name}
       color={
         disabled
-          ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       flexShrink="0"
       fontSize={['15px', null, null, null, '16px']}
@@ -186,12 +186,12 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
                   '&:hover:enabled:not(:active, :focus-visible)::-webkit-slider-thumb':
                     {
                       boxShadow:
-                        '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary20, light-dark(#614FC433, #7D6DD833))',
+                        '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary20, light-dark(#634AF833, #766EFF66))',
                     },
                   '&:hover:enabled:not(:active, :focus-visible)::-moz-range-thumb':
                     {
                       boxShadow:
-                        '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary20, light-dark(#614FC433, #7D6DD833))',
+                        '0 0 4px light-dark(#00000033, #FFFFFF66), 0 0 0 8px var(--primary20, light-dark(#634AF833, #766EFF66))',
                     },
                 },
               },
@@ -222,12 +222,12 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
             p="0"
             selectors={{
               '&::-webkit-slider-runnable-track': {
-                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E4E4E4, #434343))) 0)',
+                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E6E6E9, #43434C))) 0)',
                 borderRadius: '100px',
                 h: '6px',
               },
               '&::-moz-range-track': {
-                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E4E4E4, #434343))) 0)',
+                bg: 'linear-gradient(to right, var(--sliderFill) calc(8px + var(--sliderShare) * (100% - 16px)), var(--sliderTrack, var(--border, light-dark(#E6E6E9, #43434C))) 0)',
                 borderRadius: '100px',
                 h: '6px',
               },
@@ -273,8 +273,8 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
             styleOrder={1}
             styleVars={{
               sliderFill: disabled
-                ? 'var(--inputIcon, light-dark(#C3C2C8, #696A6F))'
-                : 'var(--primary, light-dark(#674DC7, #8163E1))',
+                ? 'var(--inputIcon, light-dark(#75757F, #93939B))'
+                : 'var(--primary, #634AF8)',
               sliderShare: String(share),
             }}
             // Up and down, a finger scrolls the page
@@ -314,21 +314,21 @@ function ValueField({
   return (
     <Input
       _disabled={{
-        bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
-        color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+        bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+        color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
       }}
       _focus={{
-        borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+        borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
         outline: 'none',
       }}
       aria-label={label}
       autoComplete="off"
-      bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-      border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
+      bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+      border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
       borderRadius="8px"
       boxSizing="border-box"
       className={clsx(pageFont, iosText, className)}
-      color="var(--text, light-dark(#272727, #F6F6F6))"
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       disabled={disabled}
       flexShrink="0"
       fontSize="14px"

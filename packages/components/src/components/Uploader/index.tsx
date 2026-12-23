@@ -90,6 +90,8 @@ export interface UploaderProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     primaryFocus?: string
     error?: string
     text?: string
@@ -281,6 +283,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           primaryFocus: colors?.primaryFocus,
           error: colors?.error,
           text: colors?.text,
@@ -354,8 +357,8 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                       bg: 'var(--uploaderBackground, light-dark(#F5F5F5, #202020))',
                       border: '2px dashed',
                       borderColor: over
-                        ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-                        : 'var(--uploaderBorder, var(--border, light-dark(#E4E4E4, #434343)))',
+                        ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+                        : 'var(--uploaderBorder, var(--border, light-dark(#E6E6E9, #43434C)))',
                       gap: '20px',
                       justifyContent: 'center',
                       minH: image ? '200px' : '192px',
@@ -391,8 +394,8 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                   }}
                   color={
                     disabled
-                      ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
-                      : 'var(--caption, #787878)'
+                      ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+                      : 'var(--caption, light-dark(#595963, #D4D4D9))'
                   }
                   display="flex"
                   flexDirection="column"
@@ -423,7 +426,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                       color={
                         disabled
                           ? 'inherit'
-                          : 'var(--inputIcon, light-dark(#C3C2C8, #696A6F))'
+                          : 'var(--inputIcon, light-dark(#75757F, #93939B))'
                       }
                       display="flex"
                       styleOrder={1}
@@ -446,8 +449,8 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                   empty &&
                     over &&
                     css({
-                      bg: 'var(--uploaderBorder, var(--border, light-dark(#E4E4E4, #434343)))',
-                      color: 'var(--inputIcon, light-dark(#C3C2C8, #696A6F))',
+                      bg: 'var(--uploaderBorder, var(--border, light-dark(#E6E6E9, #43434C)))',
+                      color: 'var(--inputIcon, light-dark(#75757F, #93939B))',
                       styleOrder: 3,
                     }),
                   classNames?.button,
@@ -488,7 +491,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
               m="0"
               outline={
                 over
-                  ? '2px dashed var(--primary, light-dark(#674DC7, #8163E1))'
+                  ? '2px dashed var(--primary, light-dark(#634AF8, #7B6CFE))'
                   : 'none'
               }
               outlineOffset="-2px"
@@ -532,7 +535,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
               {messages.length > 0 && (
                 <Box
                   className={classNames?.message}
-                  color="var(--error, light-dark(#D52B2E, #FF5B5E))"
+                  color="var(--error, light-dark(#DB0F50, #FA6F84))"
                   display="flex"
                   flexDirection="column"
                   gap="4px"
@@ -551,7 +554,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                 <Box
                   as="span"
                   className={classNames?.count}
-                  color="var(--caption, #787878)"
+                  color="var(--caption, light-dark(#595963, #D4D4D9))"
                   flexShrink="0"
                   ml="auto"
                   styleOrder={1}

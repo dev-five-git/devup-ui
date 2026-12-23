@@ -84,13 +84,13 @@ function Dialog({
       }
       aria-labelledby={id}
       as="dialog"
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
       border="none"
       borderRadius="10px"
       boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
       boxSizing="border-box"
       className={className}
-      color="var(--text, light-dark(#272727, #F6F6F6))"
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       h="fit-content"
       inset="0"
       m="auto"

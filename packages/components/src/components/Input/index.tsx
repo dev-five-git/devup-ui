@@ -21,6 +21,7 @@ import {
 
 import { clearInput, joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
+import { IconX } from '../../utils/icons'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
@@ -185,11 +186,11 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             ref={mergeRefs(ref, inputRef)}
             _disabled={{
               _placeholder: {
-                color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+                color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
               },
-              bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
-              border: '1px solid var(--border, light-dark(#E4E4E4, #434343))',
-              color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+              bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+              border: '1px solid var(--border, light-dark(#E6E6E9, #43434C))',
+              color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
             }}
             _focus={{
               bg: !error && [
@@ -197,11 +198,11 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
                 null,
                 null,
                 null,
-                'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+                'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
               ],
               border: error
-                ? '1px solid var(--error, light-dark(#D52B2E, #FF5B5E))'
-                : '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+                ? '1px solid var(--error, light-dark(#DB0F50, #FA6F84))'
+                : '1px solid var(--primary, light-dark(#634AF8, #7B6CFE))',
               // Only seen where the system has colors of its own, which hide that of the border
               outline: '2px solid transparent',
             }}
@@ -211,12 +212,12 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
                 _hover: !error &&
                   !disabled && {
                     border:
-                      '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+                      '1px solid var(--primary, light-dark(#634AF8, #7B6CFE))',
                   },
               },
             }}
             _placeholder={{
-              color: 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
+              color: 'var(--inputPlaceholder, light-dark(#75757F, #93939B))',
               fontSize: !typography && ['13px', null, null, null, '14px'],
               letterSpacing: !typography && '-0.02em',
               opacity: 1,
@@ -226,23 +227,23 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
               showsError && errorMessageId,
             )}
             aria-invalid={error || undefined}
-            bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
+            bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
             borderColor={
               error
-                ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-                : 'var(--border, light-dark(#E4E4E4, #434343))'
+                ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                : 'var(--border, light-dark(#E6E6E9, #43434C))'
             }
             borderRadius="8px"
             borderStyle="solid"
             borderWidth="1px"
-            caretColor="var(--primary, light-dark(#674DC7, #8163E1))"
+            caretColor="var(--primary, #634AF8)"
             className={clsx(
               pageFont,
               !typography && iosText,
               className,
               classNames?.input,
             )}
-            color="var(--text, light-dark(#272727, #F6F6F6))"
+            color="var(--text, light-dark(#1B1B21, #FAFAFB))"
             disabled={disabled}
             display="block"
             // Left to a typography that is given, which is under these
@@ -332,20 +333,7 @@ export function ClearButton({
       type="button"
       {...props}
     >
-      <svg
-        fill="none"
-        height="16"
-        viewBox="0 0 16 16"
-        width="16"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M11.333 4.667L4.667 11.333M4.667 4.667L11.333 11.333"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="1.333"
-        />
-      </svg>
+      <IconX />
     </Button>
   )
 }

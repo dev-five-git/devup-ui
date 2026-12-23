@@ -2,9 +2,9 @@ import { DevupThemeTypography } from '@devup-ui/react'
 import { describe, expect, it, mock } from 'bun:test'
 import { fireEvent, render, userEvent } from 'bun-test-env-dom'
 
+import { IconSearch } from '../../../utils/icons'
 import { ClearButton, Input } from '..'
 import { Controlled } from '../Controlled'
-import { GlassIcon } from '../GlassIcon'
 
 describe('Input', () => {
   it('should render with default props', () => {
@@ -52,7 +52,7 @@ describe('Input', () => {
 
   it('should be able to render with icon', () => {
     const { container } = render(
-      <Input icon={<GlassIcon data-testid="icon" />} />,
+      <Input icon={<IconSearch data-testid="icon" />} />,
     )
     expect(container.querySelector('[data-testid="icon"]')).toBeInTheDocument()
   })
@@ -61,7 +61,7 @@ describe('Input', () => {
     const { container } = render(<Input error />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('input')).toHaveClass(
-      'border-color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1',
+      'border-color-0-var_lp_--error_cm_light-dark_lp__h_DB0F50_cm__h_FA6F84_rp__rp_--1',
     )
   })
 
@@ -130,7 +130,7 @@ describe('Input', () => {
         classNames={{
           icon: 'icon',
         }}
-        icon={<GlassIcon />}
+        icon={<IconSearch />}
       />,
     )
     expect(container).toMatchSnapshot()
@@ -145,7 +145,7 @@ describe('Input', () => {
   })
 
   it('should render disabled icon style when disabled is true', () => {
-    const { container } = render(<Input disabled icon={<GlassIcon />} />)
+    const { container } = render(<Input disabled icon={<IconSearch />} />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('[aria-hidden="true"]')).toHaveClass(
       'opacity-0-_d_3--1',

@@ -81,6 +81,8 @@ export interface BottomSheetProps extends Omit<
     title?: string
     text?: string
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     border?: string
     caption?: string
     optionBackground?: string
@@ -166,12 +168,12 @@ const Sheet = forwardRef<
       aria-describedby={children ? `${id}content` : undefined}
       aria-labelledby={title ? `${id}title` : undefined}
       as="dialog"
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
       border="none"
       borderRadius="30px 30px 0 0"
       boxShadow="0 -2px 4px light-dark(#0000001A, #FFFFFF1A)"
       boxSizing="border-box"
-      color="var(--text, light-dark(#272727, #F6F6F6))"
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       data-leaving={leaving || undefined}
       display="flex"
       flexDirection="column"
@@ -207,6 +209,7 @@ const Sheet = forwardRef<
         title: colors?.title,
         text: colors?.text,
         primary: colors?.primary,
+        primaryText: colors?.primaryText ?? colors?.primary,
         border: colors?.border,
         caption: colors?.caption,
         inputBackground: colors?.optionBackground,
@@ -257,7 +260,7 @@ const Sheet = forwardRef<
         >
           <Box
             as="span"
-            bg="var(--toggleBg, light-dark(#E4E4E4, #383838))"
+            bg="var(--toggleBg, light-dark(#93939B, #595963))"
             borderRadius="100px"
             display="block"
             h="4px"
@@ -268,7 +271,7 @@ const Sheet = forwardRef<
         {title && (
           <Box
             className={classNames?.title}
-            color="var(--title, light-dark(#1A1A1A, #FAFAFA))"
+            color="var(--title, light-dark(#1B1B21, #FAFAFB))"
             fontSize="16px"
             fontWeight="700"
             id={`${id}title`}
@@ -369,7 +372,7 @@ const Sheet = forwardRef<
               border="none"
               borderRadius="8px"
               className={clsx(pageFont, classNames?.cancel)}
-              color="var(--caption, #787878)"
+              color="var(--caption, light-dark(#595963, #D4D4D9))"
               cursor="pointer"
               fontSize="14px"
               fontWeight="600"
@@ -411,7 +414,7 @@ function Option({
   return (
     <DevupButton
       _disabled={{
-        color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+        color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
         cursor: 'not-allowed',
       }}
       _focusVisible={{
@@ -420,22 +423,22 @@ function Option({
       aria-current={selected || undefined}
       bg={
         selected
-          ? 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))'
-          : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+          ? 'var(--selectedBackground, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
+          : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
       }
       border="1px solid"
       borderColor={
         selected
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--border, light-dark(#E4E4E4, #434343))'
+          ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+          : 'var(--border, light-dark(#E6E6E9, #43434C))'
       }
       borderRadius="8px"
       boxSizing="border-box"
       className={clsx(pageFont, className)}
       color={
         selected
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       cursor="pointer"
       data-option=""

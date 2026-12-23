@@ -36,6 +36,8 @@ export interface RadioGroupProps<T extends RadioValue> {
   className?: string
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     border?: string
     text?: string
     bg?: string

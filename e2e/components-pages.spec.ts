@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
 import { expect, test } from '@playwright/test'
 
 import { waitForFontsReady, waitForStyleSettle } from './helpers'
@@ -270,4 +273,24 @@ test.describe('Components Pages', () => {
       await context.close()
     })
   })
+})
+
+test('examples have no color the card takes away from the theme', () => {
+  const pages = resolve('apps/landing/src/app/(detail)/components')
+  const names = [
+    ...readFileSync(join(pages, 'MdxCard.tsx'), 'utf8').matchAll(
+      /(\w+): 'initial'/g,
+    ),
+  ].map(([, name]) => name)
+  expect(names).toContain('primary')
+  const lost = new RegExp(`\\$(?:${names.join('|')})\\b`)
+  const demos = readdirSync(join(pages, '[component]'), { recursive: true })
+    .map(String)
+    .filter((file) => /[\\/]demo[\\/].*\.tsx$/.test(file))
+  expect(demos.length).toBeGreaterThan(100)
+  expect(
+    demos.filter((file) =>
+      lost.test(readFileSync(join(pages, '[component]', file), 'utf8')),
+    ),
+  ).toEqual([])
 })

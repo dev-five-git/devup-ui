@@ -4,10 +4,10 @@ import { Box, Button, Flex } from '@devup-ui/react'
 import { clsx } from 'clsx'
 import { forwardRef, Fragment, useId, useState } from 'react'
 
+import { IconChevronDown } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
 import { BottomSheet } from '../BottomSheet'
 import { Dropdown } from '../Dropdown'
-import { IconArrow } from '../Dropdown/IconArrow'
 import { Pagination, type PaginationProps } from './index'
 import { itemsOn, pageAfterResize, pagesFor } from './items'
 import { clampPage } from './pages'
@@ -100,6 +100,7 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           text: colors?.text,
           border: colors?.border,
           caption: colors?.caption,
@@ -128,7 +129,7 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
         >
           <Box
             className={classNames?.range}
-            color="var(--caption, #787878)"
+            color="var(--caption, light-dark(#595963, #D4D4D9))"
             fontSize={['14px', null, null, null, '15px']}
             gridArea="range"
             letterSpacing={['-0.02em', null, null, null, '-0.03em']}
@@ -173,7 +174,7 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
             <Box
               as="span"
               className={classNames?.pageSizeLabel}
-              color="var(--caption, #787878)"
+              color="var(--caption, light-dark(#595963, #D4D4D9))"
               fontSize={['14px', null, null, null, '15px']}
               id={`${id}label`}
               letterSpacing={['-0.02em', null, null, null, '-0.03em']}
@@ -201,8 +202,8 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
             </Box>
             <Button
               _disabled={{
-                bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
-                color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+                bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+                color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
                 cursor: 'not-allowed',
               }}
               _focusVisible={{
@@ -213,12 +214,12 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
               aria-expanded={sheetOpen}
               aria-haspopup="dialog"
               aria-labelledby={`${id}label ${id}size`}
-              bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-              border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
+              bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+              border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
               borderRadius="8px"
               boxSizing="border-box"
               className={clsx(pageFont, classNames?.pageSize)}
-              color="var(--text, light-dark(#272727, #F6F6F6))"
+              color="var(--text, light-dark(#1B1B21, #FAFAFB))"
               cursor="pointer"
               disabled={disabled}
               display={['flex', null, null, null, 'none']}
@@ -239,11 +240,15 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
               {pageSize}
               <Box
                 as="span"
-                color={disabled ? 'inherit' : 'var(--caption, #787878)'}
+                color={
+                  disabled
+                    ? 'inherit'
+                    : 'var(--caption, light-dark(#595963, #D4D4D9))'
+                }
                 display="flex"
                 styleOrder={1}
               >
-                <IconArrow small />
+                <IconChevronDown />
               </Box>
             </Button>
           </Flex>

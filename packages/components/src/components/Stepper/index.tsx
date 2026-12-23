@@ -10,10 +10,9 @@ import {
   useState,
 } from 'react'
 
+import { IconMinus, IconPlus } from '../../utils/icons'
 import { Button } from '../Button'
 import { Input } from '../Input'
-import { IconMinus } from './IconMinus'
-import { IconPlus } from './IconPlus'
 
 type StepperContextType = {
   value: number
@@ -32,9 +31,9 @@ const stepButton = css({
   selectors: {
     // A browser takes one that is disabled as pressed as well
     '&:active:not(:disabled)': {
-      bg: 'var(--primary, light-dark(#674DC7, #8163E1))',
+      bg: 'var(--primary, #634AF8)',
       // Dark on it in light, it could hardly be seen
-      color: 'light-dark(#FFF, var(--text, #F6F6F6))',
+      color: 'light-dark(#FFF, var(--text, light-dark(#1B1B21, #FAFAFB)))',
     },
   },
   _disabled: {
@@ -45,15 +44,12 @@ const stepButton = css({
     '(hover: hover)': {
       selectors: {
         '&:hover:not(:active, :disabled)': {
-          bg: 'var(--secondary, light-dark(#E3E0F2, #272331))',
+          bg: 'var(--secondary, light-dark(#EEE9FF, #766EFF47))',
         },
       },
     },
   },
 })
-
-// As large as the button with the line around it
-const stepIcon = css({ m: '-1px', color: 'inherit' })
 
 export const useStepper = () => {
   const context = useContext(StepperContext)
@@ -145,7 +141,7 @@ const StepperDecreaseButton = forwardRef<
         if (!e.defaultPrevented) stepper.setValue(value - 1)
       }}
     >
-      <IconMinus className={stepIcon} />
+      <IconMinus />
     </Button>
   )
 })
@@ -172,7 +168,7 @@ const StepperIncreaseButton = forwardRef<
         if (!e.defaultPrevented) stepper.setValue(value + 1)
       }}
     >
-      <IconPlus className={stepIcon} />
+      <IconPlus />
     </Button>
   )
 })
@@ -192,7 +188,7 @@ const notEditableClass = css({
 const stepperValueClass = css({
   styleOrder: 2,
   w: '60px',
-  color: 'var(--text, light-dark(#272727, #F6F6F6))',
+  color: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
   fontSize: '14px',
   letterSpacing: '-0.02em',
   lineHeight: '1.2',

@@ -1,8 +1,8 @@
 import { Box, Button, type DevupThemeTypography, Flex } from '@devup-ui/react'
 import { type ComponentProps, forwardRef, type ReactNode } from 'react'
 
+import { IconInfo } from '../../utils/icons'
 import { Tooltip, type TooltipPlacement } from '../Tooltip'
-import { IconInfo } from './IconInfo'
 
 export interface LabelProps extends ComponentProps<'label'> {
   /** Explains the field in a tooltip, opened from an info icon next to the label */
@@ -39,7 +39,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
     <Box
       ref={ref}
       as="label"
-      color="var(--text, light-dark(#272727, #F6F6F6))"
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       fontSize={['14px', null, null, null, '15px']}
       fontWeight="400"
       letterSpacing="-0.03em"
@@ -76,7 +76,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
           borderRadius="50%"
           boxSize="16px"
           className={classNames?.icon}
-          color="var(--inputCaption, light-dark(#9B9BA6, #C3C2C8))"
+          color="var(--inputCaption, light-dark(#595963, #D4D4D9))"
           cursor="pointer"
           display="flex"
           p="0"

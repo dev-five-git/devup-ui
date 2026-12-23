@@ -332,7 +332,7 @@ describe('Select', () => {
     fireEvent.click(selectToggle!)
     const option1 = container.querySelector('[data-value="Option 1"]')
     expect(option1?.querySelector('svg')).toHaveClass(
-      'color-0-var_lp_--caption_cm__h_787878_rp_--255',
+      'color-0-var_lp_--caption_cm_light-dark_lp__h_595963_cm__h_D4D4D9_rp__rp_--255',
     )
   })
 

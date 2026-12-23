@@ -39,7 +39,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "THIRD_PARTY_LICENSES"
   ],
   "types": "./dist/index.d.ts",
   "dependencies": {

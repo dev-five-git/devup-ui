@@ -65,25 +65,31 @@ export default async function MdxCard({
         whiteSpace: 'pre-wrap',
       })}
     >
-      <VStack gap="30px" px="24px" py="32px">
-        {/* The caption of the site is too faint for components, and other pages use it.
-            Its dark cards are as dark as the lines of a calendar, the handle of a sheet, the line of a menu, the track of a slider and of a progress bar, and the ring of an uploader, which they hide.
-            It has a title of a footer of its own too, and a secondary that hides the primary text on what is chosen */}
-        <Box
-          styleVars={{
-            caption: 'light-dark(#787878, #A0A0A0)',
-            footerTitle: '#F2F2F2',
-            menuLine: 'light-dark(#E0E0E0, #4D4D4D)',
-            popupBorder: 'light-dark(#E0E0E0, #4D4D4D)',
-            secondary: 'light-dark(#E3E0F2, #272331)',
-            sliderTrack: 'light-dark(#E0E0E0, #4D4D4D)',
-            toggleBg: 'light-dark(#E4E4E4, #4D4D4D)',
-            track: 'light-dark(#E0E0E0, #4D4D4D)',
-            uploaderBorder: 'light-dark(#E0E0E0, #4D4D4D)',
-          }}
-        >
-          {demo}
-        </Box>
+      {/* Examples show the colors a component has by itself. Names the theme of the site has as well are
+          taken away here, so what the package falls back to is what is seen */}
+      <Box
+        bg="light-dark(#FFFFFF, #1B1B21)"
+        borderRadius="9px 9px 0 0"
+        pb="28px"
+        pt="32px"
+        px="24px"
+        styleVars={{
+          base: 'initial',
+          border: 'initial',
+          caption: 'initial',
+          containerBackground: 'initial',
+          error: 'initial',
+          footerTitle: 'initial',
+          inputDisabledText: 'initial',
+          primary: 'initial',
+          secondary: 'initial',
+          text: 'initial',
+          title: 'initial',
+        }}
+      >
+        {demo}
+      </Box>
+      <VStack pb="32px" pt="20px" px="24px">
         <ReactMarkdown components={markdownComponents}>
           {normalizedComment ?? ''}
         </ReactMarkdown>

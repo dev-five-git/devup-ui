@@ -98,6 +98,8 @@ export const Tab = forwardRef<HTMLDivElement, TabProps>(function Tab(
 export interface TabListProps extends Omit<ComponentProps<'div'>, 'role'> {
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     text?: string
     disabledText?: string
     focus?: string
@@ -235,6 +237,7 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           tabText: colors?.text,
           inputDisabledText: colors?.disabledText,
           primaryFocus: colors?.focus,
@@ -329,7 +332,7 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
           transformOrigin: 'left',
         }}
         _disabled={{
-          color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+          color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
           cursor: 'not-allowed',
         }}
         _focusVisible={{
@@ -347,8 +350,8 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
         className={clsx(pageFont, className)}
         color={
           selected
-            ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-            : 'var(--tabText, var(--caption, #787878))'
+            ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+            : 'var(--tabText, var(--caption, light-dark(#595963, #D4D4D9)))'
         }
         cursor="pointer"
         disabled={disabled}

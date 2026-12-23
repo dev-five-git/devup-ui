@@ -172,7 +172,7 @@ export function PeriodCalendar({
                 {!two && arrow(-1)}
                 <Box
                   aria-hidden
-                  color="var(--text, light-dark(#272727, #F6F6F6))"
+                  color="var(--text, light-dark(#1B1B21, #FAFAFB))"
                   fontSize="16px"
                   fontWeight="700"
                   letterSpacing="-0.01em"
@@ -191,7 +191,7 @@ export function PeriodCalendar({
                 )}
               </Flex>
               <Box
-                boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+                boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
                 styleOrder={1}
               >
                 <PeriodMonth

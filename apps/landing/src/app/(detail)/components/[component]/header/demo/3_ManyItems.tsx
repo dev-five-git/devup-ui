@@ -45,7 +45,7 @@ export default function ManyItems() {
 
   return (
     <Box
-      border="1px solid $border"
+      border="1px solid light-dark(#E6E6E9, #43434C)"
       h="160px"
       isolation="isolate"
       overflowY="auto"

@@ -76,7 +76,7 @@ export function DayGrid({
           <Box
             key={day}
             aria-label={words.longWeekday(weekday(day))}
-            color="var(--caption, #787878)"
+            color="var(--caption, light-dark(#595963, #D4D4D9))"
             lineHeight="30px"
             role="columnheader"
             styleOrder={1}
@@ -110,7 +110,7 @@ export function DayGrid({
                   '(hover: hover)': {
                     _hover: available &&
                       !chosen && {
-                        bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+                        bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
                       },
                   },
                 }}
@@ -119,15 +119,11 @@ export function DayGrid({
                 aria-label={words.full(day)}
                 aria-selected={chosen}
                 as="button"
-                bg={
-                  chosen
-                    ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-                    : 'transparent'
-                }
+                bg={chosen ? 'var(--primary, #634AF8)' : 'transparent'}
                 border="1px solid"
                 borderColor={
                   chosen || day === now
-                    ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                    ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
                     : 'transparent'
                 }
                 borderRadius="4px"
@@ -139,10 +135,10 @@ export function DayGrid({
                   chosen
                     ? '#FFF'
                     : !available
-                      ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                      ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
                       : parts.month === month
-                        ? 'var(--text, light-dark(#272727, #F6F6F6))'
-                        : 'var(--caption, #787878)'
+                        ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                        : 'var(--caption, light-dark(#595963, #D4D4D9))'
                 }
                 cursor={available ? 'pointer' : 'not-allowed'}
                 fontSize="14px"

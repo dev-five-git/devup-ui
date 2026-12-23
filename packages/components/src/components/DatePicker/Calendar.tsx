@@ -98,7 +98,7 @@ export function Calendar({
         year={words.year(year)}
       />
       <Box
-        boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+        boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
         styleOrder={1}
       >
         {view === 'day' && (

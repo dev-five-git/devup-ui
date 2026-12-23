@@ -10,6 +10,7 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import { IconInfo } from '../../utils/icons'
 import {
   dismissEvents,
   useLeaving,
@@ -17,7 +18,6 @@ import {
   useScrolls,
 } from '../../utils/modal'
 import { Button } from '../Button'
-import { IconCaution } from './IconCaution'
 
 const dialogIn = keyframes({
   from: { opacity: 0, transform: 'scale(0.96)' },
@@ -59,6 +59,8 @@ export interface ConfirmProps extends Omit<
     title?: string
     text?: string
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     icon?: string
     /** What covers the page behind it */
     backdrop?: string
@@ -132,7 +134,7 @@ const Dialog = forwardRef<
       aria-describedby={children ? `${id}message` : undefined}
       aria-labelledby={`${id}title`}
       as="dialog"
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
       border="none"
       borderRadius="20px"
       boxShadow="0 4px 4px #0000001A"
@@ -155,6 +157,7 @@ const Dialog = forwardRef<
         title: colors?.title,
         text: colors?.text,
         primary: colors?.primary,
+        primaryText: colors?.primaryText ?? colors?.primary,
         confirmIcon: colors?.icon,
         confirmBackdrop: colors?.backdrop,
       }}
@@ -176,7 +179,7 @@ const Dialog = forwardRef<
             flexShrink="0"
             styleOrder={1}
           >
-            {icon ?? <IconCaution />}
+            {icon ?? <IconInfo size={20} />}
           </Flex>
         )}
         <Flex
@@ -194,7 +197,7 @@ const Dialog = forwardRef<
         >
           <Box
             className={classNames?.title}
-            color="var(--title, light-dark(#1A1A1A, #FAFAFA))"
+            color="var(--title, light-dark(#1B1B21, #FAFAFB))"
             flexShrink="0"
             fontSize={['15px', null, null, null, '16px']}
             fontWeight="700"
@@ -214,7 +217,7 @@ const Dialog = forwardRef<
               }}
               borderRadius="2px"
               className={classNames?.message}
-              color="var(--text, light-dark(#272727, #F6F6F6))"
+              color="var(--text, light-dark(#1B1B21, #FAFAFB))"
               fontSize={['14px', null, null, null, '15px']}
               fontWeight="400"
               id={`${id}message`}
@@ -248,7 +251,9 @@ const Dialog = forwardRef<
         <Button
           ref={onCancel ? undefined : firstRef}
           className={button}
-          colors={{ text: 'var(--primary, light-dark(#674DC7, #8163E1))' }}
+          colors={{
+            text: 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))',
+          }}
           onClick={onConfirm}
         >
           {confirmLabel}

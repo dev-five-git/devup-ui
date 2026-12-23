@@ -1,7 +1,11 @@
 import { Box, Flex } from '@devup-ui/react'
 
+import {
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+} from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconChevron } from './IconChevron'
 
 interface MonthArrowProps {
   to: 'previous' | 'next'
@@ -15,7 +19,7 @@ export function MonthArrow({ to, label, disabled, onClick }: MonthArrowProps) {
   return (
     <Box
       _disabled={{
-        color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+        color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
         cursor: 'not-allowed',
       }}
       _focusVisible={{
@@ -25,7 +29,7 @@ export function MonthArrow({ to, label, disabled, onClick }: MonthArrowProps) {
         '(hover: hover)': {
           selectors: {
             '&:hover:not(:disabled)': {
-              color: 'var(--text, light-dark(#272727, #F6F6F6))',
+              color: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
             },
           },
         },
@@ -36,7 +40,7 @@ export function MonthArrow({ to, label, disabled, onClick }: MonthArrowProps) {
       bg="transparent"
       border="none"
       borderRadius="8px"
-      color="var(--caption, #787878)"
+      color="var(--caption, light-dark(#595963, #D4D4D9))"
       cursor="pointer"
       disabled={disabled}
       display="flex"
@@ -48,7 +52,7 @@ export function MonthArrow({ to, label, disabled, onClick }: MonthArrowProps) {
       type="button"
       w="36px"
     >
-      <IconChevron to={to} />
+      {to === 'previous' ? <IconChevronLeft /> : <IconChevronRight />}
     </Box>
   )
 }
@@ -89,7 +93,7 @@ export function CalendarHead({
         _media={{
           '(hover: hover)': {
             _hover: !open && {
-              bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+              bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
             },
           },
         }}
@@ -99,7 +103,7 @@ export function CalendarHead({
         as="button"
         bg={
           open
-            ? 'var(--dateActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
+            ? 'var(--dateActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
             : 'transparent'
         }
         border="none"
@@ -107,8 +111,8 @@ export function CalendarHead({
         className={pageFont}
         color={
           open
-            ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-            : 'var(--text, light-dark(#272727, #F6F6F6))'
+            ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+            : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
         }
         cursor="pointer"
         display="flex"
@@ -127,7 +131,7 @@ export function CalendarHead({
         whiteSpace="nowrap"
       >
         {text}
-        <IconChevron to="down" />
+        <IconChevronDown />
       </Box>
     )
   }

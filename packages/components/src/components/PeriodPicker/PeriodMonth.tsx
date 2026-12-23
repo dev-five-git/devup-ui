@@ -73,7 +73,7 @@ export function PeriodMonth({
           <Box
             key={day}
             aria-label={words.longWeekday(weekday(day))}
-            color="var(--caption, #787878)"
+            color="var(--caption, light-dark(#595963, #D4D4D9))"
             lineHeight="30px"
             role="columnheader"
             styleOrder={1}
@@ -98,7 +98,7 @@ export function PeriodMonth({
               return (
                 <Box
                   key={day}
-                  color="var(--inputIcon, light-dark(#C3C2C8, #696A6F))"
+                  color="var(--inputIcon, light-dark(#75757F, #93939B))"
                   lineHeight="33px"
                   role="gridcell"
                   styleOrder={1}
@@ -128,7 +128,7 @@ export function PeriodMonth({
                     _hover: available &&
                       !chosen &&
                       !inside && {
-                        bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+                        bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
                       },
                   },
                 }}
@@ -142,17 +142,17 @@ export function PeriodMonth({
                 as="button"
                 bg={
                   chosen
-                    ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                    ? 'var(--primary, #634AF8)'
                     : !inside
                       ? 'transparent'
                       : preview
-                        ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
-                        : 'var(--primary20, light-dark(#614FC433, #7D6DD833))'
+                        ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))'
+                        : 'var(--primary20, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
                 }
                 border="1px solid"
                 borderColor={
                   chosen || day === now
-                    ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                    ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
                     : 'transparent'
                 }
                 borderRadius={
@@ -172,10 +172,10 @@ export function PeriodMonth({
                   chosen
                     ? '#FFF'
                     : available
-                      ? 'var(--text, light-dark(#272727, #F6F6F6))'
+                      ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
                       : inside
-                        ? 'var(--caption, #787878)'
-                        : 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                        ? 'var(--caption, light-dark(#595963, #D4D4D9))'
+                        : 'var(--inputDisabledText, light-dark(#93939B, #595963))'
                 }
                 cursor={available ? 'pointer' : 'not-allowed'}
                 fontSize="14px"

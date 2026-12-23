@@ -5,14 +5,24 @@ import { clsx } from 'clsx'
 import { type ComponentProps, forwardRef } from 'react'
 
 import type { SnackbarAction, SnackbarType } from '../../contexts/useSnackbar'
+import {
+  IconCircleAlert,
+  IconCircleCheck,
+  IconTriangleAlert,
+} from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconType } from './IconType'
 
 const enter = keyframes({
   from: { opacity: 0, transform: 'translateY(8px)' },
   to: { opacity: 1, transform: 'none' },
 })
 const leave = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
+
+const ICONS = {
+  success: IconCircleCheck,
+  error: IconCircleAlert,
+  warning: IconTriangleAlert,
+}
 
 export interface SnackbarProps extends Omit<ComponentProps<'div'>, 'role'> {
   type?: SnackbarType
@@ -40,6 +50,7 @@ export const SnackbarCard = forwardRef<
   { type = 'success', action, children, classNames, colors, motion, ...props },
   ref,
 ) {
+  const Icon = ICONS[type]
   return (
     <Flex
       ref={ref}
@@ -53,7 +64,7 @@ export const SnackbarCard = forwardRef<
             : undefined
       }
       backdropFilter="blur(10px)"
-      bg="var(--snackBg, #29292CCC)"
+      bg="var(--snackBg, light-dark(#1B1B21, #43434C))"
       borderRadius="10px"
       boxSizing="border-box"
       color="var(--snackText, #FFFFFF)"
@@ -82,15 +93,15 @@ export const SnackbarCard = forwardRef<
         className={classNames?.icon}
         color={
           {
-            success: 'var(--snackIcon, #3CCB97)',
-            error: 'var(--snackIcon, #E85950)',
-            warning: 'var(--snackIcon, #EAA638)',
+            success: 'var(--snackIcon, #54CBA7)',
+            error: 'var(--snackIcon, #FA6F84)',
+            warning: 'var(--snackIcon, #FEA92F)',
           }[type]
         }
         flexShrink="0"
         styleOrder={1}
       >
-        <IconType type={type} />
+        <Icon size={20} />
       </Flex>
       <Box
         className={classNames?.message}
@@ -117,7 +128,7 @@ export const SnackbarCard = forwardRef<
           border="none"
           borderRadius="2px"
           className={clsx(pageFont, classNames?.action)}
-          color="var(--snackLink, light-dark(#B2B0EF, #7C8EE1))"
+          color="var(--snackLink, #C3BBFF)"
           cursor="pointer"
           flexShrink="0"
           fontSize="14px"

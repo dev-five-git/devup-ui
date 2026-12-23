@@ -154,8 +154,8 @@ export function PeriodSteps({
         className={pageFont}
         color={
           current
-            ? 'var(--text, light-dark(#272727, #F6F6F6))'
-            : 'var(--caption, #787878)'
+            ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+            : 'var(--caption, light-dark(#595963, #D4D4D9))'
         }
         cursor={locked ? 'not-allowed' : 'pointer'}
         disabled={locked}
@@ -181,13 +181,13 @@ export function PeriodSteps({
           as="span"
           bg={
             current
-              ? 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
-              : 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+              ? 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
+              : 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
           }
           border="1px solid"
           borderColor={
             current
-              ? 'var(--border, light-dark(#E4E4E4, #434343))'
+              ? 'var(--border, light-dark(#E6E6E9, #43434C))'
               : 'transparent'
           }
           borderRadius="8px"
@@ -202,7 +202,7 @@ export function PeriodSteps({
               color={
                 typed[segment] || !current
                   ? 'inherit'
-                  : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
+                  : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
               }
               styleOrder={1}
               whiteSpace="pre"
@@ -279,7 +279,7 @@ export function PeriodSteps({
             year={words.year(year)}
           />
           <Box
-            boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+            boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
             styleOrder={1}
           >
             {view === 'day' && (

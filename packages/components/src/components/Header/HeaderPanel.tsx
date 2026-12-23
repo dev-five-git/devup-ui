@@ -10,11 +10,10 @@ import {
   useState,
 } from 'react'
 
+import { IconChevronDown, IconX } from '../../utils/icons'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
-import { IconArrow } from '../Menu/IconArrow'
-import { IconBars } from './IconBars'
 import { type HeaderPart, holds, keyOf } from './links'
 
 const slideIn = keyframes({
@@ -43,7 +42,7 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
   return (
     <Box
       _active={{
-        bg: 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))',
+        bg: 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
       }}
       _focusVisible={{
         outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
@@ -54,11 +53,11 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
           _hover: {
             bg:
               chosen && as !== 'button'
-                ? 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
-                : 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+                ? 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
+                : 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
           },
           _active: {
-            bg: 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))',
+            bg: 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
           },
         },
       }}
@@ -66,7 +65,7 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
       as={as}
       bg={
         chosen && as !== 'button'
-          ? 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
+          ? 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
           : 'transparent'
       }
       border="none"
@@ -74,8 +73,8 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
       boxSizing="border-box"
       color={
         chosen
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       cursor="pointer"
       display="flex"
@@ -157,11 +156,11 @@ function Panel({
       }
       aria-label={label}
       as="dialog"
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #1B1B21))"
       border="none"
       boxSizing="border-box"
       className={className}
-      color="var(--text, light-dark(#272727, #F6F6F6))"
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       display="flex"
       flexDirection="column"
       gap="20px"
@@ -208,7 +207,7 @@ function Panel({
           styleOrder={1}
           type="button"
         >
-          <IconBars cross />
+          <IconX size={20} />
         </Box>
       </Flex>
       <Box
@@ -277,7 +276,7 @@ function Panel({
                         : 'transform 150ms ease-in'
                     }
                   >
-                    <IconArrow />
+                    <IconChevronDown size={20} />
                   </Box>
                 </PanelItem>
                 <Box

@@ -71,7 +71,7 @@ export function ColorPanel({
 
   return (
     <Flex
-      color="var(--text, light-dark(#272727, #F6F6F6))"
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       flexDirection="column"
       fontSize="14px"
       gap="10px"
@@ -123,12 +123,12 @@ export function ColorPanel({
       <Flex gap="4px" styleOrder={1}>
         <Flex
           _focusWithin={{
-            borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
           }}
           // Its text is larger there
           _supports={{ '(-webkit-touch-callout: none)': { w: '64px' } }}
-          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-          border="1px solid var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+          border="1px solid var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
           borderRadius="4px"
           boxSizing="border-box"
           flexShrink="0"
@@ -166,7 +166,7 @@ export function ColorPanel({
           <Box
             aria-hidden
             as="svg"
-            color="var(--caption, #787878)"
+            color="var(--caption, light-dark(#595963, #D4D4D9))"
             pointerEvents="none"
             pos="absolute"
             props={{
@@ -189,11 +189,11 @@ export function ColorPanel({
         </Flex>
         <Flex
           _focusWithin={{
-            borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
           }}
           alignItems="center"
-          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-          border="1px solid var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+          border="1px solid var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
           borderRadius="4px"
           boxSizing="border-box"
           flex="1"
@@ -207,7 +207,7 @@ export function ColorPanel({
             <Box
               aria-hidden
               as="span"
-              color="var(--caption, #787878)"
+              color="var(--caption, light-dark(#595963, #D4D4D9))"
               styleOrder={1}
             >
               #
@@ -230,11 +230,11 @@ export function ColorPanel({
         {alpha && (
           <Flex
             _focusWithin={{
-              borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+              borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
             }}
             alignItems="center"
-            bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-            border="1px solid var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+            bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+            border="1px solid var(--popupBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
             borderRadius="4px"
             boxSizing="border-box"
             flexShrink="0"

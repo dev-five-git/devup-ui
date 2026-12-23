@@ -91,14 +91,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               }
             }
             _checked={{
-              bg: 'var(--primary, light-dark(#674DC7, #8163E1))',
+              bg: 'var(--primary, #634AF8)',
               border: 'none',
               _disabled: {
-                bg: 'var(--inputDisabledBg, light-dark(#F0F0F3, #414244))',
+                bg: 'var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32))',
               },
             }}
             _disabled={{
-              bg: 'var(--inputDisabledBg, light-dark(#F0F0F3, #414244))',
+              bg: 'var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32))',
             }}
             _focusVisible={{
               outline:
@@ -109,9 +109,9 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               '(hover: hover)': {
                 selectors: {
                   '&:hover:not(:active, :checked, :disabled)': {
-                    bg: 'var(--secondary, light-dark(#E3E0F2, #272331))',
+                    bg: 'var(--secondary, light-dark(#EEE9FF, #766EFF47))',
                     border:
-                      '1px solid var(--primary, light-dark(#674DC7, #8163E1))',
+                      '1px solid var(--primary, light-dark(#634AF8, #7B6CFE))',
                   },
                   '&:checked:hover:not(:disabled)': {
                     // That of the design with its `primary`, and one that goes with another
@@ -120,10 +120,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 },
               },
             }}
-            accentColor="var(--primary, light-dark(#674DC7, #8163E1))"
+            accentColor="var(--primary, #634AF8)"
             appearance="none"
-            bg="var(--inputBg, light-dark(#FFF, #2E2E2E))"
-            border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
+            bg="var(--inputBg, light-dark(#FFFFFF, #1B1B21))"
+            border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
             borderRadius="2px"
             checked={finalChecked}
             cursor={disabled ? 'not-allowed' : 'pointer'}
@@ -160,7 +160,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               pointerEvents="none"
               props={{
                 color: disabled
-                  ? 'var(--caption, #787878)'
+                  ? 'var(--caption, light-dark(#595963, #D4D4D9))'
                   : 'var(--checkIcon, #FFF)',
               }}
               styleVars={{ checkIcon: colors?.checkIcon }}
@@ -187,8 +187,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             <Text
               color={
                 disabled
-                  ? 'var(--inputIcon, light-dark(#C3C2C8, #696A6F))'
-                  : 'var(--text, light-dark(#272727, #F6F6F6))'
+                  ? 'var(--inputIcon, light-dark(#75757F, #93939B))'
+                  : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
               }
               // Its lines are as tall as they are here, not as those of the page
               display="block"

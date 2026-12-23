@@ -77,10 +77,10 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: 'Custom color variables',
-      type: '```{<br>  background?: string<br>  handle?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  border?: string<br>  caption?: string<br>  optionBackground?: string<br>  selectedBackground?: string<br>  backdrop?: string<br>}```',
+      type: '```{<br>  background?: string<br>  handle?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  primaryText?: string<br>  border?: string<br>  caption?: string<br>  optionBackground?: string<br>  selectedBackground?: string<br>  backdrop?: string<br>}```',
       default: '`undefined`',
     },
   ]}
 />
 
-`secondary` of the theme is the background of what is chosen or pressed, with `primary` text on it, so it has to be a faint color (a dark one in dark mode). For another color, pass `colors.selectedBackground`.
+`secondary` of the theme is the background of what is chosen or pressed, with `primaryText` on it, so it has to be a faint color (a dark one in dark mode). For another color, pass `colors.selectedBackground`.

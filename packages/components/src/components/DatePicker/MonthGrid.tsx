@@ -76,7 +76,7 @@ export function MonthGrid({
               '(hover: hover)': {
                 _hover: available &&
                   !chosen && {
-                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
                   },
               },
             }}
@@ -85,7 +85,7 @@ export function MonthGrid({
             as="button"
             bg={
               chosen
-                ? 'var(--dateActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
+                ? 'var(--dateActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))'
                 : 'transparent'
             }
             border="none"
@@ -93,10 +93,10 @@ export function MonthGrid({
             className={pageFont}
             color={
               chosen
-                ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
                 : available
-                  ? 'var(--text, light-dark(#272727, #F6F6F6))'
-                  : 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                  ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                  : 'var(--inputDisabledText, light-dark(#93939B, #595963))'
             }
             cursor={available ? 'pointer' : 'not-allowed'}
             fontSize="16px"

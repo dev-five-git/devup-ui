@@ -12,8 +12,8 @@ import {
   useState,
 } from 'react'
 
+import { IconChevronDown } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconArrow } from './IconArrow'
 
 export interface MenuLink {
   label: ReactNode
@@ -69,6 +69,8 @@ export interface MenuProps extends Omit<ComponentProps<'nav'>, 'children'> {
   classNames?: MenuClassNames
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     /** Under the current page, and under the mouse */
     primaryBackground?: string
     primaryFocus?: string
@@ -99,7 +101,7 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
   return (
     <Box
       _active={{
-        bg: 'var(--menuPressed, var(--secondary, light-dark(#E3E0F2, #272331)))',
+        bg: 'var(--menuPressed, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
       }}
       _focusVisible={{
         outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
@@ -107,10 +109,10 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
       _media={{
         '(hover: hover)': {
           _hover: {
-            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
           },
           _active: {
-            bg: 'var(--menuPressed, var(--secondary, light-dark(#E3E0F2, #272331)))',
+            bg: 'var(--menuPressed, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
           },
         },
       }}
@@ -118,7 +120,7 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
       as={as}
       bg={
         chosen && as !== 'button'
-          ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
+          ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))'
           : 'transparent'
       }
       border="none"
@@ -126,8 +128,8 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
       boxSizing="border-box"
       color={
         chosen
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       cursor="pointer"
       display="flex"
@@ -226,7 +228,9 @@ function Branch({
         <Box
           _motionReduce={{ transition: 'none' }}
           as="span"
-          color={here ? 'inherit' : 'var(--caption, #787878)'}
+          color={
+            here ? 'inherit' : 'var(--caption, light-dark(#595963, #D4D4D9))'
+          }
           display="flex"
           flexShrink="0"
           styleOrder={1}
@@ -235,7 +239,7 @@ function Branch({
             open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
           }
         >
-          <IconArrow />
+          <IconChevronDown />
         </Box>
       </Row>
       <Box
@@ -257,7 +261,7 @@ function Branch({
           <Box
             aria-labelledby={id}
             as="ul"
-            borderLeft="1px solid var(--menuLine, var(--border, light-dark(#E4E4E4, #434343)))"
+            borderLeft="1px solid var(--menuLine, var(--border, light-dark(#E6E6E9, #43434C)))"
             display="flex"
             flexDirection="column"
             gap="4px"
@@ -307,11 +311,11 @@ function Page({
         <Box
           alignItems="center"
           as="span"
-          bg="var(--primary20, light-dark(#614FC433, #7D6DD833))"
+          bg="var(--primary20, light-dark(#634AF833, #766EFF66))"
           borderRadius="4px"
           boxSizing="border-box"
           className={classNames?.badge}
-          color="var(--primary, light-dark(#674DC7, #8163E1))"
+          color="var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))"
           display="flex"
           flexShrink="0"
           fontSize="12px"
@@ -345,7 +349,7 @@ function Group({ title, items, ...part }: MenuGroup & PartProps) {
         <Text
           as="div"
           className={classNames?.title}
-          color="var(--caption, #787878)"
+          color="var(--caption, light-dark(#595963, #D4D4D9))"
           fontSize="13px"
           fontWeight="700"
           id={id}
@@ -407,7 +411,7 @@ export const Menu = forwardRef<HTMLElement, MenuProps>(function Menu(
     <Box
       ref={ref}
       as="nav"
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #1B1B21))"
       boxSizing="border-box"
       display="flex"
       flexDirection="column"
@@ -416,6 +420,7 @@ export const Menu = forwardRef<HTMLElement, MenuProps>(function Menu(
       styleOrder={1}
       styleVars={{
         primary: colors?.primary,
+        primaryText: colors?.primaryText ?? colors?.primary,
         primaryBackground: colors?.primaryBackground,
         primaryFocus: colors?.primaryFocus,
         primary20: colors?.primary20,

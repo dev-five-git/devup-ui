@@ -80,17 +80,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             },
             default: {
               bg: {
-                true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+                true: 'var(--error, light-dark(#DB0F50, #FA6F84))',
                 false:
-                  'light-dark(var(--buttonActive, var(--secondary, #E3E0F2)), var(--primary, #8163E1))',
+                  'light-dark(var(--buttonActive, var(--secondary, light-dark(#EEE9FF, #766EFF47))), var(--primary, #8163E1))',
               }[danger.toString()],
               borderColor: {
-                true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
-                false: 'var(--primary, light-dark(#674DC7, #8163E1))',
+                true: 'var(--error, light-dark(#DB0F50, #FA6F84))',
+                false: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
               }[danger.toString()],
               color: {
                 true: 'light-dark(#FFF, #272727)',
-                false: 'var(--text, light-dark(#272727, #F6F6F6))',
+                false: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
               }[danger.toString()],
             },
           }[variant]
@@ -98,12 +98,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         // A fieldset disables it as well, which its props do not tell
         _disabled={{
           bg:
-            !waiting && 'var(--inputDisabledBg, light-dark(#F0F0F3, #414244))',
+            !waiting && 'var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32))',
           borderColor:
-            !waiting && 'var(--border, light-dark(#E4E4E4, #434343))',
+            !waiting && 'var(--border, light-dark(#E6E6E9, #43434C))',
           color:
             !waiting &&
-            'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+            'var(--inputDisabledText, light-dark(#93939B, #595963))',
           cursor: 'not-allowed',
         }}
         _focusVisible={{
@@ -111,7 +111,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           outlineColor: {
             primary: 'var(--primaryFocus, light-dark(#9385D3, #927CE4))',
             default: {
-              true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+              true: 'var(--error, light-dark(#DB0F50, #FA6F84))',
               false: 'var(--primaryFocus, light-dark(#9385D3, #927CE4))',
             }[danger.toString()],
           }[variant],
@@ -126,13 +126,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 },
                 default: {
                   borderColor: {
-                    true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
-                    false: 'var(--primary, light-dark(#674DC7, #8163E1))',
+                    true: 'var(--error, light-dark(#DB0F50, #FA6F84))',
+                    false: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
                   }[danger.toString()],
                   // Not that of the theme in dark, through which what is behind it would show
                   bg:
                     !danger &&
-                    'light-dark(var(--buttonHover, var(--primaryBg, #F4F3FA)), color-mix(in srgb, var(--primary, #8163E1) 10%, var(--inputBackground, var(--inputBg, #2E2E2E)) 90%))',
+                    'light-dark(var(--buttonHover, var(--primaryBg, light-dark(#F6F4FE, #766EFF38))), color-mix(in srgb, var(--primary, #8163E1) 10%, var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21))) 90%))',
                 },
               }[variant],
             },
@@ -143,12 +143,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         aria-disabled={blocked || undefined}
         bg={
           {
-            primary: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            primary: 'var(--primary, #634AF8)',
             default:
-              'var(--inputBackground, var(--inputBg, light-dark(#FFF, #2E2E2E)))',
+              'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))',
           }[variant]
         }
-        borderColor="var(--border, light-dark(#E4E4E4, #434343))"
+        borderColor="var(--border, light-dark(#E6E6E9, #43434C))"
         borderRadius={
           {
             primary: '8px',
@@ -168,8 +168,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           {
             primary: '#FFF',
             default: {
-              true: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
-              false: 'var(--text, light-dark(#272727, #F6F6F6))',
+              true: 'var(--error, light-dark(#DB0F50, #FA6F84))',
+              false: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
             }[danger.toString()],
           }[variant]
         }
