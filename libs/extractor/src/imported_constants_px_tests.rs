@@ -88,7 +88,7 @@ fn namespace_css_tag_materializes_record_when_inlined_without_alias_normalizatio
 
     // When: inline real constants with semantic binding resolution and no px marks.
     inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut program,
         "/src/namespace.ts",
         &ExtractOption::default(),
@@ -155,7 +155,7 @@ export const card = css`${rules}`;";
     marks.insert((start, start + 5), crate::library_arrays::Library::Emotion);
     // When
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut program,
         "/src/fallback.ts",
         &ExtractOption::default(),
@@ -236,7 +236,7 @@ export const card = css`${rules}`;";
 
     // When: run the lower-level contract directly, without an alias transform.
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut program,
         "/src/px.ts",
         &ExtractOption::default(),

@@ -7,7 +7,7 @@ import { Flex } from '@devup-ui/react'
  */
 export default function Default() {
   return (
-    <Flex flexDirection="column" gap="10px">
+    <Flex flexDirection="column" gap="8px">
       <Label htmlFor="stay">Days of the stay</Label>
       <PeriodPicker
         defaultValue={{ end: '2024-11-12', start: '2024-10-30' }}

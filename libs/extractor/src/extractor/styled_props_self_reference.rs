@@ -18,7 +18,7 @@ pub(super) fn error(style: &Expression<'_>) -> Option<(u32, String)> {
     let name = binding.name.as_str();
     // A fresh clone keeps semantic analysis from replacing the enclosing module's IDs.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut value = function.clone_in(&allocator);
     // Oxc binds a same-named type parameter over the function's value binding.
     // Erase only this type-only list in the analysis clone, never the emitted callback.

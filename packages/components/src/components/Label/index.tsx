@@ -1,10 +1,12 @@
 import { Box, Button, type DevupThemeTypography, Flex } from '@devup-ui/react'
 import { type ComponentProps, forwardRef, type ReactNode } from 'react'
 
+import { IconInfo } from '../../utils/icons'
 import { Tooltip, type TooltipPlacement } from '../Tooltip'
-import { IconInfo } from './IconInfo'
 
 export interface LabelProps extends ComponentProps<'label'> {
+  /** Whether there is a star after it, for a field that has to be filled in. The field needs `required` of its own */
+  required?: boolean
   /** Explains the field in a tooltip, opened from an info icon next to the label */
   help?: ReactNode
   /** The accessible name of the info icon */
@@ -25,6 +27,8 @@ export interface LabelProps extends ComponentProps<'label'> {
 /** A text label for a form field, linked to it with `htmlFor` or by wrapping it */
 export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
   {
+    children,
+    required = false,
     help,
     helpLabel = 'Help',
     helpPlacement = 'top',
@@ -39,16 +43,30 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
     <Box
       ref={ref}
       as="label"
-      color="var(--text, light-dark(#272727, #F6F6F6))"
-      fontSize={['14px', null, null, null, '15px']}
-      fontWeight="400"
-      letterSpacing="-0.03em"
-      lineHeight="1.2"
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
+      fontSize="14px"
+      fontWeight="600"
+      letterSpacing="-0.02em"
+      lineHeight="20px"
       styleOrder={1}
       styleVars={{ text: colors?.text }}
       typography={typography}
       {...props}
-    />
+    >
+      {children}
+      {required && (
+        // The field says so by itself
+        <Box
+          aria-hidden
+          as="span"
+          color="var(--error, light-dark(#DB0F50, #FA6F84))"
+          ml="4px"
+          styleOrder={1}
+        >
+          *
+        </Box>
+      )}
+    </Box>
   )
   if (!help) return label
 
@@ -68,7 +86,8 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
           _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
           _focusVisible={{
             outline:
-              '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+              '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+            outlineOffset: '2px',
           }}
           aria-label={helpLabel}
           bg="transparent"
@@ -76,13 +95,13 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
           borderRadius="50%"
           boxSize="16px"
           className={classNames?.icon}
-          color="var(--inputCaption, light-dark(#9B9BA6, #C3C2C8))"
+          color="var(--inputIcon, light-dark(#75757F, #93939B))"
           cursor="pointer"
           display="flex"
           p="0"
           pos="relative"
           styleOrder={1}
-          styleVars={{ inputCaption: colors?.icon }}
+          styleVars={{ inputIcon: colors?.icon }}
           type="button"
         >
           <IconInfo />

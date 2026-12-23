@@ -3,14 +3,18 @@
 import { Footer } from '@devup-ui/components'
 
 function Logo() {
-  return <strong style={{ fontSize: 28, lineHeight: 1.2 }}>DEVFIVE</strong>
+  return (
+    <strong style={{ fontSize: 20, fontWeight: 600, lineHeight: '28px' }}>
+      DEVFIVE
+    </strong>
+  )
 }
 
 const stay = (_: string, event: React.MouseEvent) => event.preventDefault()
 
 function Medal({ color }: { color: string }) {
   return (
-    <svg viewBox="0 0 58 58" width="58">
+    <svg viewBox="0 0 58 58" width="40">
       <circle cx="29" cy="29" fill={color} r="28" />
       <path
         d="M29 13l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5-9.4-5-9.4 5 1.8-10.5-7.7-7.5 10.6-1.5z"
@@ -22,7 +26,7 @@ function Medal({ color }: { color: string }) {
 
 /**
  * **Links and awards**
- * `links` are in a row over everything, with `linksDivider` between them. Six or more share the row alike. Where they do not fit, they fold under `labels.links`. `awards` go from the oldest to the newest, of which the last six show, with what is `<strong>` standing out.
+ * `links` are in a row over everything, with `linksDivider` between them. Where they do not fit, they fold under `labels.links`. `awards` go from the oldest to the newest, and the last six show under `labels.awards`.
  */
 export default function Links() {
   return (
@@ -32,7 +36,9 @@ export default function Links() {
           image: <Medal color="#C79A3B" />,
           label: (
             <>
-              Start-up demo day <strong>5th place</strong>
+              Start-up demo day
+              <br />
+              <strong>5th place</strong>
             </>
           ),
         },
@@ -40,7 +46,9 @@ export default function Links() {
           image: <Medal color="#674DC7" />,
           label: (
             <>
-              Favorite brand of the year <strong>Grand prize</strong>
+              Favorite brand of the year
+              <br />
+              <strong>Grand prize</strong>
             </>
           ),
         },

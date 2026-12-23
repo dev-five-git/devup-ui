@@ -10,9 +10,9 @@
     "lint": "astro sync && bun ../../node_modules/@typescript/native/bin/tsc && eslint"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.10",
+    "@astrojs/react": "^7.1.11",
     "@devup-ui/react": "workspace:^",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -62,15 +62,14 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'compact',
-      description:
-        '숫자처럼 짧은 값에 쓰는 작은 모양인지 여부. 목록이 입력칸에서 떨어져 열립니다',
+      description: '숫자처럼 짧은 값에 쓰는 작은 모양인지 여부',
       type: '`boolean`',
       default: '`false`',
     },
     {
       property: 'width',
       description:
-        '픽셀 수나 `100%` 같은 CSS 너비. 놓인 자리보다 넓어지지 않습니다. `compact`이면 기본값이 60입니다',
+        '픽셀 수나 `100%` 같은 CSS 너비. 놓인 자리보다 넓어지지 않습니다. `compact`이면 기본값이 88입니다',
       type: '`number | string`',
       default: '`200`',
     },
@@ -89,7 +88,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
       default: '`undefined`',
     },
   ]}

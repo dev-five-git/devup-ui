@@ -5,14 +5,24 @@ import { clsx } from 'clsx'
 import { type ComponentProps, forwardRef } from 'react'
 
 import type { SnackbarAction, SnackbarType } from '../../contexts/useSnackbar'
+import {
+  IconCircleAlert,
+  IconCircleCheck,
+  IconTriangleAlert,
+} from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconType } from './IconType'
 
 const enter = keyframes({
   from: { opacity: 0, transform: 'translateY(8px)' },
   to: { opacity: 1, transform: 'none' },
 })
 const leave = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
+
+const ICONS = {
+  success: IconCircleCheck,
+  error: IconCircleAlert,
+  warning: IconTriangleAlert,
+}
 
 export interface SnackbarProps extends Omit<ComponentProps<'div'>, 'role'> {
   type?: SnackbarType
@@ -32,7 +42,7 @@ export interface SnackbarProps extends Omit<ComponentProps<'div'>, 'role'> {
   }
 }
 
-/** The box of a snackbar. It fades itself, because a box fading around it would keep its blur from what is behind them both */
+/** The box of a snackbar */
 export const SnackbarCard = forwardRef<
   HTMLDivElement,
   SnackbarProps & { motion?: 'enter' | 'leave' }
@@ -40,6 +50,7 @@ export const SnackbarCard = forwardRef<
   { type = 'success', action, children, classNames, colors, motion, ...props },
   ref,
 ) {
+  const Icon = ICONS[type]
   return (
     <Flex
       ref={ref}
@@ -52,21 +63,20 @@ export const SnackbarCard = forwardRef<
             ? `${enter} 200ms ease-out`
             : undefined
       }
-      backdropFilter="blur(10px)"
-      bg="var(--snackBg, #29292CCC)"
-      borderRadius="10px"
+      bg="var(--snackBg, light-dark(#1B1B21, #43434C))"
+      borderRadius="12px"
+      boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
       boxSizing="border-box"
       color="var(--snackText, #FFFFFF)"
-      fontSize={['15px', null, null, null, '16px']}
+      fontSize="14px"
       fontWeight="400"
-      gap="13px"
-      letterSpacing="-0.01em"
-      lineHeight="24px"
-      maxW="580px"
-      pl="10px"
+      gap="12px"
+      letterSpacing="-0.02em"
+      lineHeight="20px"
+      maxW="400px"
       pointerEvents={motion === 'leave' ? 'none' : 'auto'}
-      pr={action ? ['10px', null, null, null, '12px'] : '20px'}
-      py={['10px', null, null, null, '16px']}
+      px="16px"
+      py="14px"
       role={type === 'error' ? 'alert' : 'status'}
       styleOrder={1}
       styleVars={{
@@ -82,15 +92,15 @@ export const SnackbarCard = forwardRef<
         className={classNames?.icon}
         color={
           {
-            success: 'var(--snackIcon, #3CCB97)',
-            error: 'var(--snackIcon, #E85950)',
-            warning: 'var(--snackIcon, #EAA638)',
+            success: 'var(--snackIcon, #54CBA7)',
+            error: 'var(--snackIcon, #FA6F84)',
+            warning: 'var(--snackIcon, #FEA92F)',
           }[type]
         }
         flexShrink="0"
         styleOrder={1}
       >
-        <IconType type={type} />
+        <Icon size={20} />
       </Flex>
       <Box
         className={classNames?.message}
@@ -109,21 +119,21 @@ export const SnackbarCard = forwardRef<
           // Room to press around the short text
           _before={{ content: '""', inset: '-8px', pos: 'absolute' }}
           _focusVisible={{
-            outline:
-              '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+            // It is dark behind it in either theme
+            outline: '2px solid var(--snackLink, #C3BBFF)',
             outlineOffset: '4px',
           }}
           bg="transparent"
           border="none"
           borderRadius="2px"
           className={clsx(pageFont, classNames?.action)}
-          color="var(--snackLink, light-dark(#B2B0EF, #7C8EE1))"
+          color="var(--snackLink, #C3BBFF)"
           cursor="pointer"
           flexShrink="0"
           fontSize="14px"
           fontWeight="600"
           letterSpacing="-0.02em"
-          lineHeight="1.2"
+          lineHeight="20px"
           onClick={action.onClick}
           p="0"
           pos="relative"

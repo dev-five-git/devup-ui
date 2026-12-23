@@ -182,12 +182,16 @@ describe('DatePicker', () => {
         </form>,
       )
       const field = document.querySelector<HTMLInputElement>('[name="date"]')!
-      // The line of an error is not hidden by the one of focus
-      const ring = () => document.querySelector('.field')!.className
-      expect(ring()).toContain('focus-within')
+      // With focus, the line and the ring of an error stay red
+      const rings = () =>
+        [...document.querySelector('.field')!.classList]
+          .filter((name) => name.includes('_c_focus-within'))
+          .filter((name) => !name.includes('_at_media'))
+          .map((name) => name.includes('--error'))
+      expect(rings()).toEqual([false, false])
       part('Day').focus()
       type('Day', day)
-      expect(ring()).not.toContain('focus-within')
+      expect(rings()).toEqual([true, true])
       expect(onChange).not.toHaveBeenCalled()
       expect(screen.getByRole('alert')).toHaveTextContent(text)
       expect(part('Day')).toHaveAttribute('aria-invalid', 'true')
@@ -414,6 +418,23 @@ describe('DatePicker', () => {
       expect(onChange.mock.calls).toEqual([['2024-12-01']])
     })
 
+    it('strikes a day that cannot be picked, and none of another month that can', () => {
+      render(
+        <DatePicker
+          defaultValue="2024-11-21"
+          isDateDisabled={(day) => [0, 6].includes(new Date(day).getUTCDay())}
+        />,
+      )
+      fireEvent.click(opener())
+      const struck = (name: RegExp) =>
+        cell(name).className.includes('line-through')
+      expect(struck(/November 23,/)).toBe(true)
+      expect(struck(/November 22,/)).toBe(false)
+      expect(struck(/October 27,/)).toBe(true)
+      expect(struck(/October 28,/)).toBe(false)
+      expect(cell(/October 28,/).className).toContain('--inputPlaceholder')
+    })
+
     it('turns years like a wheel, and months at once', () => {
       const scrollTo = mock()
       const restore = replace(HTMLElement.prototype, 'scrollTo', scrollTo)
@@ -429,7 +450,7 @@ describe('DatePicker', () => {
         fireEvent.scroll(wheel)
         return within(wheel).getByRole('option', { selected: true }).textContent
       }
-      expect(turn(50 * 40 + 15)).toBe('1950')
+      expect(turn(50 * 48 + 15)).toBe('1950')
       expect(turn(-30)).toBe('1900')
       expect(turn(99_999)).toBe('2100')
       fireEvent.click(button('Back'))
@@ -441,7 +462,7 @@ describe('DatePicker', () => {
       expect(scrollTo.mock.calls[0]?.[0]).toMatchObject({ behavior: 'smooth' })
       expect(shown()).toBeUndefined()
       fireEvent.scroll(within(calendar()!).getByRole('listbox'), {
-        target: { scrollTop: 130 * 40 },
+        target: { scrollTop: 130 * 48 },
       })
       fireEvent.click(button('Confirm'))
       expect(shown()).toBe('November 2030')

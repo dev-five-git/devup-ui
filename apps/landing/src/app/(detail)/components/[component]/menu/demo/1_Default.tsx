@@ -6,13 +6,13 @@ import { useState } from 'react'
 
 function Icon({ path }: { path: string }) {
   return (
-    <svg fill="none" height="24" viewBox="0 0 24 24" width="24">
+    <svg fill="none" height="16" viewBox="0 0 24 24" width="16">
       <path
         d={path}
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.5"
+        strokeWidth="2.25"
       />
     </svg>
   )

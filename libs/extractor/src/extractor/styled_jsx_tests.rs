@@ -10,7 +10,7 @@ use rstest::rstest;
 fn commonjs_binding_resolves_factory_when_renderer_is_used() {
     // Given: an actual CommonJS program, retaining its directive.
     let arena = Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let mut program = Parser::new(&arena, "'use strict';", SourceType::cjs())
         .parse()
         .program;
@@ -71,7 +71,7 @@ fn helper_is_unreserved_when_source_accepts_jsx(#[case] source_type: SourceType)
 fn binding_is_absent_when_renderer_is_unused(#[case] commonjs: bool) {
     // Given: a non-JSX module with no renderer compiled.
     let arena = Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let program = Parser::new(&arena, "", SourceType::ts()).parse().program;
     let helper = StyledJsx::reserve(&program)
         .unwrap_or_else(|| panic!("non-JSX TypeScript source must reserve a styled JSX helper"));

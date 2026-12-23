@@ -14,7 +14,7 @@ fn simplified(source: &str, parameters: &[&str]) -> String {
         })
         .parse()
         .program;
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     simplify(&ast, &mut program.body, parameters);
     Codegen::new().build(&program).code
 }
@@ -183,7 +183,7 @@ fn omissions_bind_only_slots_under_keys_written_as_is(#[case] source: &str, #[ca
     let rests = FxHashSet::from_iter(["rest".to_string()]);
     let slots = FxHashSet::from_iter(["o".to_string(), "d".to_string()]);
     let uses = Uses::of(&program.body);
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     assert_eq!(
         omission(&ast, unwrap_syntax_only(value), &rests, &slots, &uses).is_some(),
         omitted,

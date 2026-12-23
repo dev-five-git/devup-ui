@@ -37,6 +37,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: '`undefined`',
     },
     {
+      property: 'variant',
+      description:
+        '`check` is a check without a box, for one of many lines as the terms under an agreement to all',
+      type: "`'box' | 'check'`",
+      default: "`'box'`",
+    },
+    {
       property: 'colors',
       description: 'Custom color variables for the checkbox',
       type: '```{<br>  primary?: string<br>  border?: string<br>  text?: string<br>  inputBg?: string<br>  checkIcon?: string<br>}```',
@@ -101,6 +108,13 @@ import { PropsTable } from '@/components/PropsTable'
         'The accessible name of the group. Use `aria-labelledby` where a title of it is on the page',
       type: '`string`',
       default: '`undefined`',
+    },
+    {
+      property: 'variant',
+      description:
+        '`check` is a check without a box, for one of many lines as the terms under an agreement to all',
+      type: "`'box' | 'check'`",
+      default: "`'box'`",
     },
     {
       property: 'colors',

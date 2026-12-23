@@ -43,7 +43,9 @@ describe('Confirm', () => {
 
   it.each([
     ['a question', { children: 'It cannot be undone.' }],
-    ['something to read', { icon: null, onCancel: undefined }],
+    ['what cannot be undone', { danger: true }],
+    ['something to read', { onCancel: undefined }],
+    ['no sign', { icon: null }],
   ])('renders %s', (_, props) => {
     const { container } = render(<Page {...props} />)
     // React numbers its ids in the order components render
@@ -229,15 +231,20 @@ describe('Confirm', () => {
           Object.getOwnPropertyDescriptor(HTMLElement.prototype, name),
         ] as const,
     )
-    let resize = () => {}
-    const disconnect = mock()
+    // Of the message, and of its scrollbar
+    const watching = new Map<object, () => void>()
+    const resize = () => {
+      for (const callback of watching.values()) callback()
+    }
     globalThis.ResizeObserver = class {
       constructor(callback: () => void) {
-        resize = callback
+        watching.set(this, callback)
       }
       observe() {}
       unobserve() {}
-      disconnect = disconnect
+      disconnect() {
+        watching.delete(this)
+      }
     } as unknown as typeof ResizeObserver
     Object.defineProperties(HTMLElement.prototype, {
       clientHeight: { configurable: true, get: () => height.current },
@@ -254,7 +261,7 @@ describe('Confirm', () => {
       expect(message).not.toHaveAttribute('tabindex')
 
       unmount()
-      expect(disconnect).toHaveBeenCalledTimes(1)
+      expect(watching.size).toBe(0)
       Reflect.deleteProperty(globalThis, 'ResizeObserver')
       render(<Page>Terms</Page>)
       expect(screen.getByText('Terms')).not.toHaveAttribute('tabindex')

@@ -4,9 +4,9 @@ import { css } from '@devup-ui/react'
 import { forwardRef, type KeyboardEvent, useRef } from 'react'
 
 import { clearInput, mergeRefs } from '../../utils/dom'
+import { IconSearch } from '../../utils/icons'
 import { Button } from '../Button'
 import { InputField, type InputProps } from '../Input'
-import { GlassIcon } from '../Input/GlassIcon'
 
 export interface SearchProps extends Omit<InputProps, 'type' | 'labels'> {
   /** Called with the current query when the user presses Enter or the button */
@@ -17,15 +17,9 @@ export interface SearchProps extends Omit<InputProps, 'type' | 'labels'> {
   labels?: { clear?: string; search?: string }
 }
 
+/** Its corners follow those of the field around it */
 const searchButton = css({
   borderRadius: '4px',
-  fontSize: '14px',
-  fontWeight: 600,
-  h: '30px',
-  letterSpacing: '-0.02em',
-  lineHeight: '1.2',
-  px: '20px',
-  py: '0',
   styleOrder: 3,
   whiteSpace: 'nowrap',
 })
@@ -41,7 +35,7 @@ const nativeSearchParts = css({
 
 export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   {
-    icon = <GlassIcon />,
+    icon = <IconSearch />,
     onSearch,
     showButton = false,
     labels,
@@ -98,6 +92,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
               // As Enter does in a form
               input.form?.requestSubmit()
             }}
+            size="sm"
             variant="primary"
           >
             {labels?.search ?? 'Search'}

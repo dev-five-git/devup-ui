@@ -90,7 +90,7 @@ mod tests {
     ) {
         // Given
         let arena = oxc_allocator::Allocator::default();
-        let ast = AstBuilder::new(&arena);
+        let ast = AstBuilder::new_fresh(&arena);
         let mut expression = oxc_parser::Parser::new(&arena, source, oxc_span::SourceType::tsx())
             .parse_expression()
             .unwrap_or_else(|error| panic!("{error:?}"));

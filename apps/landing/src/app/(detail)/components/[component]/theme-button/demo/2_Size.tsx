@@ -3,7 +3,7 @@ import { Flex } from '@devup-ui/react'
 
 /**
  * **Size**
- * Use `size` for an icon of 16px, 24px or 32px. All of them take presses in 32px at least.
+ * Use `size` for a button of 32px, 40px or 48px. Its icon is 16px, 20px or 24px large.
  */
 export default function Size() {
   return (

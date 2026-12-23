@@ -51,7 +51,7 @@ fn opaque_statement_callback_when_top_level_is_called_with_props_and_false_becom
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let source = format!("styled.div`${{{callback}}};`");
     let mut expression = Parser::new(&allocator, &source, SourceType::tsx())
         .parse_expression()
@@ -117,7 +117,7 @@ fn uncurried_styled_when_second_argument_is_callback_stays_object_only()
 -> Result<(), Box<dyn std::error::Error>> {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let source = "styled('div', p => ({opacity: p.opacity}))";
     let mut expression = Parser::new(&allocator, source, SourceType::tsx())
         .parse_expression()

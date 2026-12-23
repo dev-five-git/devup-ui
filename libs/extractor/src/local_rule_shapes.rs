@@ -27,7 +27,7 @@ pub(crate) fn number_length_input<'e, 'a>(
     }
     let arena = oxc_allocator::Allocator::default();
     call.callee
-        .content_eq(&number_length_guard(&AstBuilder::new(&arena)))
+        .content_eq(&number_length_guard(&AstBuilder::new_fresh(&arena)))
         .then(|| call.arguments[0].as_expression())
         .flatten()
 }

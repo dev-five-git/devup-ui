@@ -31,7 +31,7 @@
     "@types/react-test-renderer": "^19.3.1",
     "prettier": "^3.10.3",
     "react-test-renderer": "^19.3.1",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "ts_dependency_graph": "^2.1.1",
     "typescript": "^7.1.2"
   }

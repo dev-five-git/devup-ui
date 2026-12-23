@@ -137,11 +137,11 @@ export function TimeField({
       color={
         disabled || strong
           ? 'inherit'
-          : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
+          : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
       }
-      fontSize={blank ? ['13px', null, null, null, '14px'] : 'inherit'}
-      letterSpacing={blank ? '-0.02em' : 'inherit'}
-      lineHeight="22px"
+      lineHeight="20px"
+      // Between two numbers with their units
+      mr={strong ? '4px' : '0'}
       styleOrder={1}
       whiteSpace="nowrap"
     >
@@ -156,7 +156,7 @@ export function TimeField({
       as="span"
       // A sheet has the time picked where there is no mouse
       display="none"
-      gap="10px"
+      gap="2px"
       onBlur={({ currentTarget, relatedTarget }) =>
         onLeave(!currentTarget.contains(relatedTarget))
       }
@@ -167,7 +167,7 @@ export function TimeField({
           <Box
             key={part}
             _focus={{
-              bg: 'var(--primary20, light-dark(#614FC433, #7D6DD833))',
+              bg: 'var(--primary20, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
             }}
             aria-describedby={describedBy}
             aria-label={`${labels.period}, ${words[typed.period || 'am']}`}
@@ -179,19 +179,15 @@ export function TimeField({
             color={
               disabled || typed.period || !blank
                 ? 'inherit'
-                : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
+                : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
             }
             cursor={disabled ? 'not-allowed' : 'pointer'}
             data-part={part}
             disabled={disabled}
-            fontSize={
-              blank && !typed.period
-                ? ['13px', null, null, null, '14px']
-                : 'inherit'
-            }
-            h="22px"
-            letterSpacing={blank && !typed.period ? '-0.02em' : 'inherit'}
-            lineHeight="1.2"
+            fontSize="inherit"
+            h="20px"
+            letterSpacing="inherit"
+            lineHeight="20px"
             onClick={turnPeriod}
             onKeyDown={(event) => handleKeyDown(event, part)}
             onMouseDown={(event) => {
@@ -210,7 +206,7 @@ export function TimeField({
           </Box>
         ) : (
           <Fragment key={part}>
-            {!units && part !== 'hour' && beside(':', !!typed[part])}
+            {!units && part !== 'hour' && beside(':', false)}
             <FieldPart
               aria-describedby={describedBy}
               aria-label={labels[part]}

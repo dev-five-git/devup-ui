@@ -256,7 +256,7 @@ impl<'a> Reader<'_, 'a> {
         if fatal_error {
             return None;
         }
-        let ast_builder = AstBuilder::new(&sub);
+        let ast_builder = AstBuilder::from_program(&sub, &program);
         let styled_capability =
             crate::extractor::styled_capability::StyledCapability::reserve(&program);
         let mut inlined = crate::imported_constants::inline_constants(

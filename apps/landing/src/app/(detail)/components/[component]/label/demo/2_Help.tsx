@@ -7,7 +7,7 @@ import { VStack } from '@devup-ui/react'
  */
 export default function Help() {
   return (
-    <VStack gap="10px">
+    <VStack gap="8px">
       <Label
         help="Shown to other users instead of your name"
         helpLabel="About the nickname"

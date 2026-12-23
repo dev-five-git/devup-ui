@@ -7,7 +7,7 @@ use crate::extract_style::{
 fn residual_union_when_new_keys_and_external_classes_arrive_keeps_their_slots() {
     // Given: a repeated color key, distinct keys, and independent unkeyed class expressions.
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let atom = |property: &str, value: &str| {
         ExtractStyleProp::Static(ExtractStyleValue::Static(ExtractStaticStyle::new(
             property, value, 0, None,

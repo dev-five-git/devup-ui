@@ -11,7 +11,7 @@ fn authored_branches_when_nullish_choose_the_matching_color(
 ) {
     // Given: nullish extraction visits the fallback before the authored left operand.
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let mut expression =
         oxc_parser::Parser::new(&arena, "tone??'red'", oxc_span::SourceType::mjs())
             .parse_expression()

@@ -6,12 +6,6 @@ import { ProgressBar } from '@devup-ui/components'
  */
 export default function Step() {
   return (
-    <ProgressBar
-      aria-label="Sign-up steps"
-      max={6}
-      showValue
-      value={3}
-      variant="step"
-    />
+    <ProgressBar label="Delivery address" max={5} value={2} variant="step" />
   )
 }

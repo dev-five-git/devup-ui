@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 
 /** Pixels a value is tall */
-export const ROW = 55
+export const ROW = 48
 /** Values there are at least in a wheel that goes around, far more than one turn of a finger passes */
 const ROWS = 400
 /** Milliseconds without a move after which it has stopped */
@@ -21,9 +21,8 @@ interface WheelProps {
   index: number
   /** Whether the first one follows the last one */
   around?: boolean
-  /** Written after what is picked, for screen readers */
+  /** Written after what is picked */
   unit?: string
-  width: 'number' | 'period'
   onTurn: (index: number) => void
   /** Called as a finger is on it, or it moves */
   onMove: () => void
@@ -38,7 +37,6 @@ export function Wheel({
   index,
   around = false,
   unit = '',
-  width,
   onTurn,
   onMove,
   onStop,
@@ -103,7 +101,8 @@ export function Wheel({
     <Box
       ref={listRef}
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+        outline:
+          '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
         outlineOffset: '-2px',
       }}
       aria-label={label}
@@ -114,7 +113,9 @@ export function Wheel({
       borderRadius="8px"
       boxSizing="border-box"
       cursor="pointer"
-      h="160px"
+      flex="0 1 88px"
+      h="144px"
+      minW="0"
       onClick={(event) => {
         const { height, top } = event.currentTarget.getBoundingClientRect()
         const away = Math.round((event.clientY - top - height / 2) / ROW)
@@ -159,7 +160,8 @@ export function Wheel({
       overflowY="auto"
       overscrollBehavior="contain"
       // So that the first and the last one get to the middle
-      py="52.5px"
+      pos="relative"
+      py="48px"
       role="spinbutton"
       scrollbarWidth="none"
       scrollSnapType="y mandatory"
@@ -167,12 +169,11 @@ export function Wheel({
       styleOrder={1}
       tabIndex={0}
       userSelect="none"
-      w={{ number: '55px', period: '60px' }[width]}
     >
       <Box aria-hidden styleOrder={1}>
         {Array.from({ length: copies * count }, (_, at) => (
           <Value key={at} chosen={at === row}>
-            {values[at % count]!}
+            {at === row ? `${values[at % count]}${unit}` : values[at % count]!}
           </Value>
         ))}
       </Box>
@@ -181,11 +182,11 @@ export function Wheel({
 }
 
 const value = css({
-  color: 'var(--caption, #787878)',
-  fontSize: '15px',
-  h: '55px',
-  letterSpacing: '-0.01em',
-  lineHeight: '55px',
+  color: 'var(--inputPlaceholder, light-dark(#75757F, #93939B))',
+  fontSize: '16px',
+  h: '48px',
+  letterSpacing: '-0.02em',
+  lineHeight: '48px',
   overflow: 'hidden',
   scrollSnapAlign: 'center',
   styleOrder: 1,
@@ -193,12 +194,12 @@ const value = css({
   whiteSpace: 'nowrap',
 })
 const chosenValue = css({
-  color: 'var(--primary, light-dark(#674DC7, #8163E1))',
+  color: 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))',
   fontSize: '16px',
-  fontWeight: 700,
-  h: '55px',
-  letterSpacing: '-0.01em',
-  lineHeight: '55px',
+  fontWeight: 600,
+  h: '48px',
+  letterSpacing: '-0.02em',
+  lineHeight: '48px',
   overflow: 'hidden',
   scrollSnapAlign: 'center',
   styleOrder: 1,

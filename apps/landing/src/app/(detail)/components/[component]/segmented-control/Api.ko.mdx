@@ -1,0 +1,59 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`SegmentedControl` props는 div HTML 속성을 확장하며, 이 속성과 ref는 옵션을 감싸는 상자에 전달됩니다. 이름은 `aria-label`로, 화면에 제목이 있으면 `aria-labelledby`로 붙이세요.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: '고를 수 있는 옵션',
+      type: '```{<br>  value: string | number | boolean<br>  label: ReactNode<br>  disabled?: boolean<br>}[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: '선택된 옵션의 값(제어 방식)',
+      type: '`string | number | boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '처음에 선택된 옵션의 값(비제어 방식)',
+      type: '`string | number | boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description: '사용자가 고른 옵션의 값으로 호출됩니다',
+      type: '`(value) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: '전체를 고를 수 없게 할지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: '라디오가 함께 쓰는 이름. 없으면 자동으로 만듭니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description:
+        '선택된 옵션 뒤의 바탕과 각 옵션에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  thumb?: string<br>  option?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  background?: string<br>  text?: string<br>  hoverBackground?: string<br>  selectedBackground?: string<br>  selectedBorder?: string<br>  selectedText?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

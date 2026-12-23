@@ -41,20 +41,21 @@ export function FieldButton({
       color={
         disabled || !empty
           ? 'inherit'
-          : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
+          : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
       }
       cursor={disabled ? 'not-allowed' : 'pointer'}
       disabled={disabled}
       display="block"
       flex="1"
-      fontSize={empty ? ['13px', null, null, null, '14px'] : 'inherit'}
-      letterSpacing={empty ? '-0.02em' : 'inherit'}
-      lineHeight="1.2"
+      fontSize="inherit"
+      letterSpacing="inherit"
+      lineHeight="20px"
       minW="0"
       onClick={onClick}
       outline="none"
       overflow="hidden"
-      p="0"
+      px="2px"
+      py="0"
       styleOrder={1}
       textAlign="left"
       textOverflow="ellipsis"

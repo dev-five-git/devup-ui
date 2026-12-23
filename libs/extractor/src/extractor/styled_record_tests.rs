@@ -211,7 +211,7 @@ fn inherited_dependent_reads_when_attrs_and_later_styles_compose(
 
 fn evaluate_record(rules: &str, setup: &str) -> String {
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = format!("({rules});");
     let parsed = Parser::new(&allocator, &source, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);
@@ -474,7 +474,7 @@ fn record_reads_when_relocated_or_overwritten(
 #[case::array_spread("{ color: 'orange', ...(on ? { color: [...values] } : {}) }")]
 fn original_record_when_unaffected_or_unreadable(#[case] rules: &str) {
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = format!("({rules});");
     let parsed = Parser::new(&allocator, &source, SourceType::tsx()).parse();
     let Statement::ExpressionStatement(statement) = &parsed.program.body[0] else {
@@ -494,7 +494,7 @@ fn retained_guard_when_record_has_distinct_keys(
 ) {
     // Given: the unchanged distinct-key inputs with a getter-backed guard.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = format!("({rules});");
     let parsed = Parser::new(&allocator, &source, SourceType::tsx()).parse();
     let Statement::ExpressionStatement(statement) = &parsed.program.body[0] else {

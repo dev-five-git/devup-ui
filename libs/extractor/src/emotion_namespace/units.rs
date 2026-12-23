@@ -108,7 +108,7 @@ pub(crate) fn pixelify<'a>(allocator: &'a Allocator, program: &mut Program<'a>, 
         }
     }
     Units {
-        ast: AstBuilder::new(allocator),
+        ast: AstBuilder::from_program(allocator, program),
         calls,
     }
     .visit_program(program);

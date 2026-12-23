@@ -25,20 +25,20 @@ const ITEMS = [
 
 /**
  * **Colors**
- * Use the `colors` prop to change the current page (`primary`, `active`), the background behind the bar (`background`) and the panel (`panelBackground`), and the rest. `opacity` sets how much of the page the background covers, from 80 to 100.
+ * Use the `colors` prop to change the current page (`primary`, `active`), the background behind the bar (`background`) and what opens from it (`panelBackground`), and the rest. `opacity` sets how much of the page the background covers, from 80 to 100.
  */
 export default function Colors() {
   const [current, setCurrent] = useState('/products/invoices')
 
   return (
     <Box
-      border="1px solid $border"
+      border="1px solid light-dark(#E6E6E9, #43434C)"
       h="360px"
       isolation="isolate"
       overflowY="auto"
     >
       <Header
-        classNames={{ bar: css({ px: '10px' }) }}
+        classNames={{ bar: css({ px: '16px' }) }}
         colors={{
           active: '#2CA35333',
           background: 'light-dark(#F1FAF4, #0F1F15)',
@@ -49,7 +49,11 @@ export default function Colors() {
         }}
         current={current}
         items={ITEMS}
-        logo={<b>Devfive</b>}
+        logo={
+          <Box as="b" fontSize="20px" fontWeight="600" lineHeight="28px">
+            Devfive
+          </Box>
+        }
         onNavigate={(href, event) => {
           event.preventDefault()
           setCurrent(href)
@@ -57,7 +61,7 @@ export default function Colors() {
         opacity={95}
       />
       <Box p="24px">
-        <Box bg="$text" borderRadius="10px" h="640px" opacity="0.08" />
+        <Box bg="light-dark(#F4F4F6, #2A2A32)" borderRadius="10px" h="640px" />
       </Box>
     </Box>
   )

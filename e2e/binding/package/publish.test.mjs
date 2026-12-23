@@ -335,6 +335,111 @@ test('reads E404 from the message when the error carries no stderr', () => {
   assert.deepEqual(published, { version: '1.1.1' })
 })
 
+// A registry that serves each sibling once its second has come. Only the sleep
+// between lookups moves the clock.
+function slowRegistry(io, calls, servedAt) {
+  const clock = { seconds: 0 }
+  return {
+    clock,
+    io: {
+      ...io,
+      registry: (pack) => {
+        if (clock.seconds < servedAt[pack.suffix]) throw e404()
+        return io.registry(pack)
+      },
+      wait: {
+        sleep: (ms) => {
+          assert.deepEqual(
+            calls.filter(([kind]) => kind === 'publish'),
+            [],
+            'must not wait after publishing',
+          )
+          clock.seconds += ms / 1000
+        },
+      },
+    },
+  }
+}
+const every = (seconds) =>
+  Object.fromEntries(targets.map((row, index) => [row.suffix, seconds(index)]))
+
+for (const [name, servedAt, waited] of [
+  // Run 51356205797 attempt 1: seconds from the root's first lookup
+  // (14:55:18.570Z) to each version's publish time on npm. It gave up at 176.
+  [
+    'the 1.1.4 release',
+    {
+      'darwin-arm64': 281.1,
+      'darwin-x64': 50.7,
+      'linux-arm64-gnu': 182.9,
+      'linux-arm64-musl': 42.3,
+      'linux-x64-gnu': 53,
+      'linux-x64-musl': 95,
+      'win32-arm64-msvc': 74.9,
+      'win32-x64-msvc': 298.5,
+    },
+    300,
+  ],
+  ['siblings that are already served', every(() => 0), 0],
+  ['the last lookup the budget allows', every(() => 890), 890],
+])
+  test(`publishes the root once npm serves all eight siblings: ${name}`, () => {
+    // Given
+    const { options, io, calls } = fixture()
+    assert.deepEqual(
+      Object.keys(servedAt).sort(),
+      targets.map((row) => row.suffix).sort(),
+    )
+    const slow = slowRegistry(io, calls, servedAt)
+    // When
+    const result = publishSelected(options, slow.io)
+    // Then: each sibling is verified once, then the root goes out once.
+    assert.equal(result.status, 'published')
+    assert.deepEqual(calls, [
+      ...targets.map((row) => ['registry', packageName(row)]),
+      ['publish', resolve(options.directory, 'binding.tgz')],
+    ])
+    assert.equal(slow.clock.seconds, waited)
+  })
+for (const [name, servedAt] of [
+  ['the first sibling', every((index) => (index === 0 ? Infinity : 0))],
+  ['the last sibling', every((index) => (index === 7 ? Infinity : 0))],
+  // Each is within a budget of its own, but not within the shared one.
+  ['siblings served 5 minutes apart', every((index) => (index + 1) * 300)],
+])
+  test(`gives up within one 15 minute budget without publishing: ${name}`, () => {
+    // Given
+    const { options, io, calls } = fixture()
+    const slow = slowRegistry(io, calls, servedAt)
+    // When / Then
+    assert.throws(() => publishSelected(options, slow.io), /npm view/)
+    assert.equal(slow.clock.seconds, 890)
+    assert.ok(calls.every(([kind]) => kind === 'registry'))
+  })
+test('denies root publication at once when a sibling is served late with foreign bytes', () => {
+  // Given
+  const { options, io, calls } = fixture()
+  const slow = slowRegistry(
+    io,
+    calls,
+    every(() => 20),
+  )
+  // When / Then
+  assert.throws(
+    () =>
+      publishSelected(options, {
+        ...slow.io,
+        registry: (pack) => ({
+          ...slow.io.registry(pack),
+          dist: { integrity: 'foreign' },
+        }),
+      }),
+    /registry integrity mismatch/,
+  )
+  assert.equal(slow.clock.seconds, 20)
+  assert.deepEqual(calls, [['registry', packageName(targets[0])]])
+})
+
 test('waits with Atomics by default', () => {
   const start = Date.now()
   let calls = 0

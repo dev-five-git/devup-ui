@@ -24,7 +24,7 @@ export default function Filter() {
         placeholder="Filter frameworks"
         value={query}
       />
-      <Text as="p" color="$text" m="0" typography="bodyReg">
+      <Text as="p" m="0" typography="bodyReg">
         {matches.length ? matches.join(', ') : 'No match'}
       </Text>
     </VStack>

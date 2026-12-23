@@ -7,7 +7,7 @@ const UNITS = [
 
 /**
  * **Size**
- * It is as wide as what is around it. Use `width` for a width of its own, and `height` in pixels.
+ * It is 200px wide and 40px tall. Use `width` for another width, `100%` for that of what it is in, and `height` in pixels.
  */
 export default function Size() {
   return (

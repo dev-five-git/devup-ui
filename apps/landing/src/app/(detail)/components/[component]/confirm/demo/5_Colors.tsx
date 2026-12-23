@@ -5,7 +5,7 @@ import { useState } from 'react'
 
 /**
  * **Colors**
- * Use the `colors` prop to change the dialog, and `icon` for a sign of your own or `null` for none.
+ * Use the `colors` prop to change the dialog, and `icon` for a sign of your own in its circle, or `null` for none.
  */
 export default function Colors() {
   const [open, setOpen] = useState(false)

@@ -186,7 +186,7 @@ fn runtime_references_stay_uncounted_when_folding_cannot_erase_them(#[case] expr
         .program;
     // When: only the shared constant-inlining pass runs, without downstream evaluation.
     let inlined = crate::imported_constants::inline_constants(
-        &oxc_ast::builder::AstBuilder::new(&allocator),
+        &oxc_ast::builder::AstBuilder::new_fresh(&allocator),
         &mut program,
         "local-accounting.ts",
         &ExtractOption::default(),

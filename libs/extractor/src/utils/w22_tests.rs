@@ -17,7 +17,7 @@ fn generic_style_order_when_a_jsx_container_holds_a_value_is_classified(
     #[case] expected: Option<u8>,
 ) {
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = format!("({code});");
     let mut parsed = Parser::new(&allocator, &source, SourceType::ts()).parse();
     let Statement::ExpressionStatement(statement) = parsed.program.body.remove(0) else {

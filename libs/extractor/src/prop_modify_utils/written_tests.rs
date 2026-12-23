@@ -26,7 +26,7 @@ fn written_class_when_a_literal_spread_follows_an_explicit_value_obeys_assignmen
     #[case] expected: &str,
 ) {
     let allocator = Allocator::default();
-    let ast = AstBuilder::new(&allocator);
+    let ast = AstBuilder::new_fresh(&allocator);
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);
     let Statement::ExpressionStatement(statement) = &parsed.program.body[0] else {

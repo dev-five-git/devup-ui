@@ -18,13 +18,15 @@ export function ShortcutButton({
   return (
     <Box
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-        outlineOffset: '-2px',
+        boxShadow:
+          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+        // Shadows are not drawn in forced colors, where this one is
+        outline: '2px solid transparent',
       }}
       _media={{
         '(hover: hover)': {
           _hover: {
-            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+            bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
           },
         },
       }}
@@ -35,17 +37,17 @@ export function ShortcutButton({
       className={pageFont}
       color={
         main
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+          : 'var(--caption, light-dark(#595963, #D4D4D9))'
       }
       cursor="pointer"
-      fontSize={['13px', null, null, null, '14px']}
+      fontSize="14px"
       fontWeight="600"
-      h="32px"
+      h="40px"
       letterSpacing="-0.02em"
-      lineHeight="1.2"
+      lineHeight="20px"
       onClick={onClick}
-      px="10px"
+      px="8px"
       py="0"
       styleOrder={1}
       type="button"

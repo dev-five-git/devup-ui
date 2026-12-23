@@ -128,7 +128,7 @@ mod tests {
     #[test]
     fn nothing_withheld_keeps_the_props() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let props = Expression::new_identifier(SPAN, "props", &builder);
         let kept = without_props(&builder, props, &[]);
         assert!(matches!(kept, Expression::Identifier(id) if id.name == "props"));

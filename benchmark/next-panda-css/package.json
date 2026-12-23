@@ -16,9 +16,9 @@
     "next": "^16.5.3"
   },
   "devDependencies": {
-    "@pandacss/dev": "^2.7.0",
-    "@pandacss/preset-base": "^2.7.0",
-    "@pandacss/preset-panda": "^2.7.0",
+    "@pandacss/dev": "^2.8.0",
+    "@pandacss/preset-base": "^2.8.0",
+    "@pandacss/preset-panda": "^2.8.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

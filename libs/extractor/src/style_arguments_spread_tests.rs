@@ -4,7 +4,7 @@ use super::*;
 fn nested_array_spreads_when_composed_preserve_later_rules_and_class_order() {
     // Given: statically known nested array spreads contain both rules and classes.
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let expression = oxc_parser::Parser::new(
         &arena,
         "compose([{color:'red'},...[['first',{padding:1}],...[{color:'blue'},'last']]])",

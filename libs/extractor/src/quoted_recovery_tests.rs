@@ -114,7 +114,7 @@ fn quoted_recovery_splits_mixins_when_a_bad_string_ends_in_a_later_quasi(
         panic!("expected template");
     };
     // When the css prop is decomposed around top-level mixins.
-    let Ok(actual) = template_parts(&AstBuilder::new(&allocator), template, true) else {
+    let Ok(actual) = template_parts(&AstBuilder::new_fresh(&allocator), template, true) else {
         panic!("expected top-level mixin parts");
     };
     // Then the recovered mixin is represented as its own expression.

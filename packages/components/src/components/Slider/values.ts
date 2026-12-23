@@ -21,6 +21,15 @@ export function snap(
   return Number((min + Math.min(steps, last) * step).toFixed(digits))
 }
 
+/** How long the longest value a slider can have is, as it is written */
+export function longest(min: number, max: number, step: number): number {
+  const digits = Math.max(decimals(min), decimals(step))
+  return (
+    Math.max(...[min, max].map((end) => Math.trunc(end).toString().length)) +
+    (digits ? digits + 1 : 0)
+  )
+}
+
 /** The number a user typed, with or without commas between its digits; NaN for anything else */
 export function typedNumber(text: string): number {
   const digits = text.replaceAll(',', '').trim()

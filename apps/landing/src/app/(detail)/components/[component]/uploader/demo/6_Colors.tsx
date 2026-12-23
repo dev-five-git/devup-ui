@@ -2,7 +2,7 @@ import { Uploader } from '@devup-ui/components'
 
 /**
  * **Colors**
- * Use the `colors` prop to change the button and the ring (`primary`), the box (`background`), the line around it (`border`) and the rest.
+ * Use the `colors` prop to change what files are over it and the arc of one on its way (`primary`), the box (`background`), the line around it (`border`) and the rest.
  */
 export default function Colors() {
   return (

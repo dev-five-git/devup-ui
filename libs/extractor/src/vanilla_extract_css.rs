@@ -107,7 +107,7 @@ fn source(values: &mut Values<'_>, args: &[JsValue], context: &mut Context) -> J
                 .collect::<JsResult<_>>()?,
         );
         let arena = oxc_allocator::Allocator::default();
-        let ast = oxc_ast::builder::AstBuilder::new(&arena);
+        let ast = oxc_ast::builder::AstBuilder::new_fresh(&arena);
         let quasis = raw
             .iter()
             .enumerate()
