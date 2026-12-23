@@ -284,10 +284,11 @@ describe('Tab', () => {
     })
 
     it.each([
-      ['first', -136],
+      // With 88px beside it, or the 80px that a row of 200px has on both sides of 40px
+      ['first', -160],
       ['second', 0],
-      ['third', 86],
-    ])('scrolls to the selected %s tab and 56px more', (value, scrolled) => {
+      ['third', 110],
+    ])('scrolls to the selected %s tab and the next one', (value, scrolled) => {
       expect(row(value).scrollLeft).toBe(scrolled)
     })
 
@@ -297,7 +298,7 @@ describe('Tab', () => {
       fireEvent.keyDown(list.children[1], { key: 'ArrowRight' })
       expect(list.children[2]).toHaveFocus()
       expect(list.children[2]).toHaveAttribute('aria-selected', 'false')
-      expect(list.scrollLeft).toBe(86)
+      expect(list.scrollLeft).toBe(110)
     })
 
     it.each([
@@ -326,7 +327,7 @@ describe('Tab', () => {
       })
 
       fireEvent.click(list.children[2])
-      expect(scrollTo).toHaveBeenLastCalledWith({ behavior: 'auto', left: 86 })
+      expect(scrollTo).toHaveBeenLastCalledWith({ behavior: 'auto', left: 110 })
     })
 
     it('fades nothing when every tab fits', () => {

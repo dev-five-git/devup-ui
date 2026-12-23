@@ -238,7 +238,11 @@ describe('Header', () => {
   describe('with a layout', () => {
     /** Items of 240px beside a logo of 100px, in a row as wide as given */
     let row = 0
-    let measure = () => {}
+    /** What watches the row, and the scrollbar of an open panel */
+    const watching = new Map<object, () => void>()
+    const measure = () => {
+      for (const callback of watching.values()) callback()
+    }
     const own = globalThis.ResizeObserver
     const sheet = document.createElement('style')
     beforeEach(() => {
@@ -257,10 +261,12 @@ describe('Header', () => {
       stub('clientWidth', { get: () => row })
       globalThis.ResizeObserver = class {
         constructor(callback: () => void) {
-          measure = callback
+          watching.set(this, callback)
         }
-        observe = mock()
-        disconnect = mock()
+        observe() {}
+        disconnect() {
+          watching.delete(this)
+        }
       } as unknown as typeof ResizeObserver
     })
     afterEach(() => {

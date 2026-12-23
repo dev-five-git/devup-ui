@@ -31,6 +31,7 @@ import { elementRef, loadedChild, mergeRefs } from '../../utils/dom'
 import { IconCheck, IconChevronLeft, IconChevronRight } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
+import { popupScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { Button } from '../Button'
 import { CheckIcon } from '../Checkbox/CheckIcon'
 
@@ -422,6 +423,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
     } = useSelect()
     const nested = !!parent
     const containerRef = useRef<HTMLDivElement>(null)
+    const scrollbarRef = useScrollbar()
     // The name of the option this list is in place of the list around it for, where neither side has room for it
     const [title, setTitle] = useState<string>()
     const covers = title !== undefined
@@ -658,13 +660,18 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
           </>
         )}
         <VStack
+          ref={scrollbarRef}
           aria-label={ariaLabel}
           aria-labelledby={
             ariaLabelledBy ?? (ariaLabel ? undefined : triggerId)
           }
           aria-multiselectable={type === 'checkbox' || undefined}
+          className={popupScrollbar}
           id={listboxId}
+          // A scrollbar is in the room beside the options
+          mr="-3px"
           overscrollBehavior="contain"
+          pr="max(0px, calc(3px - 1px * var(--scrollbar, 0)))"
           role="listbox"
           // What does not fit scrolls, it does not get smaller
           selectors={{ '& > *': { flexShrink: 0 } }}

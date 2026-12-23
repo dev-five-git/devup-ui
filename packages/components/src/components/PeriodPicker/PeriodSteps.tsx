@@ -2,7 +2,9 @@ import { Box, css, Flex } from '@devup-ui/react'
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 
 import { cutHalfway } from '../../utils/cutHalfway'
+import { mergeRefs } from '../../utils/dom'
 import { pageFont } from '../../utils/pageFont'
+import { slimScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { Button } from '../Button'
 import { CalendarHead, type CalendarView } from '../DatePicker/CalendarHead'
@@ -55,6 +57,8 @@ export function PeriodSteps({
   const { year, month } = partsOf(cursor)!
   const [turnedTo, setTurnedTo] = useState(year)
   const areaRef = useRef<HTMLDivElement>(null)
+  const areaScrollbarRef = useScrollbar()
+  const scrollbarRef = useScrollbar()
   const calendarRef = useRef<HTMLDivElement>(null)
   // What brings a day into view: a step that begins, as it opens too, a key that moves to it, or the button for today.
   // The sheet has focus as it opens
@@ -231,7 +235,7 @@ export function PeriodSteps({
       styleOrder={1}
     >
       <Flex
-        ref={areaRef}
+        ref={mergeRefs(areaRef, areaScrollbarRef)}
         _media={{
           // So low that days and buttons that stay would leave no room for a calendar
           '(max-height: 479px)': {
@@ -240,8 +244,12 @@ export function PeriodSteps({
             overscrollBehavior: 'contain',
           },
         }}
+        className={slimScrollbar}
         flexDirection="column"
         minH="0"
+        // A scrollbar is in the room beside it
+        mr="-12px"
+        pr="max(0px, calc(12px - 1px * var(--scrollbar, 0)))"
         styleOrder={1}
       >
         <Box
@@ -282,13 +290,18 @@ export function PeriodSteps({
           />
           {/* This alone scrolls on a low screen, with 4px for the ring around a day */}
           <Box
-            ref={calendarRef}
+            ref={mergeRefs(calendarRef, scrollbarRef)}
             _media={{ '(max-height: 479px)': { overflowY: 'visible' } }}
+            className={slimScrollbar}
             minH="0"
-            mx="-4px"
+            ml="-4px"
+            mr="-12px"
             overflowY="auto"
             overscrollBehavior="contain"
-            p="0 4px 4px"
+            pb="4px"
+            pl="4px"
+            pr="max(0px, calc(12px - 1px * var(--scrollbar, 0)))"
+            pt="0"
             styleOrder={1}
           >
             {view === 'day' && (

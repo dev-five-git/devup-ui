@@ -329,7 +329,7 @@ exports[`Footer has everything 1`] = `
       </div>
       <div class=" display-0-flex--0 align-items-0-center-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-24px--1 justify-content-0-space-between--1">
         <div class="display-0-flex--0 align-items-0-center-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 flex-shrink-0-0-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-24px-_at_container_lp_min-width_c_1280px_rp_-1 margin-left-0-auto-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-16px--1">
-          <ul class="display-0-flex--0 flex-wrap-0-wrap--1 gap-0-4px--1 list-style-0-none--1 margin-0-0--1 padding-0-0--1">
+          <ul class="display-0-flex--0 margin-left-0-0-_at_container_lp_min-width_c_1280px_rp_-1 flex-wrap-0-wrap--1 gap-0-4px--1 list-style-0-none--1 margin-0-0--1 margin-left-0--6px--1 padding-0-0--1">
             <li>
               <a rel="noreferrer" target="_blank" aria-label="X" href="https://x.com/a" class="outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm__h_7B6CFE_rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 opacity-0-_d_5-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 border-radius-0-8px--1 height-0-40px--1 width-0-40px--1 color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 display-0-grid--1 place-items-0-center--1">
                 <svg aria-hidden="true" fill="currentColor" height="28" viewBox="-2.67 -2.67 32 32" width="28" xmlns="http://www.w3.org/2000/svg">
@@ -678,7 +678,7 @@ exports[`Footer has places alone 1`] = `
       </div>
       <div class=" display-0-flex--0 align-items-0-center-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-24px--1 justify-content-0-space-between--1">
         <div class="display-0-flex--0 align-items-0-center-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 flex-shrink-0-0-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-24px-_at_container_lp_min-width_c_1280px_rp_-1 margin-left-0-auto-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-16px--1">
-          <ul class="display-0-flex--0 flex-wrap-0-wrap--1 gap-0-4px--1 list-style-0-none--1 margin-0-0--1 padding-0-0--1">
+          <ul class="display-0-flex--0 margin-left-0-0-_at_container_lp_min-width_c_1280px_rp_-1 flex-wrap-0-wrap--1 gap-0-4px--1 list-style-0-none--1 margin-0-0--1 margin-left-0--6px--1 padding-0-0--1">
             <li>
               <a rel="noreferrer" target="_blank" aria-label="Home" href="/" class="outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm__h_7B6CFE_rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 opacity-0-_d_5-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 border-radius-0-8px--1 height-0-40px--1 width-0-40px--1 color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 display-0-grid--1 place-items-0-center--1">
                 <svg aria-hidden="true" fill="currentColor" height="28" viewBox="-2.67 -2.67 32 32" width="28" xmlns="http://www.w3.org/2000/svg">

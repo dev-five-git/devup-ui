@@ -3,6 +3,7 @@ import { type KeyboardEvent, useRef } from 'react'
 
 import { pageFont } from '../../utils/pageFont'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
+import { slimScrollbar } from '../../utils/scrollbar'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import type { Words } from './words'
 
@@ -98,6 +99,7 @@ export function YearList({
         ref={listRef}
         aria-label={label}
         boxSizing="border-box"
+        className={wheel ? undefined : slimScrollbar}
         display="flex"
         flexDirection="column"
         gap={wheel ? '0' : '4px'}
@@ -120,13 +122,10 @@ export function YearList({
         pr={wheel ? '0' : '8px'}
         py={wheel ? '96px' : '0'}
         role="listbox"
+        scrollbarWidth={wheel && 'none'}
         scrollSnapType={wheel ? 'y mandatory' : 'none'}
         selectors={{
-          '&::-webkit-scrollbar': { w: wheel ? '0' : '4px' },
-          '&::-webkit-scrollbar-thumb': {
-            bg: 'var(--borderBold, light-dark(#93939B, #75757F))',
-            borderRadius: '2px',
-          },
+          '&::-webkit-scrollbar': wheel && { display: 'none' },
         }}
         styleOrder={1}
       >

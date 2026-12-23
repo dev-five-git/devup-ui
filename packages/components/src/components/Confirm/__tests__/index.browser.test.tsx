@@ -231,15 +231,20 @@ describe('Confirm', () => {
           Object.getOwnPropertyDescriptor(HTMLElement.prototype, name),
         ] as const,
     )
-    let resize = () => {}
-    const disconnect = mock()
+    // Of the message, and of its scrollbar
+    const watching = new Map<object, () => void>()
+    const resize = () => {
+      for (const callback of watching.values()) callback()
+    }
     globalThis.ResizeObserver = class {
       constructor(callback: () => void) {
-        resize = callback
+        watching.set(this, callback)
       }
       observe() {}
       unobserve() {}
-      disconnect = disconnect
+      disconnect() {
+        watching.delete(this)
+      }
     } as unknown as typeof ResizeObserver
     Object.defineProperties(HTMLElement.prototype, {
       clientHeight: { configurable: true, get: () => height.current },
@@ -256,7 +261,7 @@ describe('Confirm', () => {
       expect(message).not.toHaveAttribute('tabindex')
 
       unmount()
-      expect(disconnect).toHaveBeenCalledTimes(1)
+      expect(watching.size).toBe(0)
       Reflect.deleteProperty(globalThis, 'ResizeObserver')
       render(<Page>Terms</Page>)
       expect(screen.getByText('Terms')).not.toHaveAttribute('tabindex')

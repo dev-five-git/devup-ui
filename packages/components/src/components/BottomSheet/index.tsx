@@ -27,6 +27,7 @@ import {
   useScrolls,
 } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
+import { slimScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { Button } from '../Button'
 import { useDragToClose } from './useDragToClose'
 
@@ -138,6 +139,7 @@ const Sheet = forwardRef<
   const id = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const scrollbarRef = useScrollbar()
   const pressedOutsideRef = useRef(false)
   const { dragged, handlers } = useDragToClose(dialogRef, onClose)
   const scrolls = useScrolls(contentRef, children)
@@ -298,13 +300,13 @@ const Sheet = forwardRef<
         )}
       </Box>
       <Flex
-        ref={contentRef}
+        ref={mergeRefs(contentRef, scrollbarRef)}
         _focusVisible={{
           outline:
             '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
           outlineOffset: '-2px',
         }}
-        className={classNames?.content}
+        className={clsx(slimScrollbar, classNames?.content)}
         flexDirection="column"
         fontSize="14px"
         gap="16px"
@@ -317,7 +319,8 @@ const Sheet = forwardRef<
         overflowWrap="anywhere"
         overflowY="auto"
         overscrollBehavior="contain"
-        px="23px"
+        pl="23px"
+        pr="calc(23px - 1px * var(--scrollbar, 0))"
         py="4px"
         styleOrder={1}
         tabIndex={scrolls && !options ? 0 : undefined}

@@ -14,6 +14,7 @@ import { IconChevronDown, IconX } from '../../utils/icons'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
+import { slimScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { type HeaderPart, holds, keyOf } from './links'
 
 const slideIn = keyframes({
@@ -138,6 +139,7 @@ function Panel({
   const id = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const scrollbarRef = useScrollbar()
   // One at a time, the one with the current page at first
   const [openKey, setOpenKey] = useState(() => {
     const start = items.find((item) => item.items && holds(item, current))
@@ -243,13 +245,17 @@ function Panel({
         </Flex>
       </Flex>
       <Box
+        ref={scrollbarRef}
         aria-label={label}
         as="nav"
+        className={slimScrollbar}
         flex="1"
         minH="0"
         overflowY="auto"
         overscrollBehavior="contain"
-        p="8px"
+        pl="8px"
+        pr="max(0px, calc(8px - 1px * var(--scrollbar, 0)))"
+        py="8px"
         styleOrder={1}
       >
         <Box as="ul" listStyle="none" m="0" p="0" styleOrder={1}>

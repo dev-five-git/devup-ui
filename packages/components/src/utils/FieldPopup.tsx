@@ -1,6 +1,9 @@
 import { Box, keyframes } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 
+import { mergeRefs } from './dom'
+import { popupScrollbar, useScrollbar } from './scrollbar'
 import { type FieldPopupState, POPUP_GAP } from './useFieldPopup'
 
 // With room for the shadow of the popup
@@ -42,9 +45,10 @@ export function FieldPopup({
   className,
   children,
 }: FieldPopupProps) {
+  const scrollbarRef = useScrollbar()
   return (
     <Box
-      ref={popupRef}
+      ref={mergeRefs(popupRef, scrollbarRef)}
       _motionReduce={{ animation: 'none' }}
       animation={
         place.up
@@ -62,7 +66,7 @@ export function FieldPopup({
       bottom={place.up ? 'calc(100% + 4px)' : 'auto'}
       boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
       boxSizing="border-box"
-      className={className}
+      className={clsx(popupScrollbar, className)}
       color="inherit"
       data-side={place.up ? 'top' : 'bottom'}
       id={id}
@@ -70,6 +74,7 @@ export function FieldPopup({
       m="0"
       maxH="var(--popupRoom)"
       maxW="calc(100vw - 16px)"
+      overflowX="hidden"
       overflowY="auto"
       p="0"
       pointerEvents={leaving ? 'none' : 'auto'}
@@ -101,7 +106,10 @@ export function FieldPopup({
       w="var(--popupWidth)"
       zIndex={1}
     >
-      {children}
+      {/* As wide with a scrollbar, which is over the room at the end of it */}
+      <Box mr="calc(-1px * var(--scrollbar, 0))" styleOrder={1}>
+        {children}
+      </Box>
     </Box>
   )
 }

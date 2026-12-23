@@ -12,9 +12,11 @@ import {
   useState,
 } from 'react'
 
+import { mergeRefs } from '../../utils/dom'
 import { IconChevronDown } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
+import { popupScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type HeaderItem, type HeaderPart, holds, keyOf } from './links'
 
@@ -169,6 +171,7 @@ function Branch({
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const listRef = useRef<HTMLUListElement>(null)
+  const scrollbarRef = useScrollbar()
   const [shift, setShift] = useState(0)
 
   // Their names start under the name of the item, as far as the screen goes
@@ -265,7 +268,7 @@ function Branch({
       </BarItem>
       {(open || leaving) && (
         <Box
-          ref={listRef}
+          ref={mergeRefs(listRef, scrollbarRef)}
           _motionReduce={{ animation: 'none' }}
           animation={
             leaving
@@ -278,6 +281,7 @@ function Branch({
           borderRadius="12px"
           boxShadow="0 8px 24px light-dark(#1010151F, #00000080)"
           boxSizing="border-box"
+          className={popupScrollbar}
           color="var(--text, light-dark(#1B1B21, #FAFAFB))"
           id={id}
           left="0"
@@ -287,9 +291,12 @@ function Branch({
           maxW="320px"
           minW="216px"
           overflowY="auto"
-          p="3px"
+          pl="3px"
           pointerEvents={leaving ? 'none' : 'auto'}
           pos="absolute"
+          // Less by a scrollbar, which is a part of the 4px around the items
+          pr="max(0px, calc(3px - 1px * var(--scrollbar, 0)))"
+          py="3px"
           styleOrder={1}
           styleVars={{ headerShift: `${shift}px` }}
           top="calc(100% + 4px)"

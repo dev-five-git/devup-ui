@@ -1,7 +1,10 @@
 import { Box, css, Flex, keyframes } from '@devup-ui/react'
+import { clsx } from 'clsx'
 import { useId, useRef, useState } from 'react'
 
+import { mergeRefs } from '../../utils/dom'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'
+import { popupScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { Button } from '../Button'
 import { ColorPanel, type ColorPanelLabels } from './ColorPanel'
 
@@ -54,6 +57,7 @@ function Dialog({
 }: Omit<ColorDialogProps, 'open'> & { leaving: boolean }) {
   const id = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const scrollbarRef = useScrollbar()
   const [draft, setDraft] = useState(value || start)
   useModal(dialogRef, (dialog) =>
     dialog.querySelector<HTMLElement>('[role="slider"]')?.focus(),
@@ -62,7 +66,7 @@ function Dialog({
 
   return (
     <Box
-      ref={dialogRef}
+      ref={mergeRefs(dialogRef, scrollbarRef)}
       _backdrop={{
         _motionReduce: { animation: 'none' },
         animation: leaving
@@ -83,7 +87,7 @@ function Dialog({
       borderRadius="16px"
       boxShadow="0 16px 48px light-dark(#1010151F, #00000080)"
       boxSizing="border-box"
-      className={className}
+      className={clsx(popupScrollbar, className)}
       color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       h="fit-content"
       inset="0"
@@ -96,9 +100,12 @@ function Dialog({
       }}
       overflowY="auto"
       // The line around it is a part of the 24px
-      p="23px"
+      pb="23px"
+      pl="23px"
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="fixed"
+      pr="calc(23px - 1px * var(--scrollbar, 0))"
+      pt="23px"
       styleOrder={1}
       w="320px"
       {...dismissEvents(onCancel)}
