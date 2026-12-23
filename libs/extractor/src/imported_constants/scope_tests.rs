@@ -18,7 +18,7 @@ fn inline(code: &str, css_prop: CssProp) -> (String, Inlined) {
         .parse()
         .program;
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut program,
         "a.tsx",
         &ExtractOption::default(),
@@ -207,7 +207,7 @@ export function shadowed(unknown, table) { return css({ w: unknown, h: table.a }
     .parse()
     .program;
     let inlined = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut program,
         "a.tsx",
         &ExtractOption::default(),

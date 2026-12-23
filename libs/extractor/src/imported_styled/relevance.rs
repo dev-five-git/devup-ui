@@ -50,7 +50,7 @@ pub(crate) fn read<'a>(
     }
     let mut scoping = Some(scoping);
     let mut reading = super::read(
-        &AstBuilder::new(allocator),
+        &AstBuilder::from_program(allocator, &program),
         &program,
         filename,
         option,

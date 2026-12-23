@@ -246,8 +246,9 @@ jobs:
           mkdir "$RUNNER_TEMP/native-tools"
           gh api repos/oven-sh/bun/releases/latest > "$RUNNER_TEMP/native-evidence/bun-release.json"
           node -e "const fs=require('node:fs'),r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/native-evidence/bun-release.json'));const a=r.assets.find(a=>a.name===process.env.BUN_ASSET);if(!a?.digest?.startsWith('sha256:'))throw Error('missing official digest');fs.writeFileSync(process.env.RUNNER_TEMP+'/native-evidence/bun-asset.json',JSON.stringify(a))"
-          url=$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.RUNNER_TEMP+'/native-evidence/bun-asset.json')).browser_download_url")
-          curl -fsSL "$url" -o "$RUNNER_TEMP/native-tools/bun.zip"
+          url=$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.RUNNER_TEMP+'/native-evidence/bun-asset.json')).url")
+          # With the token: a download without one was refused (403) while many jobs were running
+          gh api -H 'Accept: application/octet-stream' "$url" > "$RUNNER_TEMP/native-tools/bun.zip"
           node -e "const fs=require('node:fs'),c=require('node:crypto'),p=process.env.RUNNER_TEMP;require('node:assert/strict').equal('sha256:'+c.createHash('sha256').update(fs.readFileSync(p+'/native-tools/bun.zip')).digest('hex'),JSON.parse(fs.readFileSync(p+'/native-evidence/bun-asset.json')).digest)"
           # Windows runner images no longer ship unzip in Git Bash; extract with PowerShell there
           if command -v unzip >/dev/null 2>&1; then
@@ -368,9 +369,10 @@ jobs:
           test "$RUNNER_OS-$RUNNER_ARCH" = Linux-X64
           asset=cargo-binstall-x86_64-unknown-linux-musl.tgz
           gh api repos/cargo-bins/cargo-binstall/releases/latest > "$RUNNER_TEMP/cargo-binstall-release.json"
-          url="$(jq -er --arg name "$asset" '.assets[] | select(.name == $name) | .browser_download_url' "$RUNNER_TEMP/cargo-binstall-release.json")"
+          url="$(jq -er --arg name "$asset" '.assets[] | select(.name == $name) | .url' "$RUNNER_TEMP/cargo-binstall-release.json")"
           digest="$(jq -er --arg name "$asset" '.assets[] | select(.name == $name) | .digest | select(type == "string" and startswith("sha256:"))' "$RUNNER_TEMP/cargo-binstall-release.json")"
-          curl -fsSL --proto '=https' --tlsv1.2 "$url" -o "$RUNNER_TEMP/$asset"
+          # With the token: a download without one was refused (403) while many jobs were running
+          gh api -H 'Accept: application/octet-stream' "$url" > "$RUNNER_TEMP/$asset"
           echo "${digest#sha256:}  $RUNNER_TEMP/$asset" | sha256sum -c -
           mkdir -p "${CARGO_HOME:-$HOME/.cargo}/bin"
           tar -xzf "$RUNNER_TEMP/$asset" -C "${CARGO_HOME:-$HOME/.cargo}/bin" cargo-binstall

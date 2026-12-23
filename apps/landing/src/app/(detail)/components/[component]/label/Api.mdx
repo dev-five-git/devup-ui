@@ -7,6 +7,13 @@ import { PropsTable } from '@/components/PropsTable'
 <PropsTable
   componentProps={[
     {
+      property: 'required',
+      description:
+        'Whether there is a star after it. The field needs `required` of its own',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'help',
       description:
         'Explains the field in a tooltip, opened from an info icon next to the label',

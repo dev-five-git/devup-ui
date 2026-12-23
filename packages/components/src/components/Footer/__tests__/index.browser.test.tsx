@@ -148,8 +148,11 @@ describe('Footer', () => {
   it('breaks a line of the company between its items', () => {
     const company = 'Devfive | CEO: Oh | Number: 868-86-03159\n81 Masang-ro'
     const { container } = render(<Footer>{company}</Footer>)
-    expect(container).toHaveTextContent(company.replace('\n', ' '))
-    expect(screen.getByText('CEO: Oh |')).toBeInTheDocument()
+    expect(container.textContent).toBe(company.replace('\n', ''))
+    // Each goes to the next line with the bar before it, which is cut off there
+    expect(screen.getByText('CEO: Oh').parentElement?.textContent).toBe(
+      ' | CEO: Oh',
+    )
     expect(screen.getByText('868-86-03159').parentElement).toHaveTextContent(
       /^Number: 868-86-03159$/,
     )
@@ -162,6 +165,11 @@ describe('Footer', () => {
       'tel:+820101234',
     )
     expect(screen.getByText('a@b.kr')).toHaveAttribute('href', 'mailto:a@b.kr')
+    // Seen alone, and heard with what they are
+    expect(
+      screen.getByRole('link', { name: 'Tel +82 (0)10-1234' }),
+    ).toHaveTextContent(/^\+82 \(0\)10-1234$/)
+    expect(screen.getByRole('link', { name: 'E-mail a@b.kr' })).toBeVisible()
   })
 
   it.each<[string, MouseEventInit, string[]]>([
@@ -222,19 +230,24 @@ describe('Footer', () => {
           onLanguageChange={choose}
         />,
       )
-      fireEvent.click(button('Language'))
+      fireEvent.click(button('Language English'))
       expect(focused()).toBe('English')
       expect(button('English')).toHaveAttribute('aria-current', 'true')
       fireEvent.click(button('English'))
       expect(choose).not.toHaveBeenCalled()
-      expect(document.activeElement).toBe(button('Language'))
+      // It says the language the site is in
+      expect(document.activeElement).toBe(button('Language English'))
+      expect(focused()).toBe('English')
       pass(150)
       expect(popup()).toBeNull()
 
-      fireEvent.click(button('Language'))
+      fireEvent.click(button('Language English'))
       fireEvent.click(button('日本語'))
       expect(choose.mock.calls).toEqual([['ja']])
-      expect(button('Language')).toHaveAttribute('aria-expanded', 'false')
+      expect(button('Language English')).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      )
     })
 
     it('works without anything to call', () => {
@@ -294,7 +307,7 @@ describe('Footer', () => {
       expect(button('Family sites')).toHaveAttribute('aria-expanded', 'false')
     })
 
-    it('has the width of its button above everything in a card that cuts it off', () => {
+    it('goes above everything in a card that cuts it off', () => {
       const rect = spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       rect.mockReturnValue(new DOMRect(40, 700, 180, 30))
       stub('scrollHeight', () => 118)
@@ -307,16 +320,11 @@ describe('Footer', () => {
       )
       fireEvent.click(button('Family sites'))
       expect(popup()?.style.position).toBe('fixed')
-      expect(popup()?.style.width).toBe('180px')
     })
   })
 
   describe('with links over it', () => {
     const own = globalThis.ResizeObserver
-    const shown = () =>
-      screen
-        .getAllByRole('list', { hidden: true })
-        .map((list) => list.style.getPropertyValue('--footerGap'))[0]
     let measure = () => {}
     let room = 0
     beforeEach(() => {
@@ -337,20 +345,17 @@ describe('Footer', () => {
       globalThis.ResizeObserver = own
     })
 
-    it('moves them closer, and folds them where they do not fit', () => {
+    it('folds them where they do not fit in a row', () => {
       room = 0
       render(<Footer labels={{ links: 'Policies' }} links={links(5)} />)
       const nav = screen.getByRole('navigation', { name: 'Policies' })
       const [row, folded] = nav.children
       const looks = () => [row?.className, folded?.className]
       const fitting = looks()
-      expect(shown()).toBe('20px')
-      room = 640
+      room = 100
       act(() => measure())
-      expect(shown()).toBe('10px')
       expect(looks()).toEqual(fitting)
-      act(() => measure())
-      room = 500
+      room = 99
       act(() => measure())
       expect(looks()[0]).not.toBe(fitting[0])
       expect(looks()[1]).not.toBe(fitting[1])
@@ -372,6 +377,7 @@ describe('Footer', () => {
       familySite: 'silver',
       familySiteHover: 'white',
       familySiteText: 'black',
+      field: 'olive',
       line: 'red',
       link: 'blue',
       menuTitle: 'pink',
@@ -382,15 +388,16 @@ describe('Footer', () => {
     render(
       <Footer
         ref={ref}
+        awards={[{ image: '/a.png', label: 'First' }]}
         classNames={{ bar: 'my-bar', links: 'my-links' }}
         colors={colors}
         contact={{ email: 'a', hours: 'b', tel: '1' }}
         familySites={familySites}
         id="footer"
         labels={{
+          awards: 'Prizes',
           email: 'Mail',
           familySites: 'Sites',
-          hours: 'Open',
           language: 'Words',
           links: 'More',
           tel: 'Call',
@@ -405,9 +412,12 @@ describe('Footer', () => {
     expect(footer.querySelector('.my-bar')).toContainElement(button('Words'))
     expect(footer.querySelector('.my-links')).toContainElement(button('More'))
     expect(button('Sites')).toBeInTheDocument()
-    expect(footer).toHaveTextContent(/Open : b.*Call : 1.*Mail : a/)
+    expect(footer).toHaveTextContent(/b1aPrizesFirst/)
+    expect(screen.getByRole('link', { name: 'Call 1' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Mail a' })).toBeInTheDocument()
     expect(footer.style.getPropertyValue('--footerBackground')).toBe('navy')
     expect(footer.style.getPropertyValue('--familysiteTxt')).toBe('black')
+    expect(footer.style.getPropertyValue('--footerField')).toBe('olive')
   })
 
   it('takes a class name for its body and menus', () => {

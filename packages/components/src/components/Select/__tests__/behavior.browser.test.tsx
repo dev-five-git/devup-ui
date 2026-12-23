@@ -145,7 +145,7 @@ describe('SelectContainer position', () => {
 
   it('opens below the trigger when it fits the viewport, and keeps no stale bottom', () => {
     const box = open({ top: 100, left: 20 }, { w: 200, h: 100 })
-    expect(box.style.top).toBe('150px')
+    expect(box.style.top).toBe('144px')
     expect(box.style.bottom).toBe('')
     expect(box.style.left).toBe('20px')
   })
@@ -156,7 +156,7 @@ describe('SelectContainer position', () => {
       { w: 200, h: 300 },
     )
     expect(box.style.top).toBe('')
-    expect(box.style.bottom).toBe('70px')
+    expect(box.style.bottom).toBe('64px')
   })
 
   it('aligns to the right edge of the trigger when it would leave the right of the viewport', () => {
@@ -169,7 +169,7 @@ describe('SelectContainer position', () => {
 
   it('moves between the two sides as the window resizes', () => {
     const box = open({ top: 100, left: 20 }, { w: 200, h: 100 })
-    expect(box.style.top).toBe('150px')
+    expect(box.style.top).toBe('144px')
 
     const original = window.innerHeight
     window.innerHeight = 180
@@ -178,7 +178,7 @@ describe('SelectContainer position', () => {
     })
 
     expect(box.style.top).toBe('')
-    expect(box.style.bottom).toBe('90px')
+    expect(box.style.bottom).toBe('84px')
     window.innerHeight = original
   })
 })

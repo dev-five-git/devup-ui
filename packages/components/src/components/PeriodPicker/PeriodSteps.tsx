@@ -2,7 +2,9 @@ import { Box, css, Flex } from '@devup-ui/react'
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 
 import { cutHalfway } from '../../utils/cutHalfway'
+import { mergeRefs } from '../../utils/dom'
 import { pageFont } from '../../utils/pageFont'
+import { slimScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { Button } from '../Button'
 import { CalendarHead, type CalendarView } from '../DatePicker/CalendarHead'
@@ -19,7 +21,6 @@ import {
   today,
 } from '../DatePicker/dates'
 import { MonthGrid } from '../DatePicker/MonthGrid'
-import { typedOf } from '../DatePicker/typed'
 import { wordsOf } from '../DatePicker/words'
 import { YearList } from '../DatePicker/YearList'
 import { lengthOf, NOTHING, type Period, type Side, withSide } from './period'
@@ -31,8 +32,7 @@ import { ShortcutButton } from './ShortcutButton'
 const scrollerOf = (area: HTMLElement, calendar: HTMLElement) =>
   getComputedStyle(calendar).overflowY === 'auto' ? calendar : area
 
-const button = () =>
-  css({ flex: '1 1 50%', h: '40px', minW: '0', px: '4px', styleOrder: 2 })
+const button = () => css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 
 /** The start and then the end of a period, picked one after the other where there is no mouse */
 export function PeriodSteps({
@@ -57,6 +57,8 @@ export function PeriodSteps({
   const { year, month } = partsOf(cursor)!
   const [turnedTo, setTurnedTo] = useState(year)
   const areaRef = useRef<HTMLDivElement>(null)
+  const areaScrollbarRef = useScrollbar()
+  const scrollbarRef = useScrollbar()
   const calendarRef = useRef<HTMLDivElement>(null)
   // What brings a day into view: a step that begins, as it opens too, a key that moves to it, or the button for today.
   // The sheet has focus as it opens
@@ -116,7 +118,13 @@ export function PeriodSteps({
       return
     }
     const [own, seen] = [day, scroller].map((of) => of.getBoundingClientRect())
-    const [below, above] = [own!.bottom - seen!.bottom, seen!.top - own!.top]
+    // The names of the weekdays stay over the days
+    const over =
+      calendar.querySelector<HTMLElement>('[role=row]')?.offsetHeight ?? 0
+    const [below, above] = [
+      own!.bottom - seen!.bottom,
+      seen!.top + over - own!.top,
+    ]
     // Along with a half of the week after it, or before it
     if (below > 0) scroller.scrollTop += below + own!.height / 2
     else if (above > 0) scroller.scrollTop -= above + own!.height / 2
@@ -135,83 +143,86 @@ export function PeriodSteps({
   const box = (side: Side) => {
     const current = step === side
     const day = draft[side]
-    const typed = typedOf(day)
     const locked = side === 'end' && !draft.start
     return (
       <Box
         key={side}
-        _focusVisible={{
-          outline:
-            '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-          outlineOffset: '2px',
-        }}
         aria-current={current ? 'step' : undefined}
         aria-label={day ? `${labels[side]}, ${words.full(day)}` : labels[side]}
         as="button"
         bg="transparent"
         border="none"
-        borderRadius="8px"
         className={pageFont}
-        color={
-          current
-            ? 'var(--text, light-dark(#272727, #F6F6F6))'
-            : 'var(--caption, #787878)'
-        }
+        color="inherit"
         cursor={locked ? 'not-allowed' : 'pointer'}
         disabled={locked}
-        display="grid"
-        fontSize="14px"
-        gap="16px"
-        gridColumn="1 / -1"
-        gridTemplateColumns="subgrid"
-        letterSpacing="-0.02em"
-        lineHeight="1.2"
+        minW="0"
         onClick={() => goTo(side)}
+        outline="none"
         p="0"
-        placeItems="center stretch"
         styleOrder={1}
         textAlign="left"
         type="button"
       >
-        <Box as="span" fontSize="13px" fontWeight="600" styleOrder={1}>
+        <Box
+          as="span"
+          color={
+            current
+              ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+              : 'var(--caption, light-dark(#595963, #D4D4D9))'
+          }
+          display="block"
+          fontSize="12px"
+          letterSpacing="-0.01em"
+          lineHeight="16px"
+          styleOrder={1}
+        >
           {labels[side]}
         </Box>
-        <Flex
-          alignItems="center"
+        <Box
           as="span"
           bg={
             current
-              ? 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
-              : 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+              ? 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
+              : 'var(--stepBackground, light-dark(#F4F4F6, #101015))'
           }
           border="1px solid"
           borderColor={
             current
-              ? 'var(--border, light-dark(#E4E4E4, #434343))'
-              : 'transparent'
+              ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+              : 'var(--border, light-dark(#E6E6E9, #43434C))'
           }
           borderRadius="8px"
+          boxSizing="border-box"
+          color={
+            current
+              ? day
+                ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
+              : 'var(--caption, light-dark(#595963, #D4D4D9))'
+          }
+          display="block"
+          fontSize="14px"
           h="40px"
+          letterSpacing="-0.02em"
+          lineHeight="38px"
+          mt="4px"
+          overflow="hidden"
           px="11px"
+          selectors={{
+            // Shadows are not drawn in forced colors, where the outline is
+            'button:focus-visible > &': {
+              borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              boxShadow:
+                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              outline: '2px solid transparent',
+            },
+          }}
           styleOrder={1}
+          whiteSpace="nowrap"
         >
-          {(['year', 'month', 'day'] as const).map((segment, index) => (
-            <Box
-              key={segment}
-              as="span"
-              color={
-                typed[segment] || !current
-                  ? 'inherit'
-                  : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
-              }
-              styleOrder={1}
-              whiteSpace="pre"
-            >
-              {index > 0 && ' - '}
-              {typed[segment] || ['YYYY', 'MM', 'DD'][index]}
-            </Box>
-          ))}
-        </Flex>
+          {day || 'YYYY-MM-DD'}
+        </Box>
       </Box>
     )
   }
@@ -219,12 +230,12 @@ export function PeriodSteps({
   return (
     <Flex
       flexDirection="column"
-      // Under the 48px that a sheet leaves, its handle and the room at its end
-      maxH="calc(100dvh - 98px - env(safe-area-inset-bottom))"
+      // Under the 48px that a sheet leaves, its handle and the room over and under this
+      maxH="calc(100dvh - 112px - env(safe-area-inset-bottom))"
       styleOrder={1}
     >
       <Flex
-        ref={areaRef}
+        ref={mergeRefs(areaRef, areaScrollbarRef)}
         _media={{
           // So low that days and buttons that stay would leave no room for a calendar
           '(max-height: 479px)': {
@@ -233,34 +244,33 @@ export function PeriodSteps({
             overscrollBehavior: 'contain',
           },
         }}
+        className={slimScrollbar}
         flexDirection="column"
         minH="0"
+        // A scrollbar is in the room beside it
+        mr="-12px"
+        pr="max(0px, calc(12px - 1px * var(--scrollbar, 0)))"
         styleOrder={1}
       >
         <Box
           display="grid"
           flexShrink="0"
-          gap="10px 16px"
-          gridTemplateColumns="auto minmax(0, 1fr)"
-          mx="auto"
+          gap="8px"
+          gridTemplateColumns="repeat(2, minmax(0, 1fr))"
           styleOrder={1}
-          w="min(100% - 20px, max(300px, 100% - 60px))"
         >
           {box('start')}
           {box('end')}
         </Box>
-        {/* This alone scrolls on a low screen */}
-        <Box
-          ref={calendarRef}
-          _media={{ '(max-height: 479px)': { overflowY: 'visible' } }}
+        <Flex
+          flexDirection="column"
+          gap="8px"
           minH="0"
-          mt="10px"
-          mx="auto"
+          mt="16px"
+          // As wide as its days, in the middle
+          mx="max(0px, (100% - 280px) / 2)"
           onKeyDown={handleKeyDown}
-          overflowY="auto"
-          overscrollBehavior="contain"
           styleOrder={1}
-          w="min(100% - 20px, max(300px, 100% - 60px))"
         >
           <CalendarHead
             beside={(count) =>
@@ -278,8 +288,20 @@ export function PeriodSteps({
             view={view}
             year={words.year(year)}
           />
+          {/* This alone scrolls on a low screen, with 4px for the ring around a day */}
           <Box
-            boxShadow="inset 0 1px 0 var(--popupBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+            ref={mergeRefs(calendarRef, scrollbarRef)}
+            _media={{ '(max-height: 479px)': { overflowY: 'visible' } }}
+            className={slimScrollbar}
+            minH="0"
+            ml="-4px"
+            mr="-12px"
+            overflowY="auto"
+            overscrollBehavior="contain"
+            pb="4px"
+            pl="4px"
+            pr="max(0px, calc(12px - 1px * var(--scrollbar, 0)))"
+            pt="0"
             styleOrder={1}
           >
             {view === 'day' && (
@@ -294,6 +316,7 @@ export function PeriodSteps({
                   setDraft(withSide(draft, step, day, maxDays))
                 }}
                 period={draft}
+                touch
                 weekStart={weekStart}
                 words={words}
               />
@@ -307,6 +330,7 @@ export function PeriodSteps({
                 label={labels.month}
                 month={month}
                 onPick={(of) => showMonth(of - month)}
+                touch
                 words={words}
               />
             )}
@@ -322,11 +346,13 @@ export function PeriodSteps({
               />
             )}
           </Box>
-        </Box>
+        </Flex>
         <Flex
           flexShrink="0"
           justifyContent="flex-end"
-          px="10px"
+          // 8px under the days, of which 4px are theirs
+          mt="4px"
+          mx="max(0px, (100% - 280px) / 2)"
           styleOrder={1}
           // Its place stays as years and months are there, so that nothing moves
           visibility={view === 'day' ? 'visible' : 'hidden'}
@@ -351,7 +377,7 @@ export function PeriodSteps({
           </ShortcutButton>
         </Flex>
       </Flex>
-      <Flex flexShrink="0" gap="10px" p="10px 10px 0" styleOrder={1}>
+      <Flex flexShrink="0" gap="8px" pt="16px" styleOrder={1}>
         <Button
           className={button()}
           onClick={
@@ -361,6 +387,7 @@ export function PeriodSteps({
                 ? () => goTo('start')
                 : onCancel
           }
+          size="lg"
         >
           {view !== 'day'
             ? labels.back
@@ -372,6 +399,7 @@ export function PeriodSteps({
           <Button
             className={button()}
             onClick={() => showMonth((turnedTo - year) * 12)}
+            size="lg"
             variant="primary"
           >
             {labels.confirm}
@@ -384,6 +412,7 @@ export function PeriodSteps({
             onClick={() =>
               step === 'start' && !empties ? goTo('end') : onPick(draft)
             }
+            size="lg"
             variant="primary"
           >
             {step === 'start' && !empties ? labels.next : labels.done}

@@ -3,7 +3,11 @@
 import { Footer } from '@devup-ui/components'
 
 function Logo() {
-  return <strong style={{ fontSize: 28, lineHeight: 1.2 }}>DEVFIVE</strong>
+  return (
+    <strong style={{ fontSize: 20, fontWeight: 600, lineHeight: '28px' }}>
+      DEVFIVE
+    </strong>
+  )
 }
 
 const stay = (_: string, event: React.MouseEvent) => event.preventDefault()
@@ -18,9 +22,10 @@ export default function Colors() {
       colors={{
         background: '#12331D',
         caption: '#A9CDB5',
-        familySite: '#8FD3A3',
-        familySiteHover: '#B5E3C3',
-        line: '#FFFFFF26',
+        familySite: '#1B4A2A',
+        familySiteHover: '#2A6B3E',
+        field: '#4C8A60',
+        line: '#2A5A39',
         link: '#B5E3C3',
         primaryFocus: '#8FD3A3',
       }}

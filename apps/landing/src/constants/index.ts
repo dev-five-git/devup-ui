@@ -24,6 +24,7 @@ export const COMPONENT_GROUPS = {
     'footer',
     'tooltip',
     'tab',
+    'segmented-control',
     'menu',
     'header',
     'confirm',

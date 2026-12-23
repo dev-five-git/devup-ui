@@ -64,7 +64,7 @@ fn canonical_css_zero_when_imported_zero_is_a_style_value(#[case] expression: &s
 fn computed_color_when_scalar_ast_is_serialized(#[case] zero: f64, #[case] expected: &str) {
     // Given
     let allocator = oxc_allocator::Allocator::default();
-    let builder = oxc_ast::builder::AstBuilder::new(&allocator);
+    let builder = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
     let literal = constant_literal(&builder, &Constant::Number(zero), false)
         .unwrap_or_else(|| panic!("finite scalar must have a literal"));
     let mut codegen = oxc_codegen::Codegen::new();

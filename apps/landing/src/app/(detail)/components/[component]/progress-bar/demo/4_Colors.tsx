@@ -2,7 +2,7 @@ import { ProgressBar } from '@devup-ui/components'
 
 /**
  * **Colors**
- * Use the `colors` prop to change the filled part (`primary`), the empty part (`track`) and the value text (`text`).
+ * Use the `colors` prop to change the filled part (`primary`, and `success` and `error` by its status), the empty part (`track`) and the text above it (`text`).
  */
 export default function Colors() {
   return (

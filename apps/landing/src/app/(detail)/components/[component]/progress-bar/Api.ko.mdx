@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`ProgressBar` props는 div HTML 속성(`children`, `role` 제외)을 확장합니다. `aria-valuemin`, `aria-valuemax`, `aria-valuenow`를 갖춘 `progressbar`를 렌더링합니다. 단계형에는 `3/6` 같은 `aria-valuetext`도 있습니다.
+`ProgressBar` props는 div HTML 속성(`children`, `role` 제외)을 확장합니다. `aria-valuemin`, `aria-valuemax`, `aria-valuenow`를 갖춘 `progressbar`를 렌더링합니다. `label`이 있으면 그것이 이름이 됩니다. 단계형에는 `3 / 6` 같은 `aria-valuetext`도 있습니다.
 
 <PropsTable
   componentProps={[
@@ -25,21 +25,36 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'bar'`",
     },
     {
+      property: 'label',
+      description:
+        '하는 일. 막대 왼쪽 위에 나오고, `aria-label`이 없으면 막대의 이름이 됩니다',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'status',
+      description:
+        '`success`는 초록과 체크, `error`는 빨강과 느낌표입니다. 생략하면 막대가 다 찼을 때 `success`가 됩니다. 단계형은 저절로 바뀌지 않습니다',
+      type: "`'progress' | 'success' | 'error'`",
+      default: '`undefined`',
+    },
+    {
       property: 'showValue',
-      description: '막대 위에 진행 상황을 표시할지 여부(`50%`, 단계형은 `3/6`)',
+      description:
+        '막대 오른쪽 위에 진행 상황을 표시할지 여부(`50%`, 단계형은 `3 / 6`)',
       type: '`boolean`',
-      default: '`false`',
+      default: '`label`이 있으면 `true`',
     },
     {
       property: 'classNames',
       description: '내부 요소에 적용할 사용자 정의 클래스 이름',
-      type: '```{<br>  track?: string<br>  indicator?: string<br>  value?: string<br>}```',
+      type: '```{<br>  track?: string<br>  indicator?: string<br>  label?: string<br>  value?: string<br>}```',
       default: '`undefined`',
     },
     {
       property: 'colors',
       description: '프로그레스 바의 사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  track?: string<br>  text?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  success?: string<br>  error?: string<br>  track?: string<br>  text?: string<br>}```',
       default: '`undefined`',
     },
   ]}

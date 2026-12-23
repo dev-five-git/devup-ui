@@ -6,7 +6,7 @@ use crate::extract_style::extract_layer_order::ExtractLayerOrder;
 fn known_class_is_falsy_when_metadata_is_its_only_entry() {
     // Given: an exact existing inline carrier with registration-only metadata.
     let arena = oxc_allocator::Allocator::default();
-    let ast = AstBuilder::new(&arena);
+    let ast = AstBuilder::new_fresh(&arena);
     let value = Expression::new_string_literal(SPAN, "", None, &ast);
     let values = crate::style_values::StyleValues::default();
     let inline_css = rustc_hash::FxHashMap::from_iter([(

@@ -147,11 +147,11 @@ export function SnackbarProvider({
           null,
           null,
           null,
-          '30px',
+          '24px',
         ]}
         className={className}
         flexDirection="column"
-        gap="10px"
+        gap="8px"
         left={['16px', null, null, null, 'auto']}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -168,10 +168,10 @@ export function SnackbarProvider({
         onPointerOver={() => setHovered(true)}
         pointerEvents="none"
         pos="fixed"
-        right={['16px', null, null, null, '30px']}
+        right={['16px', null, null, null, '24px']}
         role={items.length ? 'region' : undefined}
         styleOrder={1}
-        w={['auto', null, null, null, '580px']}
+        w={['auto', null, null, null, '400px']}
         zIndex={1000}
       >
         {items.map((item) => (
@@ -243,7 +243,7 @@ function Shown({
   }, [id, leaving, onClose, onGone, paused])
 
   return (
-    <Box data-snackbar={id} maxW="580px" styleOrder={1} w="100%">
+    <Box data-snackbar={id} maxW="400px" styleOrder={1} w="100%">
       <SnackbarCard
         action={
           action && {

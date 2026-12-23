@@ -22,7 +22,10 @@ mod w22_tests;
 #[cfg(test)]
 use oxc_parser::Parser;
 use oxc_span::{SPAN, SourceType};
-use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
+use oxc_syntax::{
+    node::NodeIdCounter,
+    operator::{BinaryOperator, LogicalOperator, UnaryOperator},
+};
 
 /// One preorder walker for expression and program rewrite entries.
 /// The rewrite, whether spans are cleared, and whether method bodies are walked
@@ -83,9 +86,29 @@ pub(super) fn clear_generated_spans(expression: &mut Expression<'_>) {
     oxc_ast_visit::VisitMut::visit_expression(&mut Rewrite(&mut |_| false, true, true), expression);
 }
 
+/// The expression a generated identifier's text holds, its nodes numbered for
+/// the program `ast` builds
+pub(super) fn parse_generated<'a>(ast: &AstBuilder<'a>, code: &str) -> Option<Expression<'a>> {
+    oxc_parser::Source::from_str(code, SourceType::tsx(), ast.allocator())
+        .parse_expression_with_node_ids(ast.counter())
+        .ok()
+}
+
 /// A parsed generated program, its offsets cleared like [`clear_generated_spans`]
-pub(super) fn clear_generated_program_spans(program: &mut Program<'_>) {
+/// and its nodes numbered from `counter`, the one of the program its statements
+/// go into: codegen prints a comment with the node of its ID, and the parser
+/// numbers every program from one.
+pub(super) fn clear_generated_program_spans(program: &mut Program<'_>, counter: NodeIdCounter<'_>) {
     oxc_ast_visit::VisitMut::visit_program(&mut Rewrite(&mut |_| false, true, true), program);
+    oxc_ast_visit::Visit::visit_program(&mut Renumber(counter), program);
+}
+
+/// Gives every node an unused ID
+struct Renumber<'c>(NodeIdCounter<'c>);
+impl<'a> oxc_ast_visit::Visit<'a> for Renumber<'_> {
+    fn enter_node(&mut self, kind: oxc_ast::AstKind<'a>) {
+        kind.set_node_id(self.0.next_id());
+    }
 }
 
 /// Rewrite program expressions with the same preorder and replacement boundary.
@@ -428,7 +451,7 @@ pub(super) fn readable_code(expression: &Expression) -> String {
 
 fn generate_code(expression: &Expression, options: CodegenOptions) -> String {
     let allocator = Allocator::default();
-    let builder = oxc_ast::builder::AstBuilder::new(&allocator);
+    let builder = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
     // Build the one-statement `Program` directly instead of parsing an empty
     // source and inserting into it — skips a full parse round-trip per call.
     let mut body = oxc_allocator::Vec::with_capacity_in(1, &builder);
@@ -1906,7 +1929,7 @@ mod tests {
     #[allow(clippy::literal_string_with_formatting_args)]
     fn test_style_arguments() {
         let allocator = Allocator::default();
-        let ast_builder = AstBuilder::new(&allocator);
+        let ast_builder = AstBuilder::new_fresh(&allocator);
         let compose = |source: &str| {
             let parsed = Parser::new(&allocator, source, SourceType::tsx()).parse();
             let Statement::ExpressionStatement(statement) = &parsed.program.body[0] else {
@@ -2067,7 +2090,7 @@ mod tests {
     #[test]
     fn test_jsx_expression_to_style_order() {
         let allocator = Allocator::default();
-        let builder = oxc_ast::builder::AstBuilder::new(&allocator);
+        let builder = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
         assert_eq!(
             jsx_expression_to_style_order(
                 JSXAttribute::new(
@@ -2143,7 +2166,7 @@ mod tests {
     #[test]
     fn test_get_string_by_literal_expression() {
         let allocator = Allocator::default();
-        let builder = oxc_ast::builder::AstBuilder::new(&allocator);
+        let builder = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
 
         let expr = Expression::new_string_literal(SPAN, "hello", None, &builder);
         assert_eq!(
@@ -2268,7 +2291,7 @@ mod tests {
         #[case] expected: Option<&str>,
     ) {
         let allocator = Allocator::default();
-        let value = template_element_value(raw, &AstBuilder::new(&allocator));
+        let value = template_element_value(raw, &AstBuilder::new_fresh(&allocator));
         assert_eq!(
             value.cooked.as_ref().and_then(|cooked| cooked.as_str()),
             expected
@@ -2279,7 +2302,7 @@ mod tests {
     #[test]
     fn test_merge_object_expressions() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let expressions = [
             Expression::new_identifier(SPAN, "first", &builder),
             Expression::new_identifier(SPAN, "second", &builder),
@@ -2293,7 +2316,7 @@ mod tests {
     #[test]
     fn test_wrap_direct_call() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
         let expression = Expression::new_identifier(SPAN, "callback", &builder);
         let arguments = [Expression::new_identifier(SPAN, "value", &builder)];
 
@@ -2317,7 +2340,7 @@ mod tests {
     #[case::identifier_and_string(&["className", "\"class-name\""], Some("[className, \"class-name\"].filter(Boolean).join()"))]
     fn test_wrap_array_filter(#[case] input: &[&str], #[case] _expected: Option<&str>) {
         let allocator = Allocator::default();
-        let builder = oxc_ast::builder::AstBuilder::new(&allocator);
+        let builder = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
 
         // Create expressions from input strings
         let expressions: std::vec::Vec<oxc_ast::ast::Expression> = input
@@ -2369,7 +2392,7 @@ mod tests {
     #[test]
     fn test_get_str_by_property_key_variants() {
         let allocator = Allocator::default();
-        let builder = AstBuilder::new(&allocator);
+        let builder = AstBuilder::new_fresh(&allocator);
 
         // Static identifier: borrowed straight out of the AST.
         let ident = PropertyKey::new_static_identifier(SPAN, "color", &builder);

@@ -187,12 +187,13 @@ describe('Menu', () => {
     const ref = createRef<HTMLElement>()
     const colors = {
       background: 'ivory',
+      badge: 'navy',
       border: 'gray',
       caption: 'tan',
-      line: 'khaki',
+      hover: 'linen',
+      icon: 'khaki',
       pressed: 'plum',
       primary: 'blue',
-      primary20: 'navy',
       primaryBackground: 'azure',
       primaryFocus: 'teal',
       text: 'black',

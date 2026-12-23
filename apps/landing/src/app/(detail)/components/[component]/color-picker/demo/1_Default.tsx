@@ -7,7 +7,7 @@ import { Flex } from '@devup-ui/react'
  */
 export default function Default() {
   return (
-    <Flex flexDirection="column" gap="10px">
+    <Flex flexDirection="column" gap="8px">
       <Label htmlFor="brand">Brand color</Label>
       <ColorPicker defaultValue="#774CC5" id="brand" />
     </Flex>

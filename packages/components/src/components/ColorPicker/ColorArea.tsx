@@ -50,16 +50,12 @@ export function ColorArea({
 
   return (
     <Box
-      _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-        outlineOffset: '2px',
-      }}
       aria-label={label}
       aria-valuemax={100}
       aria-valuemin={0}
       aria-valuenow={percent(color.s)}
       aria-valuetext={`${saturationLabel} ${percent(color.s)}%, ${brightnessLabel} ${percent(color.v)}%`}
-      borderRadius="4px"
+      borderRadius="8px"
       cursor="crosshair"
       h="160px"
       onKeyDown={handleKeyDown}
@@ -90,6 +86,13 @@ export function ColorArea({
         boxSize="16px"
         boxSizing="border-box"
         pos="absolute"
+        selectors={{
+          '[role=slider]:focus-visible > &': {
+            outline:
+              '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+            outlineOffset: '2px',
+          },
+        }}
         style={{
           background: `#${hexOf(rgbOf(color))}`,
           left: `${color.s * 100}%`,

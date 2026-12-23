@@ -2188,7 +2188,7 @@ mod tests {
     #[test]
     fn style_expressions_find_what_every_kind_of_style_evaluates() {
         let allocator = Allocator::default();
-        let ast_builder = AstBuilder::new(&allocator);
+        let ast_builder = AstBuilder::new_fresh(&allocator);
         let name = |name: &str| {
             Expression::new_identifier(SPAN, Str::from_in(name, &allocator), &ast_builder)
         };

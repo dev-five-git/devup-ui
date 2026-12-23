@@ -126,7 +126,7 @@ fn semantic_identity_survives_when_import_discovery_follows_callback_recovery() 
     let arena = oxc_allocator::Allocator::default();
     let mut program = crate::parsing::parse(&arena, "/composition/entry.ts", SOURCE)
         .unwrap_or_else(|error| panic!("scoping fixture: {error:?}"));
-    let builder = oxc_ast::builder::AstBuilder::new(&arena);
+    let builder = oxc_ast::builder::AstBuilder::new_fresh(&arena);
     let option = ExtractOption::default();
     let mut inlined = crate::imported_constants::inline_constants(
         &builder,

@@ -176,17 +176,41 @@ describe('Toggle', () => {
   })
 
   it.each([
-    ['on', true, <Toggle key="t" defaultValue />],
-    ['off', false, <Toggle key="t" />],
-    [
-      'on with labels',
-      false,
-      <Toggle key="t" defaultValue labels={{ on: 'ON' }} />,
-    ],
-    ['on as a switch', false, <Toggle key="t" defaultValue variant="switch" />],
-  ])('%s, whether it has a check is %p', (_, has, toggle) => {
-    const { container } = render(toggle)
-    expect(container.querySelector('svg') !== null).toBe(has)
+    ['sm', '28px', '16px', '12px', '16px'],
+    ['md', '36px', '20px', '16px', '20px'],
+    ['lg', '50px', '28px', '24px', '28px'],
+  ] as const)(
+    'one of %s is %s by %s, with a knob of %s or %s on a thin bar',
+    (size, width, height, knob, larger) => {
+      const has = (element: Element, start: string) =>
+        [...element.classList].find((name) => name.startsWith(start))
+      for (const [variant, box] of [
+        ['default', knob],
+        ['switch', larger],
+      ] as const) {
+        const { container } = render(<Toggle size={size} variant={variant} />)
+        const toggle = container.querySelector('[role=switch]')!
+        expect(has(toggle, 'width-')).toContain(width)
+        expect(has(toggle, 'height-')).toContain(height)
+        expect(has(toggle.firstElementChild!, 'width-')).toContain(box)
+      }
+    },
+  )
+
+  it('has the shadows of its knob only where they are given', () => {
+    const { container, rerender } = render(<Toggle variant="switch" />)
+    const knob = () =>
+      container.querySelector('[role=switch]')!.firstElementChild!
+    const shadows = () =>
+      [...knob().classList].filter((name) => /^(filter|box-shadow)-/.test(name))
+    expect(shadows()).toEqual([])
+    rerender(
+      <Toggle
+        colors={{ switchHoverOutline: 'pink', switchShadow: 'gray' }}
+        variant="switch"
+      />,
+    )
+    expect(shadows()).toHaveLength(2)
   })
 
   it.each([

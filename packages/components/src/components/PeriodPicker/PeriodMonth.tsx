@@ -26,6 +26,8 @@ interface PeriodMonthProps {
   labels: Record<Side, string>
   isAvailable: (day: Day) => boolean
   dayClassName?: string
+  /** Whether days are as large as a finger needs */
+  touch?: boolean
   onPick: (day: Day) => void
   /** Called with the day the mouse is on, or with nothing as it leaves */
   onPoint?: (day: Day) => void
@@ -42,6 +44,7 @@ export function PeriodMonth({
   labels,
   isAvailable,
   dayClassName,
+  touch = false,
   onPick,
   onPoint,
 }: PeriodMonthProps) {
@@ -57,24 +60,33 @@ export function PeriodMonth({
     <Box
       aria-label={words.monthOfYear(year, number)}
       aria-multiselectable
+      display="flex"
+      flexDirection="column"
+      gap="4px"
       onPointerLeave={() => onPoint?.('')}
-      p="12px"
       role="grid"
       styleOrder={1}
       textAlign="center"
     >
       <Box
+        // The days scroll under it on a low screen
+        bg={touch && 'var(--containerBackground, light-dark(#FFFFFF, #2A2A32))'}
         display="grid"
         gridTemplateColumns="repeat(7, minmax(0, 1fr))"
+        pos={touch && 'sticky'}
         role="row"
         styleOrder={1}
+        top={touch && '0'}
+        zIndex={touch && 2}
       >
         {weeks[0]?.map((day) => (
           <Box
             key={day}
             aria-label={words.longWeekday(weekday(day))}
-            color="var(--caption, #787878)"
-            lineHeight="30px"
+            color="var(--caption, light-dark(#595963, #D4D4D9))"
+            fontSize="12px"
+            letterSpacing="-0.01em"
+            lineHeight="24px"
             role="columnheader"
             styleOrder={1}
           >
@@ -87,7 +99,6 @@ export function PeriodMonth({
           key={week[0]}
           display="grid"
           gridTemplateColumns="repeat(7, minmax(0, 1fr))"
-          py="3px"
           role="row"
           styleOrder={1}
         >
@@ -98,8 +109,10 @@ export function PeriodMonth({
               return (
                 <Box
                   key={day}
-                  color="var(--inputIcon, light-dark(#C3C2C8, #696A6F))"
-                  lineHeight="33px"
+                  color="var(--otherDays, var(--inputDisabledText, light-dark(#93939B, #595963)))"
+                  fontSize="14px"
+                  letterSpacing="-0.02em"
+                  lineHeight={touch ? '40px' : '32px'}
                   role="gridcell"
                   styleOrder={1}
                 >
@@ -113,22 +126,35 @@ export function PeriodMonth({
               (side) => period[side] === day,
             )
             const chosen = sides.length > 0
+            const isToday = day === now && !chosen
             const first = !inside || range.start === day
             const last = !inside || range.end === day
             return (
               <Box
                 key={day}
-                _focusVisible={{
-                  outline:
-                    '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-                  zIndex: 1,
-                }}
+                _focusVisible={
+                  chosen
+                    ? {
+                        // Its own color hides one that is next to it
+                        outline:
+                          '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                        outlineOffset: '2px',
+                        zIndex: 1,
+                      }
+                    : {
+                        boxShadow:
+                          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                        // Shadows are not drawn in forced colors, where this one is
+                        outline: '2px solid transparent',
+                        zIndex: 1,
+                      }
+                }
                 _media={{
                   '(hover: hover)': {
                     _hover: available &&
                       !chosen &&
                       !inside && {
-                        bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+                        bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
                       },
                   },
                 }}
@@ -142,26 +168,26 @@ export function PeriodMonth({
                 as="button"
                 bg={
                   chosen
-                    ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                    ? 'var(--primary, #634AF8)'
                     : !inside
                       ? 'transparent'
                       : preview
-                        ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
-                        : 'var(--primary20, light-dark(#614FC433, #7D6DD833))'
+                        ? 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
+                        : 'var(--primary20, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))'
                 }
                 border="1px solid"
                 borderColor={
-                  chosen || day === now
-                    ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                  isToday
+                    ? 'var(--borderBold, light-dark(#93939B, #75757F))'
                     : 'transparent'
                 }
                 borderRadius={
                   first
                     ? last
-                      ? '4px'
-                      : '4px 0 0 4px'
+                      ? '8px'
+                      : '8px 0 0 8px'
                     : last
-                      ? '0 4px 4px 0'
+                      ? '0 8px 8px 0'
                       : '0'
                 }
                 boxSizing="border-box"
@@ -172,17 +198,17 @@ export function PeriodMonth({
                   chosen
                     ? '#FFF'
                     : available
-                      ? 'var(--text, light-dark(#272727, #F6F6F6))'
-                      : inside
-                        ? 'var(--caption, #787878)'
-                        : 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                      ? isToday
+                        ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+                        : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                      : 'var(--inputDisabledText, light-dark(#93939B, #595963))'
                 }
                 cursor={available ? 'pointer' : 'not-allowed'}
                 fontSize="14px"
-                fontWeight={chosen ? 600 : 400}
-                h="33px"
+                fontWeight={chosen || isToday ? 600 : 400}
+                h={touch ? '40px' : '32px'}
                 letterSpacing="-0.02em"
-                lineHeight="1.2"
+                lineHeight="20px"
                 onClick={() => available && onPick(day)}
                 onPointerEnter={({ pointerType }) =>
                   pointerType === 'mouse' && onPoint?.(available ? day : '')
@@ -192,6 +218,7 @@ export function PeriodMonth({
                 role="gridcell"
                 styleOrder={1}
                 tabIndex={day === cursor ? 0 : -1}
+                textDecoration={available || chosen ? 'none' : 'line-through'}
                 type="button"
               >
                 {date}

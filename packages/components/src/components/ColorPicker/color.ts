@@ -62,6 +62,14 @@ export function hexOf({ r, g, b, a }: Rgba, alpha = false): string {
     .toUpperCase()
 }
 
+/** The code of what a color looks like on white, for a handle that nothing shows through */
+export function overWhite({ r, g, b, a }: Rgba): string {
+  const [x, y, z] = [r, g, b].map((channel) =>
+    Math.round(255 + (channel - 255) * a),
+  ) as [number, number, number]
+  return `#${hexOf({ r: x, g: y, b: z, a: 1 })}`
+}
+
 /** The code of an opaque color as `getComputedStyle` tells it, which is `rgb(119, 76, 197)` */
 export function readCss(text: string): string | undefined {
   const [, r, g, b] =

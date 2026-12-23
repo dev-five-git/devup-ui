@@ -1,12 +1,17 @@
 import { Box, Flex } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
+import { IconGlobe } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconArrow } from '../Menu/IconArrow'
-import { FooterPopup, type PopupButtonProps, PopupItem } from './FooterPopup'
-import { IconGlobe } from './IconGlobe'
-import { elsewhere, type FooterLink } from './links'
+import { FooterPopup, PopupItem } from './FooterPopup'
+import { elsewhere, type FooterLink, type LinkOf } from './links'
 import { SOCIAL_NAMES, SocialIcon, type SocialType } from './SocialIcon'
+import { TextLink } from './TextLink'
+
+export interface FooterPolicy extends FooterLink {
+  /** Whether it stands out, as the privacy policy has to in Korea */
+  strong?: boolean
+}
 
 export interface FooterLanguage {
   value: string
@@ -19,6 +24,8 @@ export type FooterSocial =
   | { icon: ReactNode; href: string; label: string; type?: undefined }
 
 export interface FooterBarProps {
+  policies: FooterPolicy[]
+  copyright?: ReactNode
   languages: FooterLanguage[]
   language?: string
   onLanguageChange?: (value: string) => void
@@ -26,11 +33,14 @@ export interface FooterBarProps {
   social: FooterSocial[]
   familySites: FooterLink[]
   familySitesLabel: string
+  link: LinkOf
   className?: string
 }
 
-/** Languages, other places of the company and its other sites, in one row */
+/** What the company promises, and other places and languages of it */
 export function FooterBar({
+  policies,
+  copyright,
   languages,
   language,
   onLanguageChange,
@@ -38,92 +48,93 @@ export function FooterBar({
   social,
   familySites,
   familySitesLabel,
+  link,
   className,
 }: FooterBarProps) {
-  const sites = familySites.length > 0
-  const all = sites && languages.length > 0 && social.length > 0
+  const picks = languages.length > 0 || familySites.length > 0
 
   return (
     <Flex
       _container={{
-        '(min-width: 1280px)': {
-          flexWrap: 'nowrap',
-          px: 'var(--footerSide)',
-        },
+        '(min-width: 1280px)': { alignItems: 'center', flexDirection: 'row' },
       }}
-      alignItems="center"
-      borderBottom="1px solid var(--white10, #FFFFFF1A)"
       className={className}
-      flexWrap={all ? 'wrap' : 'nowrap'}
-      gap="20px"
+      flexDirection="column"
+      gap="24px"
       justifyContent="space-between"
-      px="16px"
-      py="20px"
       styleOrder={1}
     >
-      {(languages.length > 0 || social.length > 0) && (
-        <Flex
-          _container={{
-            '(min-width: 1280px)': {
-              flex: '1 1 0',
-              gap: '40px',
-              justifyContent: sites ? 'flex-start' : 'space-between',
-            },
-          }}
-          alignItems="center"
-          flex={all ? '1 0 100%' : '1 1 0'}
-          gap="20px"
-          justifyContent={sites ? 'space-between' : 'space-between'}
-          minW="0"
-          styleOrder={1}
-        >
-          {languages.length > 0 && (
-            <FooterPopup
-              background="light-dark(#FFFFFF, #000000)"
-              button={LanguageButton}
-              label={languageLabel}
-              width={120}
-            >
-              {languages.map(({ value, label }) => (
-                <Box
-                  key={value}
-                  as="li"
-                  color={
-                    value === language
-                      ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-                      : 'var(--text, light-dark(#272727, #F6F6F6))'
-                  }
-                  lang={value}
-                  styleOrder={1}
-                  styleVars={{
-                    footerItemHover:
-                      'var(--negative10, light-dark(#0000001A, #FFFFFF1A))',
-                  }}
-                >
-                  <PopupItem
-                    aria-current={value === language ? 'true' : undefined}
-                    as="button"
-                    center
-                    chosen={value === language}
-                    className={pageFont}
-                    onClick={() => {
-                      if (value !== language) onLanguageChange?.(value)
-                    }}
-                    type="button"
-                  >
-                    {label}
-                  </PopupItem>
-                </Box>
-              ))}
-            </FooterPopup>
-          )}
-          {social.length > 0 && (
+      {(policies.length > 0 || copyright) && (
+        <Flex flexDirection="column" gap="12px" minW="0" styleOrder={1}>
+          {policies.length > 0 && (
             <Flex
               as="ul"
               flexWrap="wrap"
-              gap="8px"
+              fontSize="14px"
+              gap="12px 16px"
+              letterSpacing="-0.02em"
+              lineHeight="20px"
               listStyle="none"
               m="0"
+              p="0"
+              styleOrder={1}
+            >
+              {policies.map(({ label, href, strong }) => (
+                <Box
+                  key={href}
+                  as="li"
+                  color={
+                    strong
+                      ? 'var(--footerTitle, #FFFFFF)'
+                      : 'var(--footerLink, var(--footerBody, #D4D4D9))'
+                  }
+                  fontWeight={strong ? 600 : 400}
+                  styleOrder={1}
+                >
+                  <TextLink {...link(href)}>{label}</TextLink>
+                </Box>
+              ))}
+            </Flex>
+          )}
+          {copyright && (
+            <Box
+              color="var(--footerCaption, #D4D4D9)"
+              fontSize="12px"
+              fontWeight="400"
+              letterSpacing="-0.01em"
+              lineHeight="16px"
+              styleOrder={1}
+            >
+              {copyright}
+            </Box>
+          )}
+        </Flex>
+      )}
+      {(social.length > 0 || picks) && (
+        <Flex
+          _container={{
+            '(min-width: 1280px)': {
+              alignItems: 'center',
+              flexDirection: 'row',
+              flexShrink: 0,
+              gap: '24px',
+              ml: 'auto',
+            },
+          }}
+          flexDirection="column"
+          gap="16px"
+          styleOrder={1}
+        >
+          {social.length > 0 && (
+            <Flex
+              // The icons start where the text over them does, not the room around them
+              _container={{ '(min-width: 1280px)': { ml: '0' } }}
+              as="ul"
+              flexWrap="wrap"
+              gap="4px"
+              listStyle="none"
+              m="0"
+              ml="-6px"
               p="0"
               styleOrder={1}
             >
@@ -131,16 +142,16 @@ export function FooterBar({
                 <li key={href}>
                   <Box
                     _focusVisible={{
-                      outline:
-                        '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+                      outline: '2px solid var(--primaryFocus, #7B6CFE)',
+                      outlineOffset: '-2px',
                     }}
                     _media={{ '(hover: hover)': { _hover: { opacity: 0.5 } } }}
                     {...elsewhere}
                     aria-label={label ?? (type && SOCIAL_NAMES[type])}
                     as="a"
                     borderRadius="8px"
-                    boxSize="32px"
-                    color="#FFFFFF"
+                    boxSize="40px"
+                    color="var(--footerBody, #D4D4D9)"
                     display="grid"
                     href={href}
                     placeItems="center"
@@ -152,162 +163,50 @@ export function FooterBar({
               ))}
             </Flex>
           )}
-        </Flex>
-      )}
-      {sites && (
-        <Flex
-          _container={{
-            '(min-width: 1280px)': { flex: '0 0 auto' },
-          }}
-          flex={all ? '1 0 100%' : '0 0 auto'}
-          justifyContent="flex-end"
-          ml="auto"
-          styleOrder={1}
-        >
-          <FooterPopup
-            background="var(--familysiteBg, #828389)"
-            button={FamilyButton}
-            label={familySitesLabel}
-            width="field"
-          >
-            {familySites.map(({ label, href }) => (
-              <Box
-                key={href}
-                as="li"
-                color="var(--familysiteTxt, #272727)"
-                styleOrder={1}
-                styleVars={{ footerItemHover: 'var(--familyHover, #A0A1A5)' }}
-              >
-                <PopupItem {...elsewhere} as="a" href={href}>
-                  {label}
-                </PopupItem>
-              </Box>
-            ))}
-          </FooterPopup>
+          {picks && (
+            <Flex flexWrap="wrap" gap="8px" styleOrder={1}>
+              {languages.length > 0 && (
+                <FooterPopup
+                  icon={<IconGlobe />}
+                  label={languageLabel}
+                  text={
+                    languages.find(({ value }) => value === language)?.label
+                  }
+                  width={160}
+                >
+                  {languages.map(({ value, label }) => (
+                    <li key={value} lang={value}>
+                      <PopupItem
+                        aria-current={value === language ? 'true' : undefined}
+                        as="button"
+                        chosen={value === language}
+                        className={pageFont}
+                        onClick={() => {
+                          if (value !== language) onLanguageChange?.(value)
+                        }}
+                        type="button"
+                      >
+                        {label}
+                      </PopupItem>
+                    </li>
+                  ))}
+                </FooterPopup>
+              )}
+              {familySites.length > 0 && (
+                <FooterPopup label={familySitesLabel} width={200}>
+                  {familySites.map(({ label, href }) => (
+                    <li key={href}>
+                      <PopupItem {...elsewhere} as="a" href={href}>
+                        {label}
+                      </PopupItem>
+                    </li>
+                  ))}
+                </FooterPopup>
+              )}
+            </Flex>
+          )}
         </Flex>
       )}
     </Flex>
-  )
-}
-
-function LanguageButton({ label, open, ...props }: PopupButtonProps) {
-  return (
-    <Box
-      _container={{ '(min-width: 1280px)': { gap: '8px', px: '8px' } }}
-      _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-      }}
-      _media={{ '(hover: hover)': { _hover: { opacity: 0.5 } } }}
-      alignItems="center"
-      aria-label={label}
-      as="button"
-      bg="transparent"
-      border="none"
-      borderRadius="8px"
-      className={pageFont}
-      color="#FFFFFF"
-      cursor="pointer"
-      display="flex"
-      fontSize="14px"
-      fontWeight="500"
-      gap="4px"
-      h="32px"
-      letterSpacing="-0.02em"
-      lineHeight="1.3"
-      px="0"
-      py="0"
-      styleOrder={1}
-      type="button"
-      {...props}
-    >
-      <Box
-        _container={{ '(min-width: 1280px)': { boxSize: '24px' } }}
-        as="span"
-        boxSize="32px"
-        display="block"
-        styleOrder={1}
-      >
-        <IconGlobe />
-      </Box>
-      <Box
-        _container={{ '(min-width: 1280px)': { display: 'block' } }}
-        as="span"
-        display="none"
-        styleOrder={1}
-        whiteSpace="nowrap"
-      >
-        {label}
-      </Box>
-      <Box
-        _motionReduce={{ transition: 'none' }}
-        as="span"
-        display="flex"
-        styleOrder={1}
-        transform={open ? 'rotate(180deg)' : 'none'}
-        transition={
-          open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
-        }
-      >
-        <IconArrow />
-      </Box>
-    </Box>
-  )
-}
-
-function FamilyButton({ label, open, ...props }: PopupButtonProps) {
-  return (
-    <Box
-      _container={{ '(min-width: 1280px)': { h: '30px', w: '180px' } }}
-      _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-        outlineOffset: '2px',
-      }}
-      alignItems="center"
-      as="button"
-      bg="var(--familysiteBg, #828389)"
-      border="none"
-      borderRadius="2px"
-      className={pageFont}
-      color="var(--familysiteTxt, #272727)"
-      cursor="pointer"
-      display="flex"
-      fontSize="14px"
-      fontWeight="500"
-      gap="10px"
-      h="34px"
-      justifyContent="space-between"
-      letterSpacing="-0.02em"
-      lineHeight="1.3"
-      px="10px"
-      py="0"
-      styleOrder={1}
-      type="button"
-      w="200px"
-      {...props}
-    >
-      {label}
-      <Box
-        _motionReduce={{ transition: 'none' }}
-        as="span"
-        display="flex"
-        flexShrink="0"
-        styleOrder={1}
-        transform={open ? 'rotate(180deg)' : 'none'}
-        transition={
-          open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
-        }
-      >
-        <svg
-          aria-hidden
-          fill="currentColor"
-          height="6"
-          viewBox="0 0 8 6"
-          width="8"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M0 0H8L4 6Z" />
-        </svg>
-      </Box>
-    </Box>
   )
 }

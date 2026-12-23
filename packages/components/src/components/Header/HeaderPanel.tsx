@@ -10,11 +10,11 @@ import {
   useState,
 } from 'react'
 
+import { IconChevronDown, IconX } from '../../utils/icons'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
-import { IconArrow } from '../Menu/IconArrow'
-import { IconBars } from './IconBars'
+import { slimScrollbar, useScrollbar } from '../../utils/scrollbar'
 import { type HeaderPart, holds, keyOf } from './links'
 
 const slideIn = keyframes({
@@ -40,33 +40,35 @@ interface PanelItemProps extends ComponentProps<'a'> {
 
 /** What can be pressed in the panel */
 function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
+  // A name with the page under it stands out by its text alone
+  const here = chosen && as !== 'button'
   return (
     <Box
       _active={{
-        bg: 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))',
+        bg: 'var(--containerPush, light-dark(#E6E6E9, #595963))',
       }}
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-        outlineOffset: '-2px',
+        boxShadow:
+          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+        // Shadows are not drawn in forced colors, where this one is
+        outline: '2px solid transparent',
+        // Over the background of the one after it
+        zIndex: 1,
       }}
       _media={{
         '(hover: hover)': {
-          _hover: {
-            bg:
-              chosen && as !== 'button'
-                ? 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
-                : 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
-          },
-          _active: {
-            bg: 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))',
+          selectors: {
+            '&:hover:not(:active)': !here && {
+              bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+            },
           },
         },
       }}
       alignItems="center"
       as={as}
       bg={
-        chosen && as !== 'button'
-          ? 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))'
+        here
+          ? 'var(--headerActive, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
           : 'transparent'
       }
       border="none"
@@ -74,24 +76,29 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
       boxSizing="border-box"
       color={
         chosen
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       cursor="pointer"
       display="flex"
-      fontSize={sub ? '15px' : '16px'}
-      fontWeight={sub ? 600 : 700}
-      gap="10px"
+      fontSize={sub ? '14px' : '16px'}
+      fontWeight={sub && !chosen ? 400 : 600}
+      gap="8px"
       justifyContent="space-between"
-      letterSpacing={sub ? '-0.01em' : '0'}
-      lineHeight={sub ? '24px' : '20px'}
+      letterSpacing="-0.02em"
+      lineHeight={sub ? '20px' : '24px'}
+      minH="48px"
       overflowWrap="anywhere"
-      px={sub ? '32px' : '20px'}
-      py="20px"
+      pl={sub ? '24px' : '12px'}
+      pos="relative"
+      pr="12px"
+      py={sub ? '14px' : '12px'}
       styleOrder={1}
       textAlign="left"
       textDecoration="none"
       w="100%"
+      // Korean goes to the next line between words
+      wordBreak="keep-all"
       {...props}
     />
   )
@@ -101,8 +108,10 @@ export interface HeaderPanelProps extends HeaderPart {
   open: boolean
   label: string
   closeLabel: string
-  /** At the start of its first row */
-  start: ReactNode
+  /** At the start of its first row, where it is in the bar */
+  logo: ReactNode
+  /** Before the button that closes it, if there is one */
+  themeButton: ReactNode
   className?: string
   onClose: () => void
 }
@@ -121,7 +130,8 @@ function Panel({
   subItemClassName,
   label,
   closeLabel,
-  start,
+  logo,
+  themeButton,
   className,
   leaving,
   onClose,
@@ -129,6 +139,7 @@ function Panel({
   const id = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const scrollbarRef = useScrollbar()
   // One at a time, the one with the current page at first
   const [openKey, setOpenKey] = useState(() => {
     const start = items.find((item) => item.items && holds(item, current))
@@ -157,14 +168,13 @@ function Panel({
       }
       aria-label={label}
       as="dialog"
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #1B1B21))"
       border="none"
       boxSizing="border-box"
       className={className}
-      color="var(--text, light-dark(#272727, #F6F6F6))"
+      color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       display="flex"
       flexDirection="column"
-      gap="20px"
       h="100dvh"
       inset="0 0 0 auto"
       m="0"
@@ -175,7 +185,7 @@ function Panel({
         if (event.target === event.currentTarget) onClose()
       }}
       overflow="hidden"
-      p="14px 10px"
+      p="0"
       pointerEvents={leaving ? 'none' : 'auto'}
       pos="fixed"
       styleOrder={1}
@@ -184,40 +194,68 @@ function Panel({
     >
       <Flex
         alignItems="center"
+        borderBottom="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
+        boxSizing="border-box"
         flexShrink="0"
+        gap="16px"
+        h="56px"
         justifyContent="space-between"
+        pl="16px"
+        pr="8px"
         styleOrder={1}
       >
-        <Flex styleOrder={1}>{start}</Flex>
-        <Box
-          ref={closeRef}
-          _focusVisible={{
-            outline:
-              '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-          }}
-          aria-label={closeLabel}
-          as="button"
-          bg="transparent"
-          border="none"
-          borderRadius="4px"
-          boxSize="32px"
-          color="inherit"
-          cursor="pointer"
-          onClick={onClose}
-          p="0"
-          styleOrder={1}
-          type="button"
-        >
-          <IconBars cross />
-        </Box>
+        <Flex alignItems="center" minW="0" styleOrder={1}>
+          {logo}
+        </Flex>
+        <Flex flexShrink="0" styleOrder={1}>
+          {themeButton}
+          <Box
+            ref={closeRef}
+            _focusVisible={{
+              boxShadow:
+                'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              // Shadows are not drawn in forced colors, where this one is
+              outline: '2px solid transparent',
+            }}
+            _media={{
+              '(hover: hover)': {
+                _hover: {
+                  bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+                },
+              },
+            }}
+            alignItems="center"
+            aria-label={closeLabel}
+            as="button"
+            bg="transparent"
+            border="none"
+            borderRadius="8px"
+            boxSize="40px"
+            color="var(--text, light-dark(#43434C, #E6E6E9))"
+            cursor="pointer"
+            display="flex"
+            justifyContent="center"
+            onClick={onClose}
+            p="0"
+            styleOrder={1}
+            type="button"
+          >
+            <IconX size={20} />
+          </Box>
+        </Flex>
       </Flex>
       <Box
+        ref={scrollbarRef}
         aria-label={label}
         as="nav"
+        className={slimScrollbar}
         flex="1"
         minH="0"
         overflowY="auto"
         overscrollBehavior="contain"
+        pl="8px"
+        pr="max(0px, calc(8px - 1px * var(--scrollbar, 0)))"
+        py="8px"
         styleOrder={1}
       >
         <Box as="ul" listStyle="none" m="0" p="0" styleOrder={1}>
@@ -267,6 +305,7 @@ function Panel({
                   <Box
                     _motionReduce={{ transition: 'none' }}
                     as="span"
+                    color="var(--inputIcon, light-dark(#75757F, #93939B))"
                     display="flex"
                     flexShrink="0"
                     styleOrder={1}
@@ -277,7 +316,7 @@ function Panel({
                         : 'transform 150ms ease-in'
                     }
                   >
-                    <IconArrow />
+                    <IconChevronDown size={20} />
                   </Box>
                 </PanelItem>
                 <Box
@@ -300,7 +339,9 @@ function Panel({
                     listStyle="none"
                     m="0"
                     minH="0"
-                    overflow="hidden"
+                    // Cut above and below alone, for the ring around a focused link
+                    overflowX="visible"
+                    overflowY="clip"
                     p="0"
                     styleOrder={1}
                   >

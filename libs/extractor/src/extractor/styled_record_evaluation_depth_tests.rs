@@ -15,7 +15,7 @@ fn ordered_captures_when_many_guarded_reads_depend_on_prior_bindings(
 ) {
     // Given: shallow authored expressions, reserved names and dependent guarded reads.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let mut reads = Evaluations::new(&builder, "__devupRecord0 __devupRecord1".to_string());
     let parse = |source: &str| {
         let parsed = Parser::new(&allocator, source, SourceType::mjs()).parse();
@@ -88,7 +88,7 @@ fn anonymous_names_when_prepared_controller_is_bound(
 ) {
     // Given: the authored styled conditional spread reaches typed preparation.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = format!("styled.div({{color:'orange',...({initializer}?{{color:'red'}}:{{}})}});");
     let parsed = Parser::new(&allocator, &source, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);
@@ -144,7 +144,7 @@ fn anonymous_names_when_capture_initializer_is_bound(
 ) {
     // Given: an anonymous expression captured under the production literal-true guard.
     let allocator = Allocator::default();
-    let builder = AstBuilder::new(&allocator);
+    let builder = AstBuilder::new_fresh(&allocator);
     let source = format!("({initializer});");
     let parsed = Parser::new(&allocator, &source, SourceType::tsx()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);

@@ -12,8 +12,8 @@ import {
   useState,
 } from 'react'
 
+import { IconChevronDown } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconArrow } from './IconArrow'
 
 export interface MenuLink {
   label: ReactNode
@@ -23,7 +23,7 @@ export interface MenuLink {
 
 /** A page of the menu */
 export interface MenuPage extends MenuLink {
-  /** 24px high and wide, in the color of the text */
+  /** 16px high and wide, in `currentColor` */
   icon?: ReactNode
   /** How many there are of something on the page: `99+` from 100, and nothing for 0 */
   badge?: number
@@ -33,7 +33,7 @@ export interface MenuPage extends MenuLink {
 /** Pages under one name, which unfold under it */
 export interface MenuBranch {
   label: ReactNode
-  /** 24px high and wide, in the color of the text */
+  /** 16px high and wide, in `currentColor` */
   icon?: ReactNode
   items: MenuLink[]
   /** Whether it starts unfolded, as the one with the current page does */
@@ -69,17 +69,25 @@ export interface MenuProps extends Omit<ComponentProps<'nav'>, 'children'> {
   classNames?: MenuClassNames
   colors?: {
     primary?: string
-    /** Under the current page, and under the mouse */
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
+    /** Under the current page */
     primaryBackground?: string
     primaryFocus?: string
     /** Under a badge */
+    badge?: string
+    /** @deprecated Has no effect: use `badge` */
     primary20?: string
+    /** Under the mouse */
+    hover?: string
     /** Under what is pressed */
     pressed?: string
     text?: string
-    /** Titles and arrows */
+    /** Titles */
     caption?: string
-    /** Beside what is unfolded, `border` when left out */
+    /** Icons and arrows */
+    icon?: string
+    /** @deprecated Has no effect: there is no line beside what is unfolded */
     line?: string
     border?: string
     background?: string
@@ -90,35 +98,40 @@ interface RowProps extends ComponentProps<'a'> {
   as: ElementType
   /** Whether it is the current page, or has it in it */
   chosen: boolean
-  /** Whether it is under another one */
-  sub?: boolean
 }
 
 /** What can be pressed in the menu */
-function Row({ as, chosen, sub = false, ...props }: RowProps) {
+function Row({ as, chosen, ...props }: RowProps) {
+  // The name of the page the user is on stands out under its branch, and the branch itself only by its text
+  const here = chosen && as !== 'button'
   return (
     <Box
       _active={{
-        bg: 'var(--menuPressed, var(--secondary, light-dark(#E3E0F2, #272331)))',
+        bg: 'var(--menuPressed, var(--containerPush, light-dark(#E6E6E9, #595963)))',
       }}
       _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+        boxShadow:
+          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+        // Shadows are not drawn in forced colors, where this one is
+        outline: '2px solid transparent',
+        // Over the background of the one after it
+        zIndex: 1,
       }}
+      // A touch leaves hover behind
       _media={{
         '(hover: hover)': {
-          _hover: {
-            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
-          },
-          _active: {
-            bg: 'var(--menuPressed, var(--secondary, light-dark(#E3E0F2, #272331)))',
+          selectors: {
+            '&:hover:not(:active)': !here && {
+              bg: 'var(--menuItemHover, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
+            },
           },
         },
       }}
       alignItems="center"
       as={as}
       bg={
-        chosen && as !== 'button'
-          ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
+        here
+          ? 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
           : 'transparent'
       }
       border="none"
@@ -126,19 +139,20 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
       boxSizing="border-box"
       color={
         chosen
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       cursor="pointer"
       display="flex"
       fontSize="14px"
-      fontWeight="600"
-      gap="10px"
-      letterSpacing="-0.03em"
-      lineHeight="1.2"
-      minH={sub ? '37px' : '44px'}
-      px={sub ? '12px' : '10px'}
-      py={sub ? '10px' : '12px'}
+      fontWeight={chosen ? 600 : 400}
+      gap="12px"
+      letterSpacing="-0.02em"
+      lineHeight="20px"
+      minH="40px"
+      pos="relative"
+      px="12px"
+      py="10px"
       styleOrder={1}
       textAlign="left"
       textDecoration="none"
@@ -149,14 +163,18 @@ function Row({ as, chosen, sub = false, ...props }: RowProps) {
 }
 
 /** The icon and the name of an item, which take the room an arrow or a badge leaves */
-function Name({ icon, label }: Pick<MenuPage, 'icon' | 'label'>) {
+function Name({
+  icon,
+  label,
+  chosen,
+}: Pick<MenuPage, 'icon' | 'label'> & Pick<RowProps, 'chosen'>) {
   return (
     <Box
       alignItems="center"
       as="span"
       display="flex"
       flex="1"
-      gap="6px"
+      gap="12px"
       minW="0"
       styleOrder={1}
     >
@@ -164,9 +182,16 @@ function Name({ icon, label }: Pick<MenuPage, 'icon' | 'label'>) {
         <Box
           aria-hidden
           as="span"
-          boxSize="24px"
+          boxSize="16px"
+          color={
+            chosen
+              ? 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))'
+              : 'var(--inputIcon, light-dark(#75757F, #93939B))'
+          }
           display="flex"
           flexShrink="0"
+          // One that is drawn larger is made to fit
+          selectors={{ '& > svg': { h: '100%', w: '100%' } }}
           styleOrder={1}
         >
           {icon}
@@ -222,11 +247,11 @@ function Branch({
         onClick={() => setOpen(!open)}
         type="button"
       >
-        <Name icon={icon} label={label} />
+        <Name chosen={!!here} icon={icon} label={label} />
         <Box
           _motionReduce={{ transition: 'none' }}
           as="span"
-          color={here ? 'inherit' : 'var(--caption, #787878)'}
+          color="var(--inputIcon, light-dark(#75757F, #93939B))"
           display="flex"
           flexShrink="0"
           styleOrder={1}
@@ -235,7 +260,7 @@ function Branch({
             open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
           }
         >
-          <IconArrow />
+          <IconChevronDown />
         </Box>
       </Row>
       <Box
@@ -252,28 +277,22 @@ function Branch({
         // Keeps what is folded from keys and screen readers
         visibility={open ? 'visible' : 'hidden'}
       >
-        {/* Cut above and below alone, for the ring around a focused link */}
+        {/* Cut above and below alone, for the ring around a focused link. That of the last one has 3px under it */}
         <Box minH="0" overflowX="visible" overflowY="clip" styleOrder={1}>
           <Box
             aria-labelledby={id}
             as="ul"
-            borderLeft="1px solid var(--menuLine, var(--border, light-dark(#E4E4E4, #434343)))"
-            display="flex"
-            flexDirection="column"
-            gap="4px"
             id={`${id}-items`}
             listStyle="none"
             m="0"
-            ml={icon ? '26px' : '16px'}
-            mt="4px"
             p="0"
-            pl="8px"
-            py="4px"
+            // Under the name, which is after an icon
+            pl={icon ? '32px' : '12px'}
             styleOrder={1}
           >
             {items.map((item) => (
               <li key={item.href}>
-                <Row {...link(item.href)} className={classNames?.subItem} sub>
+                <Row {...link(item.href)} className={classNames?.subItem}>
                   <Box
                     as="span"
                     minW="0"
@@ -300,26 +319,29 @@ function Page({
   classNames,
   link,
 }: MenuPage & PartProps) {
+  const row = link(href)
   return (
-    <Row {...link(href)} className={classNames?.item}>
-      <Name icon={icon} label={label} />
+    <Row {...row} className={classNames?.item}>
+      <Name chosen={row.chosen} icon={icon} label={label} />
       {!!badge && (
         <Box
           alignItems="center"
           as="span"
-          bg="var(--primary20, light-dark(#614FC433, #7D6DD833))"
-          borderRadius="4px"
+          bg="var(--menuBadge, var(--errorSolid, var(--error, #DB0F50)))"
+          borderRadius="100px"
           boxSizing="border-box"
           className={classNames?.badge}
-          color="var(--primary, light-dark(#674DC7, #8163E1))"
+          color="#FFFFFF"
           display="flex"
           flexShrink="0"
           fontSize="12px"
-          fontWeight="900"
+          fontWeight="600"
           h="20px"
           justifyContent="center"
-          minW="20px"
-          px="4px"
+          letterSpacing="-0.01em"
+          lineHeight="16px"
+          minW="24px"
+          px="8px"
           styleOrder={1}
         >
           {badge > 99 ? '99+' : badge}
@@ -338,22 +360,21 @@ function Group({ title, items, ...part }: MenuGroup & PartProps) {
       className={classNames?.group}
       display="flex"
       flexDirection="column"
-      gap="4px"
       styleOrder={1}
     >
       {title && (
         <Text
           as="div"
           className={classNames?.title}
-          color="var(--caption, #787878)"
-          fontSize="13px"
-          fontWeight="700"
+          color="var(--caption, light-dark(#595963, #D4D4D9))"
+          fontSize="12px"
+          fontWeight="600"
           id={id}
-          letterSpacing="-0.03em"
+          letterSpacing="-0.01em"
           lineHeight="16px"
           overflowWrap="anywhere"
-          px="6px"
-          py="4px"
+          px="12px"
+          py="8px"
           styleOrder={1}
         >
           {title}
@@ -364,7 +385,6 @@ function Group({ title, items, ...part }: MenuGroup & PartProps) {
         as="ul"
         display="flex"
         flexDirection="column"
-        gap="4px"
         listStyle="none"
         m="0"
         p="0"
@@ -407,22 +427,28 @@ export const Menu = forwardRef<HTMLElement, MenuProps>(function Menu(
     <Box
       ref={ref}
       as="nav"
-      bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+      bg="var(--containerBackground, light-dark(#FFFFFF, #1B1B21))"
+      border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
+      borderRadius="12px"
       boxSizing="border-box"
       display="flex"
       flexDirection="column"
-      gap="10px"
-      p="8px"
+      gap="16px"
+      p="7px"
       styleOrder={1}
       styleVars={{
         primary: colors?.primary,
+        primaryText: colors?.primaryText ?? colors?.primary,
         primaryBackground: colors?.primaryBackground,
-        primaryFocus: colors?.primaryFocus,
-        primary20: colors?.primary20,
+        // Those of the theme belong to its own `primary`
+        primaryBg: colors?.primary && 'initial',
+        primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
+        menuBadge: colors?.badge,
+        menuItemHover: colors?.hover,
         menuPressed: colors?.pressed,
         text: colors?.text,
         caption: colors?.caption,
-        menuLine: colors?.line,
+        inputIcon: colors?.icon,
         border: colors?.border,
         containerBackground: colors?.background,
       }}

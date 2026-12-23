@@ -16,7 +16,7 @@ fn lexical_copy_when_proto_is_a_setter_does_not_invent_an_own_property(
     assert_eq!(parsed.diagnostics.len(), 0);
 
     inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut parsed.program,
         "proto.tsx",
         &ExtractOption::default(),

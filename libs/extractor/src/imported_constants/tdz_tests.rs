@@ -14,7 +14,7 @@ fn inline(code: &str) -> (String, Inlined) {
         .parse()
         .program;
     let result = inline_constants(
-        &AstBuilder::new(&allocator),
+        &AstBuilder::new_fresh(&allocator),
         &mut program,
         "tdz.tsx",
         &ExtractOption::default(),

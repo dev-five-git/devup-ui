@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`PeriodPicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 잇는 데 씁니다. 달력은 창의 폭이 656px 이상이면 두 달, 더 좁으면 한 달을 보여 줍니다. 마우스를 쓰지 않는 기기에서는 입력칸을 누르면 시트가 열립니다.
+`PeriodPicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 잇는 데 씁니다. 달력은 창의 폭이 528px 이상이면 두 달, 더 좁으면 한 달을 보여 줍니다. 마우스를 쓰지 않는 기기에서는 입력칸을 누르면 시트가 열립니다.
 
 <PropsTable
   componentProps={[
@@ -128,10 +128,10 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  active?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  inputIcon?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  active?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  inputIcon?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
       default: '`undefined`',
     },
   ]}
 />
 
-테마의 `secondary`는 열린 연도나 월의 배경이고 그 위에 `primary` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.active`로 넘깁니다.
+테마의 `secondary`는 열린 연도나 월의 배경이고 그 위에 `primaryText` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.active`로 넘깁니다.

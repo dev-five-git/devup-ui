@@ -238,7 +238,7 @@ fn imported_metadata_is_readable_only_when_local_rules_are_style_only(
     };
     // When
     let reading = crate::imported_styled::read(
-        &oxc_ast::builder::AstBuilder::new(&allocator),
+        &oxc_ast::builder::AstBuilder::new_fresh(&allocator),
         &program,
         "/src/app.tsx",
         &option,

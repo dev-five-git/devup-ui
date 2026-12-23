@@ -58,12 +58,12 @@ export function ColorBar({
       selectors={{
         '&::-webkit-slider-runnable-track': {
           background: 'var(--barTrack)',
-          borderRadius: '100px',
+          borderRadius: '4px',
           h: '8px',
         },
         '&::-moz-range-track': {
           background: 'var(--barTrack)',
-          borderRadius: '100px',
+          borderRadius: '4px',
           h: '8px',
         },
         '&::-webkit-slider-thumb': {
@@ -72,25 +72,27 @@ export function ColorBar({
           border: '2px solid #FFF',
           borderRadius: '100px',
           boxShadow: '0 0 4px #00000040',
-          boxSize: '12px',
+          boxSize: '16px',
           boxSizing: 'border-box',
-          mt: '-2px',
+          mt: '-4px',
         },
         '&::-moz-range-thumb': {
           background: 'var(--barFill)',
           border: '2px solid #FFF',
           borderRadius: '100px',
           boxShadow: '0 0 4px #00000040',
-          boxSize: '12px',
+          boxSize: '16px',
           boxSizing: 'border-box',
         },
         '&:focus-visible::-webkit-slider-thumb': {
           outline:
-            '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+            '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+          outlineOffset: '2px',
         },
         '&:focus-visible::-moz-range-thumb': {
           outline:
-            '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
+            '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+          outlineOffset: '2px',
         },
       }}
       styleOrder={1}

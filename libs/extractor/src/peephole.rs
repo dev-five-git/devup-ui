@@ -34,12 +34,7 @@ pub(crate) fn simplify_with<'a>(
     crate::utils::rewrite_program(program, &mut |value| {
         if let Expression::Identifier(id) = value
             && !oxc_syntax::identifier::is_identifier_name(id.name.as_str())
-            && let Ok(mut parsed) = oxc_parser::Parser::new(
-                ast.allocator(),
-                id.name.as_str(),
-                oxc_span::SourceType::tsx(),
-            )
-            .parse_expression()
+            && let Some(mut parsed) = crate::utils::parse_generated(ast, id.name.as_str())
         {
             crate::utils::clear_generated_spans(&mut parsed);
             *value = parsed;

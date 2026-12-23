@@ -53,7 +53,7 @@ export function IconSpinner({ type = 'whole', ...props }: IconSpinnerProps) {
       >
         <path
           d="M17 10C17 11.291 16.643 12.5568 15.9685 13.6575C15.294 14.7582 14.3282 15.651 13.1779 16.237C12.0277 16.8231 10.7378 17.0797 9.45078 16.9784C8.1638 16.8771 6.9299 16.4219 5.8855 15.6631"
-          stroke="light-dark(var(--primary, #272727), var(--primary, #F6F6F6))"
+          stroke="currentColor"
           strokeLinecap="round"
           strokeWidth="3"
         />
@@ -93,7 +93,7 @@ export function IconSpinner({ type = 'whole', ...props }: IconSpinnerProps) {
             <div
               style={{
                 background:
-                  'conic-gradient(from 90deg, light-dark(var(--primary, #272727), var(--primary, #F6F6F6)) 0deg,rgba(0,0,0,0) 360deg)',
+                  'conic-gradient(from 90deg, currentColor 0deg, rgba(0,0,0,0) 360deg)',
                 height: '100%',
                 width: '100%',
                 opacity: 1,

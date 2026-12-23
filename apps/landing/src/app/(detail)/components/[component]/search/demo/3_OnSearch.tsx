@@ -18,7 +18,7 @@ export default function OnSearch() {
         onSearch={setSubmitted}
         placeholder="Type and press Enter"
       />
-      <Text as="p" color="$text" m="0" typography="bodyReg">
+      <Text as="p" m="0" typography="bodyReg">
         {submitted ? `Searched for "${submitted}"` : 'Nothing searched yet'}
       </Text>
     </VStack>

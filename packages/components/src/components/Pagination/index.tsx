@@ -12,10 +12,15 @@ import {
 } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconChevronsLeft,
+  IconChevronsRight,
+} from '../../utils/icons'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { type ChevronTo, IconChevron } from './IconChevron'
 import { clampPage, FEWER_PAGES, MANY_PAGES, PAGES, pagesAround } from './pages'
 
 type PaginationVariant = 'square' | 'circle' | 'clear'
@@ -38,7 +43,7 @@ export interface PaginationProps extends Omit<
   /** Whether the user cannot move */
   disabled?: boolean
   /** The accessible names of the arrows and of the field */
-  labels?: Partial<Record<ChevronTo | 'input', string>>
+  labels?: Partial<Record<keyof typeof CHEVRONS | 'input', string>>
   /** The accessible name of a page number */
   getPageLabel?: (page: number) => string
   classNames?: {
@@ -48,19 +53,30 @@ export interface PaginationProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     text?: string
     border?: string
     caption?: string
     inputBackground?: string
     inputDisabledBackground?: string
     inputDisabledText?: string
+    /** Under the mouse */
     primaryBackground?: string
     primaryFocus?: string
+    /** Under the page the user is on, `primary` without it */
     selectedBackground?: string
   }
 }
 
-const LABELS: Record<ChevronTo | 'input', string> = {
+const CHEVRONS = {
+  previous: IconChevronLeft,
+  next: IconChevronRight,
+  first: IconChevronsLeft,
+  last: IconChevronsRight,
+}
+
+const LABELS: Record<keyof typeof CHEVRONS | 'input', string> = {
   first: 'First page',
   previous: 'Previous page',
   next: 'Next page',
@@ -134,18 +150,21 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
       return () => observer.disconnect()
     }, [page, totalPages, type, variant])
 
-    const arrow = (to: ChevronTo, target: number) => (
-      <PageButton
-        aria-label={labels?.[to] ?? LABELS[to]}
-        arrow
-        className={classNames?.button}
-        disabled={disabled || target === page}
-        onClick={() => goTo(target)}
-        variant={variant}
-      >
-        <IconChevron to={to} />
-      </PageButton>
-    )
+    const arrow = (to: keyof typeof CHEVRONS, target: number) => {
+      const Chevron = CHEVRONS[to]
+      return (
+        <PageButton
+          aria-label={labels?.[to] ?? LABELS[to]}
+          arrow
+          className={classNames?.button}
+          disabled={disabled || target === page}
+          onClick={() => goTo(target)}
+          variant={variant}
+        >
+          <Chevron />
+        </PageButton>
+      )
+    }
     const many = type === 'pages' && totalPages > MANY_PAGES
     const fewer = pagesAround(page, totalPages, FEWER_PAGES)
 
@@ -159,15 +178,19 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           text: colors?.text,
           border: colors?.border,
           caption: colors?.caption,
           inputBackground: colors?.inputBackground,
           inputDisabledBackground: colors?.inputDisabledBackground,
           inputDisabledText: colors?.inputDisabledText,
-          primaryBackground: colors?.primaryBackground,
-          primaryFocus: colors?.primaryFocus,
-          selectedBackground: colors?.selectedBackground,
+          containerHover: colors?.primaryBackground,
+          // Those of the theme belong to its own `primary`
+          primaryBg: colors?.primary && 'initial',
+          primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
+          pageBackground: colors?.inputBackground,
+          pageSelected: colors?.selectedBackground,
         }}
         {...props}
       >
@@ -176,7 +199,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           alignItems="center"
           as="ul"
           className={classNames?.list}
-          gap={variant === 'clear' && type === 'pages' ? '2px' : '4px'}
+          gap={type === 'pages' ? '4px' : '8px'}
           listStyle="none"
           m="0"
           maxW="100%"
@@ -185,23 +208,17 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           w="fit-content"
         >
           {many && (
-            <Item end first hidden={gone === 2}>
+            <Item end hidden={gone === 2}>
               {arrow('first', 1)}
             </Item>
           )}
-          <Item
-            first={!many || gone === 2}
-            tight={variant === 'clear' && type === 'pages'}
-          >
-            {arrow('previous', Math.max(page - 1, 1))}
-          </Item>
+          <Item>{arrow('previous', Math.max(page - 1, 1))}</Item>
           {type === 'pages' ? (
             pagesAround(page, totalPages, PAGES).map((item) => (
               <Item
                 key={item}
                 extra={!fewer.includes(item)}
                 hidden={gone > 0 && !fewer.includes(item)}
-                tight={variant === 'clear'}
               >
                 <PageButton
                   aria-current={item === page ? 'page' : undefined}
@@ -225,11 +242,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
               totalPages={totalPages}
             />
           )}
-          <Item tight={variant === 'clear' && type === 'pages'}>
-            {arrow('next', Math.min(page + 1, totalPages))}
-          </Item>
+          <Item>{arrow('next', Math.min(page + 1, totalPages))}</Item>
           {many && (
-            <Item end hidden={gone === 2} tight={variant === 'clear'}>
+            <Item end hidden={gone === 2}>
               {arrow('last', totalPages)}
             </Item>
           )}
@@ -239,47 +254,32 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
   },
 )
 
-/** One place in the row, after a gap that closes from 10px to the 4px of the row before anything else gives way */
+/** One place in the row */
 function Item({
   children,
   end = false,
   extra = false,
-  first = false,
   hidden = false,
-  tight = false,
 }: {
   children: ReactNode
   /** Whether it goes where the row is too narrow without the extra ones */
   end?: boolean
   /** Whether it goes where the row is narrow */
   extra?: boolean
-  /** Whether it starts the row, without a gap */
-  first?: boolean
   hidden?: boolean
-  /** Whether it keeps to the gap of the row */
-  tight?: boolean
 }) {
   return (
-    // The grid is inside: `reset-css` puts an empty box at the start of each `li`
-    // of a `nav`, which would take a cell
+    // The row is inside: `reset-css` puts an empty box at the start of each `li` of a `nav`, as tall as a line
     <Box
       as="li"
       data-end={end || undefined}
       data-extra={extra || undefined}
       display={hidden ? 'none' : 'block'}
+      flexShrink="0"
+      lineHeight="0"
       styleOrder={1}
     >
-      <Box
-        display="grid"
-        gridTemplateColumns={
-          first || tight ? 'max-content' : 'minmax(0, 6px) max-content'
-        }
-        styleOrder={1}
-      >
-        <Flex gridColumn="-2 / -1" styleOrder={1}>
-          {children}
-        </Flex>
-      </Box>
+      <Flex styleOrder={1}>{children}</Flex>
     </Box>
   )
 }
@@ -294,77 +294,97 @@ function PageButton({
   arrow?: boolean
   variant: PaginationVariant
 }) {
-  const clear = variant === 'clear'
+  const plain = arrow || variant === 'clear'
   const selected = props['aria-current'] === 'page'
+  const filled = selected && !plain
 
   return (
     <Button
-      _disabled={{
-        bg: clear
-          ? 'transparent'
-          : 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
-        borderColor: clear
-          ? 'transparent'
-          : 'var(--border, light-dark(#E4E4E4, #434343))',
-        color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
-        cursor: 'not-allowed',
-      }}
-      _focusVisible={{
-        outline: '2px solid var(--primaryFocus, light-dark(#9385D3, #927CE4))',
-      }}
-      _hover={
+      _active={
         !props.disabled &&
         !selected && {
-          bg: clear
-            ? 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))'
-            : 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
-          borderColor: clear
-            ? 'transparent'
-            : 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))',
-          color: 'var(--text, light-dark(#272727, #F6F6F6))',
+          bg: 'var(--containerPush, light-dark(#E6E6E9, #595963))',
         }
       }
+      _disabled={{
+        bg: selected
+          ? 'var(--border, light-dark(#E6E6E9, #43434C))'
+          : plain
+            ? 'transparent'
+            : 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+        color: selected
+          ? 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
+          : 'var(--inputDisabledText, light-dark(#93939B, #595963))',
+        cursor: 'not-allowed',
+      }}
+      _focusVisible={
+        filled
+          ? {
+              // Its own color hides one that is next to it
+              outline:
+                '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+              outlineOffset: '2px',
+            }
+          : {
+              borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              boxShadow:
+                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              // Shadows are not drawn in forced colors, where this one is
+              outline: '2px solid transparent',
+            }
+      }
+      // A touch leaves hover behind
+      _media={{
+        '(hover: hover)': {
+          selectors: {
+            '&:hover:not(:active, :disabled)': !selected && {
+              bg: 'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+            },
+          },
+        },
+      }}
+      _motionReduce={{ transition: 'none' }}
       alignItems="center"
       bg={
-        selected
-          ? clear
-            ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-            : 'var(--selectedBackground, var(--secondary, light-dark(#E3E0F2, #272331)))'
-          : clear
-            ? 'transparent'
-            : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+        filled
+          ? 'var(--pageSelected, var(--primary, #634AF8))'
+          : selected
+            ? 'var(--pageSelected, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))'
+            : plain
+              ? 'transparent'
+              : 'var(--pageBackground, transparent)'
       }
-      border="1px solid transparent"
+      border="1px solid"
       borderColor={
-        selected || clear
+        plain || selected
           ? 'transparent'
-          : 'var(--border, light-dark(#E4E4E4, #434343))'
+          : 'var(--border, light-dark(#E6E6E9, #43434C))'
       }
       borderRadius={variant === 'circle' ? '100px' : '8px'}
       boxSizing="border-box"
       className={clsx(pageFont, className)}
       color={
-        selected
-          ? clear
-            ? '#FFFFFF'
-            : 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : clear && arrow
-            ? 'var(--caption, #787878)'
-            : 'var(--text, light-dark(#272727, #F6F6F6))'
+        filled
+          ? '#FFFFFF'
+          : selected
+            ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+            : arrow
+              ? 'var(--text, light-dark(#43434C, #E6E6E9))'
+              : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       cursor="pointer"
       display="flex"
-      fontSize={selected ? '15px' : '14px'}
-      fontWeight={selected ? 900 : 600}
-      h="30px"
+      fontSize="14px"
+      fontWeight={selected ? 600 : 400}
+      h="32px"
       justifyContent="center"
       letterSpacing="-0.02em"
-      lineHeight="1.2"
-      minW="30px"
-      // A selected number of two digits keeps to 30px, so nothing after it moves
-      px={selected ? '4px' : '5px'}
+      lineHeight="20px"
+      minW="32px"
+      px="4px"
       py="0"
       styleOrder={1}
+      transition="background-color 0.15s, border-color 0.15s, box-shadow 0.15s"
       type="button"
       {...props}
     />
@@ -388,6 +408,8 @@ function PageField({
   totalPages: number
 }) {
   const totalId = useId()
+  // As wide as the longest page needs from the start, so nothing moves as the page changes
+  const digits = String(totalPages).length
   /** What the user has typed since the last move */
   const [draft, setDraft] = useState<string>()
 
@@ -404,28 +426,43 @@ function PageField({
       <Item>
         <Input
           _disabled={{
-            bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
-            color: 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))',
+            bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+            borderColor: 'var(--border, light-dark(#E6E6E9, #43434C))',
+            color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
           }}
           _focus={{
-            borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
-            outline: 'none',
+            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+            boxShadow:
+              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+            // Shadows are not drawn in forced colors, where this one is
+            outline: '2px solid transparent',
           }}
+          _media={{
+            '(hover: hover)': {
+              selectors: {
+                '&:hover:not(:focus, :disabled)': {
+                  borderColor:
+                    'var(--borderBold, light-dark(#93939B, #75757F))',
+                },
+              },
+            },
+          }}
+          _motionReduce={{ transition: 'none' }}
           aria-describedby={totalId}
           aria-label={label}
           autoComplete="off"
-          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-          border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
+          bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+          border="1px solid var(--border, light-dark(#D4D4D9, #595963))"
           borderRadius="8px"
           boxSizing="border-box"
           className={clsx(pageFont, iosText, className)}
-          color="var(--text, light-dark(#272727, #F6F6F6))"
+          color="var(--text, light-dark(#1B1B21, #FAFAFB))"
           disabled={disabled}
           fontSize="14px"
           h="40px"
           inputMode="numeric"
           letterSpacing="-0.02em"
-          lineHeight="1.2"
+          lineHeight="20px"
           onBlur={move}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
@@ -437,20 +474,22 @@ function PageField({
           px="11px"
           py="0"
           styleOrder={1}
+          styleVars={{ pageDigits: `${digits}ch` }}
           textAlign="center"
+          transition="border-color 0.15s, box-shadow 0.15s"
           type="text"
           value={draft ?? page}
-          w="60px"
+          w="max(56px, calc(var(--pageDigits) + 28px))"
         />
       </Item>
       <Item>
         <Box
           as="span"
-          color="var(--caption, #787878)"
-          fontSize="16px"
+          color="var(--caption, light-dark(#595963, #D4D4D9))"
+          fontSize="14px"
           id={totalId}
-          letterSpacing="-0.01em"
-          lineHeight="24px"
+          letterSpacing="-0.02em"
+          lineHeight="20px"
           styleOrder={1}
           whiteSpace="nowrap"
         >

@@ -96,9 +96,13 @@ describe('Radio', () => {
         </Radio>,
       )
       const label = getByText('Label')
-      expect(label.style.getPropertyValue('--text')).toBe('navy')
-      expect(label.style.getPropertyValue('--hoverColor')).toBe('teal')
-      expect(label).toHaveStyle({ margin: '1px', padding: '3px' })
+      const { style } = getByRole('radio').closest('label')!
+      expect(style.getPropertyValue('--text')).toBe('navy')
+      expect(style.getPropertyValue('--hoverColor')).toBe('teal')
+      expect(label.closest('[style*=margin]')).toHaveStyle({
+        margin: '1px',
+        padding: '3px',
+      })
       // They are no attributes of an input
       expect(getByRole('radio')).not.toHaveAttribute('color')
     },

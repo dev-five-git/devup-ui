@@ -114,35 +114,30 @@ describe('Button loading', () => {
   })
 })
 
+const classesOf = (element: Element, start: string) =>
+  // Not those of what is in it, which have a selector
+  [...element.classList].filter(
+    (name) => name.startsWith(start) && !name.includes('-_a_'),
+  )
+
 describe('Button looks', () => {
   it.each([
-    ['primary', '#FFFFFF'],
-    ['default', ''],
-  ] as const)('has a spinner on a %s one in %p', (variant, color) => {
-    const { container } = render(
-      <Button loading variant={variant}>
-        Save
-      </Button>,
-    )
-    const spinner = container.querySelector<HTMLElement>('[role=presentation]')!
-    expect(spinner).toHaveAttribute('aria-hidden', 'true')
-    expect(spinner.style.getPropertyValue('--primary')).toBe(color)
-  })
-
-  it.each([
-    [{ loading: true }, true],
-    [{ disableWhileLoading: false, loading: true }, false],
-    [{ disabled: true, loading: true }, false],
-    [{ disabled: true }, false],
-    [{}, false],
-  ])('is faded with %p: %p', (props, faded) => {
-    const { getByRole } = render(<Button {...props}>Save</Button>)
-    expect(
-      [...getByRole('button').classList].some((name) =>
-        name.startsWith('opacity-'),
-      ),
-    ).toBe(faded)
-  })
+    ['primary', false, 'inherit'],
+    ['default', false, 'var_lp_--primary'],
+    ['default', true, 'inherit'],
+  ] as const)(
+    'has a spinner on a %s one, dangerous %p, in the color of %s',
+    (variant, danger, color) => {
+      const { container } = render(
+        <Button danger={danger} loading variant={variant}>
+          Save
+        </Button>,
+      )
+      const spinner = container.querySelector('[role=presentation]')!
+      expect(spinner).toHaveAttribute('aria-hidden', 'true')
+      expect(classesOf(spinner, 'color-')[0]).toContain(color)
+    },
+  )
 
   it.each([
     [{}, true],
@@ -162,36 +157,58 @@ describe('Button looks', () => {
   )
 
   it.each([
-    [undefined, false],
-    [{ primary: 'teal' }, true],
-  ])('derives its hover from the primary it is given: %p', (colors, own) => {
-    const { getByRole } = render(<Button colors={colors}>Save</Button>)
-    const { style } = getByRole('button')
-    for (const name of ['--buttonHover', '--buttonActive'])
-      expect(style.getPropertyValue(name).includes('var(--primary)')).toBe(own)
+    [undefined, ''],
+    [{ primary: 'teal' }, 'initial'],
+    [{ primary: 'teal', primaryFocus: 'navy' }, 'initial', 'navy'],
+  ])(
+    'leaves out what the theme has for its own primary with %p',
+    (colors, own, focus = own) => {
+      const { getByRole } = render(<Button colors={colors}>Save</Button>)
+      const { style } = getByRole('button')
+      expect(style.getPropertyValue('--primaryHover')).toBe(own)
+      expect(style.getPropertyValue('--primaryActive')).toBe(own)
+      expect(style.getPropertyValue('--primaryFocus')).toBe(focus)
+    },
+  )
+
+  it.each([
+    [{ error: 'maroon' }, 'maroon'],
+    [{ error: 'maroon', errorSolid: 'red' }, 'red'],
+  ])('is filled with the error color of %p: %s', (colors, solid) => {
+    const { getByRole } = render(
+      <Button colors={colors} danger>
+        Delete
+      </Button>,
+    )
+    expect(getByRole('button').style.getPropertyValue('--errorSolid')).toBe(
+      solid,
+    )
   })
 
   it.each([
-    ['primary', 'xl', ['20px', '22px']],
-    ['default', 'xl', ['20px', '22px']],
-    ['default', 'md', ['18px']],
-    ['primary', 'md', []],
+    ['sm', '20px', '5px'],
+    ['md', '20px', '9px'],
+    ['lg', '24px', '11px'],
+    ['xl', '24px', '11px'],
   ] as const)(
-    'a %s one of %s has room for its text: %p',
-    (variant, size, tall) => {
-      const { getByRole } = render(
-        <Button size={size} variant={variant}>
-          Save
-        </Button>,
-      )
+    'one of %s is as tall as its line of %s and %s over and under it',
+    (size, line, room) => {
+      const { getByRole } = render(<Button size={size}>Save</Button>)
       const button = getByRole('button')
-      const heights = (element: Element) =>
-        [...element.classList]
-          .filter((name) => name.startsWith('min-height-'))
-          .map((name) => name.split('-')[3])
-      expect(heights(button.firstElementChild!)).toEqual([...tall])
+      expect(classesOf(button, 'line-height-')[0]).toContain(line)
+      expect(classesOf(button, 'padding-top-')[0]).toContain(room)
       // One that is given a height of its own can be smaller
-      expect(heights(button)).toEqual([])
+      expect(classesOf(button, 'min-height-')).toEqual([])
     },
   )
+
+  it('has less room beside an icon', () => {
+    const { getByRole, rerender } = render(<Button>Save</Button>)
+    const before = () => classesOf(getByRole('button'), 'padding-left-')[0]
+    expect(before()).toContain('15px')
+    rerender(<Button icon={<svg />}>Save</Button>)
+    expect(before()).toContain('11px')
+    rerender(<Button loading>Save</Button>)
+    expect(before()).toContain('11px')
+  })
 })

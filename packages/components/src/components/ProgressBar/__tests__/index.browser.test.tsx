@@ -2,7 +2,11 @@ import { describe, expect, it } from 'bun:test'
 import { render } from 'bun-test-env-dom'
 import { createRef } from 'react'
 
-import { ProgressBar } from '../index'
+import { ProgressBar, type ProgressBarProps } from '../index'
+
+const parts = { indicator: 'indicator', track: 'track', value: 'value' }
+const shown = (container: HTMLElement) =>
+  container.querySelector('.value')?.textContent
 
 describe('ProgressBar', () => {
   it('renders a bar and a step progress', () => {
@@ -25,42 +29,58 @@ describe('ProgressBar', () => {
   })
 
   it('fills the bar to the share of max', () => {
-    const { container } = render(<ProgressBar max={200} showValue value={50} />)
-    const indicator = container.querySelector('[role=progressbar] > div > div')
+    const { container } = render(
+      <ProgressBar classNames={parts} max={200} showValue value={50} />,
+    )
 
-    expect(indicator?.getAttribute('style')).toContain('25%')
-    expect(container.querySelector('[aria-hidden]')?.textContent).toBe('25%')
+    expect(
+      container.querySelector('.indicator')?.getAttribute('style'),
+    ).toContain('25%')
+    expect(shown(container)).toBe('25%')
   })
 
   it('rounds the shown percent', () => {
-    const { container } = render(<ProgressBar max={3} showValue value={1} />)
+    const { container } = render(
+      <ProgressBar classNames={parts} max={3} showValue value={1} />,
+    )
 
-    expect(container.querySelector('[aria-hidden]')?.textContent).toBe('33%')
+    expect(shown(container)).toBe('33%')
   })
 
   it('fills one segment per finished step', () => {
     const { container } = render(
-      <ProgressBar max={6} showValue value={3} variant="step" />,
+      <ProgressBar
+        classNames={parts}
+        max={6}
+        showValue
+        value={3}
+        variant="step"
+      />,
     )
 
-    expect(
-      container.querySelectorAll('[role=progressbar] > div > div'),
-    ).toHaveLength(6)
+    expect(container.querySelectorAll('.indicator')).toHaveLength(3)
+    expect(container.querySelectorAll('.track')).toHaveLength(3)
     expect(container.querySelectorAll('[data-filled]')).toHaveLength(3)
-    expect(container.querySelector('[aria-hidden]')?.textContent).toBe('3/6')
+    expect(shown(container)).toBe('3 / 6')
   })
 
   it('counts only whole steps', () => {
     const { container, getByRole } = render(
-      <ProgressBar max={4.7} showValue value={2.5} variant="step" />,
+      <ProgressBar
+        classNames={parts}
+        max={4.7}
+        showValue
+        value={2.5}
+        variant="step"
+      />,
     )
 
     expect(getByRole('progressbar')).toHaveAttribute('aria-valuemax', '4')
     // What is read is what is seen
     expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2')
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuetext', '2/4')
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuetext', '2 / 4')
     expect(container.querySelectorAll('[data-filled]')).toHaveLength(2)
-    expect(container.querySelector('[aria-hidden]')?.textContent).toBe('2/4')
+    expect(shown(container)).toBe('2 / 4')
   })
 
   it.each([
@@ -81,7 +101,7 @@ describe('ProgressBar', () => {
 
   it.each([
     ['bar', '100', null],
-    ['step', '6', '1/6'],
+    ['step', '6', '1 / 6'],
   ] as const)(
     'as a %s it goes to %s without a max, and reads %p',
     (variant, max, text) => {
@@ -96,7 +116,66 @@ describe('ProgressBar', () => {
   it('hides the value unless asked', () => {
     const { container } = render(<ProgressBar value={10} />)
 
-    expect(container.querySelector('[aria-hidden]')).toBeNull()
+    expect(container.querySelector('[role=progressbar]')?.textContent).toBe('')
+  })
+
+  it('is named by its label, which comes with the value', () => {
+    const { container, getByRole, rerender } = render(
+      <ProgressBar label="Uploading" value={60} />,
+    )
+    const bar = getByRole('progressbar', { name: 'Uploading' })
+    expect(container).toHaveTextContent('Uploading60%')
+
+    rerender(<ProgressBar label="Uploading" showValue={false} value={60} />)
+    expect(bar.textContent).toBe('Uploading')
+    rerender(<ProgressBar aria-label="Files" label="Uploading" value={60} />)
+    expect(bar).toHaveAccessibleName('Files')
+    rerender(
+      <>
+        <b id="name">All files</b>
+        <ProgressBar aria-labelledby="name" label="Uploading" value={60} />
+      </>,
+    )
+    expect(getByRole('progressbar')).toHaveAccessibleName('All files')
+  })
+
+  it.each<[string, ProgressBarProps, string | null]>([
+    ['on its way', { value: 99.9 }, null],
+    ['full', { value: 100 }, '--success'],
+    ['full, and not done yet', { status: 'progress', value: 100 }, null],
+    ['done early', { status: 'success', value: 40 }, '--success'],
+    ['one that failed', { status: 'error', value: 40 }, '--error'],
+    ['all steps', { max: 5, value: 5, variant: 'step' }, null],
+    [
+      'a failed step',
+      { status: 'error', value: 2, variant: 'step' },
+      '--error',
+    ],
+  ])('has the sign of its status: %s', (_, props, color) => {
+    for (const label of ['Files', undefined]) {
+      const { container, unmount } = render(
+        <ProgressBar label={label} showValue {...props} />,
+      )
+      const signs = container.querySelectorAll('svg')
+      expect(signs).toHaveLength(color ? 1 : 0)
+      if (color) {
+        // Before the label, or before the value without one
+        expect(signs[0]!.nextElementSibling?.textContent).toBe(
+          label ?? container.textContent,
+        )
+      }
+      // React numbers its ids in the order components render
+      for (const element of container.querySelectorAll('[id]')) {
+        element.id = 'id'
+      }
+      if (label) {
+        container
+          .querySelector('[aria-labelledby]')!
+          .setAttribute('aria-labelledby', 'id')
+      }
+      expect(container).toMatchSnapshot()
+      unmount()
+    }
   })
 
   it('takes class names, colors, native props and a ref', () => {
@@ -105,10 +184,11 @@ describe('ProgressBar', () => {
       <ProgressBar
         ref={ref}
         className="outer"
-        classNames={{ track: 'track', indicator: 'indicator', value: 'value' }}
+        classNames={{ ...parts, label: 'label' }}
         colors={{ primary: 'red', track: 'gray', text: 'blue' }}
         data-testid="progress"
         id="progress"
+        label="Steps"
         max={2}
         showValue
         value={1}
@@ -124,7 +204,8 @@ describe('ProgressBar', () => {
     expect(ref.current?.getAttribute('style')).toContain('--text: blue')
     expect(container.querySelector('.indicator')).toHaveAttribute('data-filled')
     expect(container.querySelector('.track')).not.toHaveAttribute('data-filled')
-    expect(container.querySelector('.value')?.textContent).toBe('1/2')
+    expect(shown(container)).toBe('1 / 2')
+    expect(container.querySelector('.label')?.textContent).toBe('Steps')
   })
 
   it('gives the bar its class names', () => {

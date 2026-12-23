@@ -53,12 +53,29 @@ The root component that provides context for the stepper.
       type: "`'input' | 'text'`",
       default: "`'input'`",
     },
+    {
+      property: 'disabled',
+      description: 'Whether nothing of it can be used',
+      type: '`boolean`',
+      default: '`false`',
+    },
   ]}
 />
 
 ###### StepperContainer
 
-A flex container that wraps the stepper elements.
+The field around the parts of the stepper, which are one with it. It is 128px wide, and wider where `min` or `max` is a longer number.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'colors',
+      description: 'Custom color variables for the stepper',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
 
 ###### StepperDecreaseButton
 

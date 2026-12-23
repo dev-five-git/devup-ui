@@ -40,13 +40,13 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '사용자 정의 색상 변수',
-      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  pressed?: string<br>  text?: string<br>  caption?: string<br>  line?: string<br>  border?: string<br>  background?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  badge?: string<br>  hover?: string<br>  pressed?: string<br>  text?: string<br>  caption?: string<br>  icon?: string<br>  border?: string<br>  background?: string<br>}```',
       default: '`undefined`',
     },
   ]}
 />
 
-테마의 `secondary`는 선택·누름 배경이고 그 위에 `primary` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.pressed`로 넘깁니다.
+지금 페이지는 `primaryBg` 바탕에 `primaryText` 글자이고, 그 페이지가 든 이름은 글자만 바뀝니다. 마우스를 올린 것과 누른 것의 바탕은 `colors.hover`와 `colors.pressed`로 바꿉니다.
 
 ###### MenuGroup
 
@@ -80,7 +80,8 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'icon',
-      description: '이름 앞의 24px 아이콘. 글자색을 따릅니다',
+      description:
+        '이름 앞의 16px 아이콘. `currentColor`로 그리면 상태에 맞는 색이 됩니다',
       type: '`ReactNode`',
       default: '`undefined`',
     },

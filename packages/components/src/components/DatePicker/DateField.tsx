@@ -6,7 +6,6 @@ import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type Day, partsOf, today } from './dates'
 import {
   digitsOf,
-  isBlank,
   LENGTH,
   pastedDate,
   type Segment,
@@ -102,12 +101,9 @@ export function DateField({
               color={
                 disabled
                   ? 'inherit'
-                  : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
+                  : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
               }
-              fontSize={
-                isBlank(typed) ? ['13px', null, null, null, '14px'] : 'inherit'
-              }
-              lineHeight="22px"
+              lineHeight="20px"
               styleOrder={1}
             >
               -

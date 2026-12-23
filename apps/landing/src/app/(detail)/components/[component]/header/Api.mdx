@@ -66,10 +66,9 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'opacity',
-      description:
-        'How much of the page the background covers, from 80 to 100 percent. It is 100 while the pages under an item show',
+      description: 'How much of the page the background covers, from 80 to 100',
       type: '`number`',
-      default: '`80`',
+      default: '`100`',
     },
     {
       property: 'labels',
@@ -88,13 +87,13 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: 'Custom color variables',
-      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  active?: string<br>  primaryBackground?: string<br>  text?: string<br>  background?: string<br>  panelBackground?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryFocus?: string<br>  active?: string<br>  primaryBackground?: string<br>  text?: string<br>  background?: string<br>  panelBackground?: string<br>  border?: string<br>}```',
       default: '`undefined`',
     },
   ]}
 />
 
-`secondary` of the theme is the background of what is chosen or pressed, with `primary` text on it, so it has to be a faint color (a dark one in dark mode). For another color, pass `colors.active`.
+The current page is in `primaryText`, and one under an item has `primaryBg` under it as well. For another color under it, pass `colors.active`.
 
 ###### HeaderItem
 

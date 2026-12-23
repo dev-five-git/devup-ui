@@ -102,7 +102,7 @@ fn literal_boundary_when_handled_preserves_ast_and_allocates_no_choice() {
 #[test]
 fn literal_boundary_when_table_is_deep_uses_an_iterative_proof() {
     let allocator = Allocator::default();
-    let builder = oxc_ast::builder::AstBuilder::new(&allocator);
+    let builder = oxc_ast::builder::AstBuilder::new_fresh(&allocator);
     let mut table = Expression::new_null_literal(SPAN, &builder);
     for _ in 0..4096 {
         table = Expression::new_array_expression(

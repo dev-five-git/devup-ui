@@ -2,8 +2,8 @@ import { ProgressBar } from '@devup-ui/components'
 
 /**
  * **Default**
- * A bar filled to `value` out of `max` (100 by default). Name it with `aria-label` or `aria-labelledby`; it is exposed as a `progressbar` with its range.
+ * A bar filled to `value` out of `max` (100 by default). `label` tells what is being done and names the `progressbar`; use `aria-label` for one without it.
  */
 export default function Default() {
-  return <ProgressBar aria-label="Upload progress" value={40} />
+  return <ProgressBar label="Uploading the files" value={60} />
 }

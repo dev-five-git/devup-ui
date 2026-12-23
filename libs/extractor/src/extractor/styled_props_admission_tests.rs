@@ -19,7 +19,7 @@ fn props_admission_when_callback_is_supported_preserves_values_and_once_reads(
 ) {
     // Given: parsed callbacks with real semantic bindings, not invented reference IDs.
     let arena = oxc_allocator::Allocator::default();
-    let builder = AstBuilder::new(&arena);
+    let builder = AstBuilder::new_fresh(&arena);
     let parsed = oxc_parser::Parser::new(&arena, source, oxc_span::SourceType::mjs()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);
     let scoping = oxc_semantic::SemanticBuilder::new()
@@ -145,7 +145,7 @@ fn props_admission_when_callback_is_refused_preserves_rules_before_theme_precede
 ) {
     // Given: the same real semantic environment on both sides of the admission guard.
     let arena = oxc_allocator::Allocator::default();
-    let builder = AstBuilder::new(&arena);
+    let builder = AstBuilder::new_fresh(&arena);
     let parsed = oxc_parser::Parser::new(&arena, source, oxc_span::SourceType::mjs()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);
     let scoping = oxc_semantic::SemanticBuilder::new()

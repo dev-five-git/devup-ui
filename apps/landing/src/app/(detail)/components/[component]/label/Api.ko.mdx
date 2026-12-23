@@ -7,6 +7,13 @@ import { PropsTable } from '@/components/PropsTable'
 <PropsTable
   componentProps={[
     {
+      property: 'required',
+      description:
+        '뒤에 별표를 붙일지 여부. 입력칸에도 `required`를 따로 넣어야 합니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'help',
       description: '필드를 설명하는 툴팁. 레이블 옆 정보 아이콘에서 열립니다',
       type: '`ReactNode`',
