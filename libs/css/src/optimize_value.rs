@@ -288,7 +288,18 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
         }
         // Every match is a `0` followed by a unit.
         if zero_before_unit(ret.as_bytes()) {
-            let replaced = ZERO_RE.replace_all(&ret, "${1}0");
+            let mut math = MathScan::default();
+            let replaced = ZERO_RE.replace_all(&ret, |c: &regex_lite::Captures| {
+                // A math function takes a length or a percentage and no bare
+                // `0` beside it: `calc(1px - var(--a,0))` is not valid.
+                let end = c.get(0).map_or(0, |zero| zero.end());
+                let unit = if math.holds(ret.as_bytes(), end) {
+                    &c[2]
+                } else {
+                    ""
+                };
+                format!("{}0{unit}", &c[1])
+            });
             if let std::borrow::Cow::Owned(s) = replaced {
                 ret = s;
             }
@@ -330,7 +341,10 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
                             b')' => depth -= 1,
                             b'0' if depth == 0
                                 && (i == 0 || !bytes[i - 1].is_ascii_digit())
-                                && (i + 1 >= bytes.len() || !bytes[i + 1].is_ascii_digit()) =>
+                                // One with a unit is complete as it is
+                                && bytes
+                                    .get(i + 1)
+                                    .is_none_or(|&next| !next.is_ascii_alphanumeric() && next != b'%') =>
                             {
                                 zero_idx.push(i);
                             }
@@ -469,6 +483,55 @@ fn zero_before_unit(bytes: &[u8]) -> bool {
     })
 }
 
+/// Follows the parentheses of a value from its start, to tell what is in a math
+/// function (`calc()`, `max()`, ...) at any depth, as in the `var()` of one
+#[derive(Default)]
+struct MathScan {
+    /// Where the scan is
+    index: usize,
+    /// How many parentheses are open there
+    depth: usize,
+    /// How many were open before the outermost math function that is open there
+    math: Option<usize>,
+}
+
+impl MathScan {
+    /// Whether the end of `bytes[..end]` is in a math function. An `end` is
+    /// never before the one of the last call.
+    fn holds(&mut self, bytes: &[u8], end: usize) -> bool {
+        while self.index < end {
+            match bytes[self.index] {
+                b'(' => {
+                    if self.math.is_none() && opens_math(&bytes[..=self.index]) {
+                        self.math = Some(self.depth);
+                    }
+                    self.depth += 1;
+                }
+                b')' => {
+                    self.depth = self.depth.saturating_sub(1);
+                    if self.math == Some(self.depth) {
+                        self.math = None;
+                    }
+                }
+                _ => {}
+            }
+            self.index += 1;
+        }
+        self.math.is_some()
+    }
+}
+
+/// Whether `bytes` end in the name of a math function and its `(`, and not in
+/// a longer name such as `minmax(`
+fn opens_math(bytes: &[u8]) -> bool {
+    ZERO_PERCENT_FUNCTION.iter().any(|name| {
+        bytes.len().checked_sub(name.len()).is_some_and(|start| {
+            bytes[start..].eq_ignore_ascii_case(name.as_bytes())
+                && !bytes[..start].last().is_some_and(|&before| is_word(before))
+        })
+    })
+}
+
 /// Whether `byte` is a word character to a regex: `\w` is ASCII `[0-9A-Za-z_]`
 const fn is_word(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || byte == b'_'
@@ -603,7 +666,34 @@ mod tests {
     #[case("clamp(0, 10px, 10px)", "clamp(0%,10px,10px)")]
     #[case("clamp(10px, 0, 10px)", "clamp(10px,0%,10px)")]
     #[case("clamp(10px, 10px, 0)", "clamp(10px,10px,0%)")]
-    #[case("clamp(0px, 10px, 0px)", "clamp(0%,10px,0%)")]
+    #[case("clamp(0px, 10px, 0px)", "clamp(0px,10px,0px)")]
+    // A zero keeps its unit in a math function, at any depth
+    #[case("calc(23px - var(--room, 0px))", "calc(23px - var(--room,0px))")]
+    #[case("CALC(23px - var(--room, 0px))", "CALC(23px - var(--room,0px))")]
+    #[case(
+        "max(0px, calc(3px - var(--room, 0px)))",
+        "max(0px,calc(3px - var(--room,0px)))"
+    )]
+    #[case("calc((0px + 10px) * 2)", "calc((0px + 10px) * 2)")]
+    #[case("calc(1px - -0px)", "calc(1px - 0px)")]
+    #[case("max(0.0px, 1px)", "max(0px,1px)")]
+    #[case("max(0%, 1px)", "max(0%,1px)")]
+    #[case(
+        "rotate(calc(0deg + var(--turn, 0deg)))",
+        "rotate(calc(0deg + var(--turn,0deg)))"
+    )]
+    #[case("calc(0s + 1s)", "calc(0s + 1s)")]
+    #[case("calc(-1px * var(--room, 0))", "calc(-1px * var(--room,0))")]
+    // And has none outside of one
+    #[case("translate(0px, min(0px, 10px))", "translate(0,min(0px,10px))")]
+    #[case("translate(min(0px, 10px), 0px)", "translate(min(0px,10px),0)")]
+    #[case("max(1px, 0px) 0px", "max(1px,0px) 0")]
+    #[case("var(--room, 0px)", "var(--room,0)")]
+    #[case(
+        "fit-content(0px) minmax(1px, any(0px))",
+        "fit-content(0) minmax(1px,any(0))"
+    )]
+    #[case(") 0px", "() 0")]
     #[case("min(0, 10px)", "min(0%,10px)")]
     #[case("max(0, 10px)", "max(0%,10px)")]
     #[case("min(10px, 0)", "min(10px,0%)")]
@@ -867,7 +957,7 @@ mod tests {
     #[case("f(1)", "f(1)")]
     #[case("1px  2px", "1px 2px")]
     #[case("a ,b", "a,b")]
-    #[case("calc( 1px +  -0px )", "calc(1px +  0%)")]
+    #[case("calc( 1px +  -0px )", "calc(1px +  0px)")]
     #[case("rgba( 0 , 0 , 0 , 0.50 )", "#00000080")]
     #[case("0.0px 0.5em", "0 .5em")]
     #[case("translate( 0px, -0% )", "translate(0,0)")]
