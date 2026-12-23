@@ -1,18 +1,12 @@
 'use client'
 
-import { Box, css, Flex } from '@devup-ui/react'
-import {
-  type ComponentProps,
-  forwardRef,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react'
+import { Box, Flex } from '@devup-ui/react'
+import { type ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
 import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
 import { FieldPopup } from '../../utils/FieldPopup'
+import { FormValue } from '../../utils/FormValue'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { hexOf, readCss, readHex } from './color'
@@ -112,7 +106,6 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
   ) {
     const generatedId = useId()
     const id = idProp ?? generatedId
-    const formRef = useRef<HTMLInputElement>(null)
     const [innerValue, setInnerValue] = useState(defaultValue)
     const color = readHex(valueProp ?? innerValue)
     const value = color ? `#${hexOf(color, alpha)}` : ''
@@ -127,12 +120,6 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       setInnerValue(next)
       onChange?.(next)
     }
-    useEffect(() => {
-      const owner = formRef.current?.form
-      const reset = () => setInnerValue(defaultValue)
-      owner?.addEventListener('reset', reset)
-      return () => owner?.removeEventListener('reset', reset)
-    }, [defaultValue, form])
 
     const text = disabled
       ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
@@ -169,31 +156,16 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
         }}
       >
         <Box pos="relative" styleOrder={1}>
-          {/* Sends the color with a form, and asks for one that is missing */}
-          <input
-            ref={formRef}
-            aria-hidden
-            className={css({
-              border: 'none',
-              boxSize: '100%',
-              inset: '0',
-              opacity: 0,
-              p: '0',
-              pointerEvents: 'none',
-              pos: 'absolute',
-              styleOrder: 1,
-            })}
+          <FormValue
             disabled={disabled}
             form={form}
             name={name}
-            onChange={(event) => {
-              // The browser fills it in
-              if (readHex(event.target.value)) change(event.target.value)
+            onFill={(text) => {
+              if (readHex(text)) change(text)
             }}
             onFocus={() => document.getElementById(id)?.focus()}
+            onReset={() => setInnerValue(defaultValue)}
             required={required}
-            tabIndex={-1}
-            type="text"
             value={value}
           />
           <Flex ref={popup.fieldRef} gap="8px" pos="relative" styleOrder={1}>

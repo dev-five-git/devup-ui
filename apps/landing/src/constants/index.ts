@@ -10,6 +10,7 @@ export const COMPONENT_GROUPS = {
     'toggle',
     'slider',
     'date-picker',
+    'time-picker',
     'color-picker',
     'uploader',
     'pagination',

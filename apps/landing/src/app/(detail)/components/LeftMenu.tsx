@@ -21,6 +21,7 @@ export function LeftMenu() {
           { to: '/components/toggle', children: 'Toggle' },
           { to: '/components/slider', children: 'Slider' },
           { to: '/components/date-picker', children: 'Date Picker' },
+          { to: '/components/time-picker', children: 'Time Picker' },
           { to: '/components/color-picker', children: 'Color Picker' },
           { to: '/components/uploader', children: 'Uploader' },
           { to: '/components/pagination', children: 'Pagination' },

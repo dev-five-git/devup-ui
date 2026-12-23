@@ -1,0 +1,138 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`TimePicker` props extend the div HTML attributes, which go to the box around it along with the ref. `id` is for a `Label`. Without a mouse, the field opens a sheet, and a time in it counts once it is confirmed.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        'The time, for a controlled picker: `15:43`, `15:43:11` with `seconds`, or an empty string for none',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'The time at first, for an uncontrolled picker',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        'Called with the time that is typed or picked, or with an empty string once it is cleared',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: 'The first time there is to pick',
+      type: '`string`',
+      default: "`'00:00'`",
+    },
+    {
+      property: 'max',
+      description: 'The last time there is to pick, later on the same day',
+      type: '`string`',
+      default: "`'23:59:59'`",
+    },
+    {
+      property: 'minuteStep',
+      description: 'Minutes from one time to the next, counted from the hour',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'seconds',
+      description: 'Whether a time has seconds',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'hour12',
+      description:
+        'Whether hours go to 12, with the half of the day beside them',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'separator',
+      description:
+        'What is between the numbers: a colon, or the unit of each after it',
+      type: "`'colon' | 'unit'`",
+      default: "`'colon'`",
+    },
+    {
+      property: 'locale',
+      description:
+        'The language of the halves of the day, which tells their place as well',
+      type: '`string`',
+      default: "`'en'`",
+    },
+    {
+      property: 'placeholder',
+      description:
+        'In the field of a device without a mouse, while there is no time',
+      type: '`string`',
+      default: "`'Select a time'`",
+    },
+    {
+      property: 'name',
+      description: 'Sends the time with a form',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'Whether a form asks for a time before it is sent',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: 'Whether the time is kept as it is',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: 'Whether something is wrong with it',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        'What is wrong. A time that is typed and cannot be picked has a message of `labels` in place of it',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description: 'The width of the field',
+      type: '`number | string`',
+      default: "`'100%'`",
+    },
+    {
+      property: 'labels',
+      description:
+        'Units, words for buttons and errors, and names for screen readers',
+      type: '```{<br>  period?: string<br>  hour?: string<br>  minute?: string<br>  second?: string<br>  hourUnit?: string<br>  minuteUnit?: string<br>  secondUnit?: string<br>  title?: string<br>  cancel?: string<br>  confirm?: string<br>  close?: string<br>  missing?: string<br>  outOfRange?: (min: string, max: string) => string<br>  offStep?: (minutes: number) => string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: 'Custom class names for inner elements',
+      type: '```{<br>  field?: string<br>  sheet?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'Custom color variables',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  icon?: string<br>  error?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

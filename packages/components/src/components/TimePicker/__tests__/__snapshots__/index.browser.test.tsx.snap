@@ -1,0 +1,207 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`TimePicker renders nothing yet 1`] = `
+"<div>
+  <div role="group" class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--timeWidth_rp_--1" style="--timeWidth: 100%;">
+    <div class="position-0-relative--1">
+      <input aria-hidden="true" class="border-0-none--1 height-0-100_pc_--1 width-0-100_pc_--1 inset-0-0--1 opacity-0-0--1 padding-0-0--1 pointer-events-0-none--1 position-0-absolute--1" id="time" inputmode="none" tabindex="-1" type="text" value="">
+      <div class=" align-items-0-center--1 border-0-1px_s_solid--1 border-radius-0-6px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 gap-0-10px--1 height-0-50px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 position-0-relative--1 padding-right-0-11px--1 border-color-0-transparent-_a__c_focus-within-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_a__c_focus-within-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-text--1 justify-content-0-flex-start--1 padding-left-0-11px--1">
+        <svg aria-hidden="true" fill="none" height="24" style="flex-shrink: 0;" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" fill="var(--timeIcon, var(--primary, light-dark(#674DC7, #8163E1)))" r="10">
+          </circle>
+          <path d="M10.75 7.5h2.5v4.375l3.5 2.625-1.5 2-4.5-3.375V7.5Z" fill="#FFF">
+          </path>
+        </svg>
+        <span class="display-0-flex-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 display-0-none--1 gap-0-10px--1">
+          <input autocomplete="off" inputmode="numeric" placeholder="HH" aria-label="Hour" data-part="hour" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-26px--1" type="text" value="">
+          <span aria-hidden="true" class="line-height-0-22px--1 white-space-0-nowrap--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1">
+            :
+          </span>
+          <input autocomplete="off" inputmode="numeric" placeholder="MM" aria-label="Minute" data-part="minute" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-28px--1" type="text" value="">
+          <button aria-label="AM or PM, AM" data-part="period" type="button" class="devup-page-font background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 font-size-0-inherit--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-right-0-2px--1 padding-left-0-2px--1 padding-bottom-0-0--1 padding-top-0-0--1 white-space-0-nowrap--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1 cursor-0-pointer--1">
+            AM
+          </button>
+        </span>
+        <button aria-expanded="false" aria-haspopup="dialog" type="button" class="devup-page-font content-0-_dq__dq_-_a__c__c_before-1 inset-0-0-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 display-0-none-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 background-0-transparent--1 border-0-none--1 display-0-block--1 flex-0-1--1 font-size-0-inherit--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 min-width-0-0--1 outline-0-none--1 overflow-0-hidden--1 padding-0-0--1 text-align-0-left--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_--1 cursor-0-pointer--1">
+          Select a time
+        </button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`TimePicker renders a time 1`] = `
+"<div>
+  <div role="group" class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--timeWidth_rp_--1" style="--timeWidth: 100%;">
+    <div class="position-0-relative--1">
+      <input aria-hidden="true" class="border-0-none--1 height-0-100_pc_--1 width-0-100_pc_--1 inset-0-0--1 opacity-0-0--1 padding-0-0--1 pointer-events-0-none--1 position-0-absolute--1" id="time" inputmode="none" tabindex="-1" type="text" value="15:43">
+      <div class=" align-items-0-center--1 border-0-1px_s_solid--1 border-radius-0-6px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 gap-0-10px--1 height-0-50px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 position-0-relative--1 padding-right-0-11px--1 border-color-0-transparent-_a__c_focus-within-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_a__c_focus-within-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-text--1 justify-content-0-flex-start--1 padding-left-0-11px--1">
+        <svg aria-hidden="true" fill="none" height="24" style="flex-shrink: 0;" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" fill="var(--timeIcon, var(--primary, light-dark(#674DC7, #8163E1)))" r="10">
+          </circle>
+          <path d="M10.75 7.5h2.5v4.375l3.5 2.625-1.5 2-4.5-3.375V7.5Z" fill="#FFF">
+          </path>
+        </svg>
+        <span class="display-0-flex-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 display-0-none--1 gap-0-10px--1">
+          <input autocomplete="off" inputmode="numeric" placeholder="HH" aria-label="Hour" data-part="hour" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-26px--1" type="text" value="03">
+          <span aria-hidden="true" class="line-height-0-22px--1 white-space-0-nowrap--1 color-0-inherit--1">
+            :
+          </span>
+          <input autocomplete="off" inputmode="numeric" placeholder="MM" aria-label="Minute" data-part="minute" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-28px--1" type="text" value="43">
+          <button aria-label="AM or PM, PM" data-part="period" type="button" class="devup-page-font background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 font-size-0-inherit--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-right-0-2px--1 padding-left-0-2px--1 padding-bottom-0-0--1 padding-top-0-0--1 white-space-0-nowrap--1 color-0-inherit--1 cursor-0-pointer--1">
+            PM
+          </button>
+        </span>
+        <button aria-expanded="false" aria-haspopup="dialog" type="button" class="devup-page-font content-0-_dq__dq_-_a__c__c_before-1 inset-0-0-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 display-0-none-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 background-0-transparent--1 border-0-none--1 display-0-block--1 flex-0-1--1 font-size-0-inherit--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 min-width-0-0--1 outline-0-none--1 overflow-0-hidden--1 padding-0-0--1 text-align-0-left--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1 color-0-inherit--1 cursor-0-pointer--1">
+          3:43 PM
+        </button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`TimePicker renders units in Korean 1`] = `
+"<div>
+  <div role="group" class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--timeWidth_rp_--1" style="--timeWidth: 100%;">
+    <div class="position-0-relative--1">
+      <input aria-hidden="true" class="border-0-none--1 height-0-100_pc_--1 width-0-100_pc_--1 inset-0-0--1 opacity-0-0--1 padding-0-0--1 pointer-events-0-none--1 position-0-absolute--1" id="time" inputmode="none" tabindex="-1" type="text" value="15:43:11">
+      <div class=" align-items-0-center--1 border-0-1px_s_solid--1 border-radius-0-6px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 gap-0-10px--1 height-0-50px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 position-0-relative--1 padding-right-0-11px--1 border-color-0-transparent-_a__c_focus-within-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_a__c_focus-within-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-text--1 justify-content-0-flex-start--1 padding-left-0-11px--1">
+        <svg aria-hidden="true" fill="none" height="24" style="flex-shrink: 0;" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" fill="var(--timeIcon, var(--primary, light-dark(#674DC7, #8163E1)))" r="10">
+          </circle>
+          <path d="M10.75 7.5h2.5v4.375l3.5 2.625-1.5 2-4.5-3.375V7.5Z" fill="#FFF">
+          </path>
+        </svg>
+        <span class="display-0-flex-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 display-0-none--1 gap-0-10px--1">
+          <button aria-label="AM or PM, 오후" data-part="period" type="button" class="devup-page-font background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 font-size-0-inherit--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-right-0-2px--1 padding-left-0-2px--1 padding-bottom-0-0--1 padding-top-0-0--1 white-space-0-nowrap--1 color-0-inherit--1 cursor-0-pointer--1">
+            오후
+          </button>
+          <input autocomplete="off" inputmode="numeric" placeholder="HH" aria-label="Hour" data-part="hour" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-26px--1" type="text" value="03">
+          <span aria-hidden="true" class="line-height-0-22px--1 white-space-0-nowrap--1 color-0-inherit--1">
+            시
+          </span>
+          <input autocomplete="off" inputmode="numeric" placeholder="MM" aria-label="Minute" data-part="minute" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-28px--1" type="text" value="43">
+          <span aria-hidden="true" class="line-height-0-22px--1 white-space-0-nowrap--1 color-0-inherit--1">
+            분
+          </span>
+          <input autocomplete="off" inputmode="numeric" placeholder="SS" aria-label="Second" data-part="second" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-24px--1" type="text" value="11">
+          <span aria-hidden="true" class="line-height-0-22px--1 white-space-0-nowrap--1 color-0-inherit--1">
+            초
+          </span>
+        </span>
+        <button aria-expanded="false" aria-haspopup="dialog" type="button" class="devup-page-font content-0-_dq__dq_-_a__c__c_before-1 inset-0-0-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 display-0-none-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 background-0-transparent--1 border-0-none--1 display-0-block--1 flex-0-1--1 font-size-0-inherit--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 min-width-0-0--1 outline-0-none--1 overflow-0-hidden--1 padding-0-0--1 text-align-0-left--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1 color-0-inherit--1 cursor-0-pointer--1">
+          오후 3시 43분 11초
+        </button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`TimePicker renders the whole day 1`] = `
+"<div>
+  <div role="group" class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--timeWidth_rp_--1" style="--timeWidth: 100%;">
+    <div class="position-0-relative--1">
+      <input aria-hidden="true" class="border-0-none--1 height-0-100_pc_--1 width-0-100_pc_--1 inset-0-0--1 opacity-0-0--1 padding-0-0--1 pointer-events-0-none--1 position-0-absolute--1" id="time" inputmode="none" tabindex="-1" type="text" value="15:43">
+      <div class=" align-items-0-center--1 border-0-1px_s_solid--1 border-radius-0-6px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 gap-0-10px--1 height-0-50px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 position-0-relative--1 padding-right-0-11px--1 border-color-0-transparent-_a__c_focus-within-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_a__c_focus-within-1 border-color-0-transparent-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 background-0-var_lp_--inputBackground_cm_var_lp_--inputBg_cm_light-dark_lp__h_FFF_cm__h_2E2E2E_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1 cursor-0-text--1 justify-content-0-flex-start--1 padding-left-0-11px--1">
+        <svg aria-hidden="true" fill="none" height="24" style="flex-shrink: 0;" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" fill="var(--timeIcon, var(--primary, light-dark(#674DC7, #8163E1)))" r="10">
+          </circle>
+          <path d="M10.75 7.5h2.5v4.375l3.5 2.625-1.5 2-4.5-3.375V7.5Z" fill="#FFF">
+          </path>
+        </svg>
+        <span class="display-0-flex-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 display-0-none--1 gap-0-10px--1">
+          <input autocomplete="off" inputmode="numeric" placeholder="HH" aria-label="Hour" data-part="hour" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-26px--1" type="text" value="15">
+          <span aria-hidden="true" class="line-height-0-22px--1 white-space-0-nowrap--1 color-0-inherit--1">
+            :
+          </span>
+          <input autocomplete="off" inputmode="numeric" placeholder="MM" aria-label="Minute" data-part="minute" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-var_lp_--inputPlaceholder_cm_light-dark_lp__h_A9A8AB_cm__h_CBCBCB_rp__rp_-_a__c__c_placeholder-1 width-0-28px--1" type="text" value="43">
+        </span>
+        <button aria-expanded="false" aria-haspopup="dialog" type="button" class="devup-page-font content-0-_dq__dq_-_a__c__c_before-1 inset-0-0-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 display-0-none-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 background-0-transparent--1 border-0-none--1 display-0-block--1 flex-0-1--1 font-size-0-inherit--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 min-width-0-0--1 outline-0-none--1 overflow-0-hidden--1 padding-0-0--1 text-align-0-left--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1 color-0-inherit--1 cursor-0-pointer--1">
+          15:43
+        </button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`TimePicker renders nothing to do 1`] = `
+"<div>
+  <div role="group" class=" display-0-inline-flex--1 flex-direction-0-column--1 max-width-0-100_pc_--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 width-0-var_lp_--timeWidth_rp_--1" style="--timeWidth: 100%;">
+    <div class="position-0-relative--1">
+      <input aria-hidden="true" class="border-0-none--1 height-0-100_pc_--1 width-0-100_pc_--1 inset-0-0--1 opacity-0-0--1 padding-0-0--1 pointer-events-0-none--1 position-0-absolute--1" disabled="" id="time" inputmode="none" tabindex="-1" type="text" value="15:43">
+      <div class=" align-items-0-center--1 border-0-1px_s_solid--1 border-radius-0-6px--1 display-0-flex--1 font-size-0-14px--1 font-size-4-15px--1 gap-0-10px--1 height-0-50px--1 letter-spacing-0--_d_02em--1 letter-spacing-4--_d_03em--1 position-0-relative--1 padding-right-0-11px--1 border-color-0-transparent-_a__c_focus-within-1 box-shadow-0-0_s_0_s_0_s_1px_s_var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_-_a__c_focus-within-1  background-0-var_lp_--inputDisabledBackground_cm_var_lp_--inputDisabledBg_cm_light-dark_lp__h_F0F0F3_cm__h_414244_rp__rp__rp_--1 border-color-0-var_lp_--border_cm_light-dark_lp__h_E4E4E4_cm__h_434343_rp__rp_--1 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_D6D7DE_cm__h_373737_rp__rp_--1 cursor-0-not-allowed--1 justify-content-0-flex-start--1 padding-left-0-11px--1">
+        <svg aria-hidden="true" fill="none" height="24" style="flex-shrink: 0;" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" fill="currentColor" r="10">
+          </circle>
+          <path d="M10.75 7.5h2.5v4.375l3.5 2.625-1.5 2-4.5-3.375V7.5Z" fill="var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))">
+          </path>
+        </svg>
+        <span class="display-0-flex-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 display-0-none--1 gap-0-10px--1">
+          <input autocomplete="off" disabled="" inputmode="numeric" placeholder="HH" aria-label="Hour" data-part="hour" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-inherit-_a__c__c_placeholder-1 width-0-26px--1" type="text" value="03">
+          <span aria-hidden="true" class="line-height-0-22px--1 white-space-0-nowrap--1 color-0-inherit--1">
+            :
+          </span>
+          <input autocomplete="off" disabled="" inputmode="numeric" placeholder="MM" aria-label="Minute" data-part="minute" class="devup-page-font font-size-0-16px-_at_supports_lp_-webkit-touch-callout_c_none_rp_-3 background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 font-size-0-14px-_a__c__c_placeholder-1 font-size-4-15px-_a__c__c_placeholder-1 opacity-0-1-_a__c__c_placeholder-1 background-0-transparent-_a__c__c_selection-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 box-sizing-0-border-box--1 color-0-inherit--1 font-size-0-inherit--1 font-variant-numeric-0-tabular-nums--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-0-0--1 text-align-0-center--1 color-0-inherit-_a__c__c_placeholder-1 width-0-28px--1" type="text" value="43">
+          <button aria-label="AM or PM, PM" data-part="period" disabled="" type="button" class="devup-page-font background-0-var_lp_--primary20_cm_light-dark_lp__h_614FC433_cm__h_7D6DD833_rp__rp_-_a__c_focus-1 background-0-transparent--1 border-0-none--1 border-radius-0-4px--1 font-size-0-inherit--1 height-0-22px--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 outline-0-none--1 padding-right-0-2px--1 padding-left-0-2px--1 padding-bottom-0-0--1 padding-top-0-0--1 white-space-0-nowrap--1 color-0-inherit--1 cursor-0-not-allowed--1">
+            PM
+          </button>
+        </span>
+        <button aria-expanded="false" aria-haspopup="dialog" disabled="" type="button" class="devup-page-font content-0-_dq__dq_-_a__c__c_before-1 inset-0-0-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 display-0-none-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp_-1 background-0-transparent--1 border-0-none--1 display-0-block--1 flex-0-1--1 font-size-0-inherit--1 letter-spacing-0-inherit--1 line-height-0-1_d_2--1 min-width-0-0--1 outline-0-none--1 overflow-0-hidden--1 padding-0-0--1 text-align-0-left--1 text-overflow-0-ellipsis--1 white-space-0-nowrap--1 color-0-inherit--1 cursor-0-not-allowed--1">
+          3:43 PM
+        </button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`TimePicker renders its wheels 1`] = `
+"<div class="display-0-flex--0 align-items-0-center--1 justify-content-0-center--1 padding-0-10px--1">
+  <div aria-label="Hour" aria-valuemax="11" aria-valuemin="0" aria-valuenow="3" aria-valuetext="3h" role="spinbutton" tabindex="0" class="outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 height-0-160px--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-bottom-0-52_d_5px--1 padding-top-0-52_d_5px--1 scrollbar-width-0-none--1 scroll-snap-type-0-y_s_mandatory--1 display-0-none-_a__c__c_-webkit-scrollbar-1 user-select-0-none--1 width-0-55px--1">
+    <div aria-hidden="true">
+      <div class="color-0-var_lp_--caption_cm__h_787878_rp_--1 font-size-0-15px--1 height-0-55px--1 letter-spacing-0--_d_01em--1 line-height-0-55px--1 overflow-0-hidden--1 scroll-snap-align-0-center--1 text-align-0-center--1 white-space-0-nowrap--1">
+        12
+      </div>
+      <div class="color-0-var_lp_--caption_cm__h_787878_rp_--1 font-size-0-15px--1 height-0-55px--1 letter-spacing-0--_d_01em--1 line-height-0-55px--1 overflow-0-hidden--1 scroll-snap-align-0-center--1 text-align-0-center--1 white-space-0-nowrap--1">
+        1
+      </div>
+      <div class="color-0-var_lp_--caption_cm__h_787878_rp_--1 font-size-0-15px--1 height-0-55px--1 letter-spacing-0--_d_01em--1 line-height-0-55px--1 overflow-0-hidden--1 scroll-snap-align-0-center--1 text-align-0-center--1 white-space-0-nowrap--1">
+        2
+      </div>
+    </div>
+  </div>
+  <div aria-hidden="true" class="box-sizing-0-border-box--1 flex-shrink-0-0--1 font-size-0-16px--1 font-weight-0-700--1 letter-spacing-0--_d_01em--1 padding-left-0-8px--1 width-0-38px--1 white-space-0-nowrap--1">
+    h
+  </div>
+  <div aria-label="Minute" aria-valuemax="1" aria-valuemin="0" aria-valuenow="1" aria-valuetext="30m" role="spinbutton" tabindex="0" class="outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 height-0-160px--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-bottom-0-52_d_5px--1 padding-top-0-52_d_5px--1 scrollbar-width-0-none--1 scroll-snap-type-0-y_s_mandatory--1 display-0-none-_a__c__c_-webkit-scrollbar-1 user-select-0-none--1 width-0-55px--1">
+    <div aria-hidden="true">
+      <div class="color-0-var_lp_--caption_cm__h_787878_rp_--1 font-size-0-15px--1 height-0-55px--1 letter-spacing-0--_d_01em--1 line-height-0-55px--1 overflow-0-hidden--1 scroll-snap-align-0-center--1 text-align-0-center--1 white-space-0-nowrap--1">
+        00
+      </div>
+      <div class="color-0-var_lp_--caption_cm__h_787878_rp_--1 font-size-0-15px--1 height-0-55px--1 letter-spacing-0--_d_01em--1 line-height-0-55px--1 overflow-0-hidden--1 scroll-snap-align-0-center--1 text-align-0-center--1 white-space-0-nowrap--1">
+        30
+      </div>
+      <div class="color-0-var_lp_--caption_cm__h_787878_rp_--1 font-size-0-15px--1 height-0-55px--1 letter-spacing-0--_d_01em--1 line-height-0-55px--1 overflow-0-hidden--1 scroll-snap-align-0-center--1 text-align-0-center--1 white-space-0-nowrap--1">
+        00
+      </div>
+    </div>
+  </div>
+  <div aria-hidden="true" class="box-sizing-0-border-box--1 flex-shrink-0-0--1 font-size-0-16px--1 font-weight-0-700--1 letter-spacing-0--_d_01em--1 padding-left-0-8px--1 width-0-38px--1 white-space-0-nowrap--1">
+    m
+  </div>
+  <div aria-label="AM or PM" aria-valuemax="1" aria-valuemin="0" aria-valuenow="1" aria-valuetext="PM" role="spinbutton" tabindex="0" class="outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 height-0-160px--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-bottom-0-52_d_5px--1 padding-top-0-52_d_5px--1 scrollbar-width-0-none--1 scroll-snap-type-0-y_s_mandatory--1 display-0-none-_a__c__c_-webkit-scrollbar-1 user-select-0-none--1 width-0-60px--1">
+    <div aria-hidden="true">
+      <div class="color-0-var_lp_--caption_cm__h_787878_rp_--1 font-size-0-15px--1 height-0-55px--1 letter-spacing-0--_d_01em--1 line-height-0-55px--1 overflow-0-hidden--1 scroll-snap-align-0-center--1 text-align-0-center--1 white-space-0-nowrap--1">
+        AM
+      </div>
+      <div class="color-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1 font-size-0-16px--1 font-weight-0-700--1 height-0-55px--1 letter-spacing-0--_d_01em--1 line-height-0-55px--1 overflow-0-hidden--1 scroll-snap-align-0-center--1 text-align-0-center--1 white-space-0-nowrap--1">
+        PM
+      </div>
+    </div>
+  </div>
+</div>"
+`;

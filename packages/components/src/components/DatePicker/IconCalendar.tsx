@@ -33,7 +33,12 @@ export function IconCalendar({ disabled = false }: { disabled?: boolean }) {
       {DOTS.map(([x, y]) => (
         <rect
           key={`${x} ${y}`}
-          fill="#FFF"
+          // The field shows through one that is disabled
+          fill={
+            disabled
+              ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+              : '#FFF'
+          }
           height="2.5"
           rx="0.5"
           width="2.5"

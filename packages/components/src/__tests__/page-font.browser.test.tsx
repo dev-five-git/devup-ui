@@ -28,6 +28,7 @@ import {
   TabList,
   TabTrigger,
   Textarea,
+  TimePicker,
   Uploader,
 } from '../index'
 import { pageFont } from '../utils/pageFont'
@@ -154,6 +155,7 @@ describe('buttons and fields with text take the font of the page', () => {
       ),
     ],
     ['DatePicker', 3, () => <DatePicker defaultValue="2024-11-21" />],
+    ['TimePicker', 4, () => <TimePicker defaultValue="15:43" />],
     ['Uploader', 1, () => <Uploader classNames={{ button: 'own' }} />],
     ['Slider', 1, () => <Slider classNames={{ input: 'own' }} />],
     [

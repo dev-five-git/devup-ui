@@ -12,6 +12,7 @@ import {
 import { act, fireEvent, render, screen, within } from 'bun-test-env-dom'
 import { createRef, useState } from 'react'
 
+import { replace } from '../../../__tests__/replace'
 import { stableAnimations } from '../../../__tests__/stable-animations'
 import { DatePicker, type DatePickerProps } from '../index'
 
@@ -415,8 +416,7 @@ describe('DatePicker', () => {
 
     it('turns years like a wheel, and months at once', () => {
       const scrollTo = mock()
-      const { scrollTo: own } = HTMLElement.prototype
-      HTMLElement.prototype.scrollTo = scrollTo
+      const restore = replace(HTMLElement.prototype, 'scrollTo', scrollTo)
       render(<DatePicker defaultValue="2024-11-21" />)
       fireEvent.click(opener())
       fireEvent.click(button('Year, 2024'))
@@ -453,7 +453,7 @@ describe('DatePicker', () => {
       fireEvent.click(button('Confirm'))
       // Another month is not another day
       expect(written()).toBe('2024-11-21')
-      HTMLElement.prototype.scrollTo = own
+      restore()
     })
   })
 

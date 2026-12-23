@@ -24,6 +24,7 @@ describe('export', () => {
       TabPanel: expect.any(Object),
       TabTrigger: expect.any(Object),
       ThemeButton: expect.any(Object),
+      TimePicker: expect.any(Object),
       Tooltip: expect.any(Object),
       Uploader: expect.any(Object),
       Button: expect.any(Object),
