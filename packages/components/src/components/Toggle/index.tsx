@@ -27,6 +27,8 @@ interface ToggleProps {
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     bg?: string
     hoverBg?: string
     primaryHoverBg?: string
@@ -86,8 +88,8 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
         className={classNames?.label}
         color={
           on === resultValue
-            ? 'var(--text, light-dark(#272727, #F6F6F6))'
-            : 'var(--caption, #787878)'
+            ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+            : 'var(--caption, light-dark(#595963, #D4D4D9))'
         }
         cursor={disabled ? 'not-allowed' : 'pointer'}
         display="flex"
@@ -138,7 +140,7 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
               // That of the design with its `primary`, and one that goes with another
               bg: resultValue
                 ? 'var(--primaryHoverBg, var(--primaryHover, light-dark(hsl(from var(--primary, #674DC7) calc(h - 2) calc(s * 0.985) calc(l * 0.834)), hsl(from var(--primary, #8163E1) calc(h - 2) calc(s * 0.95) calc(l * 1.157)))))'
-                : 'var(--hoverBg, var(--inputIcon, light-dark(#C3C2C8, #696A6F)))',
+                : 'var(--hoverBg, var(--inputIcon, light-dark(#75757F, #93939B)))',
               // Another background starts over with its clip
               backgroundClip: isDefault ? 'border-box' : 'content-box',
             },
@@ -152,8 +154,8 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
       backgroundClip={isDefault ? 'border-box' : 'content-box'}
       bg={
         resultValue
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--bg, var(--toggleBg, light-dark(#E4E4E4, #383838)))'
+          ? 'var(--primary, #634AF8)'
+          : 'var(--bg, var(--toggleBg, light-dark(#93939B, #595963)))'
       }
       // That of a switch rounds its bar, which is 6px inside of it
       borderRadius={isDefault ? '500px' : '4px / 10px'}
@@ -189,6 +191,7 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
       style={style}
       styleVars={{
         primary: colors?.primary,
+        primaryText: colors?.primaryText ?? colors?.primary,
         // That of the theme belongs to its own `primary`
         primaryHover: colors?.primary && 'initial',
         bg: colors?.bg,
@@ -208,7 +211,7 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
               !disabled && {
                 // A line of 1px of its own color makes it 22px large
                 boxShadow:
-                  '0 0 0 1px #FFF, 0 0 0 5px var(--switchHoverOutline, light-dark(color-mix(in srgb, var(--primary, light-dark(#674DC7, #8163E1)) 20%, transparent), color-mix(in srgb, var(--primary, light-dark(#674DC7, #8163E1)) 50%, transparent)))',
+                  '0 0 0 1px #FFF, 0 0 0 5px var(--switchHoverOutline, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #634AF8) 50%, transparent)))',
               },
           },
         }}
@@ -216,7 +219,7 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
         borderRadius="100%"
         boxSize="20px"
         className={classNames?.toggle}
-        color="var(--primary, light-dark(#674DC7, #8163E1))"
+        color="var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))"
         filter={
           !isDefault &&
           `drop-shadow(0px 0px 3px var(--switchShadow, rgba(0, 0, 0, 0.10)));`
@@ -225,6 +228,7 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
         style={styles?.toggle}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           switchShadow: colors?.switchShadow,
           switchHoverOutline: colors?.switchHoverOutline,
         }}

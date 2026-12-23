@@ -26,12 +26,12 @@ export function FieldPart({
   return (
     <Input
       _focus={{
-        bg: 'var(--primary20, light-dark(#614FC433, #7D6DD833))',
+        bg: 'var(--primary20, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
       }}
       _placeholder={{
         color: disabled
           ? 'inherit'
-          : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))',
+          : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))',
         fontSize: ['13px', null, null, null, '14px'],
         letterSpacing: '-0.02em',
         opacity: 1,

@@ -32,7 +32,7 @@ export default function Colors() {
 
   return (
     <Box
-      border="1px solid $border"
+      border="1px solid light-dark(#E6E6E9, #43434C)"
       h="360px"
       isolation="isolate"
       overflowY="auto"
@@ -57,7 +57,7 @@ export default function Colors() {
         opacity={95}
       />
       <Box p="24px">
-        <Box bg="$text" borderRadius="10px" h="640px" opacity="0.08" />
+        <Box bg="light-dark(#F4F4F6, #2A2A32)" borderRadius="10px" h="640px" />
       </Box>
     </Box>
   )

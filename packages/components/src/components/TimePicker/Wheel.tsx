@@ -181,7 +181,7 @@ export function Wheel({
 }
 
 const value = css({
-  color: 'var(--caption, #787878)',
+  color: 'var(--caption, light-dark(#595963, #D4D4D9))',
   fontSize: '15px',
   h: '55px',
   letterSpacing: '-0.01em',
@@ -193,7 +193,7 @@ const value = css({
   whiteSpace: 'nowrap',
 })
 const chosenValue = css({
-  color: 'var(--primary, light-dark(#674DC7, #8163E1))',
+  color: 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))',
   fontSize: '16px',
   fontWeight: 700,
   h: '55px',

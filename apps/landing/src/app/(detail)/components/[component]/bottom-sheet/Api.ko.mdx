@@ -76,10 +76,10 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'colors',
       description: '사용자 정의 색상 변수',
-      type: '```{<br>  background?: string<br>  handle?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  border?: string<br>  caption?: string<br>  optionBackground?: string<br>  selectedBackground?: string<br>  backdrop?: string<br>}```',
+      type: '```{<br>  background?: string<br>  handle?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  primaryText?: string<br>  border?: string<br>  caption?: string<br>  optionBackground?: string<br>  selectedBackground?: string<br>  backdrop?: string<br>}```',
       default: '`undefined`',
     },
   ]}
 />
 
-테마의 `secondary`는 선택·누름 배경이고 그 위에 `primary` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.selectedBackground`로 넘깁니다.
+테마의 `secondary`는 선택·누름 배경이고 그 위에 `primaryText` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.selectedBackground`로 넘깁니다.

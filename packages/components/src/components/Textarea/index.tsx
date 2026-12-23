@@ -112,17 +112,17 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           _disabled={{
             _placeholder: {
               color:
-                'var(--disabledText, var(--inputDisabledText, light-dark(#D6D7DE, #373737)))',
+                'var(--disabledText, var(--inputDisabledText, light-dark(#93939B, #595963)))',
             },
-            bg: 'var(--disabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))',
-            borderColor: 'var(--border, light-dark(#E4E4E4, #434343))',
+            bg: 'var(--disabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
+            borderColor: 'var(--border, light-dark(#E6E6E9, #43434C))',
             color:
-              'var(--disabledText, var(--inputDisabledText, light-dark(#D6D7DE, #373737)))',
+              'var(--disabledText, var(--inputDisabledText, light-dark(#93939B, #595963)))',
             cursor: 'not-allowed',
           }}
           _focus={{
-            bg: !error && 'var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D))',
-            borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            bg: !error && 'var(--primaryBg, light-dark(#F6F4FE, #766EFF38))',
+            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
             boxShadow: colors?.focusRing && '0 0 0 3px var(--focusRing)',
             // Only seen where the system has colors of its own, which hide that of the border
             outline: '2px solid transparent',
@@ -132,13 +132,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             '(hover: hover)': {
               _hover: !disabled &&
                 !error && {
-                  borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+                  borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
                 },
             },
           }}
           _placeholder={{
             color:
-              'var(--placeholder, var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB)))',
+              'var(--placeholder, var(--inputPlaceholder, light-dark(#75757F, #93939B)))',
             fontSize: !typography && ['13px', null, null, null, '14px'],
             letterSpacing: !typography && '-0.02em',
             opacity: 1,
@@ -147,7 +147,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           _supports={{
             'not selector(::-webkit-scrollbar)': {
               scrollbarColor:
-                'var(--primary, light-dark(#674DC7, #8163E1)) var(--border, light-dark(#E4E4E4, #434343))',
+                'var(--primary, #634AF8) var(--border, light-dark(#E6E6E9, #43434C))',
               scrollbarWidth: 'thin',
             },
           }}
@@ -159,8 +159,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-invalid={error || undefined}
           as="textarea"
           // Not the background of the page, which a theme has as well
-          bg="var(--textareaBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-          borderColor="var(--border, light-dark(#E4E4E4, #434343))"
+          bg="var(--textareaBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+          borderColor="var(--border, light-dark(#E6E6E9, #43434C))"
           borderRadius="8px"
           borderStyle="solid"
           borderWidth="1px"
@@ -170,7 +170,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             className,
             classNames?.textarea,
           )}
-          color="var(--text, light-dark(#272727, #F6F6F6))"
+          color="var(--text, light-dark(#1B1B21, #FAFAFB))"
           disabled={disabled}
           display="block"
           fieldSizing="content"
@@ -213,22 +213,22 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             // 4px wide, and 4px from the line around it
             '&::-webkit-scrollbar': { w: '12px' },
             '&::-webkit-scrollbar-thumb': {
-              bg: 'var(--primary, light-dark(#674DC7, #8163E1))',
+              bg: 'var(--primary, #634AF8)',
               backgroundClip: 'content-box',
               border: '4px solid transparent',
               borderRadius: '6px',
             },
             '&::-webkit-scrollbar-track': {
-              bg: 'var(--border, light-dark(#E4E4E4, #434343))',
+              bg: 'var(--border, light-dark(#E6E6E9, #43434C))',
               backgroundClip: 'content-box',
               border: '4px solid transparent',
               borderRadius: '6px',
             },
             '&[aria-invalid="true"]': {
-              borderColor: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+              borderColor: 'var(--error, light-dark(#DB0F50, #FA6F84))',
             },
             '&[aria-invalid="true"]:focus': {
-              borderColor: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
+              borderColor: 'var(--error, light-dark(#DB0F50, #FA6F84))',
             },
           }}
           style={style}
@@ -253,7 +253,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             {showCount && (
               <Text
                 className={classNames?.count}
-                color="var(--caption, #787878)"
+                color="var(--caption, light-dark(#595963, #D4D4D9))"
                 flexShrink="0"
                 fontSize={['13px', null, null, null, '14px']}
                 id={`${id ?? generatedId}-count`}

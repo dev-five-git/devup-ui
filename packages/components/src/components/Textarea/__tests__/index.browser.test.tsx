@@ -33,7 +33,7 @@ describe('Textarea', () => {
     const { container } = render(<Textarea error />)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('textarea')).toHaveClass(
-      'border-color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_-_a__lb_aria-invalid_eq__dq_true_dq__rb_-1',
+      'border-color-0-var_lp_--error_cm_light-dark_lp__h_DB0F50_cm__h_FA6F84_rp__rp_-_a__lb_aria-invalid_eq__dq_true_dq__rb_-1',
     )
   })
 

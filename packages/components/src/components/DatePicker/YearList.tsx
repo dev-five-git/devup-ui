@@ -78,7 +78,7 @@ export function YearList({
       {wheel && (
         <Box
           aria-hidden
-          bg="var(--dateActive, var(--secondary, light-dark(#E3E0F2, #272331)))"
+          bg="var(--dateActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))"
           borderRadius="10px"
           h="40px"
           left="20px"
@@ -117,7 +117,7 @@ export function YearList({
         selectors={{
           '&::-webkit-scrollbar': { w: wheel ? '0' : '6px' },
           '&::-webkit-scrollbar-thumb': {
-            bg: 'var(--caption, #787878)',
+            bg: 'var(--caption, light-dark(#595963, #D4D4D9))',
             borderRadius: '100px',
           },
           '&::-webkit-scrollbar-track': {
@@ -142,7 +142,7 @@ export function YearList({
               _media={{
                 '(hover: hover)': {
                   _hover: !wheel && {
-                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+                    bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
                   },
                 },
               }}
@@ -154,10 +154,10 @@ export function YearList({
               className={pageFont}
               color={
                 chosen
-                  ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                  ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
                   : wheel
-                    ? 'var(--caption, #787878)'
-                    : 'var(--text, light-dark(#272727, #F6F6F6))'
+                    ? 'var(--caption, light-dark(#595963, #D4D4D9))'
+                    : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
               }
               cursor="pointer"
               display="block"

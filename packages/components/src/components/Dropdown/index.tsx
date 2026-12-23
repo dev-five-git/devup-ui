@@ -13,11 +13,11 @@ import {
 
 import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
+import { IconChevronDown } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { usePopupPlace } from '../../utils/usePopupPlace'
-import { IconArrow } from './IconArrow'
 import { type DropdownOption, labelOf, useListbox } from './useListbox'
 
 export type { DropdownOption } from './useListbox'
@@ -79,6 +79,8 @@ export interface DropdownProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     primaryBackground?: string
     primaryFocus?: string
     error?: string
@@ -218,6 +220,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           primaryBackground: colors?.primaryBackground,
           primaryFocus: colors?.primaryFocus,
           error: colors?.error,
@@ -275,7 +278,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               '(hover: hover)': {
                 _hover: !disabled &&
                   !error && {
-                    borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+                    borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
                   },
               },
             }}
@@ -291,16 +294,16 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             aria-required={required || undefined}
             bg={
               disabled
-                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
-                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+                ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
+                : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
             }
             border="1px solid"
             borderColor={
               error
-                ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
+                ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
                 : open
-                  ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-                  : 'var(--border, light-dark(#E4E4E4, #434343))'
+                  ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+                  : 'var(--border, light-dark(#E6E6E9, #43434C))'
             }
             borderRadius={
               open && !compact
@@ -312,10 +315,10 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             className={clsx(pageFont, className)}
             color={
               disabled
-                ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
                 : chosen
-                  ? 'var(--text, light-dark(#272727, #F6F6F6))'
-                  : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
+                  ? 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                  : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
             }
             cursor={disabled ? 'not-allowed' : 'pointer'}
             disabled={disabled}
@@ -378,8 +381,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 disabled
                   ? 'inherit'
                   : compact
-                    ? 'var(--caption, #787878)'
-                    : 'var(--text, light-dark(#272727, #F6F6F6))'
+                    ? 'var(--caption, light-dark(#595963, #D4D4D9))'
+                    : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
               }
               display="flex"
               flexShrink="0"
@@ -389,7 +392,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
               }
             >
-              <IconArrow small={compact} />
+              <IconChevronDown />
             </Box>
           </Button>
           {(open || leaving) && (
@@ -407,8 +410,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               }
               aria-labelledby={id}
               as="ul"
-              bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))"
-              border="1px solid var(--border, light-dark(#E4E4E4, #434343))"
+              bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+              border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
               borderRadius={
                 compact ? '8px' : place.up ? '8px 8px 0 0' : '0 0 8px 8px'
               }
@@ -491,17 +494,17 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                   as="li"
                   bg={
                     index === list.active
-                      ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))'
+                      ? 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))'
                       : 'transparent'
                   }
                   borderRadius="8px"
                   className={classNames?.option}
                   color={
                     option.disabled
-                      ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
+                      ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
                       : option.value === value
-                        ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-                        : 'var(--text, light-dark(#272727, #F6F6F6))'
+                        ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+                        : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
                   }
                   cursor={option.disabled ? 'not-allowed' : 'pointer'}
                   data-active={index === list.active || undefined}

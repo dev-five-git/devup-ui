@@ -13,8 +13,8 @@ import {
 } from 'react'
 
 import { elementRef, joinIds, loadedChild, mergeRefs } from '../../utils/dom'
+import { IconX } from '../../utils/icons'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { IconClose } from './IconClose'
 import {
   placeTooltip,
   restingPosition,
@@ -203,7 +203,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
           <Box
             ref={mergeRefs(ref, bubbleRef)}
             _after={{
-              bg: 'var(--tooltipBackground, #000000BF)',
+              bg: 'var(--tooltipBackground, light-dark(#1B1B21, #43434C))',
               content: '""',
               pos: 'absolute',
             }}
@@ -211,7 +211,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
             alignItems="flex-start"
             animation={`${fadeIn} 150ms ease-out`}
             backdropFilter="blur(10px)"
-            bg="var(--tooltipBackground, #000000BF)"
+            bg="var(--tooltipBackground, light-dark(#1B1B21, #43434C))"
             borderRadius="4px"
             boxShadow="0 2px 3px #0000001A"
             boxSizing="border-box"
@@ -356,7 +356,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
               tabIndex={-1}
               type="button"
             >
-              <IconClose />
+              <IconX />
             </Button>
           </Box>
         )}

@@ -8,12 +8,12 @@ import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'
 import { FieldPopup } from '../../utils/FieldPopup'
 import { FormValue } from '../../utils/FormValue'
+import { IconCalendar } from '../../utils/icons'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { Calendar, type CalendarLabels } from './Calendar'
 import { DateField } from './DateField'
 import { type Day, partsOf } from './dates'
-import { IconCalendar } from './IconCalendar'
 import { type Problem, useTyped } from './useTyped'
 
 export interface DatePickerLabels extends Partial<CalendarLabels> {
@@ -69,6 +69,8 @@ export interface DatePickerProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     /** Under the mouse */
     primaryBackground?: string
     primaryFocus?: string
@@ -194,6 +196,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           primaryBackground: colors?.primaryBackground,
           primaryFocus: colors?.primaryFocus,
           primary20: colors?.primary20,
@@ -280,7 +283,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               styleOrder={1}
               type="button"
             >
-              <IconCalendar disabled={disabled} />
+              <IconCalendar />
             </Box>
           </FieldFrame>
           {(popup.open || popup.leaving) && (

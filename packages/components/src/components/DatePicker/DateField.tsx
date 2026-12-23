@@ -102,7 +102,7 @@ export function DateField({
               color={
                 disabled
                   ? 'inherit'
-                  : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
+                  : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
               }
               fontSize={
                 isBlank(typed) ? ['13px', null, null, null, '14px'] : 'inherit'

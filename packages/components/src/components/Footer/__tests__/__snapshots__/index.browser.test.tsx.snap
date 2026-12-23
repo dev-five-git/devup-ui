@@ -139,8 +139,8 @@ exports[`Footer has everything 1`] = `
         <button aria-expanded="false" type="button" class="devup-page-font outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 align-items-0-center--1 background-0-transparent--1 border-0-none--1 color-0-inherit--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-15px--1 font-weight-0-inherit--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 margin-0-0--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 width-0-100_pc_--1">
           Policies and information
           <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 color-0-_h_FFF--1 display-0-flex--1 flex-shrink-0-0--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-            <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5.83 8.84L10 13.13L14.17 8.84" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.67">
+            <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" style="flex-shrink: 0;" viewBox="0 0 24 24" width="16">
+              <path d="m6 9 6 6 6-6">
               </path>
             </svg>
           </span>
@@ -188,18 +188,20 @@ exports[`Footer has everything 1`] = `
         <div class="flex-shrink-0-0--1 position-0-relative--1" style="--containerBackground: light-dark(#FFFFFF, #000000); --popupBorder: transparent;">
           <div>
             <button aria-label="Language" type="button" aria-expanded="false" class="devup-page-font gap-0-8px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-8px-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-8px-_at_container_lp_min-width_c_1280px_rp_-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 opacity-0-_d_5-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 align-items-0-center--1 background-0-transparent--1 border-0-none--1 border-radius-0-8px--1 color-0-_h_FFF--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 font-weight-0-500--1 gap-0-4px--1 height-0-32px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 padding-right-0-0--1 padding-left-0-0--1 padding-bottom-0-0--1 padding-top-0-0--1">
-              <span class="width-0-24px-_at_container_lp_min-width_c_1280px_rp_-1 height-0-24px-_at_container_lp_min-width_c_1280px_rp_-1 height-0-32px--1 width-0-32px--1 display-0-block--1">
-                <svg aria-hidden="true" fill="none" height="100%" viewBox="0 0 24 24" width="100%" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M12 21c2.76 0 3.94-5.16 3.94-9S14.76 3 12 3M12 21c-2.76 0-3.94-5.16-3.94-9S9.24 3 12 3M3.5 9h17M3.5 15h17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" vector-effect="non-scaling-stroke">
-                  </path>
-                </svg>
-              </span>
+              <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" style="flex-shrink: 0;" viewBox="0 0 24 24" width="20">
+                <circle cx="12" cy="12" r="10">
+                </circle>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20">
+                </path>
+                <path d="M2 12h20">
+                </path>
+              </svg>
               <span class="display-0-block-_at_container_lp_min-width_c_1280px_rp_-1 display-0-none--1 white-space-0-nowrap--1">
                 Language
               </span>
               <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-                <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M5.83 8.84L10 13.13L14.17 8.84" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.67">
+                <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" style="flex-shrink: 0;" viewBox="0 0 24 24" width="16">
+                  <path d="m6 9 6 6 6-6">
                   </path>
                 </svg>
               </span>
@@ -377,8 +379,8 @@ exports[`Footer has menus 1`] = `
               <button aria-expanded="false" type="button" style="padding-block: 16px;" class="devup-page-font outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 align-items-0-center--1 background-0-transparent--1 border-0-none--1 color-0-inherit--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-15px--1 font-weight-0-inherit--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 margin-0-0--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 width-0-100_pc_--1">
                 Products
                 <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 color-0-_h_FFF--1 display-0-flex--1 flex-shrink-0-0--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-                  <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M5.83 8.84L10 13.13L14.17 8.84" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.67">
+                  <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" style="flex-shrink: 0;" viewBox="0 0 24 24" width="16">
+                    <path d="m6 9 6 6 6-6">
                     </path>
                   </svg>
                 </span>
@@ -404,8 +406,8 @@ exports[`Footer has menus 1`] = `
               <button aria-expanded="false" type="button" style="padding-block: 16px;" class="devup-page-font outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 align-items-0-center--1 background-0-transparent--1 border-0-none--1 color-0-inherit--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-15px--1 font-weight-0-inherit--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 margin-0-0--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 width-0-100_pc_--1">
                 Company
                 <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 color-0-_h_FFF--1 display-0-flex--1 flex-shrink-0-0--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-                  <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M5.83 8.84L10 13.13L14.17 8.84" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.67">
+                  <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" style="flex-shrink: 0;" viewBox="0 0 24 24" width="16">
+                    <path d="m6 9 6 6 6-6">
                     </path>
                   </svg>
                 </span>
@@ -486,8 +488,8 @@ exports[`Footer has menus alone 1`] = `
         <button aria-expanded="false" type="button" class="devup-page-font outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 align-items-0-center--1 background-0-transparent--1 border-0-none--1 color-0-inherit--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-15px--1 font-weight-0-inherit--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 margin-0-0--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 width-0-100_pc_--1">
           Policies and information
           <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 color-0-_h_FFF--1 display-0-flex--1 flex-shrink-0-0--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-            <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5.83 8.84L10 13.13L14.17 8.84" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.67">
+            <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" style="flex-shrink: 0;" viewBox="0 0 24 24" width="16">
+              <path d="m6 9 6 6 6-6">
               </path>
             </svg>
           </span>
@@ -518,8 +520,8 @@ exports[`Footer has menus alone 1`] = `
               <button aria-expanded="false" type="button" style="padding-block: 16px;" class="devup-page-font outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 align-items-0-center--1 background-0-transparent--1 border-0-none--1 color-0-inherit--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-15px--1 font-weight-0-inherit--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 margin-0-0--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 width-0-100_pc_--1">
                 Products
                 <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 color-0-_h_FFF--1 display-0-flex--1 flex-shrink-0-0--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-                  <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M5.83 8.84L10 13.13L14.17 8.84" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.67">
+                  <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" style="flex-shrink: 0;" viewBox="0 0 24 24" width="16">
+                    <path d="m6 9 6 6 6-6">
                     </path>
                   </svg>
                 </span>
@@ -545,8 +547,8 @@ exports[`Footer has menus alone 1`] = `
               <button aria-expanded="false" type="button" style="padding-block: 16px;" class="devup-page-font outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 align-items-0-center--1 background-0-transparent--1 border-0-none--1 color-0-inherit--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-15px--1 font-weight-0-inherit--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 margin-0-0--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 width-0-100_pc_--1">
                 Company
                 <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 color-0-_h_FFF--1 display-0-flex--1 flex-shrink-0-0--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-                  <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M5.83 8.84L10 13.13L14.17 8.84" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.67">
+                  <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" style="flex-shrink: 0;" viewBox="0 0 24 24" width="16">
+                    <path d="m6 9 6 6 6-6">
                     </path>
                   </svg>
                 </span>
@@ -586,18 +588,20 @@ exports[`Footer has languages alone 1`] = `
         <div class="flex-shrink-0-0--1 position-0-relative--1" style="--containerBackground: light-dark(#FFFFFF, #000000); --popupBorder: transparent;">
           <div>
             <button aria-label="Language" type="button" aria-expanded="false" class="devup-page-font gap-0-8px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-8px-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-8px-_at_container_lp_min-width_c_1280px_rp_-1 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_light-dark_lp__h_9385D3_cm__h_927CE4_rp__rp_-_a__c_focus-visible-1 opacity-0-_d_5-_at_media_lp_hover_c_hover_rp__s__a__c_hover-1 align-items-0-center--1 background-0-transparent--1 border-0-none--1 border-radius-0-8px--1 color-0-_h_FFF--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 font-weight-0-500--1 gap-0-4px--1 height-0-32px--1 letter-spacing-0--_d_02em--1 line-height-0-1_d_3--1 padding-right-0-0--1 padding-left-0-0--1 padding-bottom-0-0--1 padding-top-0-0--1">
-              <span class="width-0-24px-_at_container_lp_min-width_c_1280px_rp_-1 height-0-24px-_at_container_lp_min-width_c_1280px_rp_-1 height-0-32px--1 width-0-32px--1 display-0-block--1">
-                <svg aria-hidden="true" fill="none" height="100%" viewBox="0 0 24 24" width="100%" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M12 21c2.76 0 3.94-5.16 3.94-9S14.76 3 12 3M12 21c-2.76 0-3.94-5.16-3.94-9S9.24 3 12 3M3.5 9h17M3.5 15h17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" vector-effect="non-scaling-stroke">
-                  </path>
-                </svg>
-              </span>
+              <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" style="flex-shrink: 0;" viewBox="0 0 24 24" width="20">
+                <circle cx="12" cy="12" r="10">
+                </circle>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20">
+                </path>
+                <path d="M2 12h20">
+                </path>
+              </svg>
               <span class="display-0-block-_at_container_lp_min-width_c_1280px_rp_-1 display-0-none--1 white-space-0-nowrap--1">
                 Language
               </span>
               <span class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-flex--1 transform-0-none--1 transition-0-transform_s_150ms_s_ease-in--1">
-                <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M5.83 8.84L10 13.13L14.17 8.84" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.67">
+                <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" style="flex-shrink: 0;" viewBox="0 0 24 24" width="16">
+                  <path d="m6 9 6 6 6-6">
                   </path>
                 </svg>
               </span>

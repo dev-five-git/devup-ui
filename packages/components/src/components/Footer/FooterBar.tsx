@@ -1,10 +1,9 @@
 import { Box, Flex } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
+import { IconChevronDown, IconGlobe } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconArrow } from '../Menu/IconArrow'
 import { FooterPopup, type PopupButtonProps, PopupItem } from './FooterPopup'
-import { IconGlobe } from './IconGlobe'
 import { elsewhere, type FooterLink } from './links'
 import { SOCIAL_NAMES, SocialIcon, type SocialType } from './SocialIcon'
 
@@ -220,15 +219,7 @@ function LanguageButton({ label, open, ...props }: PopupButtonProps) {
       type="button"
       {...props}
     >
-      <Box
-        _container={{ '(min-width: 1280px)': { boxSize: '24px' } }}
-        as="span"
-        boxSize="32px"
-        display="block"
-        styleOrder={1}
-      >
-        <IconGlobe />
-      </Box>
+      <IconGlobe size={20} />
       <Box
         _container={{ '(min-width: 1280px)': { display: 'block' } }}
         as="span"
@@ -248,7 +239,7 @@ function LanguageButton({ label, open, ...props }: PopupButtonProps) {
           open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
         }
       >
-        <IconArrow />
+        <IconChevronDown />
       </Box>
     </Box>
   )

@@ -1,6 +1,6 @@
 'use client'
 
-import { Header } from '@devup-ui/components'
+import { Button, Header } from '@devup-ui/components'
 import { Box, css } from '@devup-ui/react'
 import { useState } from 'react'
 
@@ -25,7 +25,7 @@ export default function End() {
 
   return (
     <Box
-      border="1px solid $border"
+      border="1px solid light-dark(#E6E6E9, #43434C)"
       h="300px"
       isolation="isolate"
       overflowY="auto"
@@ -34,20 +34,9 @@ export default function End() {
         classNames={{ bar: css({ px: '10px' }) }}
         current={current}
         end={
-          <Box
-            as="button"
-            bg="$primary"
-            border="none"
-            borderRadius="8px"
-            color="#FFF"
-            cursor="pointer"
-            px="16px"
-            py="8px"
-            type="button"
-            typography="buttonS"
-          >
+          <Button size="sm" variant="primary">
             Sign in
-          </Box>
+          </Button>
         }
         items={ITEMS}
         logo={<b>Devfive</b>}

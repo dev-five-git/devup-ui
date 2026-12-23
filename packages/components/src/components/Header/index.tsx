@@ -12,13 +12,13 @@ import {
   useState,
 } from 'react'
 
+import { IconMenu } from '../../utils/icons'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { ThemeButton } from '../ThemeButton'
 import { fitItems } from './fit'
 import { HeaderBar } from './HeaderBar'
 import { HeaderPanel } from './HeaderPanel'
-import { IconBars } from './IconBars'
 import type { HeaderItem, HeaderPart } from './links'
 
 export type { HeaderItem, HeaderLink } from './links'
@@ -67,6 +67,8 @@ export interface HeaderProps extends Omit<
   }
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     primaryFocus?: string
     /** Under the page the user is on in the panel, and under the mouse in the bar */
     active?: string
@@ -226,7 +228,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
         bg={
           clear
             ? 'transparent'
-            : 'color-mix(in srgb, var(--headerBackground, light-dark(#FFFFFF, #000000)) var(--headerOpacity), transparent)'
+            : 'color-mix(in srgb, var(--headerBackground, light-dark(#FFFFFF, #1B1B21)) var(--headerOpacity), transparent)'
         }
         boxShadow={
           clear
@@ -241,6 +243,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           primaryBackground: colors?.primaryBackground,
           primaryFocus: colors?.primaryFocus,
           text: colors?.text,
@@ -249,7 +252,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
           headerBackground: colors?.background,
           headerColor: clear
             ? '#FFFFFF'
-            : 'var(--text, light-dark(#272727, #F6F6F6))',
+            : 'var(--text, light-dark(#1B1B21, #FAFAFB))',
           headerHover: clear ? '0.7' : undefined,
           headerMotion: moving ? `${MOTION}ms` : '0s',
           // One with the pages under an item while they show
@@ -347,7 +350,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
               styleOrder={1}
               type="button"
             >
-              <IconBars />
+              <IconMenu size={20} />
             </Box>
           </Flex>
         </Flex>

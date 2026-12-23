@@ -4,9 +4,9 @@ import { css } from '@devup-ui/react'
 import { forwardRef, type KeyboardEvent, useRef } from 'react'
 
 import { clearInput, mergeRefs } from '../../utils/dom'
+import { IconSearch } from '../../utils/icons'
 import { Button } from '../Button'
 import { InputField, type InputProps } from '../Input'
-import { GlassIcon } from '../Input/GlassIcon'
 
 export interface SearchProps extends Omit<InputProps, 'type' | 'labels'> {
   /** Called with the current query when the user presses Enter or the button */
@@ -41,7 +41,7 @@ const nativeSearchParts = css({
 
 export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   {
-    icon = <GlassIcon />,
+    icon = <IconSearch />,
     onSearch,
     showButton = false,
     labels,

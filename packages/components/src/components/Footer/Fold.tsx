@@ -2,8 +2,8 @@ import { Box } from '@devup-ui/react'
 import { clsx } from 'clsx'
 import type { ComponentProps, ReactNode } from 'react'
 
+import { IconChevronDown } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
-import { IconArrow } from '../Menu/IconArrow'
 
 interface FoldButtonProps extends ComponentProps<'button'> {
   open: boolean
@@ -59,7 +59,7 @@ export function FoldButton({
           open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
         }
       >
-        <IconArrow />
+        <IconChevronDown />
       </Box>
     </Box>
   )

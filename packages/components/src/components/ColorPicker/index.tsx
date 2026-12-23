@@ -122,8 +122,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
     }
 
     const text = disabled
-      ? 'var(--inputDisabledText, light-dark(#D6D7DE, #373737))'
-      : 'var(--text, light-dark(#272727, #F6F6F6))'
+      ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+      : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
 
     return (
       <Box
@@ -179,7 +179,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                   _hover: !disabled &&
                     !error && {
                       borderColor:
-                        'var(--primary, light-dark(#674DC7, #8163E1))',
+                        'var(--primary, light-dark(#634AF8, #7B6CFE))',
                     },
                 },
               }}
@@ -192,14 +192,14 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
               as="button"
               bg={
                 disabled
-                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
-                  : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
+                  : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
               }
               border="1px solid"
               borderColor={
                 error
-                  ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-                  : 'var(--border, light-dark(#E4E4E4, #434343))'
+                  ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                  : 'var(--border, light-dark(#E6E6E9, #43434C))'
               }
               borderRadius="8px"
               boxSize="40px"
@@ -237,7 +237,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             <Flex
               _focusWithin={
                 !error && {
-                  borderColor: 'var(--primary, light-dark(#674DC7, #8163E1))',
+                  borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
                 }
               }
               _media={{
@@ -245,7 +245,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                   _hover: !disabled &&
                     !error && {
                       borderColor:
-                        'var(--primary, light-dark(#674DC7, #8163E1))',
+                        'var(--primary, light-dark(#634AF8, #7B6CFE))',
                     },
                 },
               }}
@@ -253,14 +253,14 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
               as="label"
               bg={
                 disabled
-                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
-                  : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #2E2E2E)))'
+                  ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
+                  : 'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))'
               }
               border="1px solid"
               borderColor={
                 error
-                  ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-                  : 'var(--border, light-dark(#E4E4E4, #434343))'
+                  ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                  : 'var(--border, light-dark(#E6E6E9, #43434C))'
               }
               borderRadius="8px"
               boxSizing="border-box"

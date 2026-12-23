@@ -24,7 +24,7 @@ export function ShortcutButton({
       _media={{
         '(hover: hover)': {
           _hover: {
-            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D)))',
+            bg: 'var(--primaryBackground, var(--primaryBg, light-dark(#F6F4FE, #766EFF38)))',
           },
         },
       }}
@@ -35,8 +35,8 @@ export function ShortcutButton({
       className={pageFont}
       color={
         main
-          ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       cursor="pointer"
       fontSize={['13px', null, null, null, '14px']}

@@ -26,11 +26,10 @@ import { SelectContext, useSelect } from '../../contexts/useSelect'
 import { SelectType, SelectValue } from '../../types/select'
 import { cutHalfway } from '../../utils/cutHalfway'
 import { elementRef, loadedChild, mergeRefs } from '../../utils/dom'
+import { IconCheck, IconChevronLeft, IconChevronRight } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { Button } from '../Button'
-import { IconArrow } from './IconArrow'
-import { IconCheck } from './IconCheck'
 
 /** Milliseconds a list takes to go */
 const LEAVE = 150
@@ -53,6 +52,8 @@ interface SelectProps extends Omit<
   type?: SelectType
   colors?: {
     primary?: string
+    /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
+    primaryText?: string
     border?: string
     inputBackground?: string
     inputDisabledBackground?: string
@@ -180,6 +181,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          primaryText: colors?.primaryText ?? colors?.primary,
           border: colors?.border,
           inputBackground: colors?.inputBackground,
           base10: colors?.base10,
@@ -581,8 +583,8 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
             ? `${fadeOut} 150ms ease-in forwards`
             : `${fadeIn} 200ms ease-out`
         }
-        bg="var(--inputBackground, var(--inputBg, light-dark(#FFF,#2E2E2E)))"
-        border="1px solid var(--border, light-dark(#E4E4E4,#434343))"
+        bg="var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))"
+        border="1px solid var(--border, light-dark(#E6E6E9, #43434C))"
         borderRadius="8px"
         bottom="-4px"
         boxShadow="0 2px 4px 0 var(--base10, var(--negative10, light-dark(#0000001A,#FFFFFF1A)))"
@@ -620,7 +622,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
               bg="transparent"
               border="none"
               className={pageFont}
-              color="var(--title, light-dark(#1A1A1A, #FAFAFA))"
+              color="var(--title, light-dark(#1B1B21, #FAFAFB))"
               cursor="pointer"
               flexShrink="0"
               fontSize="inherit"
@@ -635,7 +637,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
               textAlign="start"
               type="button"
             >
-              <IconArrow className={css({ transform: 'rotate(180deg)' })} />
+              <IconChevronLeft />
               {title}
             </Flex>
             <SelectDivider />
@@ -743,7 +745,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
     }[type]
 
     const changesOnHover = !disabled && !(type === 'radio' && isSelected)
-    const litUp = 'var(--primaryBg, light-dark(#F4F3FA, #F4F3FA0D))'
+    const litUp = 'var(--primaryBg, light-dark(#F6F4FE, #766EFF38))'
 
     return (
       <Flex
@@ -752,7 +754,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
           // The others close as they are pressed
           type === 'checkbox' &&
           !disabled && {
-            bg: 'var(--primary20, light-dark(#614FC433, #7D6DD833))',
+            bg: 'var(--primary20, light-dark(#634AF833, #766EFF66))',
           }
         }
         // With keys it looks as it does under a mouse
@@ -773,8 +775,8 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
           disabled
             ? 'var(--selectDisabled, light-dark(#C4C5D1, #45464D))'
             : isSelected
-              ? 'var(--primary, light-dark(#674DC7, #8163E1))'
-              : 'var(--title, light-dark(#1A1A1A,#FAFAFA))'
+              ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+              : 'var(--title, light-dark(#1B1B21, #FAFAFB))'
         }
         cursor={disabled ? 'not-allowed' : 'pointer'}
         data-value={value}
@@ -811,9 +813,9 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
               <Box
                 bg={
                   disabled
-                    ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F0F0F3, #414244)))'
+                    ? 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))'
                     : isSelected
-                      ? 'var(--primary, light-dark(#674DC7, #8163E1))'
+                      ? 'var(--primary, #634AF8)'
                       : 'var(--selectBoxBg, light-dark(#00000012, #FFFFFF12))'
                 }
                 borderRadius="4px"
@@ -824,7 +826,9 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
                 {isSelected && (
                   <IconCheck
                     className={css({
-                      color: disabled ? 'var(--caption, #787878)' : '#FFF',
+                      color: disabled
+                        ? 'var(--caption, light-dark(#595963, #D4D4D9))'
+                        : '#FFF',
                       position: 'absolute',
                       top: '55%',
                       left: '50%',
@@ -849,7 +853,9 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
                         top: '55%',
                         left: '50%',
                         transform: 'translate(-50%, -50%)',
-                        color: disabled ? 'var(--caption, #787878)' : 'inherit',
+                        color: disabled
+                          ? 'var(--caption, light-dark(#595963, #D4D4D9))'
+                          : 'inherit',
                       })}
                     />
                   </Box>
@@ -859,7 +865,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
             default: null,
           }[type]}
         {children}
-        {opens && <IconArrow className={css({ flexShrink: 0, ml: 'auto' })} />}
+        {opens && <IconChevronRight className={css({ ml: 'auto' })} />}
       </Flex>
     )
   },
@@ -872,7 +878,7 @@ export const SelectDivider = forwardRef<
   return (
     <Box
       ref={ref}
-      bg="var(--border, light-dark(#E4E4E4,#434343))"
+      bg="var(--border, light-dark(#E6E6E9, #43434C))"
       h="1px"
       styleOrder={1}
       w="100%"

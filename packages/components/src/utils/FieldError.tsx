@@ -22,7 +22,7 @@ export function FieldError({
   return (
     <Text
       className={className}
-      color="var(--error, light-dark(#D52B2E, #FF5B5E))"
+      color="var(--error, light-dark(#DB0F50, #FA6F84))"
       flex={inRow ? '1' : 'none'}
       fontSize={['13px', null, null, null, '14px']}
       id={id}

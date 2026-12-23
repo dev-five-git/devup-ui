@@ -41,7 +41,7 @@ export function FieldButton({
       color={
         disabled || !empty
           ? 'inherit'
-          : 'var(--inputPlaceholder, light-dark(#A9A8AB, #CBCBCB))'
+          : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
       }
       cursor={disabled ? 'not-allowed' : 'pointer'}
       disabled={disabled}

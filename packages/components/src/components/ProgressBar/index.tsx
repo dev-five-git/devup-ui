@@ -25,8 +25,8 @@ export interface ProgressBarProps extends Omit<
   }
 }
 
-const PRIMARY = 'var(--primary, light-dark(#674DC7, #8163E1))'
-const TRACK = 'var(--track, var(--border, light-dark(#E4E4E4, #434343)))'
+const PRIMARY = 'var(--primary, #634AF8)'
+const TRACK = 'var(--track, var(--border, light-dark(#E6E6E9, #43434C)))'
 
 /** Progress of a task or a multi-step flow, exposed as a `progressbar` */
 export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
@@ -68,7 +68,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
           <Text
             aria-hidden
             className={classNames?.value}
-            color="var(--text, light-dark(#272727, #F6F6F6))"
+            color="var(--text, light-dark(#1B1B21, #FAFAFB))"
             display="block"
             fontSize="14px"
             lineHeight="1.4"

@@ -40,7 +40,7 @@ function Ring({
         <circle
           className={css({
             stroke:
-              'var(--uploaderBorder, var(--border, light-dark(#E4E4E4, #434343)))',
+              'var(--uploaderBorder, var(--border, light-dark(#E6E6E9, #43434C)))',
             styleOrder: 1,
           })}
           cx="9"
@@ -51,7 +51,8 @@ function Ring({
         <circle
           className={css({
             _motionReduce: { transition: 'none' },
-            stroke: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            stroke:
+              'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))',
             styleOrder: 1,
             transition: 'stroke-dashoffset 200ms ease-out',
           })}
@@ -131,9 +132,9 @@ function Picture({ file, src, error }: UploaderFile) {
     <Box
       alignItems="center"
       as="span"
-      bg="var(--uploaderBorder, var(--border, light-dark(#E4E4E4, #434343)))"
+      bg="var(--uploaderBorder, var(--border, light-dark(#E6E6E9, #43434C)))"
       boxSize="100%"
-      color="var(--inputIcon, light-dark(#C3C2C8, #696A6F))"
+      color="var(--inputIcon, light-dark(#75757F, #93939B))"
       display="flex"
       justifyContent="center"
       styleOrder={1}
@@ -229,8 +230,8 @@ export function UploaderItem({
       as="span"
       color={
         error
-          ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-          : 'var(--text, light-dark(#272727, #F6F6F6))'
+          ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+          : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
       }
       display="flex"
       gap="6px"
@@ -272,13 +273,13 @@ export function UploaderItem({
       bg={
         image
           ? 'transparent'
-          : 'var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))'
+          : 'var(--containerBackground, light-dark(#FFFFFF, #2A2A32))'
       }
       border={image ? 'none' : '1px solid'}
       borderColor={
         error
-          ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-          : 'var(--inputIcon, light-dark(#C3C2C8, #696A6F))'
+          ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+          : 'var(--inputIcon, light-dark(#75757F, #93939B))'
       }
       borderRadius={image ? '0' : '100px'}
       boxSizing="border-box"
@@ -309,12 +310,12 @@ export function UploaderItem({
               },
             }}
             as="span"
-            bg="var(--containerBackground, light-dark(#FFFFFF, #1E1E1E))"
+            bg="var(--containerBackground, light-dark(#FFFFFF, #2A2A32))"
             border="1px solid"
             borderColor={
               error
-                ? 'var(--error, light-dark(#D52B2E, #FF5B5E))'
-                : 'var(--text, light-dark(#272727, #F6F6F6))'
+                ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
             }
             borderRadius="4px"
             boxSizing="border-box"

@@ -16,7 +16,7 @@ describe('Button', () => {
     const { container } = render(<Button variant="default">Click me</Button>)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('button')).toHaveClass(
-      'color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1',
+      'color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1',
     )
   })
 
@@ -30,7 +30,7 @@ describe('Button', () => {
     const { container } = render(<Button danger>Click me</Button>)
     expect(container).toMatchSnapshot()
     expect(container.querySelector('button')).toHaveClass(
-      'color-0-var_lp_--error_cm_light-dark_lp__h_D52B2E_cm__h_FF5B5E_rp__rp_--1',
+      'color-0-var_lp_--error_cm_light-dark_lp__h_DB0F50_cm__h_FA6F84_rp__rp_--1',
     )
   })
 
@@ -42,7 +42,7 @@ describe('Button', () => {
     )
     expect(container).toMatchSnapshot()
     expect(container.querySelector('button')).toHaveClass(
-      'background-0-var_lp_--primary_cm_light-dark_lp__h_674DC7_cm__h_8163E1_rp__rp_--1',
+      'background-0-var_lp_--primary_cm__h_634AF8_rp_--1',
     )
   })
 
@@ -50,7 +50,7 @@ describe('Button', () => {
     const { container } = render(<Button data-testid="button">Click me</Button>)
     const button = container.querySelector('button')
     expect(button).toHaveClass(
-      'color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1',
+      'color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1',
     )
     expect(button).toMatchSnapshot()
   })
@@ -172,7 +172,7 @@ describe('Button', () => {
     )
     expect(container).toMatchSnapshot()
     expect(container.querySelector('button')).toHaveClass(
-      'color-0-var_lp_--text_cm_light-dark_lp__h_272727_cm__h_F6F6F6_rp__rp_--1',
+      'color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1',
     )
   })
 

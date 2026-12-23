@@ -12,10 +12,10 @@ import {
   useState,
 } from 'react'
 
+import { IconChevronDown } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { IconArrow } from '../Menu/IconArrow'
 import { type HeaderItem, type HeaderPart, holds, keyOf } from './links'
 
 const unfold = keyframes({
@@ -44,7 +44,7 @@ function BarItem({ as, chosen, open = false, ...props }: BarItemProps) {
     <Box
       _after={
         chosen && {
-          bg: 'var(--headerPrimary, var(--primary, light-dark(#674DC7, #8163E1)))',
+          bg: 'var(--headerPrimary, var(--primary, #634AF8))',
           bottom: '0',
           content: '""',
           h: '4px',
@@ -63,7 +63,7 @@ function BarItem({ as, chosen, open = false, ...props }: BarItemProps) {
         '(hover: hover)': {
           _hover: {
             color:
-              'var(--headerPrimary, var(--primary, light-dark(#674DC7, #8163E1)))',
+              'var(--headerPrimary, var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF))))',
             opacity: 'var(--headerHover, 1)',
           },
         },
@@ -76,7 +76,7 @@ function BarItem({ as, chosen, open = false, ...props }: BarItemProps) {
       // Not inherited, which would lag behind the color of the header as that changes
       color={
         chosen || open
-          ? 'var(--headerPrimary, var(--primary, light-dark(#674DC7, #8163E1)))'
+          ? 'var(--headerPrimary, var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF))))'
           : 'var(--headerColor)'
       }
       cursor="pointer"
@@ -110,14 +110,17 @@ function SubItem({ as, chosen, ...props }: BarItemProps) {
       _media={{
         '(hover: hover)': {
           _hover: {
-            bg: 'var(--headerActive, var(--secondary, light-dark(#E3E0F2, #272331)))',
-            color: 'var(--primary, light-dark(#674DC7, #8163E1))',
+            bg: 'var(--headerActive, var(--secondary, light-dark(#EEE9FF, #766EFF47)))',
+            color:
+              'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))',
           },
         },
       }}
       as={as}
       color={
-        chosen ? 'var(--primary, light-dark(#674DC7, #8163E1))' : 'inherit'
+        chosen
+          ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+          : 'inherit'
       }
       display="block"
       fontSize="16px"
@@ -243,7 +246,7 @@ function Branch({
             open ? 'transform 200ms ease-out' : 'transform 150ms ease-in'
           }
         >
-          <IconArrow />
+          <IconChevronDown />
         </Box>
       </BarItem>
       {(open || leaving) && (
@@ -256,9 +259,9 @@ function Branch({
               : `${unfold} 200ms ease-out`
           }
           as="ul"
-          bg="var(--headerBackground, light-dark(#FFFFFF, #000000))"
+          bg="var(--headerBackground, light-dark(#FFFFFF, #1B1B21))"
           boxShadow="0 2px 4px light-dark(#0000001A, #FFFFFF1A)"
-          color="var(--text, light-dark(#272727, #F6F6F6))"
+          color="var(--text, light-dark(#1B1B21, #FAFAFB))"
           id={id}
           left="50%"
           listStyle="none"
