@@ -44,6 +44,7 @@ const ENGLISH_EXPORTED_ROUTES = [
   '/components/progress-bar',
   '/components/radio',
   '/components/search',
+  '/components/segmented-control',
   '/components/select',
   '/components/slider',
   '/components/snackbar',
