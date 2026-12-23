@@ -76,6 +76,11 @@ function directoryScope(closer) {
   }
 }
 
+/** The watcher that `registrationBarrier` can see. On macOS it is fsevents by default, and
+ * polling without that, and neither registers a directory the way the barrier waits for.
+ */
+const fsWatch = { useFsEvents: false, usePolling: false }
+
 /** Installed solely by the outside-native scenario; no watch requests are authored here.
  * @param {import('vite').ViteDevServer['watcher']} watcher
  * @param {string} directory
@@ -83,6 +88,10 @@ function directoryScope(closer) {
 function registrationBarrier(watcher, directory) {
   const original = Reflect.get(watcher, '_addPathCloser')
   assert(typeof original === 'function')
+  assert(
+    !watcher.options.useFsEvents && !watcher.options.usePolling,
+    'only fs.watch registers what this waits for: pass fsWatch as server.watch',
+  )
   /** @type {PromiseWithResolvers<void>} */
   const unrestricted = Promise.withResolvers()
   /** @type {PromiseWithResolvers<void>} */
@@ -175,4 +184,4 @@ function registrationBarrier(watcher, directory) {
     },
   }
 }
-module.exports = { registrationBarrier }
+module.exports = { fsWatch, registrationBarrier }
