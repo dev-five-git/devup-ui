@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`Input` props는 input HTML 속성(`type` 제외)을 확장합니다.
+`Input` props는 input HTML 속성(`type`, `width` 제외)을 확장합니다.
 
 <PropsTable
   componentProps={[
@@ -16,6 +16,13 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'typography',
       description: '테마의 타이포그래피 스타일 키',
       type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description:
+        '픽셀 수나 `100%` 같은 CSS 너비. 넣지 않으면 브라우저의 기본 너비입니다',
+      type: '`number | string`',
       default: '`undefined`',
     },
     {

@@ -1,27 +1,43 @@
 'use client'
 
-import { Box, type DevupThemeTypography } from '@devup-ui/react'
+import { Box, type DevupThemeTypography, Flex, Text } from '@devup-ui/react'
 import { clsx } from 'clsx'
-import { type ComponentProps, forwardRef, useId } from 'react'
+import {
+  type ComponentProps,
+  forwardRef,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 
-import { joinIds } from '../../utils/dom'
+import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
+import { useAutoHeight } from '../../utils/useAutoHeight'
 
 interface TextareaProps extends ComponentProps<'textarea'> {
   typography?: keyof DevupThemeTypography
   error?: boolean
   errorMessage?: string
+  /** How many rows it has at least. It grows with its text */
+  rows?: number
+  /** How many rows it grows to before it scrolls */
+  maxRows?: number
+  /** Whether it tells how long its text is, of `maxLength` if there is one */
+  showCount?: boolean
   classNames?: {
     container?: string
     textarea?: string
     errorMessage?: string
+    count?: string
   }
   colors?: {
     primary?: string
     error?: string
     text?: string
+    caption?: string
     border?: string
     background?: string
     placeholder?: string
@@ -43,6 +59,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       className,
       classNames,
       rows,
+      maxRows,
+      maxLength,
+      showCount = false,
+      value,
+      defaultValue,
+      onChange,
+      style,
       id,
       'aria-describedby': describedBy,
       ...props
@@ -52,6 +75,16 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const generatedId = useId()
     const errorMessageId = `${id ?? generatedId}-error`
     const showsError = error && !!errorMessage
+    const areaRef = useRef<HTMLTextAreaElement>(null)
+    useAutoHeight(areaRef, value, style?.height === undefined)
+    const [typed, setTyped] = useState(String(defaultValue ?? '').length)
+    const count = value === undefined ? typed : String(value ?? '').length
+    useEffect(() => {
+      const owner = areaRef.current?.form
+      const reset = () => setTyped(String(defaultValue ?? '').length)
+      owner?.addEventListener('reset', reset)
+      return () => owner?.removeEventListener('reset', reset)
+    }, [defaultValue])
     return (
       <Box
         className={classNames?.container}
@@ -62,17 +95,20 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           primary: colors?.primary,
           error: colors?.error,
           text: colors?.text,
+          caption: colors?.caption,
           border: colors?.border,
           textareaBackground: colors?.background,
           placeholder: colors?.placeholder,
           focusRing: colors?.focusRing,
           disabledBackground: colors?.disabledBackground,
           disabledText: colors?.disabledText,
+          textareaRows: rows,
+          textareaMaxRows: maxRows,
         }}
         w="100%"
       >
         <Box
-          ref={ref}
+          ref={mergeRefs(ref, areaRef)}
           _disabled={{
             _placeholder: {
               color:
@@ -106,7 +142,19 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             fontSize: !typography && ['13px', null, null, null, '14px'],
             letterSpacing: !typography && '-0.02em',
           }}
-          aria-describedby={joinIds(describedBy, showsError && errorMessageId)}
+          // Where a scrollbar has no parts to draw
+          _supports={{
+            'not selector(::-webkit-scrollbar)': {
+              scrollbarColor:
+                'var(--primary, light-dark(#674DC7, #8163E1)) var(--border, light-dark(#E4E4E4, #434343))',
+              scrollbarWidth: 'thin',
+            },
+          }}
+          aria-describedby={joinIds(
+            describedBy,
+            showsError && errorMessageId,
+            showCount && `${id ?? generatedId}-count`,
+          )}
           aria-invalid={error || undefined}
           as="textarea"
           // Not the background of the page, which a theme has as well
@@ -124,6 +172,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           color="var(--text, light-dark(#272727, #F6F6F6))"
           disabled={disabled}
           display="block"
+          fieldSizing="content"
           // Left to a typography that is given, which is under these
           fontSize={!typography && ['14px', null, null, null, '15px']}
           id={id}
@@ -131,12 +180,51 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             !typography && ['-0.02em', null, null, null, '-0.03em']
           }
           lineHeight={!typography && '1.2'}
-          // Rows that are given say how tall it is
-          minH={rows === undefined && ['280px', null, null, null, '200px']}
+          // The rows, the room over and under them and the lines around it
+          maxH={
+            maxRows !== undefined && [
+              'calc(var(--textareaMaxRows) * 1lh + 28px)',
+              null,
+              null,
+              null,
+              'calc(var(--textareaMaxRows) * 1lh + 32px)',
+            ]
+          }
+          maxLength={maxLength}
+          minH={
+            rows === undefined
+              ? ['280px', null, null, null, '200px']
+              : [
+                  'calc(var(--textareaRows) * 1lh + 28px)',
+                  null,
+                  null,
+                  null,
+                  'calc(var(--textareaRows) * 1lh + 32px)',
+                ]
+          }
+          onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => {
+            setTyped(event.target.value.length)
+            onChange?.(event)
+          }}
           px="11px"
           py={['13px', null, null, null, '15px']}
+          resize="none"
           rows={rows}
           selectors={{
+            // 4px wide, and 4px from the line around it
+            '&::-webkit-scrollbar': { w: '12px' },
+            '&::-webkit-scrollbar-thumb': {
+              bg: 'var(--primary, light-dark(#674DC7, #8163E1))',
+              backgroundClip: 'content-box',
+              border: '4px solid transparent',
+              borderRadius: '6px',
+            },
+            '&::-webkit-scrollbar-track': {
+              bg: 'var(--border, light-dark(#E4E4E4, #434343))',
+              backgroundClip: 'content-box',
+              border: '4px solid transparent',
+              borderRadius: '6px',
+            },
             '&[aria-invalid="true"]': {
               borderColor: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
             },
@@ -144,16 +232,41 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               borderColor: 'var(--error, light-dark(#D52B2E, #FF5B5E))',
             },
           }}
+          style={style}
           styleOrder={1}
           transition="border-color 0.15s ease-in-out, background-color 0.15s ease-in-out"
           typography={typography}
           w="100%"
+          {...(value === undefined ? { defaultValue } : { value })}
           {...props}
         />
-        {showsError && (
-          <FieldError className={classNames?.errorMessage} id={errorMessageId}>
-            {errorMessage}
-          </FieldError>
+        {(showsError || showCount) && (
+          <Flex gap="10px" mt={['6px', null, null, null, '8px']} styleOrder={1}>
+            {showsError && (
+              <FieldError
+                className={classNames?.errorMessage}
+                id={errorMessageId}
+                inRow
+              >
+                {errorMessage}
+              </FieldError>
+            )}
+            {showCount && (
+              <Text
+                className={classNames?.count}
+                color="var(--caption, #787878)"
+                flexShrink="0"
+                fontSize={['13px', null, null, null, '14px']}
+                id={`${id ?? generatedId}-count`}
+                letterSpacing="-0.02em"
+                lineHeight="1.2"
+                ml="auto"
+                styleOrder={1}
+              >
+                {maxLength === undefined ? count : `${count}/${maxLength}`}
+              </Text>
+            )}
+          </Flex>
         )}
       </Box>
     )

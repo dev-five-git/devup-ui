@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test'
-import { fireEvent, render, userEvent } from 'bun-test-env-dom'
+import { fireEvent, render, screen, userEvent } from 'bun-test-env-dom'
 import { createRef, useState } from 'react'
 
 import { Search } from '../index'
@@ -194,5 +194,42 @@ describe('Search', () => {
 
     expect(container.querySelector('input')!.value).toBe('')
     expect(onClear).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Search button', () => {
+  it.each([
+    [undefined, 'Search', 'Clear'],
+    [{ clear: '지우기', search: '검색' }, '검색', '지우기'],
+  ])('is named with %p', (labels, search, clear) => {
+    render(<Search defaultValue="a" labels={labels} showButton />)
+    const buttons = screen.getAllByRole('button')
+    expect(buttons).toHaveLength(2)
+    // The one that clears comes first, as it does on the screen
+    expect(buttons[0]).toHaveAccessibleName(clear)
+    expect(buttons[1]).toHaveAccessibleName(search)
+  })
+
+  it.each([
+    ['in a form', 1],
+    ['by itself', 0],
+  ])('searches %s for what is typed, once', (where, submits) => {
+    const onSearch = mock()
+    const onSubmit = mock((event: Event) => event.preventDefault())
+    const ref = createRef<HTMLInputElement>()
+    const field = <Search ref={ref} onSearch={onSearch} showButton />
+    const { container } = render(
+      where === 'in a form' ? <form>{field}</form> : field,
+    )
+    container.querySelector('form')?.addEventListener('submit', onSubmit)
+    fireEvent.change(ref.current!, { target: { value: 'devup' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    expect(onSearch.mock.calls).toEqual([['devup']])
+    expect(onSubmit).toHaveBeenCalledTimes(submits)
+  })
+
+  it('cannot be pressed where the field is disabled', () => {
+    render(<Search disabled showButton />)
+    expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled()
   })
 })

@@ -1,16 +1,34 @@
 'use client'
 
 import { css } from '@devup-ui/react'
-import { forwardRef, type KeyboardEvent } from 'react'
+import { forwardRef, type KeyboardEvent, useRef } from 'react'
 
-import { clearInput } from '../../utils/dom'
-import { Input, type InputProps } from '../Input'
+import { clearInput, mergeRefs } from '../../utils/dom'
+import { Button } from '../Button'
+import { InputField, type InputProps } from '../Input'
 import { GlassIcon } from '../Input/GlassIcon'
 
-export interface SearchProps extends Omit<InputProps, 'type'> {
-  /** Called with the current query when the user presses Enter */
+export interface SearchProps extends Omit<InputProps, 'type' | 'labels'> {
+  /** Called with the current query when the user presses Enter or the button */
   onSearch?: (value: string) => void
+  /** Whether there is a button to search with */
+  showButton?: boolean
+  /** The text of the button, and the name of the one that clears */
+  labels?: { clear?: string; search?: string }
 }
+
+const searchButton = css({
+  borderRadius: '6px',
+  fontSize: '15px',
+  fontWeight: 600,
+  h: '40px',
+  letterSpacing: '-0.03em',
+  lineHeight: '1.2',
+  px: '20px',
+  py: '0',
+  styleOrder: 3,
+  whiteSpace: 'nowrap',
+})
 
 /** The browser's own clear button and decoration, which would sit beside the Input clear button */
 const nativeSearchParts = css({
@@ -25,6 +43,9 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   {
     icon = <GlassIcon />,
     onSearch,
+    showButton = false,
+    labels,
+    disabled,
     onKeyDown,
     onClear,
     allowClear = true,
@@ -34,6 +55,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   },
   ref,
 ) {
+  const inputRef = useRef<HTMLInputElement>(null)
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(e)
     // An Enter that confirms an IME composition (Korean, Japanese...) is not a search
@@ -58,12 +80,31 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   }
 
   return (
-    <Input
-      ref={ref}
+    <InputField
+      ref={mergeRefs(ref, inputRef)}
       allowClear={allowClear}
       className={`${nativeSearchParts} ${className || ''}`.trim()}
+      disabled={disabled}
+      end={
+        showButton && (
+          <Button
+            className={searchButton}
+            disabled={disabled}
+            onClick={() => {
+              const input = inputRef.current!
+              onSearch?.(input.value)
+              // As Enter does in a form
+              input.form?.requestSubmit()
+            }}
+            variant="primary"
+          >
+            {labels?.search ?? 'Search'}
+          </Button>
+        )
+      }
       enterKeyHint={enterKeyHint}
       icon={icon}
+      labels={labels}
       onClear={onClear}
       onKeyDown={handleKeyDown}
       type="search"

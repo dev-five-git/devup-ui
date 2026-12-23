@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`Input` props extends the input HTML attributes (except `type`).
+`Input` props extends the input HTML attributes (except `type` and `width`).
 
 <PropsTable
   componentProps={[
@@ -16,6 +16,13 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'typography',
       description: 'Typography style key from the theme',
       type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description:
+        'Pixels, or a CSS width such as `100%`. As wide as an input of the browser without it',
+      type: '`number | string`',
       default: '`undefined`',
     },
     {

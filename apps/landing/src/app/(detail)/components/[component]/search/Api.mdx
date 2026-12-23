@@ -2,15 +2,29 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`Search` props extend the `Input` props (except `type`), so `value`, `defaultValue`, `onChange`, `error`, `errorMessage`, `labels`, `classNames` and `colors` work as they do on [Textbox](/components/textbox). It renders an `<input type="search">`, which assistive technology announces as a search box.
+`Search` props extend the `Input` props (except `type`), so `value`, `defaultValue`, `onChange`, `error`, `errorMessage`, `width`, `classNames` and `colors` work as they do on [Textbox](/components/textbox). It renders an `<input type="search">`, which assistive technology announces as a search box.
 
 <PropsTable
   componentProps={[
     {
       property: 'onSearch',
       description:
-        'Callback with the current query when Enter is pressed (not on the Enter that confirms an IME composition)',
+        'Callback with the current query when Enter or the button is pressed (not on the Enter that confirms an IME composition)',
       type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showButton',
+      description:
+        'Whether there is a button to search with. In a form it sends the form, as Enter does',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description:
+        'The text of the button, `Search` by default, and the accessible name of the one that clears, `Clear` by default',
+      type: '`{ clear?: string; search?: string }`',
       default: '`undefined`',
     },
     {
