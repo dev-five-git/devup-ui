@@ -3,15 +3,7 @@ import { type KeyboardEvent, useMemo, useRef } from 'react'
 
 import { pageFont } from '../../utils/pageFont'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import {
-  addDays,
-  addMonths,
-  type Day,
-  partsOf,
-  today,
-  weekday,
-  weeksOf,
-} from './dates'
+import { type Day, dayByKey, partsOf, today, weekday, weeksOf } from './dates'
 import type { Words } from './words'
 
 interface DayGridProps {
@@ -57,21 +49,11 @@ export function DayGrid({
   }, [cursor])
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    const inWeek = (weekday(cursor) - weekStart + 7) % 7
-    const next = {
-      ArrowLeft: () => addDays(cursor, -1),
-      ArrowRight: () => addDays(cursor, 1),
-      ArrowUp: () => addDays(cursor, -7),
-      ArrowDown: () => addDays(cursor, 7),
-      Home: () => addDays(cursor, -inWeek),
-      End: () => addDays(cursor, 6 - inWeek),
-      PageUp: () => addMonths(cursor, event.shiftKey ? -12 : -1),
-      PageDown: () => addMonths(cursor, event.shiftKey ? 12 : 1),
-    }[event.key]
+    const next = dayByKey(cursor, event, weekStart)
     if (!next) return
     event.preventDefault()
     takesFocusRef.current = true
-    onMove(next())
+    onMove(next)
   }
 
   return (

@@ -4,7 +4,10 @@ import {
   addDays,
   addMonths,
   clampDay,
+  dayByKey,
+  daysBetween,
   daysIn,
+  monthOf,
   partsOf,
   toDay,
   today,
@@ -99,5 +102,35 @@ describe('today', () => {
   it('is the day on the clock of the user', () => {
     expect(today(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
     expect(partsOf(today())).toBeDefined()
+  })
+})
+
+describe('daysBetween', () => {
+  it.each([
+    ['2024-10-30', '2024-11-12', 13],
+    ['2024-02-28', '2024-03-01', 2],
+    ['2024-11-12', '2024-11-12', 0],
+    ['2024-11-12', '2024-11-10', -2],
+  ])('from %s to %s are %d', (from, to, days) => {
+    expect(daysBetween(from, to)).toBe(days)
+  })
+})
+
+describe('dayByKey', () => {
+  it.each<[string, boolean, string | undefined]>([
+    ['ArrowLeft', false, '2024-11-12'],
+    ['ArrowDown', false, '2024-11-20'],
+    ['Home', false, '2024-11-11'],
+    ['End', false, '2024-11-17'],
+    ['PageUp', true, '2023-11-13'],
+    ['Enter', false, undefined],
+  ])('%s, with Shift %p, is %p', (key, shiftKey, day) => {
+    expect(dayByKey('2024-11-13', { key, shiftKey }, 1)).toBe(day)
+  })
+})
+
+describe('monthOf', () => {
+  it('is its first day', () => {
+    expect(monthOf('2024-11-12')).toBe('2024-11-01')
   })
 })

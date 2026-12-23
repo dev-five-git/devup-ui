@@ -1,0 +1,137 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`PeriodPicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 잇는 데 씁니다. 달력은 창의 폭이 656px 이상이면 두 달, 더 좁으면 한 달을 보여 줍니다. 마우스를 쓰지 않는 기기에서는 입력칸을 누르면 시트가 열립니다.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        '기간 (제어 컴포넌트). `start`와 `end`가 `2024-11-12` 모양이고, 없으면 둘 다 빈 문자열입니다',
+      type: '`{ start: string; end: string }`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '처음 기간 (비제어 컴포넌트)',
+      type: '`{ start: string; end: string }`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '기간을 다 입력하거나 확인하면 호출됩니다. 비우면 빈 문자열 두 개로 호출됩니다',
+      type: '`(value: Period) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: '고를 수 있는 첫 날짜',
+      type: '`string`',
+      default: "`'1900-01-01'`",
+    },
+    {
+      property: 'max',
+      description: '고를 수 있는 마지막 날짜',
+      type: '`string`',
+      default: "`'2100-12-31'`",
+    },
+    {
+      property: 'maxDays',
+      description: '기간의 최대 일수. 시작일과 종료일도 셉니다',
+      type: '`number`',
+      default: '`Infinity`',
+    },
+    {
+      property: 'isDateDisabled',
+      description:
+        '시작일이나 종료일로 고를 수 없는 날짜인지 알려 주는 함수. 기간 사이에 끼는 것은 괜찮습니다',
+      type: '`(day: string) => boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'locale',
+      description: '요일과 달 이름의 언어',
+      type: '`string`',
+      default: "`'en'`",
+    },
+    {
+      property: 'weekStart',
+      description: '한 주가 시작하는 요일. 0은 일요일, 1은 월요일입니다',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'placeholder',
+      description: '마우스를 쓰지 않는 기기에서 기간이 없을 때 보이는 문구',
+      type: '`string`',
+      default: "`'Select a period'`",
+    },
+    {
+      property: 'startName',
+      description: '폼으로 보낼 때 시작일의 이름',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'endName',
+      description: '폼으로 보낼 때 종료일의 이름',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: '폼을 보내기 전에 기간이 있어야 하는지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: '비활성 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: '오류 상태인지 여부',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        '오류 메시지. 고를 수 없는 기간을 입력하면 `labels`의 문구가 대신 보입니다',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description:
+        '픽셀 수나 `100%` 같은 CSS 너비. 놓인 자리보다 넓어지지 않습니다',
+      type: '`number | string`',
+      default: '`300`',
+    },
+    {
+      property: 'labels',
+      description: '버튼과 오류에 쓸 문구, 화면 낭독기 이름',
+      type: '```{<br>  start?: string<br>  end?: string<br>  year?: string<br>  month?: string<br>  day?: string<br>  open?: string<br>  calendar?: string<br>  previousMonth?: string<br>  nextMonth?: string<br>  reset?: string<br>  today?: string<br>  cancel?: string<br>  confirm?: string<br>  next?: string<br>  previous?: string<br>  done?: string<br>  back?: string<br>  close?: string<br>  missing?: string<br>  outOfRange?: (min: string, max: string) => string<br>  unavailable?: string<br>  order?: string<br>  tooLong?: (days: number) => string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '내부 요소에 적용할 사용자 정의 클래스 이름',
+      type: '```{<br>  field?: string<br>  calendar?: string<br>  day?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '사용자 정의 색상 변수',
+      type: '```{<br>  primary?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  active?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  inputIcon?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+테마의 `secondary`는 열린 연도나 월의 배경이고 그 위에 `primary` 글자가 놓이므로 연한 색이어야 합니다(다크 모드에서는 어두운 색). 다른 색을 쓰려면 `colors.active`로 넘깁니다.

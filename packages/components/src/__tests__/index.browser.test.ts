@@ -15,6 +15,7 @@ describe('export', () => {
       Menu: expect.any(Object),
       Pagination: expect.any(Object),
       PaginationBar: expect.any(Object),
+      PeriodPicker: expect.any(Object),
       Slider: expect.any(Object),
       Snackbar: expect.any(Object),
       SnackbarProvider: expect.any(Function),

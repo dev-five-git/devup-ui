@@ -24,6 +24,7 @@ import {
 
 import { SelectContext, useSelect } from '../../contexts/useSelect'
 import { SelectType, SelectValue } from '../../types/select'
+import { cutHalfway } from '../../utils/cutHalfway'
 import { elementRef, loadedChild, mergeRefs } from '../../utils/dom'
 import { useLeaving } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
@@ -341,20 +342,12 @@ function focusTrigger(root: HTMLElement | null) {
   trigger?.focus()
 }
 
-/**
- * Where to cut a list with room for so many pixels: in the middle of an option, which tells that there are more.
- * Where not even one and a half have room, at the end of it
- */
+/** Where to cut a list with room for so many pixels */
 function endIn(list: HTMLElement, room: number) {
-  const start = list.getBoundingClientRect().top - list.scrollTop
-  const middles = [...list.querySelectorAll('[role=option]')]
+  const options = [...list.querySelectorAll('[role=option]')]
     // Those of a list that is open from it are over it
     .filter((option) => option.closest('[role=listbox]') === list)
-    .map((option) => {
-      const { top, height } = option.getBoundingClientRect()
-      return top - start + height / 2
-    })
-  return middles.slice(1).findLast((middle) => middle <= room) ?? room
+  return cutHalfway(list, options, room)
 }
 
 /** Keeps the list of a box within the room there is, and lets it scroll there. What is over and under it stays */

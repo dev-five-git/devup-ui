@@ -12,6 +12,7 @@ import IconHeaderComp from '@/components/icons/components/IconHeaderComp'
 import IconLabelComp from '@/components/icons/components/IconLabelComp'
 import IconMenuComp from '@/components/icons/components/IconMenuComp'
 import IconPaginationComp from '@/components/icons/components/IconPaginationComp'
+import IconPeriodPickerComp from '@/components/icons/components/IconPeriodPickerComp'
 import IconProgressBarComp from '@/components/icons/components/IconProgressBarComp'
 import IconRadioComp from '@/components/icons/components/IconRadioComp'
 import IconSearchComp from '@/components/icons/components/IconSearchComp'
@@ -44,6 +45,7 @@ export const Icons: Record<
   IconLabelComp,
   IconMenuComp,
   IconPaginationComp,
+  IconPeriodPickerComp,
   IconProgressBarComp,
   IconRadioComp,
   IconSearchComp,

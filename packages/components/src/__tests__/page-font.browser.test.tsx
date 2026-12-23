@@ -15,6 +15,7 @@ import {
   Menu,
   Pagination,
   PaginationBar,
+  PeriodPicker,
   Search,
   Select,
   SelectContainer,
@@ -155,6 +156,15 @@ describe('buttons and fields with text take the font of the page', () => {
       ),
     ],
     ['DatePicker', 3, () => <DatePicker defaultValue="2024-11-21" />],
+    [
+      'PeriodPicker',
+      7,
+      () => (
+        <PeriodPicker
+          defaultValue={{ end: '2024-11-12', start: '2024-10-30' }}
+        />
+      ),
+    ],
     ['TimePicker', 4, () => <TimePicker defaultValue="15:43" />],
     ['Uploader', 1, () => <Uploader classNames={{ button: 'own' }} />],
     ['Slider', 1, () => <Slider classNames={{ input: 'own' }} />],

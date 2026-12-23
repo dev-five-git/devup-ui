@@ -19,7 +19,8 @@ import {
 const PLACEHOLDERS = { year: 'YYYY', month: 'MM', day: 'DD' } as const
 
 interface DateFieldProps {
-  id: string
+  /** Of its first part */
+  id?: string
   typed: Typed
   value: Day
   labels: Record<Segment, string>
@@ -28,7 +29,10 @@ interface DateFieldProps {
   required: boolean
   describedBy?: string
   onType: (typed: Typed) => void
-  onLeave: (segment: Segment, outside: boolean) => void
+  /** Called as a part loses focus, and whether it goes out of the field */
+  onLeave?: (segment: Segment, outside: boolean) => void
+  /** Called as a key, or the last digit, goes on to what is before or after it */
+  onBeyond?: (by: -1 | 1) => void
 }
 
 /** A part of a date for each of its numbers, which move on to the next one as they are full */
@@ -43,17 +47,22 @@ export function DateField({
   describedBy,
   onType,
   onLeave,
+  onBeyond,
 }: DateFieldProps) {
   const fieldRef = useRef<HTMLSpanElement>(null)
-  const nextRef = useRef<Segment>(undefined)
-  const goTo = (segment: Segment | undefined) =>
-    fieldRef.current
-      ?.querySelector<HTMLInputElement>(`[data-part="${segment}"]`)
-      ?.focus()
+  const nextRef = useRef<number>(undefined)
+  const goTo = (index: number) => {
+    const segment = SEGMENTS[index]
+    if (segment) {
+      fieldRef.current
+        ?.querySelector<HTMLInputElement>(`[data-part="${segment}"]`)
+        ?.focus()
+    } else onBeyond?.(index < 0 ? -1 : 1)
+  }
 
   // Once what is typed is there: leaving a part reads it
   useBrowserLayoutEffect(() => {
-    if (nextRef.current) goTo(nextRef.current)
+    if (nextRef.current !== undefined) goTo(nextRef.current)
     nextRef.current = undefined
   }, [typed])
 
@@ -69,13 +78,13 @@ export function DateField({
       const start = typedOf(partsOf(value) ? value : today())[segment]
       onType({ ...typed, [segment]: stepped(segment, text, step, start) })
     } else if (event.key === 'ArrowLeft' && selectionEnd === 0) {
-      goTo(SEGMENTS[index - 1])
+      goTo(index - 1)
     } else if (event.key === 'ArrowRight' && selectionStart === text.length) {
-      goTo(SEGMENTS[index + 1])
+      goTo(index + 1)
     } else if (event.key === 'Backspace' && !text) {
-      goTo(SEGMENTS[index - 1])
+      goTo(index - 1)
     } else if (/^[-./ ]$/.test(event.key)) {
-      if (text) goTo(SEGMENTS[index + 1])
+      if (text) goTo(index + 1)
     } else {
       return
     }
@@ -113,7 +122,10 @@ export function DateField({
             id={segment === 'year' ? id : undefined}
             invalid={invalid}
             onBlur={(event) =>
-              onLeave(segment, !fieldRef.current?.contains(event.relatedTarget))
+              onLeave?.(
+                segment,
+                !fieldRef.current?.contains(event.relatedTarget),
+              )
             }
             onChange={(event) => {
               const text = digitsOf(segment, event.target.value)
@@ -121,7 +133,7 @@ export function DateField({
                 text.length === LENGTH[segment] &&
                 text.length > typed[segment].length
               ) {
-                nextRef.current = SEGMENTS[index + 1]
+                nextRef.current = index + 1
               }
               onType({ ...typed, [segment]: text })
             }}
