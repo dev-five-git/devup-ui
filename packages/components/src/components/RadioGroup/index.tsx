@@ -94,8 +94,11 @@ function RadioGroupWithRef<T extends RadioValue>(
       aria-disabled={disabled}
       aria-label={label}
       aria-labelledby={labelledBy}
-      bg={variant === 'button' && 'var(--bg, light-dark(#F4F4F6, #101015))'}
-      borderRadius={variant === 'button' && '12px'}
+      bg={
+        variant === 'button' &&
+        'var(--bg, var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21))))'
+      }
+      borderRadius={variant === 'button' && '8px'}
       boxSizing="border-box"
       className={classNames?.container}
       display={variant === 'button' ? 'grid' : 'flex'}
@@ -106,14 +109,14 @@ function RadioGroupWithRef<T extends RadioValue>(
       }
       flexWrap={variant === 'button' ? undefined : 'wrap'}
       gap={variant === 'button' ? 0 : '16px 24px'}
-      // As wide as the widest of them, and at least 88px where there is room
+      // As wide as the widest of them, and at least 96px where there is room, of which 1px is that of the next one
       gridAutoColumns={
         variant === 'button'
-          ? ['minmax(0, 1fr)', null, 'minmax(88px, 1fr)']
+          ? ['minmax(0, 1fr)', null, 'minmax(95px, 1fr)']
           : undefined
       }
       gridAutoFlow={variant === 'button' ? 'column' : undefined}
-      p={variant === 'button' && '4px'}
+      pr={variant === 'button' && '1px'}
       role="radiogroup"
       selectors={
         variant === 'button'
@@ -128,7 +131,7 @@ function RadioGroupWithRef<T extends RadioValue>(
       styleVars={{ bg: variant === 'button' ? colors?.bg : undefined }}
       w={variant === 'button' ? ['100%', null, 'fit-content'] : undefined}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const { value: optionValue, label } = option
         const blocked = disabled || option.disabled
         const stringValue = String(optionValue)
@@ -143,8 +146,22 @@ function RadioGroupWithRef<T extends RadioValue>(
           styles,
           style,
         } as const
+        if (variant !== 'button') {
+          return (
+            <Radio key={stringValue} colors={colors} {...props}>
+              {label}
+            </Radio>
+          )
+        }
         return (
-          <Radio key={stringValue} colors={colors} variant={variant} {...props}>
+          <Radio
+            key={stringValue}
+            colors={colors}
+            firstButton={index === 0}
+            lastButton={index === options.length - 1}
+            variant="button"
+            {...props}
+          >
             {label}
           </Radio>
         )

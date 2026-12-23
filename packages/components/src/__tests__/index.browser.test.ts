@@ -37,6 +37,7 @@ describe('export', () => {
       Radio: expect.any(Object),
       RadioGroup: expect.any(Object),
       Search: expect.any(Object),
+      SegmentedControl: expect.any(Object),
       SelectContainer: expect.any(Object),
       SelectDivider: expect.any(Object),
       SelectOption: expect.any(Object),

@@ -18,6 +18,7 @@ export { ProgressBar } from './components/ProgressBar'
 export { Radio } from './components/Radio'
 export { RadioGroup } from './components/RadioGroup'
 export { Search } from './components/Search'
+export { SegmentedControl } from './components/SegmentedControl'
 export {
   Select,
   SelectContainer,

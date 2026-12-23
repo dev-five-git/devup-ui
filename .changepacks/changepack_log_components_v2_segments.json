@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Minor"
+  },
+  "note": "Add `SegmentedControl`, options beside each other for what changes a page at once, such as a chart of a week or a month. What is behind the chosen one slides to another one. Buttons of a `RadioGroup` with `variant=\"button\"` are joined and 40px tall, and the chosen one has a violet line and text on light violet",
+  "date": "2026-12-23T07:30:00.000Z"
+}
