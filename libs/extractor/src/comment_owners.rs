@@ -15,10 +15,9 @@ use rustc_hash::{FxHashMap, FxHashSet};
 pub(crate) fn follow_copies(program: &Program<'_>) {
     let mut owners = Owners::default();
     for comment in &program.comments {
-        let Some(owner) = comment.node_id.get().filter(|id| *id != NodeId::ROOT) else {
-            continue;
-        };
-        owners.present.insert(owner, false);
+        owners
+            .present
+            .extend(comment.node_id.get().map(|owner| (owner, false)));
         if comment.placement == CommentPlacement::Leading {
             owners.starts.insert(comment.attached_to);
         }
