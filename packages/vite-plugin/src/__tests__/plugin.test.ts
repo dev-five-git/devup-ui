@@ -1818,7 +1818,12 @@ describe('devupUIVitePlugin', () => {
       if (path === join('df', 'fileMap.json')) return options.existsFileMapFile
       return false
     })
+    const readFileSyncSpy = spyOn(fs, 'readFileSync').mockReturnValue('{}')
     const plugin = createPlugin({ singleCss: options.singleCss })
+    // Vite asks for the config of a plugin before it resolves its own
+    const config = callConfig(plugin)
+    readFileSyncSpy.mockRestore()
+    expect(registerThemeSpy).toHaveBeenCalledTimes(1)
     await plugin.configResolved()
     if (options.existsDevupFile) {
       expect(readFileSpy).toHaveBeenCalledWith('devup.json', 'utf-8')
@@ -1840,7 +1845,6 @@ describe('devupUIVitePlugin', () => {
       expect(registerThemeSpy).toHaveBeenCalledWith({})
     }
 
-    const config = callConfig(plugin)
     if (options.getDefaultTheme) {
       expect(config.define).toEqual({
         'process.env.DEVUP_UI_DEFAULT_THEME': JSON.stringify(
@@ -1858,8 +1862,14 @@ describe('devupUIVitePlugin', () => {
     readFileSpy.mockImplementation(() => {
       throw error
     })
+    const readFileSyncSpy = spyOn(fs, 'readFileSync').mockImplementation(() => {
+      throw error
+    })
     const plugin = createPlugin({})
 
+    // Its define has no default theme, and the error is left to what follows
+    expect(callConfig(plugin).define).toEqual({})
+    readFileSyncSpy.mockRestore()
     await expect(plugin.configResolved({ command: 'build' })).rejects.toBe(
       error,
     )
