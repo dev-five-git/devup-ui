@@ -87,7 +87,7 @@ npm install @devup-ui/rollup-plugin
 
 <!-- benchmark:start -->
 
-[Latest CI benchmark](https://github.com/dev-five-git/devup-ui/actions/runs/51246286049) (commit `192f4894`, Devup UI 1.1.2, 2026-12-23) on `ubuntu-26.04` with Next.js 16.5.3. Every row is the median of 3 cold builds that ran in rotating order, shown with the range of the samples. All Next.js builds use the native TypeScript 7 CLI for type checking. The English and Korean tables are generated from the same checked result file, `benchmark-results.json`, which CI refreshes after every merge to main and records in `benchmark/history.json`, one entry per commit, so a slower build can be traced to the merge that caused it.
+[Latest CI benchmark](https://github.com/dev-five-git/devup-ui/actions/runs/51272776129) (commit `53fadaab`, Devup UI 1.1.2, 2026-12-23) on `ubuntu-26.04` with Next.js 16.5.3. Every row is the median of 3 cold builds that ran in rotating order, shown with the range of the samples. All Next.js builds use the native TypeScript 7 CLI for type checking. The English and Korean tables are generated from the same checked result file, `benchmark-results.json`, which CI refreshes after every merge to main and records in `benchmark/history.json`, one entry per commit, so a slower build can be traced to the merge that caused it.
 
 Client Size is the JavaScript and CSS shipped to the browser, uncompressed: `.next/static/**/*.{js,css}` or vinext `dist/client/**/*.{js,css}`. Build Size is the deployable build output, uncompressed: what a deployment uploads, never the caches and type-check files a build leaves next to it. For Next.js it is `.next` without `cache/` (the Webpack/Turbopack and SWC caches and TypeScript's `.tsbuildinfo`), Turbopack's build-time `build/`, the generated `types/`, `diagnostics/`, the `trace` files, the output-tracing `*.nft.json` records and source maps, which is about what Next.js's `output: 'standalone'` copies plus `.next/static`; for vinext it is `dist` without source maps. The rule is `isDeployed` in `benchmark-output.js`; history entries recorded before it (no `bytesDefinition` in `benchmark/history.json`) counted the whole output directory. CSS Size counts only browser-shipped CSS: `.next/static/**/*.css` (Webpack `static/css` and Turbopack `static/chunks`) or vinext `dist/client/**/*.css`, excluding caches and server CSS. A missing browser-assets directory is an error; an existing directory with no CSS counts zero. Every size is measured on every sample and shown as the median; `benchmark-results.json` keeps the samples with their range, and rows measured before Client Size was recorded show n/a. Approved CSS measurement corrections are limited to explicitly named `devup-ui`, `devup-ui-single` and `vinext-devup-ui` rows. `bun benchmark-check.js --write-css-baseline devup-ui` retains the per-file mode; `bun benchmark-check.js --write-css-baseline devup-ui-single,vinext-devup-ui` selects only the other two rows in one comma-separated argument. Only selected existing rows' CSS bytes change; unlike `--write-baseline`, this preserves sample count, build bytes, ratios, tolerances, all unselected rows and calibration history. Missing or unsupported names and conflicting writer modes are rejected.
 
@@ -95,25 +95,25 @@ Webpack:
 
 | Library                     | Version | Median Build Time | Range           | Client Size     | Build Size      | CSS Size     |
 | --------------------------- | ------- | ----------------- | --------------- | --------------- | --------------- | ------------ |
-| tailwindcss                 | 4.3.5   | 6.21s             | 6.19s - 6.82s   | 928,552 bytes   | 1,811,063 bytes | 717 bytes    |
-| styleX                      | 0.19.2  | 16.51s            | 16.25s - 16.78s | 2,053,735 bytes | 2,871,848 bytes | 661 bytes    |
-| vanilla-extract             | 1.21.3  | 5.26s             | 5.14s - 5.38s   | 928,118 bytes   | 1,810,103 bytes | 398 bytes    |
-| kuma-ui                     | 1.6.4   | 6.46s             | 6.21s - 6.62s   | 960,499 bytes   | 1,873,417 bytes | 354 bytes    |
-| panda-css                   | 2.7.0   | 6.51s             | 6.10s - 6.62s   | 984,711 bytes   | 1,905,540 bytes | 18,567 bytes |
-| chakra-ui                   | 3.38.0  | 11.47s            | 11.10s - 11.52s | 1,180,233 bytes | 2,455,735 bytes | 0 bytes      |
-| mui                         | 9.6.0   | 7.01s             | 7.01s - 7.05s   | 999,034 bytes   | 1,951,986 bytes | 0 bytes      |
-| **devup-ui (per-file CSS)** | 1.1.2   | **4.79s**         | 4.75s - 4.91s   | 928,060 bytes   | 1,808,315 bytes | 325 bytes    |
-| **devup-ui (single CSS)**   | 1.1.2   | **4.90s**         | 4.85s - 4.96s   | 928,060 bytes   | 1,808,483 bytes | 325 bytes    |
+| tailwindcss                 | 4.3.5   | 7.78s             | 7.75s - 8.20s   | 928,552 bytes   | 1,811,063 bytes | 717 bytes    |
+| styleX                      | 0.19.2  | 20.98s            | 20.93s - 21.16s | 2,053,735 bytes | 2,871,848 bytes | 661 bytes    |
+| vanilla-extract             | 1.21.3  | 6.60s             | 6.58s - 6.63s   | 928,118 bytes   | 1,810,103 bytes | 398 bytes    |
+| kuma-ui                     | 1.6.4   | 8.13s             | 8.04s - 8.15s   | 960,499 bytes   | 1,873,417 bytes | 354 bytes    |
+| panda-css                   | 2.7.0   | 8.18s             | 8.03s - 8.23s   | 984,711 bytes   | 1,905,540 bytes | 18,567 bytes |
+| chakra-ui                   | 3.38.0  | 14.39s            | 14.39s - 14.49s | 1,180,233 bytes | 2,455,735 bytes | 0 bytes      |
+| mui                         | 9.6.0   | 9.05s             | 9.04s - 9.10s   | 999,034 bytes   | 1,951,986 bytes | 0 bytes      |
+| **devup-ui (per-file CSS)** | 1.1.2   | **6.17s**         | 6.13s - 6.27s   | 928,060 bytes   | 1,808,315 bytes | 325 bytes    |
+| **devup-ui (single CSS)**   | 1.1.2   | **6.13s**         | 6.11s - 6.17s   | 928,060 bytes   | 1,808,483 bytes | 325 bytes    |
 
 Turbopack:
 
 | Library                                | Version | Median Build Time | Range         | Client Size   | Build Size      | CSS Size  |
 | -------------------------------------- | ------- | ----------------- | ------------- | ------------- | --------------- | --------- |
-| tailwindcss                            | 4.3.5   | 2.23s             | 2.21s - 2.37s | 573,336 bytes | 1,361,352 bytes | 653 bytes |
-| **devup-ui (direct APIs, single CSS)** | 1.1.2   | **2.22s**         | 2.17s - 2.26s | 572,832 bytes | 1,360,831 bytes | 325 bytes |
-| **devup-ui (static `.css.ts`)**        | 1.0.44  | **2.22s**         | 2.19s - 2.42s | 572,929 bytes | 1,361,069 bytes | 376 bytes |
+| tailwindcss                            | 4.3.5   | 2.88s             | 2.82s - 2.91s | 573,336 bytes | 1,361,352 bytes | 653 bytes |
+| **devup-ui (direct APIs, single CSS)** | 1.1.2   | **2.99s**         | 2.85s - 3.02s | 572,832 bytes | 1,360,831 bytes | 325 bytes |
+| **devup-ui (static `.css.ts`)**        | 1.0.44  | **2.89s**         | 2.89s - 2.99s | 572,929 bytes | 1,361,069 bytes | 376 bytes |
 
-The Turbopack ranges overlap, so the direct-API median is 0.01s (0.3%) ahead of Tailwind on this fixture and the two are effectively at parity. The 3 cold samples were Tailwind `2.23s, 2.37s, 2.21s`, direct Devup UI `2.17s, 2.26s, 2.22s`, and static `.css.ts` `2.42s, 2.19s, 2.22s`. The fixtures have comparable app shapes, not pixel-identical styling: Tailwind styles the leading paragraph and button more heavily, while Devup UI exercises typed component/style props. Treat these as build-pipeline results rather than a per-rule microbenchmark. Every `.css.ts` module runs on the full Boa evaluator, which adds about 20 ms for the first module and under 1 ms for each further one. CI compares the Devup UI rows with a checked baseline (see `benchmark-gate.js` for the rule) and fails on a regression beyond the measured noise.
+The Turbopack ranges overlap, so the direct-API median is 0.10s (3.6%) behind Tailwind on this fixture and the two are effectively at parity. The 3 cold samples were Tailwind `2.91s, 2.82s, 2.88s`, direct Devup UI `3.02s, 2.85s, 2.99s`, and static `.css.ts` `2.89s, 2.89s, 2.99s`. The fixtures have comparable app shapes, not pixel-identical styling: Tailwind styles the leading paragraph and button more heavily, while Devup UI exercises typed component/style props. Treat these as build-pipeline results rather than a per-rule microbenchmark. Every `.css.ts` module runs on the full Boa evaluator, which adds about 20 ms for the first module and under 1 ms for each further one. CI compares the Devup UI rows with a checked baseline (see `benchmark-gate.js` for the rule) and fails on a regression beyond the measured noise.
 <!-- benchmark:end -->
 
 ## How it works
