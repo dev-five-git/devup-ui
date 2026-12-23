@@ -288,7 +288,13 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
         }
         // Every match is a `0` followed by a unit.
         if zero_before_unit(ret.as_bytes()) {
-            let replaced = ZERO_RE.replace_all(&ret, "${1}0");
+            let replaced = ZERO_RE.replace_all(&ret, |c: &regex_lite::Captures| {
+                if c[1].is_empty() && c.get(0).is_some_and(|m| ret[..m.start()].ends_with('.')) {
+                    c[0].to_string()
+                } else {
+                    format!("{}0", &c[1])
+                }
+            });
             if let std::borrow::Cow::Owned(s) = replaced {
                 ret = s;
             }
@@ -655,6 +661,9 @@ mod tests {
     // whitespace other than a space between values
     #[case("10px\t20px", "10px 20px")]
     #[case("1px\n2px", "1px 2px")]
+    #[case("1.0px", "1.0px")]
+    #[case("10.0%", "10.0%")]
+    #[case("1.0rem 2.0em", "1.0rem 2.0em")]
     fn test_optimize_value(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
     }

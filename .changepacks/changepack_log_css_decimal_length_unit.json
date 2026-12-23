@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch"
+  },
+  "note": "A decimal length such as `1.0px` lost its unit and became `1.0` in the generated CSS.",
+  "date": "2026-12-23T00:00:00.000Z"
+}
