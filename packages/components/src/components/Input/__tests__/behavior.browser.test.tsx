@@ -258,6 +258,16 @@ describe('Input looks', () => {
     ).toHaveLength(count)
   })
 
+  it('has its clear button where the field ends, not where what is around it does', () => {
+    const { getByRole } = render(
+      <InputField defaultValue="a" end={<b>km</b>} />,
+    )
+    const place = getByRole('button').parentElement!
+    expect(place.previousElementSibling).toBe(getByRole('textbox'))
+    expect(place).toContainElement(document.querySelector('b'))
+    expect(place).toHaveClass('width-0-0--1')
+  })
+
   it('has its message after the field, not over what is under it', () => {
     const { container, getByRole } = render(
       <Input error errorMessage="Wrong" />,

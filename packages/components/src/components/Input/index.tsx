@@ -164,7 +164,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         }}
         w={width !== undefined && 'var(--inputWidth)'}
       >
-        <Box pos="relative" styleOrder={1}>
+        <Box display="flex" pos="relative" styleOrder={1}>
           {icon && (
             <Center
               aria-hidden
@@ -269,19 +269,25 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             w={width === undefined ? '200px' : '100%'}
             {...props}
           />
-          {clearButtonVisible && (
-            <ClearButton aria-label={labels?.clear} onClick={handleClear} />
-          )}
-          {end && (
-            <Box
-              ref={endRef}
-              pos="absolute"
-              right="5px"
-              styleOrder={1}
-              top="50%"
-              transform="translateY(-50%)"
-            >
-              {end}
+          {(clearButtonVisible || end) && (
+            // Where the field ends, which is before what it is in does where that is wider
+            <Box flexShrink="0" pos="relative" styleOrder={1} w="0">
+              {clearButtonVisible && (
+                <ClearButton aria-label={labels?.clear} onClick={handleClear} />
+              )}
+              {end && (
+                <Box
+                  ref={endRef}
+                  pos="absolute"
+                  right="5px"
+                  styleOrder={1}
+                  top="50%"
+                  transform="translateY(-50%)"
+                  w="max-content"
+                >
+                  {end}
+                </Box>
+              )}
             </Box>
           )}
         </Box>
