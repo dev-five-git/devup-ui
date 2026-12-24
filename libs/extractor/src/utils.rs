@@ -408,10 +408,9 @@ pub(crate) fn unbound_value<'a>(builder: &AstBuilder<'a>, value: Expression<'a>)
 /// straight into `optimize_value` without an intermediate heap copy. Only the
 /// numeric branch (`4` → `16px`) allocates, exactly as before.
 pub(super) fn convert_value(value: &str) -> Cow<'_, str> {
-    value.parse::<f64>().map_or_else(
-        |_| Cow::Borrowed(value),
-        |num| Cow::Owned(format!("{}px", num * 4.0)),
-    )
+    value.parse::<f64>().map_or(Cow::Borrowed(value), |num| {
+        Cow::Owned(format!("{}px", num * 4.0))
+    })
 }
 
 /// Loop-invariant source type for the throwaway codegen `Program`. `d_ts()` is a
