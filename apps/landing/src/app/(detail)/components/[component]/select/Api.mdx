@@ -126,6 +126,13 @@ The dropdown container that holds the options.
       default: "`'완료'`",
     },
     {
+      property: 'onConfirm',
+      description:
+        'Called as that button is pressed, and not as the list is closed in another way',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
       property: 'backLabel',
       description:
         'What the button back to the list around a sub menu does, for a screen reader',

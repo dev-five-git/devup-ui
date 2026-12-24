@@ -1,0 +1,168 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Table`은 div의 HTML 속성을 받으며, 속성과 ref는 표를 감싼 상자로 갑니다. `aria-label`, `aria-labelledby`, `aria-describedby`는 표로 갑니다. `columns`처럼 함수가 든 속성은 서버 컴포넌트에서 넘길 수 없으니 클라이언트 컴포넌트에서 쓰세요.
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'columns',
+      description:
+        '칸마다 이름과 내용. 첫 칸이 그 줄의 이름이 됩니다. `cell`이 없으면 줄에서 `key`에 해당하는 값을 씁니다. `label`은 `header`가 글자가 아닐 때 쓰는 이름입니다. `compare`를 주면 표가 직접 정렬하고, `sortable`만 주면 서버처럼 쓰는 쪽에서 정렬합니다',
+      type: "```{<br>  key: string<br>  header: ReactNode<br>  label?: string<br>  cell?: (row) => ReactNode<br>  note?: (row) => ReactNode<br>  align?: 'start' | 'end'<br>  width?: number<br>  compare?: (a, b) => number<br>  sortable?: boolean<br>  filter?: {<br>    options: { value: string, label?: string, disabled?: boolean }[]<br>    value: string[]<br>    onChange: (value: string[]) => void<br>  }<br>}[]```",
+      default: '-',
+    },
+    {
+      property: 'rows',
+      description: '표에 넣을 줄',
+      type: '`T[]`',
+      default: '-',
+    },
+    {
+      property: 'rowKey',
+      description: '줄을 구분하는 값',
+      type: '`(row) => string`',
+      default: '-',
+    },
+    {
+      property: 'rowHref',
+      description:
+        '줄을 누르면 갈 주소. 첫 칸이 링크가 되고, 줄 어디를 눌러도 됩니다',
+      type: '`(row) => string | undefined`',
+      default: '`undefined`',
+    },
+    {
+      property: 'linkAs',
+      description: '링크를 그릴 컴포넌트. 라우터의 `Link` 등',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        '누른 줄의 `href`로 호출됩니다. 새 탭으로 열 때는 호출되지 않습니다. `event.preventDefault()`를 부르면 브라우저가 이동하지 않습니다',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'actions',
+      description: '줄 끝에 둘 것. 메뉴를 여는 아이콘 버튼 등',
+      type: '`(row) => ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'size',
+      description: '줄 높이. 48px 또는 40px',
+      type: "`'md' | 'sm'`",
+      default: "`'md'`",
+    },
+    {
+      property: 'sort',
+      description: '정렬한 칸(직접 제어할 때). `null`은 원래 순서',
+      type: "`{ key: string, direction: 'asc' | 'desc' } | null`",
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultSort',
+      description: '처음에 정렬할 칸',
+      type: "`{ key: string, direction: 'asc' | 'desc' } | null`",
+      default: '`null`',
+    },
+    {
+      property: 'onSort',
+      description: '머리 칸을 누르면 호출. 내림차순, 오름차순, `null` 순서',
+      type: '`(sort) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'selectable',
+      description: '줄마다 체크박스를 둘지. 아래 셋 중 하나를 줘도 생깁니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'selected',
+      description:
+        '고른 줄의 키(직접 제어할 때). 다른 쪽에 있어 지금 없는 줄의 키도 그대로 둡니다',
+      type: '`string[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultSelected',
+      description: '처음에 골라 둘 줄의 키',
+      type: '`string[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'onSelect',
+      description: '고른 줄이 바뀌면 키 목록으로 호출',
+      type: '`(selected: string[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'isRowSelectable',
+      description: '고를 수 있는 줄인지',
+      type: '`(row) => boolean`',
+      default: '`() => true`',
+    },
+    {
+      property: 'footer',
+      description: '맨 아래 합계 줄. 칸의 `key`마다 넣을 내용',
+      type: '`Record<string, ReactNode>`',
+      default: '`undefined`',
+    },
+    {
+      property: 'loading',
+      description:
+        '불러오는 중. 줄이 없으면 회색 자리를 보여 주고, 있으면 흐리게 하고 누를 수 없게 합니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'empty',
+      description: '줄이 없을 때의 안내',
+      type: '```{<br>  title: ReactNode<br>  description?: ReactNode<br>  icon?: ReactNode<br>}```',
+      default: "`{ title: 'Nothing to show' }`",
+    },
+    {
+      property: 'error',
+      description:
+        '불러오지 못했을 때 줄 대신 보일 안내. `onRetry`를 주면 버튼이 생깁니다',
+      type: '```{<br>  title: ReactNode<br>  description?: ReactNode<br>  icon?: ReactNode<br>  onRetry?: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'height',
+      description: '표의 최대 높이. 넘치면 머리 줄은 두고 줄만 스크롤됩니다',
+      type: '`number | string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'narrow',
+      description:
+        '놓인 자리가 640px보다 좁을 때의 모양. 줄마다 카드로 바꾸거나, 표를 옆으로 밀어 봅니다',
+      type: "`'cards' | 'scroll'`",
+      default: "`'cards'`",
+    },
+    {
+      property: 'labels',
+      description:
+        '표에 쓰는 문구. `select`는 체크박스 이름으로 첫 칸 내용 앞에 붙고, `selected`는 카드 위의 고른 개수입니다',
+      type: '```{<br>  select?: string<br>  selectAll?: string<br>  selected?: (count) => string<br>  actions?: string<br>  done?: string<br>  filtered?: (count) => string<br>  loading?: string<br>  retry?: string<br>}```',
+      default: '-',
+    },
+    {
+      property: 'classNames',
+      description: '부분마다 줄 클래스 이름',
+      type: '```{<br>  table?: string<br>  head?: string<br>  row?: string<br>  cell?: string<br>  footer?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '색 변수',
+      type: '```{<br>  primary?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  headBackground?: string<br>  headHover?: string<br>  hover?: string<br>  selected?: string<br>  selectedHover?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

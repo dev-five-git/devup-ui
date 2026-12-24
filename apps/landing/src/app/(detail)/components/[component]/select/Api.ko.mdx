@@ -125,6 +125,13 @@ select에 컨텍스트를 제공하는 루트 컴포넌트입니다.
       default: "`'완료'`",
     },
     {
+      property: 'onConfirm',
+      description:
+        '확인 버튼을 눌렀을 때만 호출됩니다. 목록을 다른 방법으로 닫으면 호출되지 않습니다',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
       property: 'backLabel',
       description:
         '하위 메뉴에서 원래 목록으로 돌아가는 버튼을 화면 낭독기가 읽을 이름',

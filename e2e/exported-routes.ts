@@ -50,6 +50,7 @@ const ENGLISH_EXPORTED_ROUTES = [
   '/components/snackbar',
   '/components/stepper',
   '/components/tab',
+  '/components/table',
   '/components/textarea',
   '/components/textbox',
   '/components/theme-button',

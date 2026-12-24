@@ -21,6 +21,7 @@ describe('export', () => {
       SnackbarProvider: expect.any(Function),
       useSnackbar: expect.any(Function),
       Tab: expect.any(Object),
+      Table: expect.any(Object),
       TabList: expect.any(Object),
       TabPanel: expect.any(Object),
       TabTrigger: expect.any(Object),

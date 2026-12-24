@@ -3,6 +3,7 @@ import { Box, css, Flex, Image, Text, VStack } from '@devup-ui/react'
 import { Fragment, useReducer } from 'react'
 
 import { Link, usePathname } from '@/i18n/navigation'
+import { isOnPage } from '@/utils/is-on-page'
 
 import type { MenuItemProps } from './MenuItem'
 
@@ -12,9 +13,7 @@ export function OpenMenuItem({
 }: Omit<MenuItemProps, 'subMenu' | 'to'> &
   Required<Pick<MenuItemProps, 'subMenu'>>) {
   const path = usePathname()
-  const selected = subMenu.some((item) =>
-    item.to ? path.startsWith(item.to) : false,
-  )
+  const selected = subMenu.some((item) => isOnPage(path, item.to))
   const [open, handleOpen] = useReducer((state) => !state, selected)
   return (
     <>
@@ -53,7 +52,7 @@ export function OpenMenuItem({
           <Box borderRight="1px solid var(--border, #E0E0E0)" w="10px" />
           <VStack flex="1" gap="4px">
             {subMenu.map(({ children, to }) => {
-              const selected = to ? path.startsWith(to) : false
+              const selected = isOnPage(path, to)
               const key = to ?? String(children)
               const inner = (
                 <Flex
@@ -84,6 +83,7 @@ export function OpenMenuItem({
               return to ? (
                 <Link
                   key={key}
+                  aria-current={selected ? 'page' : undefined}
                   className={css({
                     textDecoration: 'none',
                   })}

@@ -377,6 +377,27 @@ function fitList(box: HTMLElement, room: number) {
   list.style.overflowY = cut ? 'auto' : ''
 }
 
+/**
+ * Moves a box to where it is to be on the screen. One that is fixed is so to the nearest element that is moved, or that is a
+ * container in browsers that contain its layout, and not to the screen
+ */
+function settle(
+  box: HTMLElement,
+  to: { left: number; top?: number; bottom?: number },
+) {
+  const now = box.getBoundingClientRect()
+  // Without a layout there is nothing to measure
+  if (!now.width) return
+  const move = (side: 'left' | 'top' | 'bottom', by: number) => {
+    // Less than a pixel of it is of the screen, which has no such pixels
+    if (Math.abs(by) < 1) return
+    box.style[side] = `${Number.parseFloat(box.style[side]) + by}px`
+  }
+  move('left', to.left - now.left)
+  if (to.top !== undefined) move('top', to.top - now.top)
+  if (to.bottom !== undefined) move('bottom', now.bottom - to.bottom)
+}
+
 /** The list of a box, what is over and under it in pixels, and how tall the box is with all of its options */
 function measure(box: HTMLElement) {
   // Those of the lists that open from it are after its own
@@ -389,6 +410,8 @@ function measure(box: HTMLElement) {
 interface SelectContainerProps extends ComponentPropsWithoutRef<'div'> {
   showConfirmButton?: boolean
   confirmButtonText?: string
+  /** Called as the button that ends choosing is pressed, and not as the list is closed in another way */
+  onConfirm?: () => void
   /** What the button back to the list around this one does, for a screen reader */
   backLabel?: string
   x?: number
@@ -402,6 +425,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
       children,
       showConfirmButton,
       confirmButtonText = '완료',
+      onConfirm,
       backLabel = 'Back',
       x = 0,
       y = 0,
@@ -515,6 +539,15 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         if (isOverflowRight)
           el.style.left = `${Math.max(comboboxX - el.offsetWidth + combobox.offsetWidth, 0) + x}px`
         else el.style.left = `${comboboxX + x}px`
+
+        settle(el, {
+          left: isOverflowRight
+            ? Math.max(comboboxX - el.offsetWidth + combobox.offsetWidth, 0) + x
+            : comboboxX + x,
+          ...(isOverflowBottom
+            ? { bottom: comboboxY - GAP }
+            : { top: comboboxY + height + GAP + y }),
+        })
       }
 
       // 최초 위치 설정
@@ -685,7 +718,14 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
           <>
             <SelectDivider />
             <Flex justifyContent="end" p="4px" styleOrder={1} w="100%">
-              <Button onClick={close} size="sm" variant="primary">
+              <Button
+                onClick={() => {
+                  onConfirm?.()
+                  close()
+                }}
+                size="sm"
+                variant="primary"
+              >
                 {confirmButtonText}
               </Button>
             </Flex>
