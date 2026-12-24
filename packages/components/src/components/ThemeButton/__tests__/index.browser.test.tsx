@@ -25,6 +25,27 @@ describe('ThemeButton', () => {
     },
   )
 
+  it.each(['sm', 'md', 'lg'] as const)(
+    'has other icons where it is filled, and is the same but for them, in %p',
+    (size) => {
+      const line = render(<ThemeButton size={size} variant="line" />).container
+      const filled = render(
+        <ThemeButton size={size} variant="filled" />,
+      ).container
+      const icons = [...filled.querySelectorAll('svg')]
+      expect(icons).toHaveLength(2)
+      for (const icon of icons) {
+        expect(icon).toHaveAttribute('fill', 'currentColor')
+        expect(icon).toHaveAttribute('stroke', 'none')
+      }
+      const rest = (container: HTMLElement) =>
+        container.innerHTML.replaceAll(/<svg([^>]*)>.*?<\/svg>/gu, (_, own) =>
+          String(/(?:class|width)="[^"]*"/gu.exec(own)?.[0]),
+        )
+      expect(rest(filled)).toBe(rest(line))
+    },
+  )
+
   it('renders the same in either theme, for CSS to pick from', () => {
     const { container, rerender } = render(<ThemeButton />)
     const light = container.innerHTML

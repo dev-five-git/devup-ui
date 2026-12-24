@@ -5,7 +5,7 @@ import { useState } from 'react'
 
 /**
  * **Default**
- * Set `open` and answer `onConfirm` and `onCancel`, which Escape calls too. A press outside does not close it, and focus starts on the cancel button. `danger` is for what cannot be undone.
+ * Set `open` and answer `onConfirm` and `onCancel`, which a press outside and Escape call too. Focus starts on the cancel button. `danger` is for what cannot be undone.
  */
 export default function Default() {
   const [open, setOpen] = useState(false)

@@ -10,24 +10,31 @@ function Logo() {
   )
 }
 
+const PRIMARY = 'var(--primary, #634AF8)'
+const ON_PRIMARY = 'var(--onPrimary, #FFF)'
+const LINE = `color-mix(in srgb, ${ON_PRIMARY} 30%, transparent)`
+
 const stay = (_: string, event: React.MouseEvent) => event.preventDefault()
 
 /**
  * **Colors**
- * The footer is as dark in the light theme as in the dark one. Use the `colors` prop for others: its background, text (`title`, `text`, `caption`), links, lines and the button of the other sites.
+ * The footer is as dark in the light theme as in the dark one. Use the `colors` prop for others: its background, text (`title`, `text`, `caption`), links, lines and the button of the other sites. Here they go by the main color of the theme.
  */
 export default function Colors() {
   return (
     <Footer
       colors={{
-        background: '#12331D',
-        caption: '#A9CDB5',
-        familySite: '#1B4A2A',
-        familySiteHover: '#2A6B3E',
-        field: '#4C8A60',
-        line: '#2A5A39',
-        link: '#B5E3C3',
-        primaryFocus: '#8FD3A3',
+        background: PRIMARY,
+        caption: ON_PRIMARY,
+        familySite: PRIMARY,
+        familySiteHover: 'var(--primaryHover, #5235DC)',
+        familySiteText: ON_PRIMARY,
+        field: LINE,
+        line: LINE,
+        link: ON_PRIMARY,
+        primaryFocus: ON_PRIMARY,
+        text: ON_PRIMARY,
+        title: ON_PRIMARY,
       }}
       contact={{ email: 'contact@devfive.kr', tel: '010-1234-5678' }}
       copyright="Copyright © 2021-2026 Devfive. All Rights Reserved."

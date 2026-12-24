@@ -7,6 +7,13 @@ import { PropsTable } from '@/components/PropsTable'
 <PropsTable
   componentProps={[
     {
+      property: 'variant',
+      description:
+        '아이콘을 선으로 그릴지 채울지. GitHub나 Discord처럼 채워진 아이콘 옆에는 채움이 어울립니다',
+      type: "`'line' | 'filled'`",
+      default: "`'line'`",
+    },
+    {
       property: 'size',
       description:
         '버튼의 크기. 32px, 40px, 48px이고 아이콘은 16px, 20px, 24px입니다',

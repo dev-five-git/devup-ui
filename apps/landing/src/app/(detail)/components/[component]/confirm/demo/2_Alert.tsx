@@ -5,7 +5,7 @@ import { useState } from 'react'
 
 /**
  * **Alert**
- * Leave `onCancel` out to tell something that has to be read. Escape stands for the only button then.
+ * Leave `onCancel` out to tell something that has to be read. A press outside and Escape stand for the only button then.
  */
 export default function Alert() {
   const [open, setOpen] = useState(false)

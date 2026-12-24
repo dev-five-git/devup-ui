@@ -1,5 +1,6 @@
 import {
   type ComponentProps,
+  type MouseEvent,
   type RefObject,
   useEffect,
   useRef,
@@ -88,6 +89,43 @@ export function dismissEvents(
       dismiss()
     },
   }
+}
+
+type PressEvents = Pick<ComponentProps<'dialog'>, 'onClick' | 'onPointerDown'>
+
+/** The events of a dialog that a press on what covers the page closes, along with those it is given */
+export function usePressOutside(
+  dismiss: () => void,
+  { onClick, onPointerDown }: PressEvents,
+): PressEvents {
+  const beganOutsideRef = useRef(false)
+
+  return {
+    onClick: (event) => {
+      onClick?.(event)
+      // A press that began in the dialog, such as one that selects text, may end outside. The second
+      // one of a double click is still of what opened the dialog
+      if (beganOutsideRef.current && isOutside(event) && event.detail < 2)
+        dismiss()
+    },
+    onPointerDown: (event) => {
+      onPointerDown?.(event)
+      beganOutsideRef.current = isOutside(event)
+    },
+  }
+}
+
+/** Whether a press is on what covers the page, which belongs to the dialog */
+function isOutside(event: MouseEvent<HTMLDialogElement>) {
+  if (event.target !== event.currentTarget) return false
+  const { bottom, left, right, top } =
+    event.currentTarget.getBoundingClientRect()
+  return (
+    event.clientX < left ||
+    event.clientX > right ||
+    event.clientY < top ||
+    event.clientY > bottom
+  )
 }
 
 /** Whether an element has more in it than it shows, so that it scrolls and has to take focus for keys to scroll it */
