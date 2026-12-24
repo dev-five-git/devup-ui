@@ -261,8 +261,15 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
         (h || b == b'#', z || b == b'0', d || b == b'.')
     });
     if has_hash {
-        let replaced =
-            COLOR_HASH.replace_all(&ret, |c: &regex_lite::Captures| optimize_color(&c[1]));
+        let replaced = COLOR_HASH.replace_all(&ret, |c: &regex_lite::Captures| {
+            if c.get(0)
+                .is_some_and(|m| in_url(&ret.as_bytes()[..m.start()]))
+            {
+                c[0].to_string()
+            } else {
+                optimize_color(&c[1])
+            }
+        });
         if let std::borrow::Cow::Owned(s) = replaced {
             ret = s;
         }
@@ -292,7 +299,11 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
             let replaced = ZERO_RE.replace_all(&ret, |c: &regex_lite::Captures| {
                 // A math function takes a length or a percentage and no bare
                 // `0` beside it: `calc(1px - var(--a,0))` is not valid.
-                let end = c.get(0).map_or(0, |zero| zero.end());
+                let (start, end) = c.get(0).map_or((0, 0), |zero| (zero.start(), zero.end()));
+                // The last digit of a decimal such as `1.0px` is no zero
+                if c[1].is_empty() && ret[..start].ends_with('.') {
+                    return c[0].to_string();
+                }
                 let unit = if math.holds(ret.as_bytes(), end) {
                     &c[2]
                 } else {
@@ -461,6 +472,17 @@ fn pads_comma(bytes: &[u8]) -> bool {
     bytes.windows(2).any(|pair| {
         (pair[0] == b',' && is_regex_space(pair[1])) || (is_regex_space(pair[0]) && pair[1] == b',')
     })
+}
+
+/// Whether the end of `bytes` is in an unquoted `url()`, where a `#` starts the
+/// case-sensitive id of `url(#id)` or `url(file.svg#id)` and no color
+fn in_url(bytes: &[u8]) -> bool {
+    bytes
+        .iter()
+        .rposition(|byte| matches!(byte, b'(' | b')'))
+        .is_some_and(|last| {
+            bytes[last] == b'(' && bytes[..last].to_ascii_lowercase().ends_with(b"url")
+        })
 }
 
 /// Whether `bytes` holds whitespace other than lone spaces
@@ -756,6 +778,11 @@ mod tests {
     // whitespace other than a space between values
     #[case("10px\t20px", "10px 20px")]
     #[case("1px\n2px", "1px 2px")]
+    #[case("1.0px", "1.0px")]
+    #[case("10.0%", "10.0%")]
+    #[case("1.0rem 2.0em", "1.0rem 2.0em")]
+    #[case("calc(1.0px + 0px)", "calc(1.0px + 0px)")]
+    #[case("1.0px 0px", "1.0px 0")]
     fn test_optimize_value(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
     }
@@ -769,6 +796,11 @@ mod tests {
     #[case("red", "red")]
     #[case("blue", "blue")]
     #[case("transparent", "transparent")]
+    #[case("url(#clip0)", "url(#clip0)")]
+    #[case("url( #aabbcc )", "url(#aabbcc)")]
+    #[case("URL(#bg) #ffffff", "URL(#bg) #FFF")]
+    #[case("url(sprite.svg#abc) #ffffff", "url(sprite.svg#abc) #FFF")]
+    #[case("drop-shadow(0 0 2px #aabbcc)", "drop-shadow(0 0 2px #ABC)")]
     fn test_optimize_color(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
     }

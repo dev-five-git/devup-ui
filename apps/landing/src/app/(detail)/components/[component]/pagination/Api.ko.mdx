@@ -37,6 +37,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'pages'`",
     },
     {
+      property: 'ends',
+      description:
+        '처음과 마지막 페이지로 가는 방법. `buttons`는 20페이지가 넘을 때 버튼을 보여 주고, `numbers`는 두 번호를 늘 보여 주며 사이에 생략한 번호를 `…`로 표시합니다',
+      type: "`'buttons' | 'numbers'`",
+      default: "`'buttons'`",
+    },
+    {
       property: 'variant',
       description: '버튼의 모양',
       type: "`'square' | 'circle' | 'clear'`",

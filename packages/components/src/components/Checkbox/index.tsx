@@ -2,15 +2,20 @@
 
 import { Center, css, Flex, Input, Text } from '@devup-ui/react'
 import clsx from 'clsx'
-import { ComponentProps, forwardRef, useId, useState } from 'react'
+import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
+import { mergeRefs } from '../../utils/dom'
+import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { CheckIcon } from './CheckIcon'
 
 interface CheckboxProps extends Omit<
   ComponentProps<'input'>,
   'type' | 'onChange'
 > {
-  children: React.ReactNode
+  /** The label. Without it, name the checkbox with `aria-label` */
+  children?: React.ReactNode
+  /** Whether some of what it stands for is checked, as on one that checks all of a list. It shows a line until it is `false`, whatever `checked` is */
+  indeterminate?: boolean
   onChange?: (checked: boolean) => void
   /** `check` is a check without a box, for one of many lines as the terms under an agreement to all */
   variant?: 'box' | 'check'
@@ -48,6 +53,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       disabled,
       checked,
       defaultChecked = false,
+      indeterminate = false,
       variant = 'box',
       colors,
       onChange,
@@ -59,10 +65,22 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const generateId = props.id ?? generatedId
     const [innerChecked, setInnerChecked] = useState(defaultChecked)
     const finalChecked = checked ?? innerChecked
+    const filled = finalChecked || indeterminate
+    const bare = children === undefined || children === null
     const isPlain = [children].flat().every(isText)
     const alone = variant === 'check'
 
+    const inputRef = useRef<HTMLInputElement>(null)
+
+    // There is no attribute for it
+    const mark = () => {
+      if (inputRef.current) inputRef.current.indeterminate = indeterminate
+    }
+    useBrowserLayoutEffect(mark, [indeterminate])
+
     const handleChange = (value: boolean) => {
+      // A press takes it away
+      mark()
       setInnerChecked(value)
       onChange?.(value)
     }
@@ -71,6 +89,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       // The box is beside the first line of a longer text
       <Flex alignItems="baseline">
         <Center
+          _after={
+            // As easy to press as one with a label
+            bare && { content: '""', inset: '-12px', pos: 'absolute' }
+          }
           _before={{
             // A line of the text without a width, in the middle of the box as the box is of the first line
             content: '"\\200B"',
@@ -95,7 +117,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           }}
         >
           <Input
-            ref={ref}
+            ref={mergeRefs(ref, inputRef)}
             _checked={{
               _disabled: {
                 bg: !alone && 'var(--toggleBg, light-dark(#93939B, #595963))',
@@ -116,29 +138,30 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 'var(--containerBackground, light-dark(#FFFFFF, #1B1B21))',
               boxShadow: alone
                 ? 'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))'
-                : finalChecked
+                : filled
                   ? 'none'
                   : 'inset 0 0 0 1.5px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
               // One that is filled hides a ring next to it
               outline:
-                finalChecked && !alone
+                filled && !alone
                   ? '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))'
                   : '2px solid transparent',
-              outlineOffset: finalChecked && !alone ? '2px' : '-1px',
+              outlineOffset: filled && !alone ? '2px' : '-1px',
             }}
             // A touch leaves hover behind
             _media={{
               '(hover: hover)': {
                 selectors: {
-                  '&:hover:not(:checked, :disabled, :focus-visible)': {
-                    bg:
-                      !alone &&
-                      'var(--containerHover, light-dark(#F4F4F6, #43434C))',
-                    boxShadow:
-                      !alone &&
-                      'inset 0 0 0 1.5px var(--inputIcon, light-dark(#75757F, #93939B))',
-                  },
-                  '&:checked:hover:not(:disabled)': {
+                  '&:hover:not(:checked, :indeterminate, :disabled, :focus-visible)':
+                    {
+                      bg:
+                        !alone &&
+                        'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+                      boxShadow:
+                        !alone &&
+                        'inset 0 0 0 1.5px var(--inputIcon, light-dark(#75757F, #93939B))',
+                    },
+                  '&:is(:checked, :indeterminate):hover:not(:disabled)': {
                     bg:
                       !alone &&
                       'var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848)))',
@@ -178,7 +201,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             pointerEvents="none"
             pos="absolute"
             selectors={{
-              '&:checked:not(:focus-visible)': { boxShadow: 'none' },
+              '&:indeterminate': { bg: !alone && 'var(--primary, #634AF8)' },
+              '&:indeterminate:disabled': {
+                bg: !alone && 'var(--toggleBg, light-dark(#93939B, #595963))',
+              },
+              '&:is(:checked, :indeterminate):not(:focus-visible)': {
+                boxShadow: 'none',
+              },
             }}
             styleOrder={1}
             top={0}
@@ -187,7 +216,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             zIndex={0}
             {...props}
           />
-          {(finalChecked || alone) && (
+          {(filled || alone) && (
             <Center
               _media={{
                 '(hover: hover)': {
@@ -195,7 +224,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                     'input:hover:not(:disabled) + &': {
                       color:
                         alone &&
-                        (finalChecked
+                        (filled
                           ? 'var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848)))'
                           : 'var(--inputIcon, light-dark(#75757F, #93939B))'),
                     },
@@ -205,7 +234,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               as="span"
               color={
                 alone
-                  ? finalChecked
+                  ? filled
                     ? disabled
                       ? 'var(--toggleBg, light-dark(#93939B, #595963))'
                       : 'var(--primary, #634AF8)'
@@ -219,46 +248,48 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               styleOrder={1}
               zIndex="1"
             >
-              <CheckIcon alone={alone} />
+              <CheckIcon alone={alone} mixed={indeterminate} />
             </Center>
           )}
         </Center>
 
-        <label
-          className={clsx(
-            css({
-              cursor: disabled ? 'not-allowed' : 'pointer',
-              // Lines end between words, and within one that is too long for a line
-              overflowWrap: 'anywhere',
-              // Not a gap, which would take no press
-              pl: '8px',
-              wordBreak: 'keep-all',
-            }),
-            pressArea,
-          )}
-          htmlFor={generateId}
-        >
-          {isPlain ? (
-            <Text
-              color={
-                disabled
-                  ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
-                  : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
-              }
-              // Its lines are as tall as they are here, not as those of the page
-              display="block"
-              fontSize="14px"
-              letterSpacing="-0.02em"
-              lineHeight="20px"
-              styleVars={{ text: colors?.text }}
-              userSelect="none"
-            >
-              {children}
-            </Text>
-          ) : (
-            children
-          )}
-        </label>
+        {!bare && (
+          <label
+            className={clsx(
+              css({
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                // Lines end between words, and within one that is too long for a line
+                overflowWrap: 'anywhere',
+                // Not a gap, which would take no press
+                pl: '8px',
+                wordBreak: 'keep-all',
+              }),
+              pressArea,
+            )}
+            htmlFor={generateId}
+          >
+            {isPlain ? (
+              <Text
+                color={
+                  disabled
+                    ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+                    : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+                }
+                // Its lines are as tall as they are here, not as those of the page
+                display="block"
+                fontSize="14px"
+                letterSpacing="-0.02em"
+                lineHeight="20px"
+                styleVars={{ text: colors?.text }}
+                userSelect="none"
+              >
+                {children}
+              </Text>
+            ) : (
+              children
+            )}
+          </label>
+        )}
       </Flex>
     )
   },

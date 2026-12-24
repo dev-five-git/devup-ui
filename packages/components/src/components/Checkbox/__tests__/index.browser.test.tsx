@@ -506,4 +506,55 @@ describe('Checkbox', () => {
       expect(container.querySelector('svg') !== null).toBe(has)
     },
   )
+
+  describe('for some of a list', () => {
+    const line = (container: HTMLElement) =>
+      container.querySelector('path')?.getAttribute('d')?.includes('H')
+
+    it.each([
+      ['box', false],
+      ['box', true],
+      ['check', false],
+      ['check', true],
+    ] as const)('shows a line on a %s with checked %p', (variant, checked) => {
+      const { container, getByRole, rerender } = render(
+        <Checkbox checked={checked} indeterminate variant={variant}>
+          All
+        </Checkbox>,
+      )
+      expect(getByRole('checkbox')).toBePartiallyChecked()
+      expect(line(container)).toBe(true)
+
+      rerender(
+        <Checkbox checked variant={variant}>
+          All
+        </Checkbox>,
+      )
+      expect(getByRole('checkbox')).not.toBePartiallyChecked()
+      expect(line(container)).toBe(false)
+    })
+
+    it('keeps the line when a press changes nothing', async () => {
+      const onChange = mock()
+      const ref = createRef<HTMLInputElement>()
+      render(
+        <Checkbox ref={ref} checked={false} indeterminate onChange={onChange}>
+          All
+        </Checkbox>,
+      )
+
+      await act(async () => {
+        await userEvent.click(ref.current!)
+      })
+      expect(onChange.mock.calls).toEqual([[true]])
+      expect(ref.current).toBePartiallyChecked()
+    })
+  })
+
+  it('has no label where it is named without one', () => {
+    const { container, getByRole } = render(<Checkbox aria-label="Row 1" />)
+
+    expect(getByRole('checkbox', { name: 'Row 1' })).toBeInTheDocument()
+    expect(container.querySelectorAll('label')).toHaveLength(1)
+  })
 })

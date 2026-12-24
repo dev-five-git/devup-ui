@@ -37,6 +37,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'pages'`",
     },
     {
+      property: 'ends',
+      description:
+        'How the first and the last page are reached: with buttons where there are more than 20 pages, or with their numbers, which always show with `…` where others are left out',
+      type: "`'buttons' | 'numbers'`",
+      default: "`'buttons'`",
+    },
+    {
       property: 'variant',
       description: 'The look of the buttons',
       type: "`'square' | 'circle' | 'clear'`",
