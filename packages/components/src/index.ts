@@ -37,6 +37,15 @@ export {
   useStepper,
 } from './components/Stepper'
 export { Tab, TabList, TabPanel, TabTrigger } from './components/Tab'
+export {
+  Table,
+  type TableColumn,
+  type TableFilter,
+  type TableLabels,
+  type TableNotice,
+  type TableProps,
+  type TableSort,
+} from './components/Table'
 export { Textarea } from './components/Textarea'
 export { ThemeButton } from './components/ThemeButton'
 export { TimePicker } from './components/TimePicker'

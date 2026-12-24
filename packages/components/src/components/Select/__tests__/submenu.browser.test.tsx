@@ -386,8 +386,11 @@ describe('A list taller than the screen', () => {
   const listHeight = (list: HTMLElement) =>
     list.style.maxHeight ? Number.parseFloat(list.style.maxHeight) : 900
   let top = 0
+  /** Pixels from the corner of the screen to that of what the box is fixed to */
+  let moved = 0
 
   beforeEach(() => {
+    moved = 0
     Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
       configurable: true,
       get(this: HTMLElement) {
@@ -403,8 +406,20 @@ describe('A list taller than the screen', () => {
     })
     Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
       configurable: true,
-      value: () =>
-        ({ x: 20, y: top, left: 20, top, width: 100, height: 40 }) as DOMRect,
+      value(this: HTMLElement) {
+        if (!this.hasAttribute('data-select-box'))
+          return new DOMRect(20, top, 100, 40)
+        const { bottom, left, top: from } = this.style
+        const y = from
+          ? Number.parseFloat(from)
+          : window.innerHeight - Number.parseFloat(bottom) - this.offsetHeight
+        return new DOMRect(
+          Number.parseFloat(left) + moved,
+          y + moved,
+          216,
+          this.offsetHeight,
+        )
+      },
     })
   })
   // Sizes left on every element would lay out the tests that run after these
@@ -450,6 +465,29 @@ describe('A list taller than the screen', () => {
     expect(list.style.maxHeight).toBe('')
     expect(list.style.overflowY).toBe('')
   })
+
+  it.each([
+    ['under', 100, '114px', ''],
+    ['over', 600, '', '234px'],
+  ])(
+    'is %s its trigger in what moves all that is fixed in it',
+    (_, at, from, to) => {
+      top = at
+      moved = 30
+      window.innerHeight = 800
+      const { container } = render(
+        <Select defaultOpen>
+          <SelectTrigger>Pick</SelectTrigger>
+          <SelectContainer>
+            <SelectOption value="a">A</SelectOption>
+          </SelectContainer>
+        </Select>,
+      )
+      const [box] = boxes(container)
+      expect([box.style.top, box.style.bottom]).toEqual([from, to])
+      expect(box.style.left).toBe('-10px')
+    },
+  )
 
   it.each([
     // The thirteenth of them is at 600px, and 44px tall

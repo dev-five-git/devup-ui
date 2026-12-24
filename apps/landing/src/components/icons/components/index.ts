@@ -22,6 +22,7 @@ import IconSliderComp from '@/components/icons/components/IconSliderComp'
 import IconSnackbarComp from '@/components/icons/components/IconSnackbarComp'
 import IconStepperComp from '@/components/icons/components/IconStepperComp'
 import IconTabComp from '@/components/icons/components/IconTabComp'
+import IconTableComp from '@/components/icons/components/IconTableComp'
 import IconTextareaComp from '@/components/icons/components/IconTextareaComp'
 import IconTextboxComp from '@/components/icons/components/IconTextboxComp'
 import IconThemeButtonComp from '@/components/icons/components/IconThemeButtonComp'
@@ -54,6 +55,7 @@ export const Icons: Record<
   IconSelectComp,
   IconSliderComp,
   IconSnackbarComp,
+  IconTableComp,
   IconStepperComp,
   IconTabComp,
   IconTextareaComp,

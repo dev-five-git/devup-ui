@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add `Table`. Its rows are sorted, selected and pressed to go somewhere, its columns are filtered from their headers, and it has a line of totals, a header that stays as rows scroll, and what it says as it loads, without rows and where they could not be loaded. In less than 640px of room each row is a card, or its first column stays as the others scroll. `SelectContainer` has `onConfirm`, and the list of a `Select` is where it should be in an element that keeps what is fixed in it to itself",
+  "date": "2026-12-24T05:10:00.000Z"
+}

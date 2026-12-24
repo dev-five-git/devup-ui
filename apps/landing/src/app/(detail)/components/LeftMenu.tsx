@@ -36,6 +36,7 @@ export function LeftMenu() {
       </MenuItem>
       <MenuItem
         subMenu={[
+          { to: '/components/table', children: 'Table' },
           { to: '/components/footer', children: 'Footer' },
           { to: '/components/tooltip', children: 'Tooltip' },
           { to: '/components/tab', children: 'Tab' },

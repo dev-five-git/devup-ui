@@ -21,6 +21,7 @@ export const COMPONENT_GROUPS = {
     'label',
   ],
   Layout: [
+    'table',
     'footer',
     'tooltip',
     'tab',

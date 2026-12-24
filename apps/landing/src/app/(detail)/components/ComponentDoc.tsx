@@ -76,7 +76,9 @@ export async function ComponentDoc({
 }: ComponentDocProps) {
   const t = await getTranslations({ locale, namespace: 'ComponentPage' })
   const c = await getDemos(component)
-  const m = Math.ceil(c.length / 2)
+  // One beside the other leaves a table no room to be one
+  const wide = component === 'table'
+  const m = wide ? c.length : Math.ceil(c.length / 2)
   const componentName = getComponentName(component)
 
   return (
@@ -109,11 +111,13 @@ export async function ComponentDoc({
               <MdxCard key={src} demo={<Demo />} src={src} />
             ))}
           </Box>
-          <Box flex="1" minW="min(300px, 100%)" w="calc(50% - 8px)">
-            {c.slice(m).map(([Demo, src]) => (
-              <MdxCard key={src} demo={<Demo />} src={src} />
-            ))}
-          </Box>
+          {!wide && (
+            <Box flex="1" minW="min(300px, 100%)" w="calc(50% - 8px)">
+              {c.slice(m).map(([Demo, src]) => (
+                <MdxCard key={src} demo={<Demo />} src={src} />
+              ))}
+            </Box>
+          )}
         </Flex>
       </VStack>
       <VStack gap="16px" py="30px">

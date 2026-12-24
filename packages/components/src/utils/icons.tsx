@@ -76,6 +76,14 @@ export function IconChevronRight(props: IconProps) {
   )
 }
 
+export function IconChevronUp(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m18 15-6-6-6 6" />
+    </Icon>
+  )
+}
+
 export function IconChevronsLeft(props: IconProps) {
   return (
     <Icon {...props}>
@@ -90,6 +98,15 @@ export function IconChevronsRight(props: IconProps) {
     <Icon {...props}>
       <path d="m6 17 5-5-5-5" />
       <path d="m13 17 5-5-5-5" />
+    </Icon>
+  )
+}
+
+export function IconChevronsUpDown(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m7 15 5 5 5-5" />
+      <path d="m7 9 5-5 5 5" />
     </Icon>
   )
 }
@@ -186,6 +203,16 @@ export function IconInfo(props: IconProps) {
   )
 }
 
+export function IconListFilter(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2 5h20" />
+      <path d="M6 12h12" />
+      <path d="M9 19h6" />
+    </Icon>
+  )
+}
+
 export function IconMenu(props: IconProps) {
   return (
     <Icon {...props}>
@@ -208,6 +235,17 @@ export function IconMoon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+    </Icon>
+  )
+}
+
+export function IconPackage(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+      <path d="M12 22V12" />
+      <path d="M3.29 7 12 12l8.71-5" />
+      <path d="m7.5 4.27 9 5.15" />
     </Icon>
   )
 }

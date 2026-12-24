@@ -398,10 +398,11 @@ describe('Select', () => {
   })
 
   it('should close select when clicking confirm button', () => {
+    const onConfirm = mock()
     const { container } = render(
       <Select id="select" type="checkbox">
         <SelectTrigger>Select</SelectTrigger>
-        <SelectContainer showConfirmButton>
+        <SelectContainer onConfirm={onConfirm} showConfirmButton>
           <SelectOption value="Option 1">Option 1</SelectOption>
           <SelectOption value="Option 2">Option 2</SelectOption>
         </SelectContainer>
@@ -410,7 +411,9 @@ describe('Select', () => {
     const selectToggle = container.querySelector('[aria-haspopup="listbox"]')
     fireEvent.click(selectToggle!)
     const confirmButton = container.querySelector('[data-select-box] button')
+    expect(onConfirm).not.toHaveBeenCalled()
     fireEvent.click(confirmButton!)
+    expect(onConfirm).toHaveBeenCalledTimes(1)
     expect(selectToggle).toHaveAttribute('aria-expanded', 'false')
   })
 
