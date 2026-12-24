@@ -60,4 +60,25 @@ describe('reset-css', () => {
       declarationsOf(':where([aria-hidden=false i][hidden]:not(:focus))'),
     ).toEqual(['clip:rect(0,0,0,0)', 'position:absolute'])
   })
+
+  it('keeps a modal dialog in the viewport of a scrolled page', async () => {
+    const { codeExtract, getCss } =
+      await import('../../../../bindings/devup-ui-wasm/pkg/index.js')
+    codeExtract(
+      'reset-css.ts',
+      readFileSync(join(import.meta.dir, '../index.ts'), 'utf8'),
+      '@devup-ui/react',
+      'df',
+      true,
+      false,
+      false,
+      {},
+    )
+    const css = getCss(null, false)
+    const dialog = css.lastIndexOf(':where(dialog){')
+    const modal = css.indexOf(':where(dialog:modal){position:fixed')
+    expect(dialog).toBeGreaterThan(-1)
+    // Neither selector has any specificity: the later rule wins
+    expect(modal).toBeGreaterThan(dialog)
+  })
 })
