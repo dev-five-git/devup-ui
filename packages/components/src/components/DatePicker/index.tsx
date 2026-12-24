@@ -226,7 +226,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         }}
         w="var(--dateWidth)"
       >
-        <Box pos="relative" styleOrder={1}>
+        {/* The calendar is under the message as well, which tells of what is typed */}
+        <Box ref={popup.fieldRef} pos="relative" styleOrder={1}>
           <FormValue
             disabled={disabled}
             form={form}
@@ -246,8 +247,12 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           <FieldFrame
             className={classNames?.field}
             disabled={disabled}
-            frameRef={popup.fieldRef}
             invalid={invalid}
+            onClick={(event) => {
+              if (!(event.target as Element).closest('button')) {
+                popup.openBeside('press')
+              }
+            }}
             onMouseDown={(event) => {
               // The room beside the parts belongs to them
               if (event.target !== event.currentTarget || disabled) return
@@ -263,7 +268,11 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               invalid={invalid}
               labels={words}
               onLeave={leave}
-              onType={write}
+              onTab={popup.closeBeside}
+              onType={(next) => {
+                write(next)
+                popup.openBeside('key')
+              }}
               required={required}
               separator={separator}
               typed={typed}
@@ -303,6 +312,11 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               <IconCalendar />
             </Box>
           </FieldFrame>
+          {message && (
+            <FieldError className={classNames?.errorMessage} id={`${id}-error`}>
+              {message}
+            </FieldError>
+          )}
           {(popup.open || popup.leaving) && (
             <FieldPopup
               className={classNames?.calendar}
@@ -325,18 +339,15 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                   else restore()
                   popup.closeToButton()
                 }}
+                takesFocus={!popup.beside}
                 touch={popup.touch}
+                typed={typed}
                 value={value}
                 weekStart={weekStart}
               />
             </FieldPopup>
           )}
         </Box>
-        {message && (
-          <FieldError className={classNames?.errorMessage} id={`${id}-error`}>
-            {message}
-          </FieldError>
-        )}
       </Box>
     )
   },

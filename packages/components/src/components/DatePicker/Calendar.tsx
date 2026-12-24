@@ -14,6 +14,7 @@ import {
 } from './dates'
 import { DayGrid } from './DayGrid'
 import { MonthGrid } from './MonthGrid'
+import { dayNear, SEGMENTS, type Typed } from './typed'
 import { wordsOf } from './words'
 import { YearList } from './YearList'
 
@@ -29,6 +30,10 @@ export interface CalendarLabels {
 
 interface CalendarProps {
   value: Day
+  /** What is written in the field, which it shows the month of */
+  typed: Typed
+  /** Whether it takes focus as it opens. It stays in the field where someone types */
+  takesFocus: boolean
   min: Day
   max: Day
   isDateDisabled?: (day: Day) => boolean
@@ -47,6 +52,8 @@ const button = () => css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 /** A month of days, and the years and the months to get to another one */
 export function Calendar({
   value,
+  typed,
+  takesFocus: takesFocusAtFirst,
   min,
   max,
   isDateDisabled,
@@ -60,10 +67,21 @@ export function Calendar({
 }: CalendarProps) {
   const words = useMemo(() => wordsOf(locale), [locale])
   const [view, setView] = useState<CalendarView>('day')
-  const [cursor, setCursor] = useState(() =>
-    clampDay(value || today(), min, max),
-  )
+  const showing = (day: Day) => clampDay(dayNear(typed, day), min, max)
+  const [cursor, setCursor] = useState(() => showing(value || today()))
   const [draft, setDraft] = useState(value)
+  const [takesFocus, setTakesFocus] = useState(takesFocusAtFirst)
+  const [last, setLast] = useState({ typed, value })
+  if (value !== last.value) {
+    setLast({ ...last, value })
+    setDraft(value)
+  }
+  if (SEGMENTS.some((segment) => typed[segment] !== last.typed[segment])) {
+    setLast({ typed, value })
+    setCursor(showing(cursor))
+    setView('day')
+    setTakesFocus(false)
+  }
   const { year, month } = partsOf(cursor)!
   const [turnedTo, setTurnedTo] = useState(year)
   const [firstYear, lastYear] = [min, max].map((day) => partsOf(day)!.year) as [
@@ -71,7 +89,11 @@ export function Calendar({
     number,
   ]
 
-  const moveTo = (day: Day) => setCursor(clampDay(day, min, max))
+  const moveTo = (day: Day) => {
+    const next = clampDay(day, min, max)
+    setCursor(next)
+    return next !== cursor
+  }
   const showMonth = (count: number) => {
     moveTo(addMonths(cursor, count))
     setView('day')
@@ -93,6 +115,7 @@ export function Calendar({
         onView={(next) => {
           setTurnedTo(year)
           setView(next)
+          setTakesFocus(true)
         }}
         view={view}
         year={words.year(year)}
@@ -110,6 +133,7 @@ export function Calendar({
             setDraft(day)
             if (!touch) onPick(day)
           }}
+          takesFocus={takesFocus}
           touch={touch}
           value={draft}
           weekStart={weekStart}

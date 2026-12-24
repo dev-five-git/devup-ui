@@ -2,6 +2,7 @@ import { Box } from '@devup-ui/react'
 import { Fragment, type KeyboardEvent, useRef } from 'react'
 
 import { FieldPart } from '../../utils/FieldPart'
+import { typeInto } from '../../utils/typeInto'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type Day, partsOf, type Separator, today } from './dates'
 import {
@@ -33,6 +34,8 @@ interface DateFieldProps {
   onLeave?: (segment: Segment, outside: boolean) => void
   /** Called as a key, or the last digit, goes on to what is before or after it */
   onBeyond?: (by: -1 | 1) => void
+  /** Called as Tab goes on to what is after it */
+  onTab?: () => void
 }
 
 /** A part of a date for each of its numbers, which move on to the next one as they are full */
@@ -49,6 +52,7 @@ export function DateField({
   onType,
   onLeave,
   onBeyond,
+  onTab,
 }: DateFieldProps) {
   const fieldRef = useRef<HTMLSpanElement>(null)
   const nextRef = useRef<number>(undefined)
@@ -87,6 +91,7 @@ export function DateField({
     } else if (/^[-./ ]$/.test(event.key)) {
       if (text) goTo(index + 1)
     } else {
+      if (event.key === 'Tab' && !event.shiftKey && segment === 'day') onTab?.()
       return
     }
     event.preventDefault()
@@ -128,13 +133,13 @@ export function DateField({
               )
             }
             onChange={(event) => {
-              const text = digitsOf(segment, event.target.value)
-              if (
-                text.length === LENGTH[segment] &&
-                text.length > typed[segment].length
-              ) {
-                nextRef.current = index + 1
-              }
+              const { text, next } = typeInto(
+                event,
+                typed[segment],
+                LENGTH[segment],
+                (written) => digitsOf(segment, written),
+              )
+              if (next) nextRef.current = index + 1
               onType({ ...typed, [segment]: text })
             }}
             onKeyDown={(event) => handleKeyDown(event, segment)}

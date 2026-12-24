@@ -23,6 +23,13 @@ const written = () =>
   (['Year', 'Month', 'Day'] as const).map((name) => part(name).value).join('-')
 const type = (name: 'Year' | 'Month' | 'Day', text: string) =>
   fireEvent.change(part(name), { target: { value: text } })
+/** Types a digit as a browser does, over a part that is selected or after what is in it */
+const digit = (data: string, after = '') =>
+  fireEvent.input(document.activeElement!, {
+    data,
+    inputType: 'insertText',
+    target: { value: after + data },
+  })
 const press = (key: string, more = {}) =>
   fireEvent.keyDown(document.activeElement!, { key, ...more })
 const opener = () => screen.getByRole('button', { name: 'Open the calendar' })
@@ -246,6 +253,158 @@ describe('DatePicker', () => {
       for (const name of ['Year', 'Month', 'Day'] as const) type(name, '')
       expect(onChange.mock.calls).toEqual([['']])
       expect(written()).toBe('--')
+    })
+  })
+
+  describe('typed beside its calendar', () => {
+    const chosen = () =>
+      within(calendar()!)
+        .queryByRole('gridcell', { selected: true })
+        ?.getAttribute('aria-label')
+    const isOpen = () => opener().getAttribute('aria-expanded') === 'true'
+
+    it('shows the calendar for a press, and what is typed in it', () => {
+      const onChange = mock()
+      render(<DatePicker defaultValue="2024-11-21" onChange={onChange} />)
+      part('Year').focus()
+      expect(isOpen()).toBe(false)
+      fireEvent.click(part('Year'))
+      expect(shown()).toBe('November 2024')
+      expect(chosen()).toBe('Thursday, November 21, 2024')
+      expect(part('Year')).toHaveFocus()
+
+      type('Year', '2013')
+      expect(shown()).toBe('November 2013')
+      expect(part('Month')).toHaveFocus()
+      // `2` is February at once, over a month of two digits
+      digit('2')
+      expect(shown()).toBe('February 2013')
+      expect(part('Day')).toHaveFocus()
+      digit('2')
+      expect(chosen()).toBe('Thursday, February 21, 2013')
+      digit('2', '2')
+      expect(chosen()).toBe('Friday, February 22, 2013')
+      expect(part('Day')).toHaveFocus()
+      expect(onChange.mock.calls.at(-1)).toEqual(['2013-02-22'])
+
+      // There is no room for another digit, which starts the day over
+      digit('5', '22')
+      expect(written()).toBe('2013-02-05')
+      expect(chosen()).toBe('Tuesday, February 5, 2013')
+    })
+
+    it('shows as much as is written, within the days there are to pick', () => {
+      render(<DatePicker max="2024-12-31" min="2012-03-10" />)
+      part('Year').focus()
+      digit('2')
+      expect(shown()).toBe('November 2024')
+      type('Year', '2012')
+      expect(shown()).toBe('November 2012')
+      digit('2')
+      expect(shown()).toBe('March 2012')
+      expect(chosen()).toBeUndefined()
+      expect(written()).toBe('2012-02-')
+    })
+
+    it('goes back from a list of months to the days that are typed', () => {
+      render(<DatePicker defaultValue="2024-11-21" />)
+      fireEvent.click(part('Month'))
+      fireEvent.click(button('Month, Nov'))
+      expect(shown()).toBeUndefined()
+      part('Month').focus()
+      digit('3')
+      expect(shown()).toBe('March 2024')
+      expect(part('Day')).toHaveFocus()
+
+      // Someone who picks in the calendar goes on there
+      fireEvent.click(button('Month, Mar'))
+      fireEvent.click(within(calendar()!).getByRole('option', { name: 'May' }))
+      expect(focused()).toBe('Tuesday, May 21, 2024')
+      press('ArrowRight')
+      expect(focused()).toBe('Wednesday, May 22, 2024')
+      fireEvent.click(cell(/May 22,/))
+      expect(written()).toBe('2024-05-22')
+      expect(opener()).toHaveFocus()
+    })
+
+    it('leaves focus in the field after a key at the last day there is', () => {
+      render(<DatePicker defaultValue="2024-11-21" max="2024-11-21" />)
+      fireEvent.click(opener())
+      press('ArrowRight')
+      part('Month').focus()
+      digit('3')
+      expect(part('Day')).toHaveFocus()
+      expect(shown()).toBe('March 2024')
+    })
+
+    it('stays closed for keys after Escape, until it is pressed or left', () => {
+      render(
+        <>
+          <DatePicker defaultValue="2024-11-21" />
+          <button>After</button>
+        </>,
+      )
+      fireEvent.click(part('Month'))
+      part('Month').focus()
+      press('Escape')
+      expect(isOpen()).toBe(false)
+      expect(part('Month')).toHaveFocus()
+      digit('3')
+      expect(isOpen()).toBe(false)
+      fireEvent.click(part('Day'))
+      expect(isOpen()).toBe(true)
+      press('Escape')
+      act(() => screen.getByText('After').focus())
+      part('Day').focus()
+      press('ArrowUp')
+      expect(isOpen()).toBe(true)
+      expect(chosen()).toBe('Friday, March 22, 2024')
+    })
+
+    it('is out of the way of Tab, and of its button', () => {
+      render(<DatePicker defaultValue="2024-11-21" />)
+      fireEvent.click(part('Month'))
+      part('Month').focus()
+      press('Tab')
+      expect(isOpen()).toBe(true)
+      part('Day').focus()
+      press('Tab', { shiftKey: true })
+      expect(isOpen()).toBe(true)
+      expect(calendar()).not.toHaveAttribute('inert')
+      press('Tab')
+      expect(isOpen()).toBe(false)
+      expect(calendar()).toHaveAttribute('inert')
+
+      fireEvent.click(part('Day'))
+      expect(calendar()).not.toHaveAttribute('inert')
+      fireEvent.click(opener())
+      expect(isOpen()).toBe(false)
+
+      // One that was opened to pick in stays
+      fireEvent.click(opener())
+      part('Day').focus()
+      press('Tab')
+      expect(isOpen()).toBe(true)
+    })
+
+    it('is under the message about what is typed', () => {
+      render(<DatePicker defaultValue="2024-02-20" />)
+      part('Day').focus()
+      type('Day', '31')
+      expect(shown()).toBe('February 2024')
+      expect(chosen()).toBe('Tuesday, February 20, 2024')
+      expect(screen.getByRole('alert').nextElementSibling).toBe(calendar())
+    })
+
+    it.each<[string, DatePickerProps, boolean]>([
+      ['with a finger', {}, false],
+      ['where there is nothing to do', { disabled: true }, true],
+    ])('does not open %s', (_, props, mouse) => {
+      setMouse(mouse)
+      render(<DatePicker defaultValue="2024-11-21" {...props} />)
+      fireEvent.click(part('Year'))
+      type('Year', '2013')
+      expect(isOpen()).toBe(false)
     })
   })
 
