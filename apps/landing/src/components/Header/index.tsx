@@ -66,6 +66,7 @@ export async function Header({ locale }: { locale: Locale }) {
         <ThemeButton
           colors={{ text: 'var(--title)' }}
           labels={{ dark: t('toDark'), light: t('toLight') }}
+          variant="filled"
         />
       </Flex>
     </Flex>
