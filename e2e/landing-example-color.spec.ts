@@ -58,6 +58,19 @@ test('the first color keeps the shades it was designed with', () => {
   ).toEqual([...EXAMPLE_COLOR_VARS])
 })
 
+test('a SegmentedControl that goes by the main color takes the one that is chosen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/components/segmented-control')
+  const control = page.getByRole('radiogroup', { name: 'Unit' })
+  const thumb = control.locator('> [aria-hidden]')
+  await expect(thumb).toHaveCSS('background-color', PURPLE)
+  await write(page, '#12A46B')
+  await expect(thumb).toHaveCSS('background-color', GREEN)
+  await expect(control.getByText('°C')).toHaveCSS('color', 'rgb(0, 0, 0)')
+})
+
 test('the color of the examples is chosen beside them, and stays', async ({
   page,
 }) => {
