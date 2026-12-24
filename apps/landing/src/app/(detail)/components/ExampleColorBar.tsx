@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, css, Flex, VStack } from '@devup-ui/react'
+import { Box, css, Flex, Text, VStack } from '@devup-ui/react'
 import { useTranslations } from 'next-intl'
 import { useId, useReducer } from 'react'
 
@@ -22,8 +22,8 @@ export function ExampleColorBar() {
       <VStack
         borderTop="1px solid light-dark(#E0E0E0, #333)"
         color="light-dark(#1B1B21, #FAFAFB)"
+        fontFamily="Pretendard"
         fontSize="14px"
-        fontWeight="600"
         gap="4px"
         letterSpacing="-0.02em"
         lineHeight="20px"
@@ -31,7 +31,7 @@ export function ExampleColorBar() {
         p="11px 16px 20px"
       >
         <Flex alignItems="center" h="32px" justifyContent="space-between">
-          {t('primary')}
+          <Text fontWeight="600">{t('primary')}</Text>
           <ExampleColorReset size="sm" />
         </Flex>
         <ExampleColorPicker width="100%" />
@@ -59,7 +59,7 @@ export function ExampleColorBar() {
             display="flex"
             fontFamily="inherit"
             fontSize="inherit"
-            fontWeight="inherit"
+            fontWeight="400"
             h="32px"
             justifyContent="space-between"
             letterSpacing="inherit"
@@ -72,7 +72,7 @@ export function ExampleColorBar() {
             type="button"
             w="calc(100% + 16px)"
           >
-            {t('on')}
+            <Text fontWeight="600">{t('on')}</Text>
             <Flex
               alignItems="center"
               color="light-dark(#595963, #D4D4D9)"

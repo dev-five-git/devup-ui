@@ -101,6 +101,7 @@ for (const [language, prefix, names] of [
     await page.setViewportSize({ width: 1280, height: 700 })
     await page.goto(`${prefix}/components/button`)
     const fold = page.getByRole('button', { name: names.on })
+    await expect(fold).toHaveCSS('font-family', 'Pretendard')
     await fold.click()
     const picker = page
       .getByRole('group', { name: names.picker })

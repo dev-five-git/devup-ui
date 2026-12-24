@@ -1,6 +1,6 @@
 'use client'
 
-import { Flex, VStack } from '@devup-ui/react'
+import { Flex, Text, VStack } from '@devup-ui/react'
 import { useTranslations } from 'next-intl'
 
 import { ComponentColors } from './ComponentColors'
@@ -15,21 +15,21 @@ export function ExampleColorRows() {
     <ComponentColors>
       <VStack
         color="light-dark(#1B1B21, #FAFAFB)"
+        fontFamily="Pretendard"
         fontSize="14px"
-        fontWeight="600"
         gap="8px"
         letterSpacing="-0.02em"
         lineHeight="20px"
       >
         <Flex alignItems="center" justifyContent="space-between">
-          {t('primary')}
+          <Text fontWeight="600">{t('primary')}</Text>
           <Flex gap="4px">
             <ExampleColorReset size="md" />
             <ExampleColorPicker width={200} />
           </Flex>
         </Flex>
         <Flex alignItems="center" justifyContent="space-between">
-          {t('on')}
+          <Text fontWeight="600">{t('on')}</Text>
           <Flex w="200px">
             <ExampleOnColor />
           </Flex>
