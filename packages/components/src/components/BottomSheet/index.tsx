@@ -11,7 +11,6 @@ import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
-  type MouseEvent,
   type ReactNode,
   useEffect,
   useId,
@@ -24,6 +23,7 @@ import {
   dismissEvents,
   useLeaving,
   useModal,
+  usePressOutside,
   useScrolls,
 } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
@@ -140,7 +140,7 @@ const Sheet = forwardRef<
   const dialogRef = useRef<HTMLDialogElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const scrollbarRef = useScrollbar()
-  const pressedOutsideRef = useRef(false)
+  const pressEvents = usePressOutside(onClose, { onClick, onPointerDown })
   const { dragged, handlers } = useDragToClose(dialogRef, onClose)
   const scrolls = useScrolls(contentRef, children)
 
@@ -189,15 +189,6 @@ const Sheet = forwardRef<
       m="0 auto"
       maxH="calc(100dvh - 48px)"
       maxW="480px"
-      onClick={(event: MouseEvent<HTMLDialogElement>) => {
-        onClick?.(event)
-        // A press that began in the sheet, such as one that selects text, may end outside
-        if (pressedOutsideRef.current && isOutside(event)) onClose()
-      }}
-      onPointerDown={(event) => {
-        onPointerDown?.(event)
-        pressedOutsideRef.current = isOutside(event)
-      }}
       outline="none"
       overflow="hidden"
       pb="calc(24px + env(safe-area-inset-bottom))"
@@ -232,6 +223,7 @@ const Sheet = forwardRef<
       w="100%"
       {...dismissEvents(onClose)}
       {...props}
+      {...pressEvents}
     >
       {/* Dragging starts here alone; the content only scrolls */}
       <Box
@@ -389,19 +381,6 @@ const Sheet = forwardRef<
     </Box>
   )
 })
-
-/** Whether a press is on what covers the page, which belongs to the dialog */
-function isOutside(event: MouseEvent<HTMLDialogElement>) {
-  if (event.target !== event.currentTarget) return false
-  const { bottom, left, right, top } =
-    event.currentTarget.getBoundingClientRect()
-  return (
-    event.clientX < left ||
-    event.clientX > right ||
-    event.clientY < top ||
-    event.clientY > bottom
-  )
-}
 
 function Option({
   children,

@@ -153,12 +153,64 @@ describe('Confirm', () => {
     expect(onCancel).not.toHaveBeenCalled()
   })
 
-  it('does not close on a press outside', () => {
-    const onCancel = mock()
-    render(<Page onCancel={onCancel} />)
+  describe('a press', () => {
+    const IN = { clientX: 150, clientY: 150 }
+    const OUT = { clientX: 20, clientY: 20 }
+    const press = (from: object, to: object, detail = 1) => {
+      fireEvent.pointerDown(dialog(), from)
+      fireEvent.click(dialog(), { detail, ...to })
+    }
+    const open = (props: Partial<ConfirmProps> = {}) => {
+      const answers = { onCancel: mock(), onConfirm: mock() }
+      render(<Page {...answers} {...props} />)
+      dialog().getBoundingClientRect = () => new DOMRect(100, 100, 100, 100)
+      return answers
+    }
 
-    fireEvent.click(dialog())
-    expect(onCancel).not.toHaveBeenCalled()
+    it.each([
+      ['left', { clientX: 99, clientY: 150 }],
+      ['right', { clientX: 201, clientY: 150 }],
+      ['top', { clientX: 150, clientY: 99 }],
+      ['bottom', { clientX: 150, clientY: 201 }],
+    ])('cancels outside, on the %s', (_, at) => {
+      const { onCancel, onConfirm } = open()
+      press(at, at)
+      expect(onCancel).toHaveBeenCalledTimes(1)
+      expect(onConfirm).not.toHaveBeenCalled()
+    })
+
+    it('stands for the only button without one to cancel', () => {
+      const { onConfirm } = open({ onCancel: undefined })
+      press(OUT, OUT)
+      expect(onConfirm).toHaveBeenCalledTimes(1)
+    })
+
+    it('leaves it open where it is in it, or began or ended there', () => {
+      const { onCancel } = open()
+      press(IN, IN)
+      press(IN, OUT)
+      press(OUT, IN)
+      const title = screen.getByText('Delete it?')
+      fireEvent.pointerDown(title, OUT)
+      fireEvent.click(title, OUT)
+      expect(onCancel).not.toHaveBeenCalled()
+    })
+
+    it('leaves it open where it is the second one on what opened it', () => {
+      const { onCancel } = open()
+      press(OUT, OUT, 2)
+      expect(onCancel).not.toHaveBeenCalled()
+    })
+
+    it('goes to its owner as well', () => {
+      const onClick = mock()
+      const onPointerDown = mock()
+      const { onCancel } = open({ onClick, onPointerDown })
+      press(OUT, OUT)
+      expect(onClick).toHaveBeenCalledTimes(1)
+      expect(onPointerDown).toHaveBeenCalledTimes(1)
+      expect(onCancel).toHaveBeenCalledTimes(1)
+    })
   })
 
   it.each([

@@ -16,6 +16,7 @@ import {
   dismissEvents,
   useLeaving,
   useModal,
+  usePressOutside,
   useScrolls,
 } from '../../utils/modal'
 import { slimScrollbar, useScrollbar } from '../../utils/scrollbar'
@@ -44,7 +45,7 @@ export interface ConfirmProps extends Omit<
   /** More about it, which describes the dialog */
   children?: ReactNode
   onConfirm: () => void
-  /** Called by the cancel button and by Escape. Without it there is only the confirm button, which Escape stands for */
+  /** Called by the cancel button, a press outside and Escape. Without it there is only the confirm button, which the other two stand for */
   onCancel?: () => void
   confirmLabel?: ReactNode
   cancelLabel?: ReactNode
@@ -100,6 +101,8 @@ const Dialog = forwardRef<
     classNames,
     colors,
     leaving,
+    onClick,
+    onPointerDown,
     ...props
   },
   ref,
@@ -110,6 +113,7 @@ const Dialog = forwardRef<
   const messageRef = useRef<HTMLDivElement>(null)
   const scrollbarRef = useScrollbar()
   const dismiss = onCancel ?? onConfirm
+  const pressEvents = usePressOutside(dismiss, { onClick, onPointerDown })
 
   useModal(dialogRef, () => firstRef.current?.focus())
   const scrolls = useScrolls(messageRef, children)
@@ -187,6 +191,7 @@ const Dialog = forwardRef<
       w={['320px', null, null, null, '400px']}
       {...dismissEvents(dismiss)}
       {...props}
+      {...pressEvents}
     >
       <Flex
         alignItems={['center', null, null, null, 'flex-start']}
