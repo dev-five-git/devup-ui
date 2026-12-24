@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "`DatePicker` opens its calendar as its field is pressed or typed in, and the calendar shows what is written so far. A digit that no other can follow, such as `2` for February, goes on to the next part over a number that is there already, in `DatePicker`, `PeriodPicker` and `TimePicker`. A digit starts a part over that has no room for it",
-  "date": "2026-12-24T03:03:44.531Z"
-}
