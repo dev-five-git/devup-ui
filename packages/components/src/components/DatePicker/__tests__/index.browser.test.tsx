@@ -94,7 +94,7 @@ describe('DatePicker', () => {
     type('Day', '05')
     expect(onChange.mock.calls).toEqual([['2024-12-05']])
     type('Month', '01')
-    act(() => part('Month').blur())
+    act(() => part('Day').blur())
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Pick a date from 2024.02.10 to 2024.12.31',
     )
@@ -385,6 +385,95 @@ describe('DatePicker', () => {
       part('Day').focus()
       press('Tab')
       expect(isOpen()).toBe(true)
+    })
+
+    it('tells nothing of a date that is on its way to another one', () => {
+      const onChange = mock()
+      render(
+        <form>
+          <DatePicker
+            classNames={{ field: 'field' }}
+            defaultValue="2024-10-31"
+            name="date"
+            onChange={onChange}
+          />
+        </form>,
+      )
+      const red = () =>
+        document.querySelector('.field')!.className.includes('--error') ||
+        part('Day').hasAttribute('aria-invalid')
+      fireEvent.click(part('Month'))
+      part('Month').focus()
+      digit('2')
+      expect(written()).toBe('2024-02-31')
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(red()).toBe(false)
+      expect(onChange).not.toHaveBeenCalled()
+      // A form is not sent with it all the same
+      expect(
+        document.querySelector<HTMLInputElement>('[name="date"]')!
+          .validationMessage,
+      ).toBe('There is no such date')
+      digit('3')
+      digit('1', '3')
+      expect(screen.getByRole('alert')).toHaveTextContent('no such date')
+      expect(red()).toBe(true)
+      // Gone as soon as it is right
+      digit('5', '31')
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(onChange.mock.calls).toEqual([['2024-02-05']])
+    })
+
+    it.each<[string, () => void, boolean]>([
+      ['with a key', () => act(() => screen.getByText('After').focus()), true],
+      [
+        'for the calendar',
+        () => {
+          fireEvent.pointerDown(button('Next month'))
+          act(() => button('Next month').focus())
+          fireEvent.pointerUp(button('Next month'))
+        },
+        false,
+      ],
+    ])('tells of a date that is left %s', (_, leave, told) => {
+      render(
+        <>
+          <DatePicker defaultValue="2024-10-31" />
+          <button>After</button>
+        </>,
+      )
+      fireEvent.click(part('Month'))
+      part('Month').focus()
+      digit('2')
+      leave()
+      pass(10)
+      expect(!!screen.queryByRole('alert')).toBe(told)
+    })
+
+    it('tells of a date once a press elsewhere is over, which it does not move', () => {
+      const { unmount } = render(
+        <>
+          <DatePicker defaultValue="2024-10-31" />
+          <button>After</button>
+        </>,
+      )
+      const after = screen.getByText('After')
+      const leave = () => {
+        part('Month').focus()
+        digit('2')
+        fireEvent.pointerDown(after)
+        act(() => after.focus())
+        expect(screen.queryByRole('alert')).toBeNull()
+        fireEvent.pointerUp(after)
+        fireEvent.click(after)
+        expect(screen.queryByRole('alert')).toBeNull()
+      }
+      leave()
+      pass(10)
+      expect(screen.getByRole('alert')).toHaveTextContent('no such date')
+      leave()
+      unmount()
+      pass(10)
     })
 
     it('is under the message about what is typed', () => {

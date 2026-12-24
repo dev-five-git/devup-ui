@@ -16,6 +16,7 @@ import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'
 import { FormValue } from '../../utils/FormValue'
 import { IconClock } from '../../utils/icons'
+import { useAway } from '../../utils/useAway'
 import { useGroupName } from '../../utils/useGroupName'
 import { BottomSheet } from '../BottomSheet'
 import { focusParts, TimeField } from './TimeField'
@@ -159,6 +160,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       classNames,
       colors,
       id: idProp,
+      onBlur,
       'aria-describedby': describedBy,
       'aria-label': ariaLabel,
       'aria-labelledby': labelledBy,
@@ -192,22 +194,23 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       setInnerValue(text)
       onChange?.(text)
     }
-    const { typed, problem, write, leave, restore } = useTyped({
+    const { typed, wrong, problem, write, leave, tell, restore } = useTyped({
       clock,
       onChange: change,
+      periodLast: clock.hour12 && !words.periodFirst,
       problemOf: (of): Problem | undefined => refusal(of, limits),
       value: readTime(value),
     })
 
-    const message = problem
-      ? {
-          missing: labelsOf.missing,
-          range: labelsOf.outOfRange(say(limits.min), say(limits.max)),
-          step: labelsOf.offStep(limits.step),
-        }[problem]
-      : error
-        ? errorMessage
-        : undefined
+    const { isAway } = useAway(rootRef, tell)
+    const tellOf = (of: Problem | undefined) =>
+      of &&
+      {
+        missing: labelsOf.missing,
+        range: labelsOf.outOfRange(say(limits.min), say(limits.max)),
+        step: labelsOf.offStep(limits.step),
+      }[of]
+    const message = tellOf(problem) ?? (error ? errorMessage : undefined)
     const invalid = error || !!problem
     const errorIds = joinIds(describedBy, message && `${id}-error`)
 
@@ -222,6 +225,10 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
         display="inline-flex"
         flexDirection="column"
         maxW="100%"
+        onBlur={(event) => {
+          onBlur?.(event)
+          isAway(event)
+        }}
         selectors={{ '&, & *': { boxSizing: 'border-box' } }}
         styleOrder={1}
         styleVars={{
@@ -270,7 +277,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
               setInnerValue(defaultValue)
               restore()
             }}
-            problem={problem && message}
+            problem={tellOf(wrong)}
             required={required}
             value={value}
           />

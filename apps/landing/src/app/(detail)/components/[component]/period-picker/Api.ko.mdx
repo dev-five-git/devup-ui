@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`PeriodPicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 잇는 데 씁니다. 달력은 창의 폭이 528px 이상이면 두 달, 더 좁으면 한 달을 보여 줍니다. 마우스를 쓰지 않는 기기에서는 입력칸을 누르면 시트가 열립니다.
+`PeriodPicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 잇는 데 씁니다. 달력은 창의 폭이 528px 이상이면 두 달, 더 좁으면 한 달을 보여 줍니다. 마우스를 쓰지 않는 기기에서는 입력칸을 누르면 시트가 열립니다. 마우스를 쓰는 기기에서는 칸을 누르거나 입력하면 달력이 함께 열리고, Esc를 누르면 닫힙니다. 입력한 날짜는 바로 적용되고, 달력에서 고른 날짜는 확인해야 적용됩니다.
 
 <PropsTable
   componentProps={[

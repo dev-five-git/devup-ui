@@ -36,7 +36,8 @@ interface TimeFieldProps {
   invalid: boolean
   required: boolean
   describedBy?: string
-  onType: (typed: Typed) => void
+  /** Called with what is written, and the part it is written up to */
+  onType: (typed: Typed, upTo: Segment | 'period') => void
   onLeave: (outside: boolean) => void
 }
 
@@ -82,7 +83,7 @@ export function TimeField({
     nextRef.current = undefined
   }, [typed])
 
-  const setPeriod = (period: Period) => onType({ ...typed, period })
+  const setPeriod = (period: Period) => onType({ ...typed, period }, 'period')
   const turnPeriod = () => setPeriod(typed.period === 'pm' ? 'am' : 'pm')
 
   const handleKeyDown = (
@@ -101,17 +102,20 @@ export function TimeField({
     } else if (step) {
       const segment = part as Segment
       const start = typedOf(value ?? timeNow(limits), clock)[segment]
-      onType({
-        ...typed,
-        [segment]: stepped(
-          segment,
-          typed[segment],
-          step,
-          start,
-          clock,
-          limits.step,
-        ),
-      })
+      onType(
+        {
+          ...typed,
+          [segment]: stepped(
+            segment,
+            typed[segment],
+            step,
+            start,
+            clock,
+            limits.step,
+          ),
+        },
+        segment,
+      )
     } else if (part === 'period' && /^[ap]$/i.test(event.key)) {
       setPeriod(event.key.toLowerCase() === 'a' ? 'am' : 'pm')
     } else if (event.key === 'ArrowLeft' && !input?.selectionEnd) {
@@ -223,7 +227,7 @@ export function TimeField({
                   (written) => digitsOf(part, written),
                 )
                 if (next) nextRef.current = numbers[numbers.indexOf(part) + 1]
-                onType({ ...typed, [part]: text })
+                onType({ ...typed, [part]: text }, part)
               }}
               onKeyDown={(event) => handleKeyDown(event, part)}
               onPaste={(event) => {
@@ -234,7 +238,7 @@ export function TimeField({
                 )
                 if (!time) return
                 event.preventDefault()
-                onType(time)
+                onType(time, parts.at(-1)!)
               }}
               placeholder={PLACEHOLDERS[part]}
               value={typed[part]}

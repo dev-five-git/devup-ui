@@ -32,12 +32,14 @@ export function useTyped({
   onChange,
 }: UseTypedOptions) {
   const [typed, setTyped] = useState(() => typedOf(value))
-  const [problem, setProblem] = useState<Problem>()
+  const [wrong, setWrong] = useState<Problem>()
+  // Not before someone is through with the date: a month may be on the way from October 31 to February 22
+  const [told, setTold] = useState(false)
   const [lastValue, setLastValue] = useState(value)
 
   const restore = () => {
     setTyped(typedOf(value))
-    setProblem(undefined)
+    setWrong(undefined)
   }
   // Picked in the calendar, or changed by its owner
   if (value !== lastValue) {
@@ -45,32 +47,37 @@ export function useTyped({
     restore()
   }
 
-  const write = (next: Typed) => {
+  const write = (next: Typed, upTo: Segment) => {
     setTyped(next)
+    setTold(upTo === 'day')
     if (!isWhole(next)) {
-      setProblem(undefined)
+      setWrong(undefined)
       if (isBlank(next) && value) onChange('')
       return
     }
     const day = dayOf(next)
     const found = day ? problemOf(day) : 'missing'
-    setProblem(found)
+    setWrong(found)
     if (day && !found && day !== value) onChange(day)
   }
 
   return {
     typed,
-    problem,
+    /** What is wrong with it, whether it is told or not */
+    wrong,
+    /** What is wrong with it, once it is written up to its end or left */
+    problem: told ? wrong : undefined,
+    tell: () => setTold(true),
     restore,
     write,
     /** Fills up the part that is left, and brings the value back where the field is left without a day of its own */
     leave: (segment: Segment, outside: boolean) => {
       const text = settled(segment, typed[segment], lastYear)
       const next = { ...typed, [segment]: text }
-      if (text !== typed[segment]) write(next)
+      if (text !== typed[segment]) write(next, segment)
       if (!outside || isBlank(next)) return
       // Its owner did not take the day, or there is only a part of one
-      const refused = text === typed[segment] && !problem
+      const refused = text === typed[segment] && !wrong
       if (refused || !isWhole(next)) restore()
     },
   }

@@ -304,6 +304,116 @@ describe('PeriodPicker', () => {
     })
   })
 
+  describe('typed beside its calendar', () => {
+    const isShown = () => opener().getAttribute('aria-expanded') === 'true'
+
+    it('shows the calendar for a press, and turns it to what is typed', () => {
+      const onChange = mock()
+      render(<PeriodPicker defaultValue={STAY} onChange={onChange} />)
+      part('Start', 'Year').focus()
+      expect(isShown()).toBe(false)
+      fireEvent.click(part('Start', 'Year'))
+      expect(months()).toBe('October 2024 | November 2024')
+      type('Start', 'Year', '2023')
+      expect(months()).toBe('October 2023 | November 2023')
+      expect(part('Start', 'Month')).toHaveFocus()
+      type('Start', 'Month', '2')
+      expect(months()).toBe('February 2023 | March 2023')
+      expect(part('Start', 'Day')).toHaveFocus()
+      type('Start', 'Day', '5')
+      expect(part('End', 'Year')).toHaveFocus()
+      type('End', 'Year', '2023')
+      expect(months()).toBe('October 2023 | November 2023')
+      type('End', 'Month', '3')
+      expect(months()).toBe('February 2023 | March 2023')
+      expect(onChange.mock.calls.at(-1)).toEqual([
+        { end: '2023-03-12', start: '2023-02-05' },
+      ])
+      expect(
+        within(calendar()).getByRole('gridcell', { name: /March 12, 2023/ }),
+      ).toHaveAttribute('aria-selected', 'true')
+      expect(part('End', 'Day')).toHaveFocus()
+    })
+
+    it('tells nothing of a period that is on its way to another one', () => {
+      render(<PeriodPicker defaultValue={STAY} />)
+      fireEvent.click(part('Start', 'Year'))
+      part('Start', 'Year').focus()
+      const steps: [Side, Part, string][] = [
+        // After the end, and with no such day in the month
+        ['Start', 'Year', '2025'],
+        ['Start', 'Month', '02'],
+        ['Start', 'Day', '22'],
+        ['End', 'Year', '2025'],
+        ['End', 'Month', '02'],
+      ]
+      for (const [side, name, digits] of steps) {
+        type(side, name, digits)
+        expect(screen.queryByRole('alert')).toBeNull()
+        expect(part(side, name)).not.toHaveAttribute('aria-invalid')
+      }
+      type('End', 'Day', '')
+      type('End', 'Day', '10')
+      expect(screen.getByRole('alert')).toHaveTextContent('before the start')
+      expect(part('End', 'Day')).toHaveAttribute('aria-invalid', 'true')
+      // Told until it is right, by whichever day
+      type('Start', 'Day', '12')
+      expect(screen.getByRole('alert')).toHaveTextContent('before the start')
+      type('Start', 'Day', '08')
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('tells of a period that is left on its way, once the press is over', () => {
+      render(<PeriodPicker defaultValue={STAY} />)
+      part('Start', 'Year').focus()
+      type('Start', 'Year', '2025')
+      fireEvent.pointerDown(document.body)
+      leave()
+      expect(screen.queryByRole('alert')).toBeNull()
+      fireEvent.pointerUp(document.body)
+      pass(10)
+      expect(screen.getByRole('alert')).toHaveTextContent('before the start')
+      expect(written()).toBe('2025-10-30 ~ 2024-11-12')
+    })
+
+    it('keeps what is wrong with what is typed as Tab closes the calendar', () => {
+      const onChange = mock()
+      render(<PeriodPicker defaultValue={STAY} onChange={onChange} />)
+      typeDay('End', '2024-10-01')
+      expect(isShown()).toBe(true)
+      part('Start', 'Day').focus()
+      press('Tab')
+      expect(isShown()).toBe(true)
+      part('End', 'Day').focus()
+      press('Tab')
+      expect(isShown()).toBe(false)
+      pass(200)
+      expect(written()).toBe('2024-10-30 ~ 2024-10-01')
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+      leave()
+      expect(written()).toBe('2024-10-30 ~ 2024-10-01')
+    })
+
+    it('leaves focus in the field after a key at the last day there is', () => {
+      render(<PeriodPicker defaultValue={STAY} max="2024-11-12" />)
+      fireEvent.click(opener())
+      act(() => day('11-12').focus())
+      press('End')
+      press('ArrowDown')
+      part('End', 'Month').focus()
+      type('End', 'Month', '5')
+      expect(part('End', 'Day')).toHaveFocus()
+    })
+
+    it('stays closed with a finger', () => {
+      setMouse(false)
+      render(<PeriodPicker defaultValue={STAY} />)
+      fireEvent.click(part('Start', 'Year'))
+      type('Start', 'Year', '2023')
+      expect(isOpen()).toBe(false)
+    })
+  })
+
   describe('picked in its calendar', () => {
     const open = (props: PeriodPickerProps = {}) => {
       const onChange = mock()
@@ -484,28 +594,41 @@ describe('PeriodPicker', () => {
       expect(reachable()).toMatch(/November 25/)
     })
 
-    it('turns to what is typed meanwhile, which waits as well', () => {
+    it('turns to what is typed meanwhile, which does not wait', () => {
       const onChange = open({ defaultValue: STAY })
       typeDay('Start', '2025-02-03')
       expect(months()).toBe('February 2025 | March 2025')
-      expect(screen.getByRole('alert')).toBeInTheDocument()
-      typeDay('End', '2025-02-10')
+      // The end is not written yet
+      expect(screen.queryByRole('alert')).toBeNull()
       expect(onChange).not.toHaveBeenCalled()
-      fireEvent.click(button('Confirm'))
-      expect(onChange.mock.calls).toEqual([
-        [{ end: '2025-02-10', start: '2025-02-03' }],
+      typeDay('End', '2025-02-01')
+      expect(screen.getByRole('alert').nextElementSibling).toBe(calendar())
+      typeDay('End', '2025-02-10')
+      expect(onChange.mock.calls.at(-1)).toEqual([
+        { end: '2025-02-10', start: '2025-02-03' },
       ])
+      expect(isOpen()).toBe(true)
+      fireEvent.click(button('Cancel'))
+      expect(written()).toBe('2025-02-03 ~ 2025-02-10')
     })
 
     it('begins with a start that is typed', () => {
       const onChange = mock()
       render(<PeriodPicker onChange={onChange} />)
       typeDay('Start', '2024-11-05')
-      act(() => opener().focus())
-      fireEvent.click(opener())
-      expect(focused()).toMatch(/November 5, 2024, Start/)
       fireEvent.click(day('11-08'))
+      expect(written()).toBe('2024-11-05 ~ 2024-11-08')
+      expect(onChange).not.toHaveBeenCalled()
       fireEvent.click(button('Confirm'))
+      expect(onChange.mock.calls).toEqual([
+        [{ end: '2024-11-08', start: '2024-11-05' }],
+      ])
+    })
+
+    it('ends with a day that is typed after one that is picked', () => {
+      const onChange = open()
+      fireEvent.click(day('11-05'))
+      typeDay('End', '2024-11-08')
       expect(onChange.mock.calls).toEqual([
         [{ end: '2024-11-08', start: '2024-11-05' }],
       ])
