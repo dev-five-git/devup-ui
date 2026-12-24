@@ -3,7 +3,7 @@ import { Box, css, Flex } from '@devup-ui/react'
 
 /**
  * **Colors**
- * Pass in an object containing color tokens into `colors` prop. You can change color of border, background, danger color and more using `primary`, `error`, `text`, and so on.
+ * Pass in an object containing color tokens into `colors` prop. You can change color of border, background, danger color and more using `primary`, `error`, `text`, and so on. A theme sets `primary` for all components, and can set `onPrimary` for text and marks on it, which are white, and `primaryLine` for thin lines, where `primary` is too close to what is behind them.
  */
 export default function Colors() {
   return (

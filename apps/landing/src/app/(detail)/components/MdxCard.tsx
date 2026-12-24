@@ -66,7 +66,8 @@ export default async function MdxCard({
       })}
     >
       {/* Examples show the colors a component has by itself. Names the theme of the site has as well are
-          taken away here, so what the package falls back to is what is seen */}
+          taken away here, so what the package falls back to is what is seen, or a color that is chosen for all
+          examples. A name whose value is not there is as one that is taken away */}
       <Box
         bg="light-dark(#FFFFFF, #1B1B21)"
         borderRadius="9px 9px 0 0"
@@ -81,8 +82,14 @@ export default async function MdxCard({
           error: 'initial',
           footerTitle: 'initial',
           inputDisabledText: 'initial',
-          primary: 'initial',
-          secondary: 'initial',
+          onPrimary: 'var(--exampleOn)',
+          primary: 'var(--examplePrimary)',
+          primaryActive: 'var(--exampleActive)',
+          primaryBg: 'var(--exampleBg)',
+          primaryHover: 'var(--exampleHover)',
+          primaryLine: 'var(--exampleLine)',
+          primaryText: 'var(--exampleText)',
+          secondary: 'var(--exampleRange)',
           success: 'initial',
           text: 'initial',
           title: 'initial',

@@ -213,6 +213,8 @@ const Sheet = forwardRef<
         title: colors?.title,
         text: colors?.text,
         primary: colors?.primary,
+        onPrimary: colors?.primary && 'initial',
+        primaryLine: colors?.primary && 'initial',
         primaryText: colors?.primaryText ?? colors?.primary,
         // Those of the theme belong to its own `primary`
         primaryActive: colors?.primary && 'initial',
@@ -244,7 +246,7 @@ const Sheet = forwardRef<
         <DevupButton
           _focusVisible={{
             boxShadow:
-              'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              'inset 0 0 0 1px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
             // Shadows are not drawn in forced colors, where this one is
             outline: '2px solid transparent',
           }}
@@ -303,7 +305,7 @@ const Sheet = forwardRef<
         ref={mergeRefs(contentRef, scrollbarRef)}
         _focusVisible={{
           outline:
-            '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+            '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
           outlineOffset: '-2px',
         }}
         className={clsx(slimScrollbar, classNames?.content)}
@@ -415,7 +417,7 @@ function Option({
       }}
       _focusVisible={{
         boxShadow:
-          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          'inset 0 0 0 1px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
         // Shadows are not drawn in forced colors, where this one is
         outline: '2px solid transparent',
       }}
@@ -467,7 +469,7 @@ function Option({
         <IconCheck
           className={css({
             color:
-              'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))',
+              'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))',
           })}
         />
       )}

@@ -234,6 +234,8 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           primaryText: colors?.primaryText ?? colors?.primary,
           // Those of the theme belong to its own `primary`
           primaryBg: colors?.primary && 'initial',
@@ -349,7 +351,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
             <Box
               _focusVisible={{
                 boxShadow:
-                  'inset 0 0 0 1px var(--headerPrimary, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--headerRing, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+                  'inset 0 0 0 1px var(--headerPrimary, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))), 0 0 0 3px var(--headerRing, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent))))',
                 // Shadows are not drawn in forced colors, where this one is
                 outline: '2px solid transparent',
               }}

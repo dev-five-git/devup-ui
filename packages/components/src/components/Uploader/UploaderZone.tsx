@@ -118,7 +118,7 @@ export function UploaderZone({
         off
           ? 'var(--border, light-dark(#E6E6E9, #43434C))'
           : over
-            ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+            ? 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))'
             : 'var(--uploaderBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
       }
       borderRadius="12px"
@@ -138,7 +138,7 @@ export function UploaderZone({
           color: off
             ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
             : over
-              ? 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))'
+              ? 'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))'
               : 'var(--inputIcon, light-dark(#75757F, #93939B))',
         })}
         size={24}

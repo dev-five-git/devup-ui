@@ -279,7 +279,7 @@ test('examples have no color the card takes away from the theme', () => {
   const pages = resolve('apps/landing/src/app/(detail)/components')
   const names = [
     ...readFileSync(join(pages, 'MdxCard.tsx'), 'utf8').matchAll(
-      /(\w+): 'initial'/g,
+      /(\w+): '(?:initial|var\(--example\w+\))'/g,
     ),
   ].map(([, name]) => name)
   expect(names).toContain('primary')

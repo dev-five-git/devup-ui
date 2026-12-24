@@ -118,9 +118,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         _focusVisible={
           look === 'default' || look === 'ghost'
             ? {
-                borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+                borderColor:
+                  'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
                 boxShadow:
-                  '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                  '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
                 // Shadows are not drawn in forced colors, where this one is
                 outline: '2px solid transparent',
               }
@@ -128,7 +129,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 // Its own color hides one that is next to it
                 outline: danger
                   ? '2px solid var(--error, light-dark(#DB0F50, #FA6F84))'
-                  : '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                  : '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
                 outlineOffset: '2px',
               }
         }
@@ -177,7 +178,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={clsx(pageFont, className)}
         color={
           {
-            primary: '#FFF',
+            primary: 'var(--onPrimary, #FFF)',
             default: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
             ghost: square
               ? 'var(--buttonIcon, var(--inputIcon, light-dark(#75757F, #93939B)))'
@@ -214,6 +215,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           error: colors?.error,
           errorSolid: colors?.errorSolid ?? colors?.error,
           text: colors?.text,
@@ -251,7 +254,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               }
               color={
                 loading && (look === 'default' || look === 'ghost')
-                  ? 'var(--primary, light-dark(#634AF8, #9E95FF))'
+                  ? 'var(--primaryLine, var(--primary, light-dark(#634AF8, #9E95FF)))'
                   : 'inherit'
               }
               flexShrink="0"

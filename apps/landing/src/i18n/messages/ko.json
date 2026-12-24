@@ -47,6 +47,23 @@
     "whatIsDevup": "devup이란?",
     "zeroRuntime": "제로 런타임"
   },
+  "ExampleColor": {
+    "area": "채도와 밝기",
+    "auto": "자동",
+    "black": "검정",
+    "brightness": "밝기",
+    "cancel": "취소",
+    "code": "색 코드",
+    "confirm": "확인",
+    "format": "형식",
+    "hue": "색조",
+    "on": "글자 색",
+    "open": "색 고르기",
+    "primary": "Primary 색",
+    "reset": "처음 색으로",
+    "saturation": "채도",
+    "white": "흰색"
+  },
   "Header": {
     "components": "컴포넌트",
     "docs": "문서",

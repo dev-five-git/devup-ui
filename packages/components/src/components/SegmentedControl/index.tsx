@@ -95,6 +95,8 @@ function SegmentedControlWithRef<T extends SegmentValue>(
       styleOrder={1}
       styleVars={{
         primary: colors?.primary,
+        onPrimary: colors?.primary && 'initial',
+        primaryLine: colors?.primary && 'initial',
         // That of the theme belongs to its own `primary`
         primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
         segmentTrack: colors?.background,
@@ -199,7 +201,7 @@ function SegmentedControlWithRef<T extends SegmentValue>(
                 // Keyboard focus on the radio, which is not seen
                 'input:focus-visible + &': {
                   boxShadow:
-                    'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                    'inset 0 0 0 1px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
                   // Shadows are not drawn in forced colors, where this one is
                   outline: '2px solid transparent',
                 },

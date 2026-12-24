@@ -218,6 +218,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           primaryText: colors?.primaryText ?? colors?.primary,
           primaryBackground: colors?.primaryBackground,
           // Those of the theme belong to its own `primary`
@@ -273,10 +275,10 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             _focusVisible={{
               borderColor: error
                 ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-                : 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+                : 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
               boxShadow: error
                 ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
-                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
               // Shadows are not drawn in forced colors, where this one is
               outline: '2px solid transparent',
             }}
@@ -314,7 +316,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               error
                 ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
                 : open
-                  ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+                  ? 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))'
                   : disabled
                     ? 'var(--border, light-dark(#E6E6E9, #43434C))'
                     : 'var(--border, light-dark(#D4D4D9, #595963))'
@@ -324,7 +326,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               open &&
               (error
                 ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
-                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))')
+                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))')
             }
             className={clsx(pageFont, className)}
             color={
@@ -541,7 +543,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                       className={css({
                         color: option.disabled
                           ? 'inherit'
-                          : 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))',
+                          : 'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))',
                       })}
                     />
                   )}

@@ -186,7 +186,7 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
         },
         '&:focus-visible::after': {
           outline:
-            '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+            '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
           outlineOffset: '2px',
         },
       }}
@@ -194,6 +194,8 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
       styleOrder={1}
       styleVars={{
         primary: colors?.primary,
+        onPrimary: colors?.primary && 'initial',
+        primaryLine: colors?.primary && 'initial',
         // Those of the theme belong to its own `primary`
         primaryFocus: colors?.primary && 'initial',
         primaryHover: colors?.primary && 'initial',
@@ -216,7 +218,8 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
               },
           },
         }}
-        bg="#FFF"
+        // That of a thin bar is not on its color, but has a line of it
+        bg={isDefault && resultValue ? 'var(--onPrimary, #FFF)' : '#FFF'}
         border={!isDefault && '2px solid currentColor'}
         borderRadius="100%"
         boxSize={

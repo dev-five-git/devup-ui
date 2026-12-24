@@ -301,6 +301,8 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           primaryText: colors?.primaryText ?? colors?.primary,
           primaryBackground: colors?.primaryBackground,
           // Those of the theme belong to its own `primary`
@@ -425,7 +427,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                 _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
                 _focusVisible={{
                   outline:
-                    '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                    '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
                   outlineOffset: '2px',
                 }}
                 aria-controls={popup.open ? `${id}-calendar` : undefined}

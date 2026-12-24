@@ -47,7 +47,7 @@ const stepButton = css({
       borderRadius: '8px',
       boxShadow: 'none',
       outline:
-        '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+        '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
       outlineOffset: '-4px',
     },
   },
@@ -186,9 +186,10 @@ const StepperContainer = forwardRef<HTMLDivElement, StepperContainerProps>(
             borderColor: 'var(--border, light-dark(#E6E6E9, #43434C))',
           },
           '&:has(input:focus)::after': {
-            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+            borderColor:
+              'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
             boxShadow:
-              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
           },
           '&:has(input[aria-invalid=true])::after': {
             borderColor: 'var(--error, light-dark(#DB0F50, #FA6F84))',
@@ -201,6 +202,8 @@ const StepperContainer = forwardRef<HTMLDivElement, StepperContainerProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           // That of the theme belongs to its own `primary`
           primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
           error: colors?.error,

@@ -15,6 +15,11 @@ import {
   LOCALE_CHOICE_STORAGE_KEY,
   redirectToPreferredLocale,
 } from '@/utils/redirect-to-preferred-locale'
+import {
+  EXAMPLE_COLOR_STORAGE_KEY,
+  EXAMPLE_COLOR_VARS,
+  restoreExampleColor,
+} from '@/utils/restore-example-color'
 
 function escapeScriptClosingTag(script: string) {
   return script.replace(/<\/script/giu, '\\u003c/script')
@@ -26,6 +31,10 @@ const linkAutoPrefetchPolicy = escapeScriptClosingTag(
 
 const translatedPathsByLocale = Object.fromEntries(
   TRANSLATED_LOCALES.map((locale) => [locale, getTranslatedPaths(locale)]),
+)
+
+const exampleColor = escapeScriptClosingTag(
+  `(${restoreExampleColor.toString()})(${JSON.stringify(EXAMPLE_COLOR_STORAGE_KEY)},${JSON.stringify(EXAMPLE_COLOR_VARS)})`,
 )
 
 // English documents only: a translated document never redirects, so the two
@@ -180,6 +189,7 @@ export async function SiteLayout({
           />
         ))}
         <ThemeScript auto />
+        <script data-example-color="">{exampleColor}</script>
         <meta content="width=device-width, initial-scale=1.0" name="viewport" />
         <link href="/favicon.ico" rel="shortcut icon" />
       </head>

@@ -108,6 +108,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           styleOrder={1}
           styleVars={{
             primary: colors?.primary,
+            onPrimary: colors?.primary && 'initial',
+            primaryLine: colors?.primary && 'initial',
             checkBorder: colors?.border,
             checkIcon: colors?.checkIcon,
             inputBg: colors?.inputBg,
@@ -137,14 +139,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 alone &&
                 'var(--containerBackground, light-dark(#FFFFFF, #1B1B21))',
               boxShadow: alone
-                ? 'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))'
+                ? 'inset 0 0 0 1px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))'
                 : filled
                   ? 'none'
-                  : 'inset 0 0 0 1.5px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                  : 'inset 0 0 0 1.5px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
               // One that is filled hides a ring next to it
               outline:
                 filled && !alone
-                  ? '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))'
+                  ? '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))'
                   : '2px solid transparent',
               outlineOffset: filled && !alone ? '2px' : '-1px',
             }}
@@ -237,11 +239,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                   ? filled
                     ? disabled
                       ? 'var(--toggleBg, light-dark(#93939B, #595963))'
-                      : 'var(--primary, #634AF8)'
+                      : 'var(--primaryLine, var(--primary, #634AF8))'
                     : disabled
                       ? 'var(--border, light-dark(#D4D4D9, #595963))'
                       : 'var(--checkBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
-                  : 'var(--checkIcon, #FFF)'
+                  : disabled
+                    ? 'var(--checkIcon, #FFF)'
+                    : 'var(--checkIcon, var(--onPrimary, #FFF))'
               }
               pointerEvents="none"
               pos="relative"

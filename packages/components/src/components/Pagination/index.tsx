@@ -193,6 +193,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary:
+            (colors?.primary ?? colors?.selectedBackground) && 'initial',
+          primaryLine: colors?.primary && 'initial',
           primaryText: colors?.primaryText ?? colors?.primary,
           text: colors?.text,
           border: colors?.border,
@@ -366,13 +369,14 @@ function PageButton({
           ? {
               // Its own color hides one that is next to it
               outline:
-                '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
               outlineOffset: '2px',
             }
           : {
-              borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              borderColor:
+                'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
               boxShadow:
-                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
               // Shadows are not drawn in forced colors, where this one is
               outline: '2px solid transparent',
             }
@@ -409,7 +413,7 @@ function PageButton({
       className={clsx(pageFont, className)}
       color={
         filled
-          ? '#FFFFFF'
+          ? 'var(--onPrimary, #FFFFFF)'
           : selected
             ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
             : arrow
@@ -475,9 +479,10 @@ function PageField({
             color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
           }}
           _focus={{
-            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+            borderColor:
+              'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
             boxShadow:
-              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
             // Shadows are not drawn in forced colors, where this one is
             outline: '2px solid transparent',
           }}

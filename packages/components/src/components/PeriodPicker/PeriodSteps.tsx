@@ -195,7 +195,7 @@ export function PeriodSteps({
           border="1px solid"
           borderColor={
             current
-              ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+              ? 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))'
               : 'var(--border, light-dark(#E6E6E9, #43434C))'
           }
           borderRadius="8px"
@@ -218,9 +218,10 @@ export function PeriodSteps({
           selectors={{
             // Shadows are not drawn in forced colors, where the outline is
             'button:focus-visible > &': {
-              borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              borderColor:
+                'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
               boxShadow:
-                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
               outline: '2px solid transparent',
             },
           }}
