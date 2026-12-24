@@ -131,6 +131,16 @@ describe('PeriodPicker', () => {
       expect(onChange.mock.calls).toEqual([[STAY]])
     })
 
+    it('goes on over days that are there, with a digit no other can follow', () => {
+      render(<PeriodPicker defaultValue={STAY} />)
+      part('Start', 'Month').focus()
+      type('Start', 'Month', '9')
+      expect(part('Start', 'Day')).toHaveFocus()
+      type('Start', 'Day', '5')
+      expect(part('End', 'Year')).toHaveFocus()
+      expect(written()).toBe('2024-09-05 ~ 2024-11-12')
+    })
+
     it('goes back from the end to the start, and no further', () => {
       render(<PeriodPicker />)
       part('End', 'Year').focus()

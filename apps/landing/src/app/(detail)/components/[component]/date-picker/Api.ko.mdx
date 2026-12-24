@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`DatePicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 이어지도록 첫 칸에 전달됩니다. 마우스를 쓰지 않는 기기에서는 달력에서 고른 날짜를 확인해야 적용됩니다.
+`DatePicker` props는 div HTML 속성을 확장하며, 이 속성과 ref는 바깥 상자에 전달됩니다. `id`는 `Label`과 이어지도록 첫 칸에 전달됩니다. 칸을 누르거나 입력하면 달력이 함께 열려 지금까지 입력한 날짜를 보여 주고, Esc를 누르면 닫힙니다. 마우스를 쓰지 않는 기기에서는 아이콘을 눌러야 달력이 열리고, 고른 날짜를 확인해야 적용됩니다.
 
 <PropsTable
   componentProps={[

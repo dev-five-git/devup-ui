@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 
 import {
+  dayNear,
   dayOf,
   digitsOf,
   isBlank,
@@ -72,6 +73,22 @@ describe('what is written', () => {
     expect(isWhole(parts)).toBe(whole)
     expect(isBlank(parts)).toBe(blank)
     expect(dayOf(parts)).toBe(day)
+  })
+})
+
+describe('dayNear', () => {
+  it.each([
+    ['nothing', typed('', '', ''), '2024-11-21'],
+    ['a part of a year', typed('201', '', ''), '2024-11-21'],
+    ['a year', typed('2013', '', ''), '2013-11-21'],
+    ['no year', typed('0000', '', ''), '2024-11-21'],
+    ['a month', typed('', '02', ''), '2024-02-21'],
+    ['no such month', typed('2013', '13', ''), '2013-11-21'],
+    ['a day', typed('', '', '05'), '2024-11-05'],
+    ['a whole date', typed('2013', '02', '22'), '2013-02-22'],
+    ['no such day', typed('2013', '02', '31'), '2013-02-28'],
+  ])('shows for %s', (_, parts, day) => {
+    expect(dayNear(parts, '2024-11-21')).toBe(day)
   })
 })
 

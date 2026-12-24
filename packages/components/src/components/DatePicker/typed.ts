@@ -1,4 +1,4 @@
-import { type Day, partsOf } from './dates'
+import { type Day, daysIn, partsOf, toDay } from './dates'
 
 export type Segment = 'year' | 'month' | 'day'
 
@@ -51,6 +51,22 @@ export function isBlank(typed: Typed): boolean {
 export function dayOf({ year, month, day }: Typed): Day | undefined {
   const written = `${year}-${month}-${day}`
   return partsOf(written) && written
+}
+
+/** The day to show for what is written so far: the one that is shown, with the parts that are whole in place of its own */
+export function dayNear(typed: Typed, shown: Day): Day {
+  const [year, month, day] = SEGMENTS.map((segment) =>
+    typed[segment].length === LENGTH[segment] ? Number(typed[segment]) : 0,
+  ) as [number, number, number]
+  const parts = partsOf(shown)!
+  const near = {
+    year: year || parts.year,
+    month: month >= 1 && month <= 12 ? month : parts.month,
+  }
+  return toDay({
+    ...near,
+    day: Math.min(day || parts.day, daysIn(near.year, near.month)),
+  })
 }
 
 /** The date in a text that is pasted, such as `2026. 1. 5.` or `20260105` */

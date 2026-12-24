@@ -135,6 +135,16 @@ describe('TimePicker', () => {
       expect(written()).toBe('03 43 07 PM')
     })
 
+    it('goes on over a time that is there, with a digit no other can follow', () => {
+      const onChange = mock()
+      render(<TimePicker defaultValue="11:43" onChange={onChange} />)
+      part('Hour').focus()
+      type('Hour', '3')
+      expect(part('Minute')).toHaveFocus()
+      type('Minute', '7')
+      expect(onChange.mock.calls).toEqual([['03:43'], ['03:07']])
+    })
+
     it.each<[string, TimePickerProps, string, string]>([
       ['0 for midnight', {}, '00', '00:00'],
       ['12 for noon', {}, '12', '12:00'],

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { mergeRefs } from './dom'
 import { popupScrollbar, useScrollbar } from './scrollbar'
+import { useBrowserLayoutEffect } from './useBrowserLayoutEffect'
 import { type FieldPopupState, POPUP_GAP } from './useFieldPopup'
 
 // With room for the shadow of the popup
@@ -46,6 +47,10 @@ export function FieldPopup({
   children,
 }: FieldPopupProps) {
   const scrollbarRef = useScrollbar()
+  // Tab passes one by that is on its way out. React 18 does not know the prop
+  useBrowserLayoutEffect(() => {
+    popupRef.current?.toggleAttribute('inert', leaving)
+  }, [leaving, popupRef])
   return (
     <Box
       ref={mergeRefs(popupRef, scrollbarRef)}

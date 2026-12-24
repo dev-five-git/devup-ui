@@ -17,7 +17,10 @@ interface DayGridProps {
   dayClassName?: string
   /** Whether days are as large as a finger needs */
   touch: boolean
-  onMove: (day: Day) => void
+  /** Whether it takes focus as it shows */
+  takesFocus: boolean
+  /** Moves the cursor, and tells whether there was a day to move to */
+  onMove: (day: Day) => boolean
   onPick: (day: Day) => void
 }
 
@@ -30,12 +33,13 @@ export function DayGrid({
   isAvailable,
   dayClassName,
   touch,
+  takesFocus,
   onMove,
   onPick,
 }: DayGridProps) {
   const gridRef = useRef<HTMLDivElement>(null)
-  // As it opens, and as keys move
-  const takesFocusRef = useRef(true)
+  // As it shows, and as keys move
+  const takesFocusRef = useRef(takesFocus)
   const { year, month } = partsOf(cursor)!
   const weeks = useMemo(
     () => weeksOf(year, month, weekStart),
@@ -55,8 +59,7 @@ export function DayGrid({
     const next = dayByKey(cursor, event, weekStart)
     if (!next) return
     event.preventDefault()
-    takesFocusRef.current = true
-    onMove(next)
+    takesFocusRef.current = onMove(next)
   }
 
   return (

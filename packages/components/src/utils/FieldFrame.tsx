@@ -8,6 +8,7 @@ interface FieldFrameProps {
   disabled: boolean
   invalid: boolean
   className?: string
+  onClick?: MouseEventHandler<HTMLDivElement>
   onMouseDown?: MouseEventHandler<HTMLDivElement>
   children: ReactNode
 }
@@ -19,6 +20,7 @@ export function FieldFrame({
   disabled,
   invalid,
   className,
+  onClick,
   onMouseDown,
   children,
 }: FieldFrameProps) {
@@ -82,6 +84,7 @@ export function FieldFrame({
       h="40px"
       justifyContent="space-between"
       letterSpacing="-0.02em"
+      onClick={onClick}
       onMouseDown={onMouseDown}
       // The parts have 2px of their own around them
       pl="9px"

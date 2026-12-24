@@ -3,6 +3,7 @@ import { Fragment, type KeyboardEvent, type RefObject, useRef } from 'react'
 
 import { FieldPart } from '../../utils/FieldPart'
 import { pageFont } from '../../utils/pageFont'
+import { typeInto } from '../../utils/typeInto'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { type Limits, type Time, timeNow } from './times'
 import {
@@ -215,11 +216,13 @@ export function TimeField({
               disabled={disabled}
               invalid={invalid}
               onChange={(event) => {
-                const text = digitsOf(part, event.target.value)
-                const after = numbers[numbers.indexOf(part) + 1]
-                if (text.length === 2 && typed[part].length < 2) {
-                  nextRef.current = after
-                }
+                const { text, next } = typeInto(
+                  event,
+                  typed[part],
+                  2,
+                  (written) => digitsOf(part, written),
+                )
+                if (next) nextRef.current = numbers[numbers.indexOf(part) + 1]
                 onType({ ...typed, [part]: text })
               }}
               onKeyDown={(event) => handleKeyDown(event, part)}
