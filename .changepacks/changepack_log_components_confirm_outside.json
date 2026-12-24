@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "A press outside a `Confirm` cancels it, as Escape does. Without `onCancel` it stands for the only button. The second press of a double click on what opens a `Confirm` or a `BottomSheet` does not close it",
-  "date": "2026-12-24T08:30:00.000Z"
-}
