@@ -24,7 +24,7 @@ export function MonthArrow({ to, label, disabled, onClick }: MonthArrowProps) {
       }}
       _focusVisible={{
         boxShadow:
-          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          'inset 0 0 0 1px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
         // Shadows are not drawn in forced colors, where this one is
         outline: '2px solid transparent',
       }}
@@ -91,7 +91,7 @@ export function CalendarHead({
       <Box
         _focusVisible={{
           boxShadow:
-            'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+            'inset 0 0 0 1px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
           // Shadows are not drawn in forced colors, where this one is
           outline: '2px solid transparent',
         }}
@@ -139,7 +139,7 @@ export function CalendarHead({
         <IconChevronDown
           className={css({
             color: open
-              ? 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))'
+              ? 'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))'
               : 'var(--inputIcon, light-dark(#75757F, #93939B))',
             transform: open ? 'rotate(180deg)' : 'none',
           })}

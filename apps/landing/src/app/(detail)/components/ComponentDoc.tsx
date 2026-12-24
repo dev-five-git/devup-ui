@@ -15,6 +15,7 @@ import { PropsTable } from '@/components/PropsTable'
 import { getLocaleMessages } from '@/i18n/messages'
 import { getDemos } from '@/utils/get-demos'
 
+import { ExampleColorRows } from './ExampleColorRows'
 import MdxCard from './MdxCard'
 
 /** `date-picker` -> `Date Picker`; the component name stays English. */
@@ -99,6 +100,9 @@ export async function ComponentDoc({
         <Text as="h2" color="$title" m="0" typography="h6">
           {t('examples')}
         </Text>
+        <Box display={['initial', null, 'none']}>
+          <ExampleColorRows />
+        </Box>
         <Flex flexWrap="wrap" gap="16px">
           <Box flex="1" minW="min(300px, 100%)" w="calc(50% - 8px)">
             {c.slice(0, m).map(([Demo, src]) => (

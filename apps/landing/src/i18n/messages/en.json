@@ -47,6 +47,23 @@
     "whatIsDevup": "What is devup?",
     "zeroRuntime": "Zero Runtime"
   },
+  "ExampleColor": {
+    "area": "Saturation and brightness",
+    "auto": "Auto",
+    "black": "Black",
+    "brightness": "Brightness",
+    "cancel": "Cancel",
+    "code": "Color code",
+    "confirm": "Confirm",
+    "format": "Format",
+    "hue": "Hue",
+    "on": "Text color",
+    "open": "Choose a color",
+    "primary": "Primary color",
+    "reset": "Back to the first color",
+    "saturation": "Saturation",
+    "white": "White"
+  },
   "Header": {
     "components": "Components",
     "docs": "Docs",

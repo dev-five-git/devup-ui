@@ -169,6 +169,8 @@ const Dialog = forwardRef<
         text: colors?.text,
         caption: colors?.text,
         primary: colors?.primary,
+        onPrimary: colors?.primary && 'initial',
+        primaryLine: colors?.primary && 'initial',
         // Those of the theme belong to its own `primary`
         primaryActive: colors?.primary && 'initial',
         primaryFocus: colors?.primary && 'initial',
@@ -245,7 +247,7 @@ const Dialog = forwardRef<
               ref={mergeRefs(messageRef, scrollbarRef)}
               _focusVisible={{
                 outline:
-                  '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                  '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
                 outlineOffset: '4px',
               }}
               borderRadius="2px"

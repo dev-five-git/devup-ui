@@ -86,7 +86,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
           _before={{ content: '""', inset: '-4px', pos: 'absolute' }}
           _focusVisible={{
             outline:
-              '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+              '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
             outlineOffset: '2px',
           }}
           aria-label={helpLabel}

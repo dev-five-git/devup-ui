@@ -111,7 +111,7 @@ function Row({ as, chosen, ...props }: RowProps) {
       }}
       _focusVisible={{
         boxShadow:
-          'inset 0 0 0 1px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          'inset 0 0 0 1px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
         // Shadows are not drawn in forced colors, where this one is
         outline: '2px solid transparent',
         // Over the background of the one after it
@@ -185,7 +185,7 @@ function Name({
           boxSize="16px"
           color={
             chosen
-              ? 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))'
+              ? 'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))'
               : 'var(--inputIcon, light-dark(#75757F, #93939B))'
           }
           display="flex"
@@ -438,6 +438,8 @@ export const Menu = forwardRef<HTMLElement, MenuProps>(function Menu(
       styleOrder={1}
       styleVars={{
         primary: colors?.primary,
+        onPrimary: colors?.primary && 'initial',
+        primaryLine: colors?.primary && 'initial',
         primaryText: colors?.primaryText ?? colors?.primary,
         primaryBackground: colors?.primaryBackground,
         // Those of the theme belong to its own `primary`

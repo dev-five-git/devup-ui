@@ -354,6 +354,8 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           primaryText: colors?.primaryText ?? colors?.primary,
           // Those of the theme belong to its own `primary`
           primaryActive: colors?.primary && 'initial',

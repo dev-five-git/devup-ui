@@ -149,6 +149,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           // Those of the theme belong to its own `primary`
           primaryActive: colors?.primary && 'initial',
           primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
@@ -195,7 +197,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
               ref={popup.buttonRef}
               _focusVisible={{
                 outline:
-                  '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                  '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
                 outlineOffset: '2px',
               }}
               aria-controls={

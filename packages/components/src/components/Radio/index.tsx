@@ -104,6 +104,8 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
       }}
       styleVars={{
         primary: colors?.primary,
+        onPrimary: (colors?.primary ?? colors?.checkedBg) && 'initial',
+        primaryLine: colors?.primary && 'initial',
         radioBorder: colors?.border,
         text: colors?.text ?? color,
         radioText: colors?.text ?? color,
@@ -181,19 +183,19 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           selectors={{
             '&:focus-visible:not(:checked)': {
               boxShadow:
-                'inset 0 0 0 1.5px var(--primary, light-dark(#634AF8, #7B6CFE)), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                'inset 0 0 0 1.5px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
             },
             // One that is filled hides a ring next to it
             '&:checked:focus-visible': {
               boxShadow: 'none',
               outline:
-                '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
               outlineOffset: '2px',
             },
             // A dot of 8px, which the color around it does not reach
             '&:checked': {
               backgroundImage:
-                'radial-gradient(circle, #FFF 3.75px, transparent 4.25px)',
+                'radial-gradient(circle, var(--onPrimary, #FFF) 3.75px, transparent 4.25px)',
             },
             '&:checked:not(:disabled)': {
               bgColor: 'var(--checkedBg, var(--primary, #634AF8))',
@@ -209,6 +211,8 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
                 'inset 0 0 0 1.5px var(--border, light-dark(#E6E6E9, #43434C))',
             },
             '&:checked:disabled': {
+              backgroundImage:
+                'radial-gradient(circle, #FFF 3.75px, transparent 4.25px)',
               bgColor: 'var(--toggleBg, light-dark(#93939B, #595963))',
               boxShadow: 'none',
             },
@@ -283,7 +287,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
             '[data-radio-input]:checked + &': {
               bg: 'var(--checkedBg, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
               borderColor:
-                'var(--checkedBorder, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                'var(--checkedBorder, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
               color:
                 'var(--checkedColor, var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF))))',
               fontWeight: 600,
@@ -295,13 +299,14 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
               zIndex: 2,
             },
             '[data-radio-input]:focus-visible:not(:checked) + &': {
-              borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+              borderColor:
+                'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
               boxShadow:
-                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
             },
             '[data-radio-input]:checked:focus-visible + &::after': {
               borderColor:
-                'var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+                'var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
             },
             '[data-radio-input]:disabled + &': {
               bg: 'var(--disabledBg, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',

@@ -89,7 +89,7 @@ export function ColorArea({
         selectors={{
           '[role=slider]:focus-visible > &': {
             outline:
-              '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+              '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
             outlineOffset: '2px',
           },
         }}

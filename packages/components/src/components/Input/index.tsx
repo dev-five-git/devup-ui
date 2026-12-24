@@ -153,6 +153,8 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           error: colors?.error,
           text: colors?.text,
           inputIcon: colors?.iconBold,
@@ -207,10 +209,10 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
                 'var(--primaryBackground, var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent))))',
               borderColor: error
                 ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-                : 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+                : 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
               boxShadow: error
                 ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
-                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+                : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
               // Shadows are not drawn in forced colors, where this one is
               outline: '2px solid transparent',
             }}
@@ -247,7 +249,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             borderRadius="8px"
             borderStyle="solid"
             borderWidth="1px"
-            caretColor="var(--primary, #634AF8)"
+            caretColor="var(--primaryLine, var(--primary, #634AF8))"
             className={clsx(
               pageFont,
               !typography && iosText,
@@ -327,7 +329,7 @@ export function ClearButton({
       _before={{ content: '""', inset: '-8px', pos: 'absolute' }}
       _focusVisible={{
         outline:
-          '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+          '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
         outlineOffset: '2px',
       }}
       aria-label={label}

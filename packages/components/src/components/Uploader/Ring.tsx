@@ -41,7 +41,7 @@ export function Ring({
           className={css({
             _motionReduce: { transition: 'none' },
             stroke:
-              'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))',
+              'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))',
             styleOrder: 1,
             transition: 'stroke-dashoffset 200ms ease-out',
           })}

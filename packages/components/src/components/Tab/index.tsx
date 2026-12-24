@@ -251,6 +251,8 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           primaryText: colors?.primaryText ?? colors?.primary,
           tabText: colors?.text,
           inputDisabledText: colors?.disabledText,
@@ -291,7 +293,7 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
       <Button
         ref={ref}
         _after={{
-          bg: 'var(--primary, #634AF8)',
+          bg: 'var(--primaryLine, var(--primary, #634AF8))',
           bottom: '0',
           content: '""',
           h: '2px',
@@ -306,10 +308,11 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
           cursor: 'not-allowed',
         }}
         _focusVisible={{
-          borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+          borderColor:
+            'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
           borderRadius: '8px',
           boxShadow:
-            '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+            '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
           // Shadows are not drawn in forced colors, where this one is
           outline: '2px solid transparent',
         }}
@@ -382,7 +385,7 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
         _focusVisible={{
           borderRadius: '8px',
           boxShadow:
-            '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+            '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
           outline: '2px solid transparent',
         }}
         aria-labelledby={idOf(baseId, 'tab', value)}

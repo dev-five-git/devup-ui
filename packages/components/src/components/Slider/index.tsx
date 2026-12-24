@@ -142,6 +142,8 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
       styleOrder={1}
       styleVars={{
         primary: colors?.primary,
+        onPrimary: colors?.primary && 'initial',
+        primaryLine: colors?.primary && 'initial',
         // That of the theme belongs to its own `primary`
         primaryFocus: colors?.primaryFocus ?? (colors?.primary && 'initial'),
         sliderHover: colors?.primary20,
@@ -169,12 +171,12 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
               '&:hover:enabled:not(:active, :focus-visible)::-webkit-slider-thumb':
                 {
                   boxShadow:
-                    '0 0 0 4px var(--sliderHover, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+                    '0 0 0 4px var(--sliderHover, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent))))',
                 },
               '&:hover:enabled:not(:active, :focus-visible)::-moz-range-thumb':
                 {
                   boxShadow:
-                    '0 0 0 4px var(--sliderHover, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+                    '0 0 0 4px var(--sliderHover, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent))))',
                 },
             },
           },
@@ -237,23 +239,23 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
           },
           '&:focus-visible::-webkit-slider-thumb': {
             outline:
-              '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+              '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
             outlineOffset: '2px',
           },
           '&:active:enabled::-webkit-slider-thumb': {
             bg: 'var(--sliderFill)',
             boxShadow:
-              '0 0 0 4px var(--sliderPressed, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+              '0 0 0 4px var(--sliderPressed, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent))))',
           },
           '&:focus-visible::-moz-range-thumb': {
             outline:
-              '2px solid var(--primaryFocus, var(--primary, light-dark(#634AF8, #7B6CFE)))',
+              '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
             outlineOffset: '2px',
           },
           '&:active:enabled::-moz-range-thumb': {
             bg: 'var(--sliderFill)',
             boxShadow:
-              '0 0 0 4px var(--sliderPressed, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent))))',
+              '0 0 0 4px var(--sliderPressed, var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent))))',
           },
         }}
         step={step}
@@ -261,7 +263,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         styleVars={{
           sliderFill: disabled
             ? 'var(--toggleBg, light-dark(#93939B, #595963))'
-            : 'var(--primary, #634AF8)',
+            : 'var(--primaryLine, var(--primary, #634AF8))',
           sliderShare: String(share),
         }}
         // Up and down, a finger scrolls the page
@@ -317,9 +319,10 @@ function ValueField({
         color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
       }}
       _focus={{
-        borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+        borderColor:
+          'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
         boxShadow:
-          '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
         // Shadows are not drawn in forced colors, where this one is
         outline: '2px solid transparent',
       }}

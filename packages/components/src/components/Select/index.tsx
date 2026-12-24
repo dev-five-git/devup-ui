@@ -194,6 +194,8 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(function Select(
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           primaryText: colors?.primaryText ?? colors?.primary,
           border: colors?.border,
           inputBackground: colors?.inputBackground,
@@ -847,7 +849,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
                   : 'inset 0 0 0 1.5px var(--borderBold, light-dark(#93939B, #75757F))'
             }
             boxSize="20px"
-            color="#FFF"
+            color={disabled ? '#FFF' : 'var(--onPrimary, #FFF)'}
             flexShrink="0"
             // Shadows are not drawn in forced colors, where this is the box
             outline="1px solid transparent"
@@ -881,7 +883,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
             className={css({
               color: disabled
                 ? 'inherit'
-                : 'light-dark(var(--primary, #634AF8), var(--primaryText, var(--primary, #9E95FF)))',
+                : 'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))',
               ml: 'auto',
             })}
           />

@@ -1,0 +1,123 @@
+import { expect, type Page, test } from '@playwright/test'
+
+import {
+  contrast,
+  exampleVars,
+  FIRST,
+  shadesOf,
+} from '../apps/landing/src/utils/example-color'
+import { EXAMPLE_COLOR_VARS } from '../apps/landing/src/utils/restore-example-color'
+
+const GREEN = 'rgb(18, 164, 107)'
+const PURPLE = 'rgb(99, 74, 248)'
+
+/** The first main button among the examples */
+const button = (page: Page) =>
+  page.locator('main button', { hasText: 'Primary md' }).first()
+const settings = (page: Page) =>
+  page.getByRole('group', { name: 'Primary color' }).locator('visible=true')
+const write = async (page: Page, color: string) => {
+  const field = settings(page).getByRole('textbox')
+  await field.fill(color)
+  await field.press('Enter')
+}
+
+test('a color that is chosen is read wherever it is', () => {
+  const steps = [0, 32, 64, 96, 128, 160, 192, 224, 255]
+  const hex = (value: number) => value.toString(16).padStart(2, '0')
+  const poor: string[] = []
+  for (const r of steps)
+    for (const g of steps)
+      for (const b of steps)
+        for (const dark of [false, true]) {
+          const primary = `#${hex(r)}${hex(g)}${hex(b)}`
+          const shades = shadesOf({ on: 'auto', primary }, dark)
+          const surface = dark ? '#1B1B21' : '#FFFFFF'
+          const read =
+            [shades.solid, shades.hover, shades.pressed].every(
+              (color) => contrast(shades.on, color) >= 4.5,
+            ) &&
+            [surface, shades.selected, shades.range].every(
+              (color) => contrast(shades.text, color) >= 4.5,
+            ) &&
+            contrast(shades.line, surface) >= 3
+          if (!read) poor.push(`${primary} ${dark}`)
+        }
+  expect(poor).toEqual([])
+})
+
+test('the first color keeps the shades it was designed with', () => {
+  expect(exampleVars(FIRST)).toEqual({})
+  expect(Object.keys(exampleVars({ ...FIRST, on: 'black' }))).toEqual([
+    '--exampleActive',
+    '--exampleHover',
+    '--exampleOn',
+  ])
+  expect(
+    Object.keys(exampleVars({ on: 'white', primary: '#12A46B' })).sort(),
+  ).toEqual([...EXAMPLE_COLOR_VARS])
+})
+
+test('the color of the examples is chosen beside them, and stays', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/components/button')
+  await expect(button(page)).toHaveCSS('background-color', PURPLE)
+  const back = page.getByRole('button', { name: 'Back to the first color' })
+  await expect(back).toHaveCount(0)
+
+  await write(page, '#12A46B')
+  await expect(button(page)).toHaveCSS('background-color', GREEN)
+  await expect(button(page)).toHaveCSS('color', 'rgb(0, 0, 0)')
+
+  const fold = page.getByRole('button', { name: /^Text color/ })
+  await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  await fold.click()
+  await page.getByText('White', { exact: true }).locator('visible=true').click()
+  await expect(button(page)).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(fold).toHaveText('Text colorWhite')
+
+  // On another page, whose bar is the same one
+  await page.locator('a[href="/components/checkbox"]').first().click()
+  await expect(page).toHaveURL(/checkbox/)
+  await expect(fold).toHaveAttribute('aria-expanded', 'true')
+  await expect(settings(page).getByRole('textbox')).toHaveValue('#12A46B')
+
+  await back.click()
+  await expect(back).toHaveCount(0)
+  await expect(settings(page).getByRole('textbox')).toHaveValue('#634AF8')
+  await page.goto('/components/button')
+  await expect(button(page)).toHaveCSS('background-color', PURPLE)
+})
+
+test('a page that is opened again has the color before its scripts run', async ({
+  browser,
+}) => {
+  const context = await browser.newContext()
+  const first = await context.newPage()
+  await first.goto('/components/button')
+  await write(first, '#12A46B')
+  await expect(button(first)).toHaveCSS('background-color', GREEN)
+
+  const page = await context.newPage()
+  await page.route(/\.js(\?|$)/, (route) => route.abort())
+  await page.goto('/components/button', { waitUntil: 'commit' })
+  await expect(button(page)).toHaveCSS('background-color', GREEN)
+  await context.close()
+})
+
+test('the color of the examples is over them on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/components/button')
+  await write(page, '#12A46B')
+  await expect(button(page)).toHaveCSS('background-color', GREEN)
+  await expect(page.getByRole('button', { name: /^Text color/ })).toBeHidden()
+  await page.getByText('White', { exact: true }).locator('visible=true').click()
+  await expect(button(page)).toHaveCSS('color', 'rgb(255, 255, 255)')
+  // The site has its own colors
+  await expect(page.locator('main strong').first()).toHaveCSS(
+    'color',
+    'rgb(90, 68, 255)',
+  )
+})

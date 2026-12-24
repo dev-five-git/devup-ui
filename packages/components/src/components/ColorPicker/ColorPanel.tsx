@@ -116,9 +116,10 @@ export function ColorPanel({
       <Flex gap="8px" styleOrder={1}>
         <Flex
           _focusWithin={{
-            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+            borderColor:
+              'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
             boxShadow:
-              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
           }}
           // A touch leaves hover behind
           _media={{
@@ -180,9 +181,10 @@ export function ColorPanel({
         </Flex>
         <Flex
           _focusWithin={{
-            borderColor: 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+            borderColor:
+              'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
             boxShadow:
-              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
           }}
           // A touch leaves hover behind
           _media={{

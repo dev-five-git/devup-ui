@@ -30,10 +30,10 @@ export function FieldFrame({
       _focusWithin={{
         borderColor: invalid
           ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
-          : 'var(--primary, light-dark(#634AF8, #7B6CFE))',
+          : 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
         boxShadow: invalid
           ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
-          : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))',
+          : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
       }}
       // A touch leaves hover behind
       _media={{
@@ -61,7 +61,7 @@ export function FieldFrame({
           : disabled
             ? 'var(--border, light-dark(#E6E6E9, #43434C))'
             : open
-              ? 'var(--primary, light-dark(#634AF8, #7B6CFE))'
+              ? 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))'
               : 'var(--border, light-dark(#D4D4D9, #595963))'
       }
       borderRadius="8px"
@@ -69,7 +69,7 @@ export function FieldFrame({
         open &&
         (invalid
           ? '0 0 0 3px light-dark(color-mix(in srgb, var(--error, #DB0F50) 20%, transparent), color-mix(in srgb, var(--error, #F13863) 40%, transparent))'
-          : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primary, #634AF8) 20%, transparent), color-mix(in srgb, var(--primary, #766EFF) 40%, transparent)))')
+          : '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))')
       }
       className={className}
       color={

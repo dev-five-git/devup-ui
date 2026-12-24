@@ -64,7 +64,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
     const status =
       statusProp ?? (!isStep && current === max ? 'success' : 'progress')
     const fill = {
-      progress: 'var(--primary, #634AF8)',
+      progress: 'var(--primaryLine, var(--primary, #634AF8))',
       success: 'var(--success, light-dark(#008D6E, #21AC88))',
       error: 'var(--errorSolid, var(--error, #DB0F50))',
     }[status]
@@ -100,6 +100,8 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
         role="progressbar"
         styleVars={{
           primary: colors?.primary,
+          onPrimary: colors?.primary && 'initial',
+          primaryLine: colors?.primary && 'initial',
           success: colors?.success,
           error: colors?.error,
           errorSolid: colors?.error,
