@@ -15,11 +15,11 @@ import {
   partsOf,
   today,
 } from '../DatePicker/dates'
+import { dayNear, SEGMENTS } from '../DatePicker/typed'
 import { wordsOf } from '../DatePicker/words'
 import {
   anchorOf,
   between,
-  isSame,
   lengthOf,
   NOTHING,
   type Period,
@@ -28,6 +28,7 @@ import {
 } from './period'
 import { PeriodMonth } from './PeriodMonth'
 import { ShortcutButton } from './ShortcutButton'
+import type { TypedPeriod } from './useTypedPeriod'
 
 export type PeriodLabels = CalendarLabels &
   Record<Side | 'reset' | 'today' | 'next' | 'previous' | 'done', string>
@@ -48,6 +49,10 @@ export interface PeriodProps {
 }
 
 export interface PeriodCalendarProps extends PeriodProps {
+  /** What is written in the field, which it turns to */
+  typed: TypedPeriod
+  /** Whether it takes focus as it opens. It stays in the field where someone types */
+  takesFocus: boolean
   /** Whether there is room for two months */
   two: boolean
   /** Whether it can be confirmed */
@@ -58,6 +63,7 @@ export interface PeriodCalendarProps extends PeriodProps {
 }
 
 const PLACES = ['left', 'right']
+const SIDES: Side[] = ['start', 'end']
 
 /** Of one month, which has a half of its width for each */
 const half = css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
@@ -65,6 +71,8 @@ const half = css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 /** One month of days, or two, to pick a period in with a mouse or keys. It counts once it is confirmed */
 export function PeriodCalendar({
   period,
+  typed,
+  takesFocus,
   min,
   max,
   maxDays,
@@ -84,10 +92,10 @@ export function PeriodCalendar({
   const [cursor, setCursor] = useState(period.start || period.end || now)
   const [left, setLeft] = useState(() => monthOf(cursor))
   const [pointed, setPointed] = useState<Day>('')
-  const [last, setLast] = useState(period)
+  const [last, setLast] = useState(typed)
   const monthsRef = useRef<HTMLDivElement>(null)
   // As it opens, and as keys move
-  const takesFocusRef = useRef(true)
+  const takesFocusRef = useRef(takesFocus)
   const months = two ? [left, addMonths(left, 1)] : [left]
   const right = months.at(-1)!
   const shows = (day: Day) => months.includes(monthOf(day))
@@ -101,11 +109,18 @@ export function PeriodCalendar({
     if (day < left) setLeft(monthOf(day))
     else if (!shows(day)) setLeft(addMonths(monthOf(day), 1 - months.length))
   }
-  // Written in the field meanwhile
-  if (!isSame(period, last)) {
-    setLast(period)
-    const day = period.start === last.start ? period.end : period.start
-    if (day) moveTo(day)
+  // Written in the field meanwhile, or picked here
+  const side = SIDES.find((of) =>
+    SEGMENTS.some((segment) => typed[of][segment] !== last[of][segment]),
+  )
+  if (side) {
+    setLast(typed)
+    const day = clampDay(dayNear(typed[side], cursor), min, max)
+    setCursor(day)
+    // The start is beside the month after it, and the end beside the one before it, where the start may be
+    if (!shows(day)) {
+      setLeft(addMonths(monthOf(day), side === 'start' ? 0 : 1 - months.length))
+    }
   }
   const turn = (count: -1 | 1) => {
     setLeft(addMonths(left, count))
@@ -127,7 +142,8 @@ export function PeriodCalendar({
     if (!next) return
     event.preventDefault()
     const day = clampDay(next, min, max)
-    takesFocusRef.current = true
+    // Where there is a day to move to
+    takesFocusRef.current = day !== cursor
     moveTo(day)
     setPointed(isAvailable(day) ? day : '')
   }

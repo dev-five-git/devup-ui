@@ -16,7 +16,7 @@ import { isSame, lengthOf, NOTHING, type Period, type Side } from './period'
 /** Why a period that is written is not taken: one of its days is not, it ends before it starts, or it is too long */
 export type Problem = DayProblem | 'order' | 'length'
 
-type TypedPeriod = Record<Side, Typed>
+export type TypedPeriod = Record<Side, Typed>
 
 const SIDES: Side[] = ['start', 'end']
 
@@ -30,8 +30,8 @@ interface UseTypedPeriodOptions {
   /** The last year there is to pick */
   lastYear: number
   maxDays: number
-  /** Whether what is written waits to be confirmed, as in an open calendar */
-  held: boolean
+  /** Whether there is a calendar, where days that are picked wait to be confirmed */
+  open: boolean
   /** Why a day cannot be picked, if so */
   problemOf: (day: Day) => DayProblem | undefined
   /** Called with a period once a whole one is written, or with nothing once nothing is */
@@ -43,19 +43,24 @@ export function useTypedPeriod({
   value,
   lastYear,
   maxDays,
-  held,
+  open,
   problemOf,
   onChange,
 }: UseTypedPeriodOptions) {
   const [typed, setTyped] = useState(() => typedPeriod(value))
-  const [last, setLast] = useState({ held, value })
+  // Whether what is there was picked in the calendar, and not typed
+  const [waits, setWaits] = useState(false)
+  const [last, setLast] = useState(value)
 
-  const restore = () => setTyped(typedPeriod(value))
-  // Changed by its owner, or let go of by a calendar
-  if (!isSame(value, last.value) || held !== last.held) {
-    setLast({ held, value })
-    if (!held || !isSame(value, last.value)) restore()
+  const restore = () => {
+    setTyped(typedPeriod(value))
+    setWaits(false)
   }
+  // Changed by its owner, or let go of by a calendar
+  if (!isSame(value, last)) {
+    setLast(value)
+    restore()
+  } else if (waits && !open) restore()
 
   const read = (of: TypedPeriod) => {
     const period = { ...NOTHING }
@@ -90,8 +95,9 @@ export function useTypedPeriod({
 
   const write = (next: TypedPeriod) => {
     setTyped(next)
+    setWaits(false)
     const { done, period } = read(next)
-    if (!held && done && !isSame(period, value)) onChange(period)
+    if (done && !isSame(period, value)) onChange(period)
   }
 
   return {
@@ -99,8 +105,11 @@ export function useTypedPeriod({
     typed,
     restore,
     write: (side: Side, parts: Typed) => write({ ...typed, [side]: parts }),
-    /** Writes days that are picked in a calendar */
-    put: (period: Period) => write(typedPeriod(period)),
+    /** Writes days that are picked in a calendar, which are not the value yet */
+    put: (period: Period) => {
+      setTyped(typedPeriod(period))
+      setWaits(true)
+    },
     /** Fills up the part that is left, and brings the value back where all of it is left without a period of its own */
     leave: (outside: boolean) => {
       const next = { ...typed }
@@ -111,8 +120,9 @@ export function useTypedPeriod({
         }
       }
       const changed = JSON.stringify(next) !== JSON.stringify(typed)
+      // Days that are picked have all their digits
       if (changed) write(next)
-      if (!outside || held) return
+      if (!outside || waits) return
       const { done, problem } = read(next)
       // Its owner did not take the period, or there is only a part of one
       if (!problem && (!done || !changed)) restore()

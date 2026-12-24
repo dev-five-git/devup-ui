@@ -2,7 +2,7 @@ import { PropsTable } from '@/components/PropsTable'
 
 ###### API
 
-`PeriodPicker` props extend the div HTML attributes, which go to the box around it along with the ref. `id` is for a `Label`. The calendar shows two months where the window is at least 528px wide, and one where it is not. Without a mouse, the field opens a sheet.
+`PeriodPicker` props extend the div HTML attributes, which go to the box around it along with the ref. `id` is for a `Label`. The calendar shows two months where the window is at least 528px wide, and one where it is not. Without a mouse, the field opens a sheet. The calendar opens as the field is pressed or typed in, and closes with Escape. Days that are typed count at once, and those that are picked in the calendar once they are confirmed.
 
 <PropsTable
   componentProps={[

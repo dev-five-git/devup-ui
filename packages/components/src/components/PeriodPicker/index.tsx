@@ -226,10 +226,10 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
           ? 'unavailable'
           : undefined
     const typed = useTypedPeriod({
-      held: popup.open,
       lastYear: partsOf(max)!.year,
       maxDays,
       onChange: change,
+      open: popup.open,
       problemOf,
       value,
     })
@@ -328,7 +328,8 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
         }}
         w="var(--periodWidth)"
       >
-        <Box pos="relative" styleOrder={1}>
+        {/* The calendar is under the message as well, which tells of what is typed */}
+        <Box ref={popup.fieldRef} pos="relative" styleOrder={1}>
           {SIDES.map((side) => (
             <FormValue
               key={side}
@@ -356,8 +357,12 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
           <FieldFrame
             className={classNames?.field}
             disabled={disabled}
-            frameRef={popup.fieldRef}
             invalid={error || !!typed.problem}
+            onClick={(event) => {
+              if (!(event.target as Element).closest('button')) {
+                popup.openBeside('press')
+              }
+            }}
             onMouseDown={(event) => {
               const target = event.target as Element
               if (disabled || target.closest('input, button')) return
@@ -412,7 +417,11 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                           if (by > 0 && side === 'start') focusSide('end')
                           if (by < 0 && side === 'end') focusSide('start', true)
                         }}
-                        onType={(parts) => typed.write(side, parts)}
+                        onTab={side === 'end' ? popup.closeBeside : undefined}
+                        onType={(parts) => {
+                          typed.write(side, parts)
+                          popup.openBeside('key')
+                        }}
                         required={required}
                         separator={separator}
                         typed={typed.typed[side]}
@@ -483,6 +492,11 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
               <IconCalendar />
             </Flex>
           </FieldFrame>
+          {message && (
+            <FieldError className={classNames?.errorMessage} id={`${id}-error`}>
+              {message}
+            </FieldError>
+          )}
           {(popup.open || popup.leaving) && (
             <PeriodPopup
               {...calendar}
@@ -498,14 +512,11 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
               period={typed.period}
               popup={popup}
               ready={typed.done}
+              takesFocus={!popup.beside}
+              typed={typed.typed}
             />
           )}
         </Box>
-        {message && (
-          <FieldError className={classNames?.errorMessage} id={`${id}-error`}>
-            {message}
-          </FieldError>
-        )}
         <BottomSheet
           aria-describedby={undefined}
           aria-label={words.calendar}

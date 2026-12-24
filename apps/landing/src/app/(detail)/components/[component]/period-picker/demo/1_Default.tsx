@@ -3,7 +3,7 @@ import { Flex } from '@devup-ui/react'
 
 /**
  * **Default**
- * Type both days, or pick them in the calendar, where they count once they are confirmed. Without a mouse, a sheet asks for the start and then for the end. The value has a `start` and an `end` such as `2024-11-12`.
+ * Type both days, which the calendar shows as they are typed, or pick them there, where they count once they are confirmed. Without a mouse, a sheet asks for the start and then for the end. The value has a `start` and an `end` such as `2024-11-12`.
  */
 export default function Default() {
   return (
