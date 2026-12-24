@@ -54,6 +54,29 @@ describe('Pagination', () => {
   })
 
   it.each([
+    [1, 6, '(<) 1 2 3 4 5 6 >'],
+    [1, 12, '(<) 1 2 3 4 5 … 12 >'],
+    [6, 12, '< 1 … 5 6 7 … 12 >'],
+    [30, 30, '< 1 … 26 27 28 29 30 (>)'],
+  ])('shows the ends of page %p of %p as %p', (page, totalPages, shown) => {
+    const { container } = render(
+      <Pagination ends="numbers" page={page} totalPages={totalPages} />,
+    )
+
+    expect(row(container)).toBe(shown)
+  })
+
+  it('hides what stands for the numbers left out from screen readers', () => {
+    const { getAllByText } = render(
+      <Pagination defaultPage={6} disabled ends="numbers" totalPages={12} />,
+    )
+
+    for (const gap of getAllByText('…')) {
+      expect(gap).toHaveAttribute('aria-hidden', 'true')
+    }
+  })
+
+  it.each([
     ['First page', 1],
     ['Previous page', 6],
     ['Page 5', 5],

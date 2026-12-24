@@ -39,4 +39,8 @@ export const Default: Story = {
   },
 }
 
+export const Indeterminate: Story = {
+  args: { children: 'Checkbox', indeterminate: true },
+}
+
 export default meta

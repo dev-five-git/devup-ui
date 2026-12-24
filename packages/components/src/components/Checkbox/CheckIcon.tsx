@@ -1,5 +1,11 @@
-/** A check in the middle of a box of 20px, larger where there is no box around it */
-export function CheckIcon({ alone }: { alone: boolean }) {
+/** A check, or a line for some of many, in the middle of a box of 20px; larger where there is no box around it */
+export function CheckIcon({
+  alone,
+  mixed = false,
+}: {
+  alone: boolean
+  mixed?: boolean
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -14,7 +20,13 @@ export function CheckIcon({ alone }: { alone: boolean }) {
     >
       <path
         d={
-          alone ? 'M4.3 10.1L8.2 14L15.7 6.5' : 'M5.15 10.2L8.45 13.5L14.85 7.1'
+          mixed
+            ? alone
+              ? 'M4.3 10H15.7'
+              : 'M5.5 10H14.5'
+            : alone
+              ? 'M4.3 10.1L8.2 14L15.7 6.5'
+              : 'M5.15 10.2L8.45 13.5L14.85 7.1'
         }
       />
     </svg>
