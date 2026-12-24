@@ -35,18 +35,31 @@ export function LeftBar() {
     >
       <Box
         ref={listRef}
+        _media={{
+          '(hover: hover) and (pointer: fine)': {
+            selectors: {
+              '&::-webkit-scrollbar': { w: '4px' },
+              '&::-webkit-scrollbar-thumb': {
+                bg: 'light-dark(#93939B, #75757F)',
+                borderRadius: '2px',
+                forcedColorAdjust: 'none',
+              },
+              '&::-webkit-scrollbar-track': { bg: 'transparent' },
+            },
+          },
+        }}
+        // Where a scrollbar has no parts to draw
+        _supports={{
+          'not selector(::-webkit-scrollbar)': {
+            scrollbarColor: 'light-dark(#93939B, #75757F) transparent',
+            scrollbarWidth: 'thin',
+          },
+        }}
         flex="1"
         minH="0"
         overflowY="auto"
         overscrollBehavior="contain"
         p="20px 16px"
-        selectors={{
-          '&::-webkit-scrollbar': { w: '4px' },
-          '&::-webkit-scrollbar-thumb': {
-            bg: '$border',
-            borderRadius: '4px',
-          },
-        }}
       >
         <LeftMenu />
       </Box>

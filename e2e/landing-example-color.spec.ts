@@ -91,6 +91,55 @@ test('the color of the examples is chosen beside them, and stays', async ({
   await expect(button(page)).toHaveCSS('background-color', PURPLE)
 })
 
+for (const [language, prefix, names] of [
+  ['English', '', { on: /^Text color/, picker: 'Primary color' }],
+  ['Korean', '/ko', { on: /^글자 색/, picker: 'Primary 색' }],
+] as const)
+  test(`the bar beside a page stays from page to page in ${language}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 700 })
+    await page.goto(`${prefix}/components/button`)
+    const fold = page.getByRole('button', { name: names.on })
+    await fold.click()
+    const picker = page
+      .getByRole('group', { name: names.picker })
+      .locator('visible=true')
+    const link = (name: string) =>
+      page.locator(`a[href="${prefix}/components/${name}"]`).first()
+    await link('uploader').scrollIntoViewIfNeeded()
+    // One that is made again has not been marked, and is seen as it goes
+    const list = await link('uploader').evaluateHandle((element) => {
+      let at: Element = element
+      while (!/auto/.test(getComputedStyle(at).overflowY))
+        at = at.parentElement!
+      return at
+    })
+    const scrolled = await list.evaluate((element) => element.scrollTop)
+    expect(scrolled).toBeGreaterThan(0)
+    await picker.evaluate((element) => {
+      element.setAttribute('data-marked', '')
+      const state = window as unknown as { gone: number }
+      state.gone = 0
+      const watch = () => {
+        const { height } = element.getBoundingClientRect()
+        if (!element.isConnected || !height) state.gone++
+        requestAnimationFrame(watch)
+      }
+      watch()
+    })
+
+    await link('uploader').click()
+    await expect(page).toHaveURL(/uploader/)
+    await expect(page.locator('main h1')).toHaveText('Uploader')
+    await expect(picker).toHaveAttribute('data-marked')
+    await expect(fold).toHaveAttribute('aria-expanded', 'true')
+    expect(await list.evaluate((element) => element.scrollTop)).toBe(scrolled)
+    expect(
+      await page.evaluate(() => (window as unknown as { gone: number }).gone),
+    ).toBe(0)
+  })
+
 test('a page that is opened again has the color before its scripts run', async ({
   browser,
 }) => {
