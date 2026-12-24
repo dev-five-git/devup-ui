@@ -17,6 +17,7 @@ import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'
 import { FormValue } from '../../utils/FormValue'
 import { IconCalendar } from '../../utils/icons'
+import { useAway } from '../../utils/useAway'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { BottomSheet } from '../BottomSheet'
@@ -33,7 +34,7 @@ import { NOTHING, type Period, type Side } from './period'
 import type { PeriodLabels } from './PeriodCalendar'
 import { PeriodPopup } from './PeriodPopup'
 import { PeriodSteps } from './PeriodSteps'
-import { useTypedPeriod } from './useTypedPeriod'
+import { type Problem, useTypedPeriod } from './useTypedPeriod'
 
 export type { Period } from './period'
 
@@ -186,8 +187,6 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
       colors,
       id: idProp,
       onBlur,
-      onPointerDown,
-      onPointerUp,
       'aria-describedby': describedBy,
       'aria-label': ariaLabel,
       'aria-labelledby': labelledBy,
@@ -200,8 +199,6 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
     const startRef = useRef<HTMLDivElement>(null)
     const endRef = useRef<HTMLDivElement>(null)
     const touchRef = useRef<HTMLButtonElement>(null)
-    /** Whether a press is on it now. Focus may go nowhere with it: Safari gives none to buttons */
-    const pressedRef = useRef(false)
     const [innerValue, setInnerValue] = useState(defaultValue)
     const [opened, setOpened] = useState(false)
     const given = valueProp ?? innerValue
@@ -235,17 +232,23 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
     })
     useGroupName(popup.rootRef, id, ariaLabel, labelledBy)
 
-    const message = typed.problem
-      ? {
-          length: words.tooLong(maxDays),
-          missing: words.missing,
-          order: words.order,
-          range: words.outOfRange(
-            writtenDay(min, separator),
-            writtenDay(max, separator),
-          ),
-          unavailable: words.unavailable,
-        }[typed.problem]
+    const { isAway } = useAway(popup.rootRef, typed.tell)
+
+    const tellOf = (problem: Problem) =>
+      ({
+        length: words.tooLong(maxDays),
+        missing: words.missing,
+        order: words.order,
+        range: words.outOfRange(
+          writtenDay(min, separator),
+          writtenDay(max, separator),
+        ),
+        unavailable: words.unavailable,
+      })[problem]
+    // Told or not, a form is not sent with it
+    const wrong = typed.wrong[0]
+    const message = typed.told
+      ? tellOf(typed.told.problem)
       : error
         ? errorMessage
         : undefined
@@ -283,19 +286,8 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
         maxW="100%"
         onBlur={(event) => {
           onBlur?.(event)
-          typed.leave(
-            !pressedRef.current &&
-              !event.currentTarget.contains(event.relatedTarget),
-          )
+          typed.leave(isAway(event))
           popup.handleBlur(event)
-        }}
-        onPointerDown={(event) => {
-          onPointerDown?.(event)
-          pressedRef.current = true
-        }}
-        onPointerUp={(event) => {
-          onPointerUp?.(event)
-          pressedRef.current = false
         }}
         selectors={{ '&, & *': { boxSizing: 'border-box' } }}
         styleOrder={1}
@@ -338,7 +330,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
               id={side === 'start' ? id : undefined}
               name={side === 'start' ? startName : endName}
               onFill={(day) => {
-                if (partsOf(day)) typed.write(side, typedOf(day))
+                if (partsOf(day)) typed.write(side, typedOf(day), 'day')
               }}
               onFocus={() => {
                 // One of them is hidden, and does not take it
@@ -349,7 +341,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                 setInnerValue(defaultValue)
                 typed.restore()
               }}
-              problem={typed.at === side ? message : undefined}
+              problem={wrong?.at === side ? tellOf(wrong.problem) : undefined}
               required={required}
               value={value[side]}
             />
@@ -357,7 +349,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
           <FieldFrame
             className={classNames?.field}
             disabled={disabled}
-            invalid={error || !!typed.problem}
+            invalid={error || !!typed.told}
             onClick={(event) => {
               if (!(event.target as Element).closest('button')) {
                 popup.openBeside('press')
@@ -411,15 +403,15 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                       <DateField
                         describedBy={errorIds}
                         disabled={disabled}
-                        invalid={error || typed.at === side}
+                        invalid={error || typed.told?.at === side}
                         labels={words}
                         onBeyond={(by) => {
                           if (by > 0 && side === 'start') focusSide('end')
                           if (by < 0 && side === 'end') focusSide('start', true)
                         }}
                         onTab={side === 'end' ? popup.closeBeside : undefined}
-                        onType={(parts) => {
-                          typed.write(side, parts)
+                        onType={(parts, upTo) => {
+                          typed.write(side, parts, upTo)
                           popup.openBeside('key')
                         }}
                         required={required}

@@ -335,6 +335,47 @@ describe('PeriodPicker', () => {
       expect(part('End', 'Day')).toHaveFocus()
     })
 
+    it('tells nothing of a period that is on its way to another one', () => {
+      render(<PeriodPicker defaultValue={STAY} />)
+      fireEvent.click(part('Start', 'Year'))
+      part('Start', 'Year').focus()
+      const steps: [Side, Part, string][] = [
+        // After the end, and with no such day in the month
+        ['Start', 'Year', '2025'],
+        ['Start', 'Month', '02'],
+        ['Start', 'Day', '22'],
+        ['End', 'Year', '2025'],
+        ['End', 'Month', '02'],
+      ]
+      for (const [side, name, digits] of steps) {
+        type(side, name, digits)
+        expect(screen.queryByRole('alert')).toBeNull()
+        expect(part(side, name)).not.toHaveAttribute('aria-invalid')
+      }
+      type('End', 'Day', '')
+      type('End', 'Day', '10')
+      expect(screen.getByRole('alert')).toHaveTextContent('before the start')
+      expect(part('End', 'Day')).toHaveAttribute('aria-invalid', 'true')
+      // Told until it is right, by whichever day
+      type('Start', 'Day', '12')
+      expect(screen.getByRole('alert')).toHaveTextContent('before the start')
+      type('Start', 'Day', '08')
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('tells of a period that is left on its way, once the press is over', () => {
+      render(<PeriodPicker defaultValue={STAY} />)
+      part('Start', 'Year').focus()
+      type('Start', 'Year', '2025')
+      fireEvent.pointerDown(document.body)
+      leave()
+      expect(screen.queryByRole('alert')).toBeNull()
+      fireEvent.pointerUp(document.body)
+      pass(10)
+      expect(screen.getByRole('alert')).toHaveTextContent('before the start')
+      expect(written()).toBe('2025-10-30 ~ 2024-11-12')
+    })
+
     it('keeps what is wrong with what is typed as Tab closes the calendar', () => {
       const onChange = mock()
       render(<PeriodPicker defaultValue={STAY} onChange={onChange} />)
@@ -557,8 +598,11 @@ describe('PeriodPicker', () => {
       const onChange = open({ defaultValue: STAY })
       typeDay('Start', '2025-02-03')
       expect(months()).toBe('February 2025 | March 2025')
-      expect(screen.getByRole('alert').nextElementSibling).toBe(calendar())
+      // The end is not written yet
+      expect(screen.queryByRole('alert')).toBeNull()
       expect(onChange).not.toHaveBeenCalled()
+      typeDay('End', '2025-02-01')
+      expect(screen.getByRole('alert').nextElementSibling).toBe(calendar())
       typeDay('End', '2025-02-10')
       expect(onChange.mock.calls.at(-1)).toEqual([
         { end: '2025-02-10', start: '2025-02-03' },

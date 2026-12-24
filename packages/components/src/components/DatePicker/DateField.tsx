@@ -29,7 +29,8 @@ interface DateFieldProps {
   invalid: boolean
   required: boolean
   describedBy?: string
-  onType: (typed: Typed) => void
+  /** Called with what is written, and the part it is written up to */
+  onType: (typed: Typed, upTo: Segment) => void
   /** Called as a part loses focus, and whether it goes out of the field */
   onLeave?: (segment: Segment, outside: boolean) => void
   /** Called as a key, or the last digit, goes on to what is before or after it */
@@ -81,7 +82,10 @@ export function DateField({
     const step = { ArrowUp: 1, ArrowDown: -1 }[event.key] as 1 | -1 | undefined
     if (step) {
       const start = typedOf(partsOf(value) ? value : today())[segment]
-      onType({ ...typed, [segment]: stepped(segment, text, step, start) })
+      onType(
+        { ...typed, [segment]: stepped(segment, text, step, start) },
+        segment,
+      )
     } else if (event.key === 'ArrowLeft' && selectionEnd === 0) {
       goTo(index - 1)
     } else if (event.key === 'ArrowRight' && selectionStart === text.length) {
@@ -140,14 +144,14 @@ export function DateField({
                 (written) => digitsOf(segment, written),
               )
               if (next) nextRef.current = index + 1
-              onType({ ...typed, [segment]: text })
+              onType({ ...typed, [segment]: text }, segment)
             }}
             onKeyDown={(event) => handleKeyDown(event, segment)}
             onPaste={(event) => {
               const date = pastedDate(event.clipboardData.getData('text'))
               if (!date) return
               event.preventDefault()
-              onType(date)
+              onType(date, 'day')
             }}
             placeholder={PLACEHOLDERS[segment]}
             value={typed[segment]}

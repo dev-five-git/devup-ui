@@ -9,6 +9,7 @@ import { FieldFrame } from '../../utils/FieldFrame'
 import { FieldPopup } from '../../utils/FieldPopup'
 import { FormValue } from '../../utils/FormValue'
 import { IconCalendar } from '../../utils/icons'
+import { useAway } from '../../utils/useAway'
 import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { Calendar, type CalendarLabels } from './Calendar'
@@ -156,7 +157,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       setInnerValue(next)
       onChange?.(next)
     }
-    const { typed, problem, write, leave, restore } = useTyped({
+    const { typed, wrong, problem, write, leave, tell, restore } = useTyped({
       lastYear: partsOf(max)!.year,
       onChange: change,
       problemOf: (day): Problem | undefined =>
@@ -169,17 +170,16 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     })
 
     const popup = useFieldPopup(disabled)
+    const { isAway } = useAway(popup.rootRef, tell)
 
-    const message = problem
-      ? problem === 'range'
+    const tellOf = (of: Problem | undefined) =>
+      of === 'range'
         ? words.outOfRange(
             writtenDay(min, separator),
             writtenDay(max, separator),
           )
-        : words[problem]
-      : error
-        ? errorMessage
-        : undefined
+        : of && words[of]
+    const message = tellOf(problem) ?? (error ? errorMessage : undefined)
     const invalid = error || !!problem
     useGroupName(popup.rootRef, id, ariaLabel, labelledBy)
 
@@ -196,6 +196,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         maxW="100%"
         onBlur={(event) => {
           onBlur?.(event)
+          isAway(event)
           popup.handleBlur(event)
         }}
         selectors={{ '&, & *': { boxSizing: 'border-box' } }}
@@ -242,7 +243,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               setInnerValue(defaultValue)
               restore()
             }}
-            problem={problem && message}
+            problem={tellOf(wrong)}
             required={required}
             value={value}
           />
@@ -271,8 +272,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               labels={words}
               onLeave={leave}
               onTab={popup.closeBeside}
-              onType={(next) => {
-                write(next)
+              onType={(next, upTo) => {
+                write(next, upTo)
                 popup.openBeside('key')
               }}
               required={required}

@@ -300,18 +300,86 @@ describe('TimePicker', () => {
       part(name).focus()
       type(name, digits)
       expect(onChange).not.toHaveBeenCalled()
-      expect(screen.getByRole('alert')).toHaveTextContent(text)
-      expect(part(name)).toHaveAttribute('aria-invalid', 'true')
-      expect(part(name)).toHaveAccessibleDescription(text)
+      // The minute may not be written yet, but a form is not sent with it
+      if (name === 'Hour') expect(screen.queryByRole('alert')).toBeNull()
       expect(field.validationMessage).toBe(text)
-
       // Still there to be put right
       const wrong = written()
       act(() => (document.activeElement as HTMLElement).blur())
       expect(written()).toBe(wrong)
+      expect(screen.getByRole('alert')).toHaveTextContent(text)
+      expect(part(name)).toHaveAttribute('aria-invalid', 'true')
+      expect(part(name)).toHaveAccessibleDescription(text)
+
       type('Hour', '')
       expect(screen.queryByRole('alert')).toBeNull()
       expect(field.validationMessage).toBe('')
+    })
+
+    it.each<[string, TimePickerProps, [Part, string][], boolean]>([
+      ['an hour there is not', {}, [['Hour', '25']], false],
+      [
+        'no such time, once its numbers are written',
+        {},
+        [
+          ['Hour', '25'],
+          ['Minute', '10'],
+        ],
+        true,
+      ],
+      [
+        'a time too early, which may be one of the afternoon',
+        { min: '13:00' },
+        [
+          ['Hour', '3'],
+          ['Minute', '10'],
+        ],
+        false,
+      ],
+      [
+        'a time too early after its half of the day',
+        { locale: 'ko', min: '13:00' },
+        [
+          ['Hour', '3'],
+          ['Minute', '10'],
+        ],
+        true,
+      ],
+      [
+        'a time too early of the whole day',
+        { hour12: false, min: '13:00' },
+        [
+          ['Hour', '3'],
+          ['Minute', '10'],
+        ],
+        true,
+      ],
+      [
+        'a time between two, once its minute is written',
+        { minuteStep: 10 },
+        [['Minute', '35']],
+        true,
+      ],
+    ])('has it told: %s', (_, props, typing, told) => {
+      render(<TimePicker {...props} />)
+      part('Hour').focus()
+      for (const [name, digits] of typing) {
+        if (name === 'Minute' && !part('Hour').value) type('Hour', '9')
+        type(name, digits)
+      }
+      expect(!!screen.queryByRole('alert')).toBe(told)
+      // Left with it, it is told of anything
+      act(() => (document.activeElement as HTMLElement).blur())
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+    })
+
+    it('tells of a half of the day that is too early', () => {
+      render(<TimePicker defaultValue="15:43" min="13:00" />)
+      half().focus()
+      press('a')
+      expect(screen.getByRole('alert')).toHaveTextContent('Pick a time from')
+      press('p')
+      expect(screen.queryByRole('alert')).toBeNull()
     })
 
     it.each<[string, () => void]>([
@@ -431,7 +499,9 @@ describe('TimePicker', () => {
       render(
         <TimePicker defaultValue="15:43" max="16:00" onChange={onChange} />,
       )
+      part('Hour').focus()
       type('Hour', '19')
+      act(() => (document.activeElement as HTMLElement).blur())
       expect(screen.getByRole('alert')).toBeInTheDocument()
       fireEvent.click(opener())
       fireEvent.click(button('Confirm'))

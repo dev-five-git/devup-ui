@@ -2,6 +2,6 @@
   "changes": {
     "packages/components/package.json": "Patch"
   },
-  "note": "`PeriodPicker` opens its calendar as its field is pressed or typed in, and the calendar turns to what is written. Days that are typed count at once with it, and those that are picked in it once they are confirmed",
+  "note": "`PeriodPicker` opens its calendar as its field is pressed or typed in, and the calendar turns to what is written. Days that are typed count at once with it, and those that are picked in it once they are confirmed. `DatePicker`, `PeriodPicker` and `TimePicker` tell what is wrong once it is written up to its end or left, and not on the way there",
   "date": "2026-12-24T03:42:04.779Z"
 }
