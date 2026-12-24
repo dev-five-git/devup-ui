@@ -3,7 +3,7 @@ import { Fragment, type KeyboardEvent, useRef } from 'react'
 
 import { FieldPart } from '../../utils/FieldPart'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { type Day, partsOf, today } from './dates'
+import { type Day, partsOf, type Separator, today } from './dates'
 import {
   digitsOf,
   LENGTH,
@@ -23,6 +23,7 @@ interface DateFieldProps {
   typed: Typed
   value: Day
   labels: Record<Segment, string>
+  separator?: Separator
   disabled: boolean
   invalid: boolean
   required: boolean
@@ -40,6 +41,7 @@ export function DateField({
   typed,
   value,
   labels,
+  separator = '-',
   disabled,
   invalid,
   required,
@@ -104,9 +106,11 @@ export function DateField({
                   : 'var(--inputPlaceholder, light-dark(#75757F, #93939B))'
               }
               lineHeight="20px"
+              // A dot has little of its own width, and looks far from the numbers
+              mx={separator === '.' ? '-2px' : undefined}
               styleOrder={1}
             >
-              -
+              {separator}
             </Box>
           )}
           <FieldPart

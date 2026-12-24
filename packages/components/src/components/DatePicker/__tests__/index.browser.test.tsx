@@ -66,6 +66,33 @@ describe('DatePicker', () => {
     expect(stableAnimations(container)).toMatchSnapshot()
   })
 
+  it('has another separator where it is read, and none in its value', () => {
+    const onChange = mock()
+    render(
+      <DatePicker
+        aria-label="Due"
+        max="2024-12-31"
+        min="2024-02-10"
+        onChange={onChange}
+        separator="."
+      />,
+    )
+    const dots = screen.getAllByText('.')
+    expect(dots).toHaveLength(2)
+    for (const dot of dots) {
+      expect(dot).toHaveClass('margin-left-0--2px--1', 'margin-right-0--2px--1')
+    }
+    type('Year', '2024')
+    type('Month', '12')
+    type('Day', '05')
+    expect(onChange.mock.calls).toEqual([['2024-12-05']])
+    type('Month', '01')
+    act(() => part('Month').blur())
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Pick a date from 2024.02.10 to 2024.12.31',
+    )
+  })
+
   describe('typed', () => {
     it('moves on as each part is full, and tells the whole date', () => {
       const onChange = mock()

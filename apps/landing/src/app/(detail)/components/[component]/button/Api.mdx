@@ -8,14 +8,15 @@ import { PropsTable } from '@/components/PropsTable'
   componentProps={[
     {
       property: 'variant',
-      description: 'The variant of the button',
-      type: "`'primary' | 'default'`",
+      description:
+        'The variant of the button. `ghost` has no line around it, and nothing behind it until it is under the mouse',
+      type: "`'primary' | 'default' | 'ghost'`",
       default: "`'default'`",
     },
     {
       property: 'colors',
       description: 'The color variables of the button, i.e. `var(--primary)`',
-      type: '```{<br>  primary?: string<br>  error?: string<br>  errorSolid?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  errorSolid?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>  icon?: string<br>}```',
       default: '`undefined`',
     },
     {
@@ -34,7 +35,8 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'icon',
-      description: 'Icon of the button passed in as a form of ReactNode',
+      description:
+        'Icon of the button passed in as a form of ReactNode. Without text the button is a square with an icon of 16px, 20px or 24px, which needs an `aria-label`',
       type: '`React.ReactNode`',
       default: '`undefined`',
     },

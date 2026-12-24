@@ -42,6 +42,7 @@ interface UploaderSingleProps {
   disabled: boolean
   describedBy?: string
   labels: {
+    download: string
     replace: string
     remove: string
     removeName: string
@@ -70,7 +71,7 @@ export function UploaderSingle({
   onReplace,
   onRemove,
 }: UploaderSingleProps) {
-  const { name, error, progress } = file
+  const { name, error, href, progress } = file
   const sending = progress !== undefined && !error
   // Another picture gets another chance
   const [missing, setMissing] = useState<string>()
@@ -216,7 +217,11 @@ export function UploaderSingle({
           maxW="100%"
           styleOrder={1}
         >
-          <Name name={name} />
+          <Name
+            href={error || sending ? undefined : href}
+            label={labels.download}
+            name={name}
+          />
         </Box>
         {note && (
           <Box

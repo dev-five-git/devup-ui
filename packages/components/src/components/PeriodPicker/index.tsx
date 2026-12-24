@@ -21,7 +21,12 @@ import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { BottomSheet } from '../BottomSheet'
 import { DateField } from '../DatePicker/DateField'
-import { type Day, partsOf } from '../DatePicker/dates'
+import {
+  type Day,
+  partsOf,
+  type Separator,
+  writtenDay,
+} from '../DatePicker/dates'
 import { typedOf } from '../DatePicker/typed'
 import { wordsOf } from '../DatePicker/words'
 import { NOTHING, type Period, type Side } from './period'
@@ -73,6 +78,8 @@ export interface PeriodPickerProps extends Omit<
   isDateDisabled?: (day: string) => boolean
   /** The language of the names of days and months, such as `ko` */
   locale?: string
+  /** What is between the year, the month and the day. `value` has a hyphen with any of them. Without it the field of a device without a mouse has the words of `locale` */
+  separator?: Separator
   /** The day weeks start on, from 0 for Sunday */
   weekStart?: number
   /** Send the days with a form */
@@ -162,6 +169,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
       maxDays = Number.POSITIVE_INFINITY,
       isDateDisabled,
       locale = 'en',
+      separator,
       weekStart = 0,
       startName,
       endName,
@@ -232,7 +240,10 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
           length: words.tooLong(maxDays),
           missing: words.missing,
           order: words.order,
-          range: words.outOfRange(min, max),
+          range: words.outOfRange(
+            writtenDay(min, separator),
+            writtenDay(max, separator),
+          ),
           unavailable: words.unavailable,
         }[typed.problem]
       : error
@@ -246,6 +257,8 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
       const parts = current?.querySelectorAll('input')
       parts?.[last ? parts.length - 1 : 0]?.focus()
     }
+    const brief = (day: Day) =>
+      separator ? writtenDay(day, separator) : names.brief(day)
     const calendar = {
       dayClassName: classNames?.day,
       isOpen: (day: Day) => !problemOf(day),
@@ -399,6 +412,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
                         }}
                         onType={(parts) => typed.write(side, parts)}
                         required={required}
+                        separator={separator}
                         typed={typed.typed[side]}
                         value={value[side]}
                       />
@@ -449,7 +463,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
               open={opened}
             >
               {value.start
-                ? `${names.brief(value.start)} ~ ${names.brief(value.end)}`
+                ? `${brief(value.start)} ~ ${brief(value.end)}`
                 : placeholder}
             </FieldButton>
             <Flex
@@ -506,6 +520,7 @@ export const PeriodPicker = forwardRef<HTMLDivElement, PeriodPickerProps>(
               setOpened(false)
             }}
             period={value}
+            separator={separator}
           />
         </BottomSheet>
       </Box>

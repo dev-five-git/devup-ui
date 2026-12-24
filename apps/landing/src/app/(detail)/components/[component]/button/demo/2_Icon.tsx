@@ -1,11 +1,12 @@
 import { Button } from '@devup-ui/components'
 import { Box, css, Flex } from '@devup-ui/react'
 
+import IconClose from '../../IconClose'
 import IconDelete from '../../IconDelete'
 
 /**
  * **Icon**
- * Pass in an svg icon component into `icon` prop. If props like `stroke` and `fill` have `"currentColor"` value, the svg icon will follow the text color of the button.
+ * Pass in an svg icon component into `icon` prop. If props like `stroke` and `fill` have `"currentColor"` value, the svg icon will follow the text color of the button. Without text the button is a square, which needs an `aria-label`. Its icon is 16px, 20px or 24px large. Pass one that is drawn in that size, or its lines get thicker.
  */
 export default function Icon() {
   return (
@@ -62,6 +63,28 @@ export default function Icon() {
         >
           Delete
         </Button>
+      </Flex>
+      <Flex alignItems="center" flexWrap="wrap" gap="12px" mb="16px">
+        <Button aria-label="Close" icon={<IconClose size={16} />} size="sm" />
+        <Button aria-label="Close" icon={<IconClose size={20} />} />
+        <Button aria-label="Close" icon={<IconClose size={24} />} size="lg" />
+        <Button
+          aria-label="Close"
+          icon={<IconClose size={16} />}
+          size="sm"
+          variant="ghost"
+        />
+        <Button
+          aria-label="Close"
+          icon={<IconClose size={20} />}
+          variant="ghost"
+        />
+        <Button
+          aria-label="Close"
+          icon={<IconClose size={24} />}
+          size="lg"
+          variant="ghost"
+        />
       </Flex>
     </Box>
   )

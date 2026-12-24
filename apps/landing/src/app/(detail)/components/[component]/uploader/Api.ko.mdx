@@ -111,7 +111,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'labels',
       description: '버튼, 안내, 오류에 쓸 문구',
-      type: '```{<br>  drop?: string<br>  upload?: string<br>  dropHere?: string<br>  dropToReplace?: string<br>  full?: (maxFiles: number) => string<br>  fullHint?: string<br>  pick?: string<br>  count?: (count: number, maxFiles?: number) => string<br>  uploading?: (percent?: number) => string<br>  replace?: string<br>  delete?: string<br>  cancel?: string<br>  remove?: (name: string) => string<br>  wrongType?: string<br>  tooLarge?: (maxSize: string) => string<br>  tooMany?: (maxFiles: number) => string<br>}```',
+      type: '```{<br>  drop?: string<br>  upload?: string<br>  dropHere?: string<br>  dropToReplace?: string<br>  full?: (maxFiles: number) => string<br>  fullHint?: string<br>  pick?: string<br>  count?: (count: number, maxFiles?: number) => string<br>  uploading?: (percent?: number) => string<br>  replace?: string<br>  delete?: string<br>  cancel?: string<br>  download?: (name: string) => string<br>  remove?: (name: string) => string<br>  wrongType?: string<br>  tooLarge?: (maxSize: string) => string<br>  tooMany?: (maxFiles: number) => string<br>}```',
       default: '`undefined`',
     },
     {
@@ -155,6 +155,13 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'src',
       description: '이미 올라간 그림의 주소',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'href',
+      description:
+        '이미 올라간 파일을 내려받을 주소. 정하면 파일 이름이 링크가 됩니다',
       type: '`string`',
       default: '`undefined`',
     },

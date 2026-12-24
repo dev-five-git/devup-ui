@@ -13,6 +13,7 @@ import {
   today,
   weekday,
   weeksOf,
+  writtenDay,
 } from '../dates'
 
 describe('partsOf', () => {
@@ -31,6 +32,17 @@ describe('partsOf', () => {
   ])('reads %p', (day, parts) => {
     expect(partsOf(day)).toEqual(parts)
     if (parts) expect(toDay(parts)).toBe(day!)
+  })
+})
+
+describe('writtenDay', () => {
+  it.each([
+    [undefined, '2024-02-29'],
+    ['-', '2024-02-29'],
+    ['.', '2024.02.29'],
+    ['/', '2024/02/29'],
+  ] as const)('has %p between its parts', (separator, text) => {
+    expect(writtenDay('2024-02-29', separator)).toBe(text)
   })
 })
 

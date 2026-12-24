@@ -49,6 +49,8 @@ export interface UploaderLabels {
   replace?: string
   delete?: string
   cancel?: string
+  /** Names the link of a file that has an `href` */
+  download?: (name: string) => string
   /** Names the button that removes a file */
   remove?: (name: string) => string
   /** Why a file of another type is refused */
@@ -133,6 +135,7 @@ const NO_FILES: UploaderFile[] = []
 const LABELS = {
   cancel: 'Cancel',
   delete: 'Remove',
+  download: (name: string) => `Download ${name}`,
   dropHere: 'Drop here',
   dropToReplace: 'Drop to replace it',
   fullHint: 'Remove one from the list to add another',
@@ -439,6 +442,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                   isNew={!firstIds.has(only.file.id)}
                   labels={{
                     cancel: words.cancel,
+                    download: words.download(only.file.name),
                     remove: words.delete,
                     removeName: words.remove(only.file.name),
                     replace: words.replace,
@@ -571,6 +575,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                   <UploaderItem
                     key={file.id}
                     className={classNames?.item}
+                    downloadLabel={words.download(file.name)}
                     file={file}
                     isNew={!firstIds.has(file.id)}
                     leaving={leaving}

@@ -24,6 +24,7 @@ interface UploaderItemProps {
   /** Whether it is on its way out */
   leaving: boolean
   className?: string
+  downloadLabel: string
   removeLabel: string
   /** Tells how much of it is sent */
   uploading: (percent?: number) => string
@@ -38,11 +39,12 @@ export function UploaderItem({
   isNew,
   leaving,
   className,
+  downloadLabel,
   removeLabel,
   uploading,
   onRemove,
 }: UploaderItemProps) {
-  const { name, error, progress } = file
+  const { name, error, href, progress } = file
   const image = type === 'image'
   // Another picture gets another chance
   const [missing, setMissing] = useState<string>()
@@ -66,7 +68,11 @@ export function UploaderItem({
         lineHeight={image ? '16px' : '20px'}
         styleOrder={1}
       >
-        <Name name={name} />
+        <Name
+          href={error || progress !== undefined ? undefined : href}
+          label={downloadLabel}
+          name={name}
+        />
       </Box>
       {note && (
         <Box

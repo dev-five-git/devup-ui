@@ -173,6 +173,44 @@ describe('Button', () => {
     expect(container.querySelector('button')).toHaveClass('typo-inlineLabelS')
   })
 
+  it.each<[string, React.ComponentProps<typeof Button>]>([
+    ['with text', { children: 'Edit' }],
+    ['with an icon beside its text', { children: 'Edit', icon: <svg /> }],
+    ['that is disabled', { children: 'Edit', disabled: true }],
+    ['that waits', { children: 'Edit', loading: true }],
+    ['in its own color', { colors: { icon: 'plum' }, icon: <svg /> }],
+  ])('has nothing around a ghost one %s', (_, props) => {
+    const { container } = render(<Button variant="ghost" {...props} />)
+    expect(stableAnimations(container)).toMatchSnapshot()
+    expect(container.querySelector('button')).toHaveClass(
+      'background-0-transparent--1',
+      'border-color-0-transparent--1',
+    )
+  })
+
+  it.each([
+    ['sm', '7px', '16px'],
+    ['md', '9px', '20px'],
+    ['lg', '11px', '24px'],
+    ['xl', '11px', '24px'],
+  ] as const)(
+    'is a square with an icon alone: %s, %s, %s',
+    (size, room, icon) => {
+      const { container } = render(
+        <Button aria-label="Close" icon={<svg />} size={size} />,
+      )
+      expect(container.querySelector('button')).toHaveClass(
+        `padding-left-0-${room}--1`,
+        `padding-right-0-${room}--1`,
+        `padding-top-0-${room}--1`,
+        `padding-bottom-0-${room}--1`,
+      )
+      const boxes = container.querySelectorAll('button > div > div')
+      expect(boxes).toHaveLength(1)
+      expect(boxes[0]).toHaveClass(`width-0-${icon}--1`, `height-0-${icon}--1`)
+    },
+  )
+
   it('should render loading spinner when loading is true', () => {
     const { container } = render(<Button loading />)
     expect(stableAnimations(container)).toMatchSnapshot()

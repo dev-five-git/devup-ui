@@ -17,8 +17,10 @@ import {
   daysIn,
   monthOf,
   partsOf,
+  type Separator,
   toDay,
   today,
+  writtenDay,
 } from '../DatePicker/dates'
 import { MonthGrid } from '../DatePicker/MonthGrid'
 import { wordsOf } from '../DatePicker/words'
@@ -45,9 +47,13 @@ export function PeriodSteps({
   weekStart,
   labels,
   dayClassName,
+  separator,
   onCancel,
   onPick,
-}: PeriodProps & { onPick: (period: Period) => void }) {
+}: PeriodProps & {
+  separator?: Separator
+  onPick: (period: Period) => void
+}) {
   const words = useMemo(() => wordsOf(locale), [locale])
   const now = clampDay(today(), min, max)
   const [step, setStep] = useState<Side>('start')
@@ -221,7 +227,7 @@ export function PeriodSteps({
           styleOrder={1}
           whiteSpace="nowrap"
         >
-          {day || 'YYYY-MM-DD'}
+          {writtenDay(day || 'YYYY-MM-DD', separator)}
         </Box>
       </Box>
     )

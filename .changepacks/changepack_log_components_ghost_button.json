@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add a `ghost` variant to `Button`, without a line or a background of its own. A `Button` of any variant that has an `icon` and no text is a square, with an icon of 16px, 20px or 24px. A file of an `Uploader` that has an `href` is downloaded by its name. Add `separator` to `DatePicker` and `PeriodPicker`, to write `2026.12.23` or `2026/12/23`",
+  "date": "2026-12-23T13:10:24.754Z"
+}

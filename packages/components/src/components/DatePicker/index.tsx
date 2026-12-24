@@ -13,7 +13,7 @@ import { useFieldPopup } from '../../utils/useFieldPopup'
 import { useGroupName } from '../../utils/useGroupName'
 import { Calendar, type CalendarLabels } from './Calendar'
 import { DateField } from './DateField'
-import { type Day, partsOf } from './dates'
+import { type Day, partsOf, type Separator, writtenDay } from './dates'
 import { type Problem, useTyped } from './useTyped'
 
 export interface DatePickerLabels extends Partial<CalendarLabels> {
@@ -49,6 +49,8 @@ export interface DatePickerProps extends Omit<
   isDateDisabled?: (day: string) => boolean
   /** The language of the names of days and months */
   locale?: string
+  /** What is between the year, the month and the day in the field. `value` has a hyphen with any of them */
+  separator?: Separator
   /** The day weeks start on, from 0 for Sunday to 6 */
   weekStart?: number
   name?: string
@@ -119,6 +121,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       max: maxProp,
       isDateDisabled,
       locale = 'en',
+      separator,
       weekStart = 0,
       name,
       form,
@@ -169,7 +172,10 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
 
     const message = problem
       ? problem === 'range'
-        ? words.outOfRange(min, max)
+        ? words.outOfRange(
+            writtenDay(min, separator),
+            writtenDay(max, separator),
+          )
         : words[problem]
       : error
         ? errorMessage
@@ -259,6 +265,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
               onLeave={leave}
               onType={write}
               required={required}
+              separator={separator}
               typed={typed}
               value={value}
             />

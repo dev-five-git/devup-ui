@@ -3,7 +3,7 @@ import { Flex } from '@devup-ui/react'
 
 /**
  * **States**
- * `progress` goes from 0 to 1, or is `unknown` where there is no telling. Leave it out for a file that is done, and set `error` for one that could not be sent. `size` is for one that is on a server already.
+ * `progress` goes from 0 to 1, or is `unknown` where there is no telling. Leave it out for a file that is done, and set `error` for one that could not be sent. `size` is for one that is on a server already, and so is `href`, which downloads it by its name.
  */
 export default function States() {
   return (
@@ -11,7 +11,7 @@ export default function States() {
       <Uploader
         aria-label="Documents"
         defaultFiles={[
-          { id: '1', name: 'done.pdf', size: 1258291 },
+          { href: '/og-image.png', id: '1', name: 'done.png', size: 1258291 },
           { id: '2', name: 'sending.pdf', progress: 0.64 },
           { id: '3', name: 'unknown.pdf', progress: 'unknown' },
           {
