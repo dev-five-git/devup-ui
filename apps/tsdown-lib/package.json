@@ -22,7 +22,7 @@
   "devDependencies": {
     "@devup-ui/rollup-plugin": "workspace:^",
     "@types/react": "^19.3.4",
-    "tsdown": "^0.23.11",
+    "tsdown": "^0.23.12",
     "typescript": "^7.1.2"
   }
 }
