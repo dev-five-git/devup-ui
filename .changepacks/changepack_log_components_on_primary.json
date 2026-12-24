@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Take `onPrimary` of a theme for text and marks on `primary`, as in `Button`, `Checkbox`, `Radio`, `Toggle`, `Select`, `Pagination` and calendars, and `primaryLine` for thin lines in it, as those of focus, `Tab`, `Slider` and `ProgressBar`. Nothing changes without them. A component that is given its own `primary` does not take those of the theme",
-  "date": "2026-12-24T03:29:28.314Z"
-}
