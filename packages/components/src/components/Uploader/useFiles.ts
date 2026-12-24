@@ -11,6 +11,8 @@ export interface UploaderFile {
   file?: File
   /** The address of its picture, for one that is */
   src?: string
+  /** Where it is downloaded from, for one that is. Its name is a link then */
+  href?: string
   /** Bytes, for one that is. That of what the user picked is known */
   size?: number
   /** How much of it is sent, from 0 to 1, or `unknown`; left out once it is done */

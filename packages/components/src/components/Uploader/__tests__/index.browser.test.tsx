@@ -301,6 +301,35 @@ describe('Uploader', () => {
     })
   })
 
+  it.each<[string, UploaderProps]>([
+    ['the only file', {}],
+    ['the only file, which cannot be changed', { disabled: true }],
+    ['a file of a list', { multiple: true }],
+    ['a picture', { multiple: true, type: 'image' }],
+  ])('downloads %s by its name', (_, props) => {
+    const [own] = sent('계약서.pdf')
+    const link = () => screen.queryByRole('link')
+    const { rerender } = render(
+      <Uploader {...props} files={[{ ...own!, href: '/files/1' }]} />,
+    )
+    expect(link()).toHaveAccessibleName('Download 계약서.pdf')
+    expect(link()).toHaveAttribute('href', '/files/1')
+    expect(link()).toHaveAttribute('download', '계약서.pdf')
+    expect(link()).toHaveTextContent('계약서.pdf')
+    // There is nothing to download until it is there
+    for (const more of [{ progress: 0.5 }, { error: 'Too large' }]) {
+      rerender(
+        <Uploader
+          {...props}
+          files={[{ ...own!, ...more, href: '/files/1' }]}
+        />,
+      )
+      expect(link()).toBeNull()
+    }
+    rerender(<Uploader {...props} files={[own!]} />)
+    expect(link()).toBeNull()
+  })
+
   it.each([
     [false, 'smooth'],
     [true, 'instant'],

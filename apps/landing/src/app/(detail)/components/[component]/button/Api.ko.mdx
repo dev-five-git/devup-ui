@@ -8,14 +8,15 @@ import { PropsTable } from '@/components/PropsTable'
   componentProps={[
     {
       property: 'variant',
-      description: '버튼의 variant',
-      type: "`'primary' | 'default'`",
+      description:
+        '버튼의 variant. `ghost`는 테두리가 없고, 마우스를 올리기 전에는 배경도 없습니다',
+      type: "`'primary' | 'default' | 'ghost'`",
       default: "`'default'`",
     },
     {
       property: 'colors',
       description: '버튼의 색상 변수(예: `var(--primary)`)',
-      type: '```{<br>  primary?: string<br>  error?: string<br>  errorSolid?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>}```',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  errorSolid?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>  icon?: string<br>}```',
       default: '`undefined`',
     },
     {
@@ -33,7 +34,8 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'icon',
-      description: 'ReactNode 형태로 전달하는 버튼의 아이콘',
+      description:
+        'ReactNode 형태로 전달하는 버튼의 아이콘. 글자 없이 쓰면 정사각형 버튼이 되고 아이콘은 16px, 20px, 24px입니다. `aria-label`이 필요합니다',
       type: '`React.ReactNode`',
       default: '`undefined`',
     },

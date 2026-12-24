@@ -15,6 +15,14 @@ export function toDay({ year, month, day }: DateParts): Day {
   return `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`
 }
 
+/** What is between the parts of a day where it is written for people */
+export type Separator = '-' | '.' | '/'
+
+/** A day as people read it, such as `2026.12.22` */
+export function writtenDay(day: Day, separator: Separator = '-'): string {
+  return day.split('-').join(separator)
+}
+
 /** A date in UTC, where every day has 24 hours. `Date.UTC` takes the years before 100 for those of the last century */
 function utc(year: number, month: number, day: number): Date {
   const date = new Date(0)

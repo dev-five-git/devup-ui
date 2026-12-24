@@ -4,7 +4,7 @@ import { DatePicker } from '@devup-ui/components'
 
 /**
  * **Language**
- * Use `locale` for the names of days and months, `weekStart` for the first day of the week and `labels` for the other words.
+ * Use `locale` for the names of days and months, `separator` for what is between the numbers of a date, `weekStart` for the first day of the week and `labels` for the other words.
  */
 export default function Language() {
   return (
@@ -27,6 +27,7 @@ export default function Language() {
         year: '연도',
       }}
       locale="ko"
+      separator="."
       weekStart={1}
     />
   )

@@ -58,6 +58,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'en'`",
     },
     {
+      property: 'separator',
+      description:
+        '연, 월, 일 사이에 쓰는 기호. 값은 어느 기호를 써도 `2024-11-21` 형식입니다. 정하지 않으면 마우스가 없는 기기의 입력칸에는 `locale`의 표기를 씁니다',
+      type: "`'-' | '.' | '/'`",
+      default: "`'-'`",
+    },
+    {
       property: 'weekStart',
       description: '한 주가 시작하는 요일. 0은 일요일, 1은 월요일입니다',
       type: '`number`',

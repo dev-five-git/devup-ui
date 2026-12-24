@@ -568,6 +568,17 @@ describe('PeriodPicker', () => {
       expect(touch()).toHaveTextContent('Oct 30, 2024 ~ Nov 12, 2024')
     })
 
+    it('has another separator where its days are read', () => {
+      const onChange = open({ defaultValue: STAY, separator: '.' })
+      expect(touch()).toHaveTextContent('2024.10.30 ~ 2024.11.12')
+      expect(calendar()).toHaveTextContent('2024.10.30')
+      go('Next')
+      go('Reset')
+      expect(calendar()).toHaveTextContent('YYYY.MM.DD')
+      go('Done')
+      expect(onChange.mock.calls).toEqual([[{ end: '', start: '' }]])
+    })
+
     it('goes back and forth with its days', () => {
       open({ defaultValue: STAY, maxDays: 20 })
       fireEvent.click(button(/^End/))
