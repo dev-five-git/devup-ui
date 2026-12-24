@@ -33,6 +33,11 @@ function Icon({
   )
 }
 
+/** One without lines, all of which is as large as the icon is */
+function FilledIcon(props: ComponentProps<'svg'> & Pick<IconProps, 'size'>) {
+  return <Icon fill="currentColor" stroke="none" {...props} />
+}
+
 export function IconCalendar(props: IconProps) {
   return (
     <Icon {...props}>
@@ -239,6 +244,18 @@ export function IconMoon(props: IconProps) {
   )
 }
 
+/** That of Lucide without its line, and a tenth larger to make up for it */
+export function IconMoonFilled(props: IconProps) {
+  return (
+    <FilledIcon {...props}>
+      <path
+        d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+        transform="translate(12 12) scale(1.1) translate(-12 -12)"
+      />
+    </FilledIcon>
+  )
+}
+
 export function IconPackage(props: IconProps) {
   return (
     <Icon {...props}>
@@ -281,6 +298,15 @@ export function IconSun(props: IconProps) {
       <path d="m6.34 17.66-1.41 1.41" />
       <path d="m19.07 4.93-1.41 1.41" />
     </Icon>
+  )
+}
+
+/** Its rays are where those of Lucide are, and thicker */
+export function IconSunFilled(props: IconProps) {
+  return (
+    <FilledIcon {...props}>
+      <path d="M10.875 2A1.125 1.125 0 0 1 13.125 2L13.125 4A1.125 1.125 0 0 1 10.875 4ZM10.875 20A1.125 1.125 0 0 1 13.125 20L13.125 22A1.125 1.125 0 0 1 10.875 22ZM4.135 5.725A1.125 1.125 0 0 1 5.725 4.135L7.135 5.545A1.125 1.125 0 0 1 5.545 7.135ZM16.865 18.455A1.125 1.125 0 0 1 18.455 16.865L19.865 18.275A1.125 1.125 0 0 1 18.275 19.865ZM2 13.125A1.125 1.125 0 0 1 2 10.875L4 10.875A1.125 1.125 0 0 1 4 13.125ZM20 13.125A1.125 1.125 0 0 1 20 10.875L22 10.875A1.125 1.125 0 0 1 22 13.125ZM5.545 16.865A1.125 1.125 0 0 1 7.135 18.455L5.725 19.865A1.125 1.125 0 0 1 4.135 18.275ZM18.275 4.135A1.125 1.125 0 0 1 19.865 5.725L18.455 7.135A1.125 1.125 0 0 1 16.865 5.545ZM17 12A5 5 0 0 1 7 12A5 5 0 0 1 17 12Z" />
+    </FilledIcon>
   )
 }
 

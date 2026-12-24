@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "`ThemeButton` has `variant=\"filled\"`, with a sun and a moon that are filled. It is as it was without it",
+  "date": "2026-12-24T08:45:00.000Z"
+}

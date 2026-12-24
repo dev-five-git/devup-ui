@@ -3,12 +3,19 @@
 import { Box, Button, css, getTheme, setTheme } from '@devup-ui/react'
 import { type ComponentProps, forwardRef } from 'react'
 
-import { IconMoon, IconSun } from '../../utils/icons'
+import {
+  IconMoon,
+  IconMoonFilled,
+  IconSun,
+  IconSunFilled,
+} from '../../utils/icons'
 
 export interface ThemeButtonProps extends Omit<
   ComponentProps<'button'>,
   'children' | 'type'
 > {
+  /** `filled` icons go beside those of brands, and `line` ones beside others */
+  variant?: 'line' | 'filled'
   /** 32px with an icon of 16px, 40px with one of 20px or 48px with one of 24px */
   size?: 'sm' | 'md' | 'lg'
   /** What a press does, for screen readers: goes to the `dark` theme, or to the `light` one */
@@ -29,9 +36,13 @@ export interface ThemeButtonProps extends Omit<
  */
 export const ThemeButton = forwardRef<HTMLButtonElement, ThemeButtonProps>(
   function ThemeButton(
-    { size = 'md', labels, colors, onClick, ...props },
+    { variant = 'line', size = 'md', labels, colors, onClick, ...props },
     ref,
   ) {
+    const [Sun, Moon] =
+      variant === 'filled'
+        ? [IconSunFilled, IconMoonFilled]
+        : [IconSun, IconMoon]
     const iconSize = ({ sm: 16, md: 20, lg: 24 } as const)[size]
     return (
       <Button
@@ -78,7 +89,7 @@ export const ThemeButton = forwardRef<HTMLButtonElement, ThemeButtonProps>(
         {...props}
       >
         {/* An icon shrinks for 120ms, and the other one waits for that before it grows */}
-        <IconSun
+        <Sun
           className={css({
             _motionReduce: { transition: 'none' },
             _themeDark: {
@@ -92,7 +103,7 @@ export const ThemeButton = forwardRef<HTMLButtonElement, ThemeButtonProps>(
           })}
           size={iconSize}
         />
-        <IconMoon
+        <Moon
           className={css({
             _motionReduce: { transition: 'none' },
             _themeDark: {

@@ -18,8 +18,16 @@ const settings = (page: Page) =>
   page.getByRole('group', { name: 'Primary color' }).locator('visible=true')
 const write = async (page: Page, color: string) => {
   const field = settings(page).getByRole('textbox')
-  await field.fill(color)
-  await field.press('Enter')
+  // A page takes nothing until its scripts have run, and is on the screen before that
+  await expect(async () => {
+    await field.fill(color)
+    await field.press('Enter')
+    await expect(page.locator('html')).toHaveAttribute(
+      'style',
+      new RegExp(`--examplePrimary:[^;]*${color}`, 'iu'),
+      { timeout: 1000 },
+    )
+  }).toPass()
 }
 
 test('a color that is chosen is read wherever it is', () => {
@@ -70,6 +78,35 @@ test('a SegmentedControl that goes by the main color takes the one that is chose
   await expect(thumb).toHaveCSS('background-color', GREEN)
   await expect(control.getByText('°C')).toHaveCSS('color', 'rgb(0, 0, 0)')
 })
+
+for (const [component, part] of [
+  ['footer', 'footer[style*="--footerBackground"]'],
+  ['snackbar', '[style*="--snackBg"]'],
+  ['tooltip', '[style*="--tooltipBackground"]'],
+])
+  test(`the Colors example of ${component} takes the color that is chosen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(`/components/${component}`)
+    const colored = page.locator(`main ${part}`).first()
+    await expect(colored).toHaveCSS('background-color', PURPLE)
+    await write(page, '#12A46B')
+    await expect(colored).toHaveCSS('background-color', GREEN)
+  })
+
+for (const component of ['label', 'theme-button'])
+  test(`the Colors example of ${component} goes by the color that is chosen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(`/components/${component}`)
+    const icon = page.locator('main [style*="var(--primaryLine"] svg').first()
+    const colorOf = () => icon.evaluate((svg) => getComputedStyle(svg).color)
+    const first = await colorOf()
+    await write(page, '#12A46B')
+    await expect.poll(colorOf).not.toBe(first)
+  })
 
 test('the color of the examples is chosen beside them, and stays', async ({
   page,

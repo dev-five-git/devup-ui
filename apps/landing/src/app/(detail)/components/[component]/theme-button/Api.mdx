@@ -7,6 +7,13 @@ import { PropsTable } from '@/components/PropsTable'
 <PropsTable
   componentProps={[
     {
+      property: 'variant',
+      description:
+        'Whether its icons are drawn with lines or filled. Filled ones go beside icons of brands',
+      type: "`'line' | 'filled'`",
+      default: "`'line'`",
+    },
+    {
       property: 'size',
       description:
         'The size of the button: 32px, 40px or 48px, with an icon of 16px, 20px or 24px',
