@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "`Checkbox` has `indeterminate`, which shows a line where some of a list is checked, and may be without a label. `Pagination` and `PaginationBar` have `ends=\"numbers\"`, which always shows the numbers of the first and the last page, with `…` where others are left out",
-  "date": "2026-12-24T07:00:00.000Z"
-}
