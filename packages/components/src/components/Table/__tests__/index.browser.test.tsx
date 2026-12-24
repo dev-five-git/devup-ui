@@ -70,9 +70,24 @@ const wait = (ms = 130) =>
     await new Promise((resolve) => setTimeout(resolve, ms))
   })
 
+/** The ids React makes go by how many there were before, in the tests of other files as well */
+const withPlainIds = (container: HTMLElement) => {
+  const names = new Map<string, string>()
+  for (const element of container.querySelectorAll('*'))
+    for (const { name, value } of element.attributes)
+      element.setAttribute(
+        name,
+        value.replaceAll(/_r_\w+?_/gu, (id) => {
+          if (!names.has(id)) names.set(id, `id${names.size}-`)
+          return names.get(id)!
+        }),
+      )
+  return container
+}
+
 describe('Table', () => {
   it('renders a table', () => {
-    expect(render(<Orders />).container).toMatchSnapshot()
+    expect(withPlainIds(render(<Orders />).container)).toMatchSnapshot()
   })
 
   it('renders all of its parts', () => {
@@ -94,7 +109,7 @@ describe('Table', () => {
         size="sm"
       />,
     )
-    expect(container).toMatchSnapshot()
+    expect(withPlainIds(container)).toMatchSnapshot()
   })
 
   it('gives the ref and what is not its own to the box around it, and names to the table', () => {
