@@ -320,7 +320,7 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
         // can never match. Skip the lowercase allocation and scan entirely on the
         // common no-paren path (colors like #FF0000, plain lengths like `10px 0`).
         // When a '(' is present, allocate the lowercase copy once and let the
-        // per-token `lower.find(f)` loop below no-op on non-matching tokens —
+        // per-token `lower.match_indices(f)` loop below no-op on non-matching tokens —
         // that loop already performs the definitive scan, so a separate
         // case-insensitive pre-scan (formerly `any(contains_ci)`) would only
         // duplicate the work it does.
@@ -343,12 +343,19 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
             let bytes = lower.as_bytes();
             let mut zero_idx: Vec<usize> = Vec::with_capacity(2);
             for f in &ZERO_PERCENT_FUNCTION {
-                if let Some(start) = lower.find(f) {
+                for (start, _) in lower.match_indices(f) {
+                    if start
+                        .checked_sub(1)
+                        .is_some_and(|before| is_word(bytes[before]))
+                    {
+                        continue;
+                    }
                     let index = start + f.len();
                     let mut depth: i32 = 0;
                     for i in index..bytes.len() {
                         match bytes[i] {
                             b'(' => depth += 1,
+                            b')' if depth == 0 => break,
                             b')' => depth -= 1,
                             b'0' if depth == 0
                                 && (i == 0 || !bytes[i - 1].is_ascii_digit())
@@ -723,6 +730,10 @@ mod tests {
     #[case("max(some(0), 0)", "max(some(0),0%)")]
     #[case("max(some(0), -0)", "max(some(0),0%)")]
     #[case("translate(0, min(0, 10px))", "translate(0,min(0%,10px))")]
+    #[case("minmax(0, 1fr)", "minmax(0,1fr)")]
+    #[case("repeat(3, minmax(0, 1fr))", "repeat(3,minmax(0,1fr))")]
+    #[case("calc(10px) translate(0)", "calc(10px) translate(0)")]
+    #[case("min(1px, 2px) min(0, 3px)", "min(1px,2px) min(0%,3px)")]
     #[case("\"red\"", "\"red\"")]
     #[case("'red'", "'red'")]
     #[case("`red`", "`red`")]

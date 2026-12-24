@@ -166,7 +166,7 @@ exports[`Footer has everything 1`] = `
               </svg>
             </span>
           </button>
-          <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_pc__cm_1fr_rp_--1  grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
+          <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_cm_1fr_rp_--1  grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
             <div class="min-height-0-0--1 overflow-0-hidden--1 ">
               <ul class="color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 list-style-0-none--1 margin-0-0--1 padding-0-0_s_0_s_8px--1">
                 <li>
@@ -429,7 +429,7 @@ exports[`Footer has menus 1`] = `
             <div class="display-0-block-_at_container_lp_min-width_c_1280px_rp_-1 display-0-none--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0-12px--1">
               Products
             </div>
-            <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_pc__cm_1fr_rp_--1 grid-template-rows-0-1fr-_at_container_lp_min-width_c_1280px_rp_-1 visibility-0-visible-_at_container_lp_min-width_c_1280px_rp_-1 grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
+            <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_cm_1fr_rp_--1 grid-template-rows-0-1fr-_at_container_lp_min-width_c_1280px_rp_-1 visibility-0-visible-_at_container_lp_min-width_c_1280px_rp_-1 grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
               <div class="min-height-0-0--1 overflow-0-hidden--1 overflow-0-visible-_at_container_lp_min-width_c_1280px_rp_-1">
                 <ul aria-label="Products" class="gap-0-12px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-0-_at_container_lp_min-width_c_1280px_rp_-1 color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 display-0-flex--1 flex-direction-0-column--1 font-size-0-14px--1 font-weight-0-400--1 gap-0-0--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 list-style-0-none--1 margin-0-0--1 padding-bottom-0-8px--1 padding-top-0-0--1 padding-right-0-0--1 padding-left-0-0--1">
                   <li>
@@ -456,7 +456,7 @@ exports[`Footer has menus 1`] = `
             <div class="display-0-block-_at_container_lp_min-width_c_1280px_rp_-1 display-0-none--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0-12px--1">
               Company
             </div>
-            <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_pc__cm_1fr_rp_--1 grid-template-rows-0-1fr-_at_container_lp_min-width_c_1280px_rp_-1 visibility-0-visible-_at_container_lp_min-width_c_1280px_rp_-1 grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
+            <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_cm_1fr_rp_--1 grid-template-rows-0-1fr-_at_container_lp_min-width_c_1280px_rp_-1 visibility-0-visible-_at_container_lp_min-width_c_1280px_rp_-1 grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
               <div class="min-height-0-0--1 overflow-0-hidden--1 overflow-0-visible-_at_container_lp_min-width_c_1280px_rp_-1">
                 <ul aria-label="Company" class="gap-0-12px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-0-_at_container_lp_min-width_c_1280px_rp_-1 color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 display-0-flex--1 flex-direction-0-column--1 font-size-0-14px--1 font-weight-0-400--1 gap-0-0--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 list-style-0-none--1 margin-0-0--1 padding-bottom-0-8px--1 padding-top-0-0--1 padding-right-0-0--1 padding-left-0-0--1">
                   <li>
@@ -525,7 +525,7 @@ exports[`Footer has menus alone 1`] = `
               </svg>
             </span>
           </button>
-          <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_pc__cm_1fr_rp_--1  grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
+          <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_cm_1fr_rp_--1  grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
             <div class="min-height-0-0--1 overflow-0-hidden--1 ">
               <ul class="color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 list-style-0-none--1 margin-0-0--1 padding-0-0_s_0_s_8px--1">
                 <li>
@@ -560,7 +560,7 @@ exports[`Footer has menus alone 1`] = `
             <div class="display-0-block-_at_container_lp_min-width_c_1280px_rp_-1 display-0-none--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0-12px--1">
               Products
             </div>
-            <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_pc__cm_1fr_rp_--1 grid-template-rows-0-1fr-_at_container_lp_min-width_c_1280px_rp_-1 visibility-0-visible-_at_container_lp_min-width_c_1280px_rp_-1 grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
+            <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_cm_1fr_rp_--1 grid-template-rows-0-1fr-_at_container_lp_min-width_c_1280px_rp_-1 visibility-0-visible-_at_container_lp_min-width_c_1280px_rp_-1 grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
               <div class="min-height-0-0--1 overflow-0-hidden--1 overflow-0-visible-_at_container_lp_min-width_c_1280px_rp_-1">
                 <ul aria-label="Products" class="gap-0-12px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-0-_at_container_lp_min-width_c_1280px_rp_-1 color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 display-0-flex--1 flex-direction-0-column--1 font-size-0-14px--1 font-weight-0-400--1 gap-0-0--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 list-style-0-none--1 margin-0-0--1 padding-bottom-0-8px--1 padding-top-0-0--1 padding-right-0-0--1 padding-left-0-0--1">
                   <li>
@@ -587,7 +587,7 @@ exports[`Footer has menus alone 1`] = `
             <div class="display-0-block-_at_container_lp_min-width_c_1280px_rp_-1 display-0-none--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0-12px--1">
               Company
             </div>
-            <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_pc__cm_1fr_rp_--1 grid-template-rows-0-1fr-_at_container_lp_min-width_c_1280px_rp_-1 visibility-0-visible-_at_container_lp_min-width_c_1280px_rp_-1 grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
+            <div class="transition-0-none-_at_media_lp_prefers-reduced-motion_c_reduce_rp_-1 display-0-grid--1 grid-template-columns-0-minmax_lp_0_cm_1fr_rp_--1 grid-template-rows-0-1fr-_at_container_lp_min-width_c_1280px_rp_-1 visibility-0-visible-_at_container_lp_min-width_c_1280px_rp_-1 grid-template-rows-0-0fr--1 transition-0-grid-template-rows_s_150ms_s_ease-in_cm_visibility_s_150ms--1 visibility-0-hidden--1">
               <div class="min-height-0-0--1 overflow-0-hidden--1 overflow-0-visible-_at_container_lp_min-width_c_1280px_rp_-1">
                 <ul aria-label="Company" class="gap-0-12px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-0-_at_container_lp_min-width_c_1280px_rp_-1 color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 display-0-flex--1 flex-direction-0-column--1 font-size-0-14px--1 font-weight-0-400--1 gap-0-0--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 list-style-0-none--1 margin-0-0--1 padding-bottom-0-8px--1 padding-top-0-0--1 padding-right-0-0--1 padding-left-0-0--1">
                   <li>
