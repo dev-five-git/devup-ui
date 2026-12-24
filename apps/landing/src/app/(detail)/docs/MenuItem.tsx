@@ -2,6 +2,7 @@
 import { Box, css, Flex, Text } from '@devup-ui/react'
 
 import { Link, usePathname } from '@/i18n/navigation'
+import { isOnPage } from '@/utils/is-on-page'
 
 import { OpenMenuItem } from './OpenMenuItem'
 
@@ -17,9 +18,7 @@ export interface MenuItemProps {
 export function MenuItem(props: MenuItemProps) {
   const { children, to, subMenu } = props
   const path = usePathname()
-  const selected = to
-    ? path.startsWith(to)
-    : !!subMenu?.some((item) => (item.to ? path.startsWith(item.to) : false))
+  const selected = isOnPage(path, to)
 
   if (subMenu) return <OpenMenuItem {...props} subMenu={subMenu} />
   const inner = (
@@ -53,6 +52,7 @@ export function MenuItem(props: MenuItemProps) {
   )
   return to ? (
     <Link
+      aria-current={selected ? 'page' : undefined}
       className={css({
         textDecoration: 'none',
       })}

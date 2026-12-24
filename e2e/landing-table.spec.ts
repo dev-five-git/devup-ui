@@ -78,6 +78,22 @@ test.describe('Table', () => {
       .toBeLessThanOrEqual(1)
   })
 
+  for (const [path, name] of [
+    ['/components/table', 'Table'],
+    ['/ko/components/table', 'Table'],
+    ['/components/tab', 'Tab'],
+  ])
+    test(`only its own page is the current one in the menu of ${path}`, async ({
+      page,
+    }) => {
+      await page.goto(path)
+      const current = page
+        .getByRole('link')
+        .and(page.locator('[aria-current=page]'))
+        .filter({ hasText: /^(?:Tab|Table)$/u })
+      await expect(current).toHaveText([name])
+    })
+
   test('its first column stays as it scrolls sideways', async ({ page }) => {
     const table = tableOf(page, 'Plans side by side')
     const first = table.getByRole('rowheader').first()

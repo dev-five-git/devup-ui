@@ -6,12 +6,12 @@ import {
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
-  useEffect,
   useRef,
   useState,
 } from 'react'
 
 import { slimScrollbar } from '../../utils/scrollbar'
+import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { Tooltip } from '../Tooltip'
 
 /** Milliseconds a mouse rests on a text that is cut off before all of it is shown, and that it stays for */
@@ -28,12 +28,17 @@ interface Edges {
   under: boolean
   /** Whether it scrolls in any way */
   scrolls: boolean
-  /** Pixels its scrollbar takes at the end */
+  /** Pixels its scrollbars take at the end and under it */
   bar: number
+  barUnder: number
+  /** Pixels of the header that stays over the rows, which cards do without where none of them can be selected */
+  head: number
 }
 
 const NO_EDGES: Edges = {
   bar: 0,
+  barUnder: 0,
+  head: 0,
   more: false,
   over: false,
   pushed: false,
@@ -46,8 +51,12 @@ function edgesOf(element: HTMLElement): Edges {
   const { clientHeight, clientWidth, scrollLeft, scrollTop } = element
   const across = element.scrollWidth - clientWidth
   const over = across > 1
+  const head = element.querySelector('thead')?.offsetHeight ?? 0
   return {
     bar: element.offsetWidth - clientWidth,
+    barUnder: element.offsetHeight - clientHeight,
+    // One pixel of it is there for a screen reader alone
+    head: head > 1 ? head : 0,
     more: across > scrollLeft + 1,
     over,
     pushed: scrollLeft > 1,
@@ -56,10 +65,18 @@ function edgesOf(element: HTMLElement): Edges {
   }
 }
 
-const slimAcross = css({
+/** Under the header, and between the round corners */
+const bars = css({
   _media: {
     '(hover: hover) and (pointer: fine)': {
-      selectors: { '&::-webkit-scrollbar': { h: '4px' } },
+      selectors: {
+        '&::-webkit-scrollbar': { h: '4px' },
+        '&::-webkit-scrollbar-track': {
+          mb: '12px',
+          mt: 'var(--tableBarFrom)',
+          mx: '12px',
+        },
+      },
     },
   },
 })
@@ -77,13 +94,20 @@ const isCut = (element: HTMLElement) =>
 
 interface TableFrameProps {
   children: ReactNode
+  /** Whether it ends in a line of totals */
+  footed: boolean
   /** Pixels of what stays as it is scrolled sideways */
   frozen: number
   height?: number | string
 }
 
 /** The line around the table, which scrolls in it, and the whole of a text that is cut off in it */
-export function TableFrame({ children, frozen, height }: TableFrameProps) {
+export function TableFrame({
+  children,
+  footed,
+  frozen,
+  height,
+}: TableFrameProps) {
   const frameRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -91,7 +115,8 @@ export function TableFrame({ children, frozen, height }: TableFrameProps) {
   const [edges, setEdges] = useState(NO_EDGES)
   const [tip, setTip] = useState<Tip>()
   const [tipOpen, setTipOpen] = useState(false)
-  const { bar, more, over, pushed, scrolls, under } = edges
+  const { bar, barUnder, head, more, over, pushed, scrolls, under } = edges
+  const sticky = height !== undefined
 
   const hide = () => {
     clearTimeout(timerRef.current)
@@ -99,7 +124,8 @@ export function TableFrame({ children, frozen, height }: TableFrameProps) {
     setTipOpen(false)
   }
 
-  useEffect(() => {
+  // Before it is painted, as there is no telling whether scrollbars take room
+  useBrowserLayoutEffect(() => {
     const scroller = scrollerRef.current!
     const update = () => {
       const next = edgesOf(scroller)
@@ -184,11 +210,16 @@ export function TableFrame({ children, frozen, height }: TableFrameProps) {
           pos: 'absolute',
           zIndex: 5,
         }}
+        // Beside a scrollbar under the totals
+        backgroundImage={
+          footed && barUnder > 0
+            ? 'linear-gradient(to top, var(--tableHead, light-dark(#F4F4F6, #101015)) var(--tableBarUnder), transparent var(--tableBarUnder))'
+            : undefined
+        }
         bg="var(--tableBackground, var(--containerBackground, light-dark(#FFFFFF, #1B1B21)))"
         borderRadius="12px"
         data-table-over={over || undefined}
         data-table-pushed={pushed || undefined}
-        data-table-under={under || undefined}
         overflow="hidden"
         pos="relative"
         selectors={{
@@ -202,10 +233,14 @@ export function TableFrame({ children, frozen, height }: TableFrameProps) {
           },
         }}
         styleOrder={1}
+        styleVars={{
+          tableBarFrom: `${Math.max(sticky ? head : 0, 12)}px`,
+          tableBarUnder: `${barUnder}px`,
+        }}
       >
         <Box
           ref={scrollerRef}
-          className={clsx(slimScrollbar, slimAcross)}
+          className={clsx(slimScrollbar, bars)}
           data-table-scroller
           maxH={typeof height === 'number' ? `${height}px` : height}
           onBlur={hide}
@@ -218,21 +253,43 @@ export function TableFrame({ children, frozen, height }: TableFrameProps) {
           onPointerMove={handlePointerMove}
           outline="none"
           overflowX="auto"
-          overflowY={height === undefined ? 'hidden' : 'auto'}
+          overflowY={sticky ? 'auto' : 'hidden'}
           overscrollBehaviorX="contain"
           // What gets focus is not under what stays
           scrollPaddingLeft={`${frozen}px`}
-          scrollPaddingTop={height === undefined ? undefined : '40px'}
+          scrollPaddingTop={sticky ? `${head}px` : undefined}
           styleOrder={1}
           // Keys scroll it
           tabIndex={scrolls ? 0 : undefined}
         >
           {children}
         </Box>
+        {sticky && head > 0 && (
+          // Behind the header, and beside it over the scrollbar
+          <Box
+            aria-hidden="true"
+            bg="var(--tableHead, light-dark(#F4F4F6, #101015))"
+            boxShadow={
+              under
+                ? '0 1px 0 var(--border, light-dark(#E6E6E9, #43434C)), 0 4px 8px light-dark(#1010151F, #00000080)'
+                : 'none'
+            }
+            data-table-head-room
+            h={`${head}px`}
+            left="0"
+            pointerEvents="none"
+            pos="absolute"
+            right="0"
+            styleOrder={1}
+            top="0"
+            zIndex={3}
+          />
+        )}
         <Box
           aria-hidden="true"
           bg="linear-gradient(to right, transparent, var(--tableBackground, var(--containerBackground, light-dark(#FFFFFF, #1B1B21))))"
-          bottom="0"
+          bottom={`${barUnder}px`}
+          data-table-more
           hidden={!more}
           pointerEvents="none"
           pos="absolute"

@@ -575,7 +575,6 @@ describe('Table', () => {
       size(element, { scrollLeft: 200, scrollTop: 40 })
       fireEvent.scroll(element)
       expect(frame).toHaveAttribute('data-table-pushed')
-      expect(frame).toHaveAttribute('data-table-under')
       expect((element.nextElementSibling as HTMLElement).hidden).toBe(true)
     })
 
@@ -586,6 +585,39 @@ describe('Table', () => {
       act(() => resize())
       expect(element.parentElement).not.toHaveAttribute('data-table-over')
       expect(element).toHaveAttribute('tabindex', '0')
+    })
+
+    it('has the header go on over its scrollbar', () => {
+      const { container } = render(
+        <Orders footer={{ item: 'Total' }} height={100} />,
+      )
+      const element = scroller(container)
+      const frame = element.parentElement!
+      const room = () =>
+        frame.querySelector<HTMLElement>('[data-table-head-room]')
+      expect(room()).toBeNull()
+      size(container.querySelector('thead')!, { offsetHeight: 40 })
+      size(element, {
+        clientHeight: 96,
+        clientWidth: 296,
+        offsetHeight: 100,
+        offsetWidth: 300,
+        scrollHeight: 400,
+        scrollWidth: 500,
+      })
+      act(() => resize())
+      const still = room()!.className
+      expect(frame.style.getPropertyValue('--tableBarFrom')).toBe('40px')
+      expect(frame.style.getPropertyValue('--tableBarUnder')).toBe('4px')
+      size(element, { scrollTop: 40 })
+      fireEvent.scroll(element)
+      expect(room()!.className).not.toBe(still)
+
+      // Cards have none, but for one pixel for a screen reader
+      size(container.querySelector('thead')!, { offsetHeight: 1 })
+      act(() => resize())
+      expect(room()).toBeNull()
+      expect(frame.style.getPropertyValue('--tableBarFrom')).toBe('12px')
     })
 
     it('does without a browser that tells of sizes', () => {

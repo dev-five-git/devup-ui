@@ -116,10 +116,6 @@ export function TableHead<T>({
           pointerEvents: 'none',
           pos: 'absolute',
         },
-        '[data-table-under] &': {
-          boxShadow:
-            '0 1px 0 var(--border, light-dark(#E6E6E9, #43434C)), 0 4px 8px light-dark(#1010151F, #00000080)',
-        },
       }}
       styleOrder={1}
       top="0"

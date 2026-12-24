@@ -236,7 +236,11 @@ function TableOf<T>(
       w="100%"
       {...props}
     >
-      <TableFrame frozen={layout.frozen} height={height}>
+      <TableFrame
+        footed={!!footer && !notice && !waiting}
+        frozen={layout.frozen}
+        height={height}
+      >
         <Box
           aria-busy={loading || undefined}
           aria-describedby={ariaDescribedBy}

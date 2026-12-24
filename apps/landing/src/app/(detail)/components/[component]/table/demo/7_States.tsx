@@ -35,7 +35,7 @@ export default function States() {
         columns={[
           { header: 'Item', key: 'item' },
           { header: 'Buyer', key: 'buyer', width: 160 },
-          { align: 'end', header: 'Date', key: 'date', width: 160 },
+          { header: 'Date', key: 'date', width: 160 },
         ]}
         empty={{
           description: 'They are here as soon as there are any.',
