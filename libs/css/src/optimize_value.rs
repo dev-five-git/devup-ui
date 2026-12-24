@@ -292,7 +292,11 @@ fn rewrite(trimmed: &str, flags: Flags) -> String {
             let replaced = ZERO_RE.replace_all(&ret, |c: &regex_lite::Captures| {
                 // A math function takes a length or a percentage and no bare
                 // `0` beside it: `calc(1px - var(--a,0))` is not valid.
-                let end = c.get(0).map_or(0, |zero| zero.end());
+                let (start, end) = c.get(0).map_or((0, 0), |zero| (zero.start(), zero.end()));
+                // The last digit of a decimal such as `1.0px` is no zero
+                if c[1].is_empty() && ret[..start].ends_with('.') {
+                    return c[0].to_string();
+                }
                 let unit = if math.holds(ret.as_bytes(), end) {
                     &c[2]
                 } else {
@@ -745,6 +749,11 @@ mod tests {
     // whitespace other than a space between values
     #[case("10px\t20px", "10px 20px")]
     #[case("1px\n2px", "1px 2px")]
+    #[case("1.0px", "1.0px")]
+    #[case("10.0%", "10.0%")]
+    #[case("1.0rem 2.0em", "1.0rem 2.0em")]
+    #[case("calc(1.0px + 0px)", "calc(1.0px + 0px)")]
+    #[case("1.0px 0px", "1.0px 0")]
     fn test_optimize_value(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
     }
