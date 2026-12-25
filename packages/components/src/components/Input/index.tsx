@@ -198,6 +198,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
             borderColor: 'var(--border, light-dark(#E6E6E9, #43434C))',
             color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
+            // Safari on iOS draws one that is disabled at 40%
+            opacity: 1,
           }}
           _focus={{
             bg:

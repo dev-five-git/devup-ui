@@ -122,6 +122,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             color:
               'var(--disabledText, var(--inputDisabledText, light-dark(#93939B, #595963)))',
             cursor: 'not-allowed',
+            // Safari on iOS draws one that is disabled at 40%
+            opacity: 1,
           }}
           _focus={{
             borderColor: error
