@@ -81,8 +81,11 @@ async function main() {
       process.kill(-pgid, signal)
       return true
     } catch (error) {
-      if (error instanceof Error && 'code' in error && error.code === 'ESRCH')
-        return false
+      if (error instanceof Error && 'code' in error) {
+        if (error.code === 'ESRCH') return false
+        // macOS says so of a group whose members have all ended while one is not reaped yet.
+        if (error.code === 'EPERM') return true
+      }
       throw error
     }
   }

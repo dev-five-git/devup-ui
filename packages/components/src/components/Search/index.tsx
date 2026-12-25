@@ -6,9 +6,12 @@ import { forwardRef, type KeyboardEvent, useRef } from 'react'
 import { clearInput, mergeRefs } from '../../utils/dom'
 import { IconSearch } from '../../utils/icons'
 import { Button } from '../Button'
-import { InputField, type InputProps } from '../Input'
+import { Input, type InputProps } from '../Input'
 
-export interface SearchProps extends Omit<InputProps, 'type' | 'labels'> {
+export interface SearchProps extends Omit<
+  InputProps,
+  'type' | 'labels' | 'end'
+> {
   /** Called with the current query when the user presses Enter or the button */
   onSearch?: (value: string) => void
   /** Whether there is a button to search with */
@@ -76,7 +79,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
   }
 
   return (
-    <InputField
+    <Input
       ref={mergeRefs(ref, inputRef)}
       allowClear={allowClear}
       className={`${nativeSearchParts} ${className || ''}`.trim()}

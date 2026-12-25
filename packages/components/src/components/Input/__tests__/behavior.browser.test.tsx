@@ -4,7 +4,10 @@ import { act, fireEvent, render, userEvent } from 'bun-test-env-dom'
 import { createRef, useState } from 'react'
 
 import { Textarea } from '../../Textarea'
-import { Input, InputField } from '../index'
+import { Input } from '../index'
+
+const classes = (element: Element | null, name: string) =>
+  [...element!.classList].filter((item) => item.startsWith(name))
 
 describe('Input accessible name and description', () => {
   it('takes its name from an associated label, not from a forced label', () => {
@@ -201,9 +204,6 @@ describe('Textarea accessible name and description', () => {
 })
 
 describe('Input looks', () => {
-  const classes = (element: Element | null, name: string) =>
-    [...element!.classList].filter((item) => item.startsWith(name))
-
   it.each([
     [undefined, 'Clear'],
     [{ clear: '지우기' }, '지우기'],
@@ -279,9 +279,7 @@ describe('Input looks', () => {
   })
 
   it('has its clear button where the field ends, not where what is around it does', () => {
-    const { getByRole } = render(
-      <InputField defaultValue="a" end={<b>km</b>} />,
-    )
+    const { getByRole } = render(<Input defaultValue="a" end={<b>km</b>} />)
     const place = getByRole('button').parentElement!
     expect(place.previousElementSibling).toBe(getByRole('textbox'))
     expect(place).toContainElement(document.querySelector('b'))
@@ -289,9 +287,7 @@ describe('Input looks', () => {
   })
 
   it('has its clear button where the field ends, not where what is around it does', () => {
-    const { getByRole } = render(
-      <InputField defaultValue="a" end={<b>km</b>} />,
-    )
+    const { getByRole } = render(<Input defaultValue="a" end={<b>km</b>} />)
     const place = getByRole('button').parentElement!
     expect(place.previousElementSibling).toBe(getByRole('textbox'))
     expect(place).toContainElement(document.querySelector('b'))
@@ -325,7 +321,7 @@ describe('Input looks', () => {
   })
 })
 
-describe('InputField', () => {
+describe('Input with something at its end', () => {
   const own = globalThis.ResizeObserver
   afterEach(() => {
     globalThis.ResizeObserver = own
@@ -356,7 +352,7 @@ describe('InputField', () => {
           }
         : undefined) as unknown as typeof ResizeObserver
       try {
-        const { container, rerender } = render(<InputField end={<b>km</b>} />)
+        const { container, rerender } = render(<Input end={<b>km</b>} />)
         const end = () =>
           (container.firstElementChild as HTMLElement).style.getPropertyValue(
             '--inputEnd',
@@ -365,7 +361,7 @@ describe('InputField', () => {
         wide = 90
         act(() => resize())
         expect(end()).toBe(observes ? '90px' : '66px')
-        rerender(<InputField />)
+        rerender(<Input />)
         expect(end()).toBe('0px')
         expect(disconnect).toHaveBeenCalledTimes(observes ? 1 : 0)
       } finally {
@@ -375,4 +371,38 @@ describe('InputField', () => {
       }
     },
   )
+
+  it('ends words where those of the field do, and leaves the room to anything else', () => {
+    const { container, rerender } = render(<Input end="km" />)
+    const place = () =>
+      container.querySelector('input')!.nextElementSibling!
+        .lastElementChild as HTMLElement
+    expect(place().textContent).toBe('km')
+    expect(classes(place(), 'padding-right-')).toHaveLength(1)
+    rerender(<Input end={<button type="button">Show</button>} />)
+    expect(classes(place(), 'padding-right-')).toEqual([])
+  })
+
+  it('lets a press through to the field, but not one on a control', () => {
+    const { container } = render(<Input end="km" />)
+    const place =
+      container.querySelector('input')!.nextElementSibling!.lastElementChild!
+    expect(place).toHaveClass('pointer-events-0-none--1')
+    expect(
+      classes(place, 'pointer-events-0-auto-').length,
+    ).toBeGreaterThanOrEqual(1)
+  })
+
+  it('has the class name it is given, and the color of a disabled field', () => {
+    const { container, rerender } = render(
+      <Input classNames={{ end: 'unit' }} end="km" />,
+    )
+    const place = () => container.querySelector('.unit')!
+    const [enabled] = classes(place(), 'color-')
+    rerender(<Input classNames={{ end: 'unit' }} disabled end="km" />)
+    const [disabled] = classes(place(), 'color-')
+    expect(enabled).toBeTruthy()
+    expect(disabled).toBeTruthy()
+    expect(disabled).not.toBe(enabled)
+  })
 })

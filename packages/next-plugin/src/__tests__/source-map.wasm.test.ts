@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync, watch } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
@@ -181,18 +181,15 @@ describe.each([false, true])('Next singleCss with prewarm=%s', (prewarm) => {
           const output = takeExtractOutput(extract(...args))
           prewarmedOutputs.set(filename, { ...output, source })
         }
-        const watcher = watch(root)
-        let readinessTimeout: ReturnType<typeof setTimeout> | undefined
-        const ready = new Promise<void>((resolve, reject) => {
-          watcher.on('error', reject)
-          readinessTimeout = setTimeout(
-            () => reject(new Error('Coordinator port file was not ready')),
-            3000,
-          )
-          watcher.on('change', () => {
-            if (existsSync(coordinatorPortFile)) resolve()
-          })
-        })
+        // Asks for the file itself: a busy machine tells a watcher of it seconds late.
+        const ready = async () => {
+          const end = Date.now() + 3000
+          while (!existsSync(coordinatorPortFile)) {
+            if (Date.now() > end)
+              throw new Error('Coordinator port file was not ready')
+            await new Promise((resolve) => setTimeout(resolve, 5))
+          }
+        }
         const options = {
           package: '@devup-ui/react',
           cssDir: root,
@@ -215,7 +212,7 @@ describe.each([false, true])('Next singleCss with prewarm=%s', (prewarm) => {
             prewarmedFiles: prewarm ? [filename] : [],
             expectedBaseFiles: [filename],
           })
-          await ready
+          await ready()
           // When the existing loader POSTs to the loopback ephemeral server.
           const result = await new Promise<{
             readonly code: string | Buffer | undefined
@@ -253,8 +250,6 @@ describe.each([false, true])('Next singleCss with prewarm=%s', (prewarm) => {
           expect(generated.map).toEqual(expect.any(String))
           expect(result.map).toBe(sourceMap ? generated.map : null)
         } finally {
-          clearTimeout(readinessTimeout)
-          watcher.close()
           coordinator?.close()
           await flushCoordinatorWrites()
         }
