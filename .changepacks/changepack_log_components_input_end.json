@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "`Input` has `end`: a unit such as `end=\"km\"`, the time that is left, or a small button, in the field after the button that clears it. The text of the field ends before it, however wide it is, and a press on what is no control goes to the field. `classNames.end` is of it",
+  "date": "2026-12-25T14:00:00.000Z"
+}

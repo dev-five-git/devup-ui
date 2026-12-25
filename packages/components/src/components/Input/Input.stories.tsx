@@ -55,4 +55,12 @@ export const WithIcon: Story = {
   },
 }
 
+export const WithEnd: Story = {
+  args: {
+    'aria-label': 'Distance in kilometers',
+    defaultValue: '42',
+    end: 'km',
+  },
+}
+
 export default meta
