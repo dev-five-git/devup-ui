@@ -119,6 +119,10 @@ globalCss({
     w: 'fit-content',
     h: 'fit-content',
   },
+  // A modal dialog lives in the top layer: absolute would move it away with the scrolled page
+  ':where(dialog:modal)': {
+    pos: 'fixed',
+  },
   ':where(dialog:not([open]))': {
     display: 'none',
   },

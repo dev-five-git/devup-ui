@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/reset-css/package.json": "Patch"
+  },
+  "note": "A modal `dialog` stays in the viewport of a scrolled page. The reset made every `dialog` `position: absolute`, so a sheet at the bottom of the screen opened away from it by the scrolled distance, and focusing a dialog jumped the page to the top",
+  "date": "2026-12-23T11:32:36.606302Z"
+}
