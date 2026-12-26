@@ -17,6 +17,13 @@ describe('Input', () => {
     expect(container).toMatchSnapshot()
   })
 
+  it('has its own colors when it is disabled, which Safari on iOS draws at 40%', () => {
+    const { container } = render(<Input disabled />)
+    expect(container.querySelector('input')).toHaveClass(
+      'opacity-0-1-_a__c_disabled-1',
+    )
+  })
+
   it('should render with allowClear prop', () => {
     const { container } = render(<Input allowClear defaultValue="a" />)
     expect(container).toMatchSnapshot()

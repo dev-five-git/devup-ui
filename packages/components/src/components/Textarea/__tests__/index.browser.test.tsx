@@ -5,6 +5,13 @@ import { fireEvent, render, userEvent } from 'bun-test-env-dom'
 import { Textarea } from '..'
 
 describe('Textarea', () => {
+  it('has its own colors when it is disabled, which Safari on iOS draws at 40%', () => {
+    const { container } = render(<Textarea disabled />)
+    expect(container.querySelector('textarea')).toHaveClass(
+      'opacity-0-1-_a__c_disabled-1',
+    )
+  })
+
   it('should render with default props', () => {
     const { container } = render(<Textarea />)
     expect(container).toMatchSnapshot()
