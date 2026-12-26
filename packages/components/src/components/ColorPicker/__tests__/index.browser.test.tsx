@@ -408,6 +408,54 @@ describe('ColorPicker', () => {
     })
   })
 
+  it.each([
+    ['a popup', true],
+    ['a dialog', false],
+  ])(
+    'shows the color beside its code in %s where it is asked to',
+    (_, mouse) => {
+      setMouse(mouse)
+      const { rerender } = render(<ColorPicker defaultValue="#804040" />)
+      fireEvent.click(opener())
+      expect(panel()!.querySelector('.swatch')).toBeNull()
+
+      rerender(
+        <ColorPicker
+          classNames={{ swatch: 'swatch' }}
+          defaultValue="#804040"
+          swatch
+        />,
+      )
+      const swatch = panel()!.querySelector<HTMLElement>('.swatch')!
+      expect(swatch).toHaveAttribute('aria-hidden', 'true')
+      expect(swatch.nextElementSibling).toBe(code()[1]!)
+      expect(swatch.style.background).toContain('#804040')
+      // As it is dragged or typed, before it is confirmed
+      fireEvent.keyDown(area(), { key: 'ArrowRight', shiftKey: true })
+      expect(swatch.style.background).toContain(code()[1]!.value)
+      expect(swatch.style.background).not.toContain('#804040')
+      type(code()[1]!, '0000FF')
+      expect(swatch.style.background).toContain('#0000FF')
+      type(code()[1]!, 'GG')
+      expect(swatch.style.background).toContain('#0000FF')
+    },
+  )
+
+  it('shows squares behind a color that can be transparent', () => {
+    render(
+      <ColorPicker
+        alpha
+        classNames={{ swatch: 'swatch' }}
+        defaultValue="#80404080"
+        swatch
+      />,
+    )
+    fireEvent.click(opener())
+    expect(
+      panel()!.querySelector<HTMLElement>('.swatch')!.style.background,
+    ).toContain('repeating-conic-gradient')
+  })
+
   it('leaves its value to an owner', () => {
     function Owner() {
       const [value, setValue] = useState('#774CC580')

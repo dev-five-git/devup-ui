@@ -39,6 +39,9 @@ interface ColorPanelProps {
   /** Whether a color can be transparent */
   alpha: boolean
   touch: boolean
+  /** Whether the color is shown beside its code */
+  swatch: boolean
+  swatchClassName?: string
   labels: ColorPanelLabels
   onChange: (value: string) => void
 }
@@ -49,6 +52,8 @@ export function ColorPanel({
   start,
   alpha,
   touch,
+  swatch,
+  swatchClassName,
   labels,
   onChange,
 }: ColorPanelProps) {
@@ -207,6 +212,21 @@ export function ColorPanel({
           px="7px"
           styleOrder={1}
         >
+          {swatch && (
+            <Box
+              aria-hidden
+              borderRadius="4px"
+              boxShadow="inset 0 0 0 1px var(--border, light-dark(#E6E6E9, #43434C))"
+              boxSize="18px"
+              className={swatchClassName}
+              flexShrink="0"
+              mr="6px"
+              style={{
+                background: alpha ? overChecks(textOf(color)) : opaque,
+              }}
+              styleOrder={1}
+            />
+          )}
           <ColorText
             key={format}
             aria-label={labels.code}

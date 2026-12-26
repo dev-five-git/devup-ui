@@ -244,17 +244,20 @@ describe('Confirm', () => {
   })
 
   it.each([
-    [0, ''],
-    [15, '15px'],
-  ])('holds the page behind it with a %ppx scrollbar', (width, padding) => {
+    ['no scrollbar', 0, 0, ''],
+    ['a scrollbar of 15px', 15, 0, '15px'],
+    // `scrollbar-gutter: stable` keeps the room of a scrollbar that is gone
+    ['a scrollbar whose room stays', 15, 15, ''],
+  ])('holds the page behind it with %s', (_, width, kept, padding) => {
     const { style } = document.documentElement
     const own = Object.getOwnPropertyDescriptor(
       document.documentElement,
-      'clientWidth',
+      'offsetWidth',
     )
-    Object.defineProperty(document.documentElement, 'clientWidth', {
+    Object.defineProperty(document.documentElement, 'offsetWidth', {
       configurable: true,
-      get: () => window.innerWidth - width,
+      get: () =>
+        window.innerWidth - (style.overflow === 'hidden' ? kept : width),
     })
     try {
       style.overflow = 'clip'
@@ -268,8 +271,8 @@ describe('Confirm', () => {
     } finally {
       style.overflow = ''
       if (own) {
-        Object.defineProperty(document.documentElement, 'clientWidth', own)
-      } else Reflect.deleteProperty(document.documentElement, 'clientWidth')
+        Object.defineProperty(document.documentElement, 'offsetWidth', own)
+      } else Reflect.deleteProperty(document.documentElement, 'offsetWidth')
     }
   })
 
