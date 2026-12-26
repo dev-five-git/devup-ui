@@ -35,6 +35,8 @@ export interface ColorPickerProps extends Omit<
   onChange?: (value: string) => void
   /** Whether a color can be transparent, as `#774CC580` */
   alpha?: boolean
+  /** Whether the panel shows the color beside its code, as a finger covers the handle it drags */
+  swatch?: boolean
   name?: string
   form?: string
   /** Whether a form around it asks for a color before it is sent */
@@ -50,6 +52,7 @@ export interface ColorPickerProps extends Omit<
     button?: string
     input?: string
     panel?: string
+    swatch?: string
     errorMessage?: string
   }
   colors?: {
@@ -93,6 +96,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       defaultValue = '',
       onChange,
       alpha = false,
+      swatch = false,
       name,
       form,
       required = false,
@@ -309,6 +313,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
                 labels={words}
                 onChange={change}
                 start={start}
+                swatch={swatch}
+                swatchClassName={classNames?.swatch}
                 touch={false}
                 value={value}
               />
@@ -326,6 +332,8 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             }}
             open={popup.open && popup.touch}
             start={start}
+            swatch={swatch}
+            swatchClassName={classNames?.swatch}
             value={value}
           />
         </Box>

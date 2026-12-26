@@ -49,9 +49,11 @@ export function useModal(
     const before = document.activeElement
     const { style } = document.documentElement
     const { overflow, paddingRight } = style
-    // The page does not move into the place of its scrollbar either
-    const scrollbar = window.innerWidth - document.documentElement.clientWidth
+    // The page does not move into the place of its scrollbar either. `scrollbar-gutter` may keep
+    // that place, which `clientWidth` does not tell
+    const width = document.documentElement.offsetWidth
     style.overflow = 'hidden'
+    const scrollbar = document.documentElement.offsetWidth - width
     if (scrollbar > 0) style.paddingRight = `${scrollbar}px`
     // Scripts that scroll the page by hand would do so all the same
     dialog.addEventListener('wheel', stopPropagation, { passive: true })

@@ -33,6 +33,8 @@ interface ColorDialogProps {
   /** The color it starts from where there is none */
   start: string
   alpha: boolean
+  swatch: boolean
+  swatchClassName?: string
   labels: ColorDialogLabels
   className?: string
   onConfirm: (value: string) => void
@@ -49,6 +51,8 @@ function Dialog({
   value,
   start,
   alpha,
+  swatch,
+  swatchClassName,
   labels,
   className,
   leaving,
@@ -126,6 +130,8 @@ function Dialog({
         labels={labels}
         onChange={setDraft}
         start={start}
+        swatch={swatch}
+        swatchClassName={swatchClassName}
         touch
         value={draft}
       />

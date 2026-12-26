@@ -14,6 +14,8 @@ export const Default: Story = {}
 
 export const Alpha: Story = { args: { alpha: true } }
 
+export const Swatch: Story = { args: { swatch: true } }
+
 export const Empty: Story = { args: { defaultValue: undefined } }
 
 export const Disabled: Story = { args: { disabled: true } }
