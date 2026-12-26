@@ -198,6 +198,10 @@ function SegmentedControlWithRef<T extends SegmentValue>(
                     'var(--segmentChosen, var(--text, light-dark(#1B1B21, #FAFAFB)))',
                   fontWeight: 600,
                 },
+                // What a mouse is over, for a finger as well
+                'input:not(:checked, :disabled) + &:active': {
+                  bg: 'var(--segmentHover, light-dark(#E6E6E9, #1B1B21))',
+                },
                 // Keyboard focus on the radio, which is not seen
                 'input:focus-visible + &': {
                   boxShadow:

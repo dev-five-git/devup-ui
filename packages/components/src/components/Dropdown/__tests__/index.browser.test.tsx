@@ -81,6 +81,29 @@ function layOut(top: number, scrollHeight = 366) {
 }
 
 describe('Dropdown', () => {
+  it('shows a press only on what it changes', () => {
+    const { rerender } = render(<Fruit defaultValue="apple" />)
+    const pressed = (element: Element) =>
+      element.className.includes('_c_active')
+
+    expect(pressed(field())).toBe(true)
+    fireEvent.click(field())
+    // Its line is that of an open one
+    expect(pressed(field())).toBe(false)
+    expect(
+      screen
+        .getAllByRole('option')
+        .filter(pressed)
+        .map((option) => option.textContent),
+    ).toEqual(['Apricot', 'Banana', 'Blood orange'])
+
+    fireEvent.click(field())
+    rerender(<Fruit defaultValue="apple" error />)
+    expect(pressed(field())).toBe(false)
+    rerender(<Fruit defaultValue="apple" disabled />)
+    expect(pressed(field())).toBe(false)
+  })
+
   beforeEach(() => {
     jest.useFakeTimers()
   })

@@ -181,6 +181,16 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           outline="1px solid transparent"
           outlineOffset="-1px"
           selectors={{
+            // What a mouse is over, for a finger as well
+            '&:active:not(:disabled, :checked, :focus-visible)': {
+              bg: 'var(--hoverBg, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
+              boxShadow:
+                'inset 0 0 0 1.5px var(--hoverBorder, var(--inputIcon, light-dark(#75757F, #93939B)))',
+            },
+            '&:checked:active:not(:disabled)': {
+              bgColor:
+                'var(--checkedBg, var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848))))',
+            },
             '&:focus-visible:not(:checked)': {
               boxShadow:
                 'inset 0 0 0 1.5px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
@@ -283,6 +293,14 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           px="15px"
           py="9px"
           selectors={{
+            // What a mouse is over, for a finger as well
+            '[data-radio-input]:not(:checked, :disabled) + &:active': {
+              bg: 'var(--hoverBg, var(--containerHover, light-dark(#F4F4F6, #43434C)))',
+              borderColor:
+                'var(--hoverBorder, var(--radioBorder, var(--border, light-dark(#D4D4D9, #595963))))',
+              color:
+                'var(--hoverColor, var(--radioText, var(--text, light-dark(#1B1B21, #FAFAFB))))',
+            },
             // Over the ones beside it, for its line to be seen on both sides
             '[data-radio-input]:checked + &': {
               bg: 'var(--checkedBg, var(--secondary, light-dark(color-mix(in srgb, var(--primary, #634AF8) 11%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 28%, transparent))))',
@@ -354,6 +372,10 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           // Lines end between words, and within one that is too long for a line
           overflowWrap="anywhere"
           selectors={{
+            '[data-radio-input]:active:not(:checked, :disabled) + &': {
+              color:
+                'var(--hoverColor, var(--text, light-dark(#1B1B21, #FAFAFB)))',
+            },
             '[data-radio-input]:checked:not(:disabled) + &': {
               color:
                 'var(--checkedColor, var(--text, light-dark(#1B1B21, #FAFAFB)))',
