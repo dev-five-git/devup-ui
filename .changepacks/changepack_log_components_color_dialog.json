@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "`ColorPicker` has `swatch`, which shows the color beside its code in the panel as it is dragged or typed, and `classNames.swatch`. What opens over the page (`Confirm`, `BottomSheet`, the menu of a `Header` and the `ColorPicker` of a touch screen) does not move it where `scrollbar-gutter: stable` keeps the room of its scrollbar",
-  "date": "2026-12-25T16:14:07.448Z"
-}
