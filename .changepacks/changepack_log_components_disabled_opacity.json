@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "`Input` and `Textarea` that are disabled have their own colors in Safari on iOS, which drew them at 40%",
-  "date": "2026-12-25T22:03:00.000Z"
-}
