@@ -1,8 +1,0 @@
-{
-  "changes": {
-    "packages/plugin-utils/package.json": "Patch",
-    "packages/vite-plugin/package.json": "Patch"
-  },
-  "note": "Skip unnecessary module scans, preserve source maps after adjacent marker removals, and deduplicate route IDs efficiently.",
-  "date": "2026-12-27T15:44:26.202Z"
-}
