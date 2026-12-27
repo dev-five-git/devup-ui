@@ -166,6 +166,24 @@ describe('unscannedCause', () => {
 })
 
 describe('markerLikeTokens', () => {
+  it('scans long asset strings without losing markers elsewhere in the chunk', () => {
+    const asset = 'data:application/wasm;base64,' + 'QUJD'.repeat(65536)
+    const code = `"${asset}" "drop--me keep--me"`
+    const drop = new Set(['drop--me'])
+    expect(markerLikeTokens(asset)).toEqual(new Set())
+    expect(markerEdits(asset, drop)).toEqual([])
+    expect(markerLikeTokens(code)).toEqual(new Set(['drop--me', 'keep--me']))
+    expect(applyMarkerEdits(code, markerEdits(code, drop))).toBe(
+      `"${asset}" "keep--me"`,
+    )
+  })
+
+  it('keeps whole tokens and distinguishes a leading double dash', () => {
+    expect(markerLikeTokens('--x --- a-- --x--y\u00a0前--後')).toEqual(
+      new Set(['---', 'a--', '--x--y', '前--後']),
+    )
+  })
+
   it('finds tokens written like markers', () => {
     expect(markerLikeTokens('a b--c "d--e" `--f` x')).toEqual(
       new Set(['b--c', 'd--e']),
