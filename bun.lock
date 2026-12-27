@@ -919,7 +919,7 @@
     },
     "packages/bun-plugin": {
       "name": "@devup-ui/bun-plugin",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "dependencies": {
         "@devup-ui/plugin-utils": "workspace:^",
         "@devup-ui/wasm": "workspace:^",
@@ -931,7 +931,7 @@
     },
     "packages/components": {
       "name": "@devup-ui/components",
-      "version": "1.2.14",
+      "version": "1.2.15",
       "dependencies": {
         "@devup-ui/react": "workspace:^",
         "clsx": "^2.1.1",
@@ -976,7 +976,7 @@
     },
     "packages/metro-plugin": {
       "name": "@devup-ui/metro-plugin",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "dependencies": {
         "@devup-ui/binding": "workspace:^",
         "@devup-ui/plugin-utils": "workspace:^",
@@ -988,7 +988,7 @@
     },
     "packages/next-plugin": {
       "name": "@devup-ui/next-plugin",
-      "version": "1.1.9",
+      "version": "1.1.10",
       "dependencies": {
         "@devup-ui/plugin-utils": "workspace:^",
         "@devup-ui/wasm": "workspace:^",
@@ -1005,7 +1005,7 @@
     },
     "packages/plugin-utils": {
       "name": "@devup-ui/plugin-utils",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "dependencies": {
         "@devup-ui/binding": "workspace:^",
         "@devup-ui/wasm": "workspace:^",
@@ -1058,7 +1058,7 @@
     },
     "packages/rollup-plugin": {
       "name": "@devup-ui/rollup-plugin",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "dependencies": {
         "@devup-ui/plugin-utils": "workspace:^",
         "@devup-ui/wasm": "workspace:^",
@@ -1079,7 +1079,7 @@
     },
     "packages/rsbuild-plugin": {
       "name": "@devup-ui/rsbuild-plugin",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "dependencies": {
         "@devup-ui/plugin-utils": "workspace:^",
         "@devup-ui/wasm": "workspace:^",
@@ -1094,7 +1094,7 @@
     },
     "packages/rspack-plugin": {
       "name": "@devup-ui/rspack-plugin",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "dependencies": {
         "@devup-ui/webpack-plugin": "workspace:^",
       },
@@ -1108,7 +1108,7 @@
     },
     "packages/vite-plugin": {
       "name": "@devup-ui/vite-plugin",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "dependencies": {
         "@devup-ui/plugin-utils": "workspace:^",
         "@devup-ui/wasm": "workspace:^",
@@ -1124,7 +1124,7 @@
     },
     "packages/webpack-plugin": {
       "name": "@devup-ui/webpack-plugin",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "dependencies": {
         "@devup-ui/plugin-utils": "workspace:^",
         "@devup-ui/wasm": "workspace:^",
