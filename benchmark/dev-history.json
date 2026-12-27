@@ -1728,6 +1728,78 @@
         "rsbuild-devup-ui": [333, 443, 59],
         "tailwind-turbo": [371, 2465, 29]
       }
+    },
+    {
+      "sha": "5fda3b6c03fc3da1fe5afa17953f71ef8d277a42",
+      "run": "51987642356",
+      "committedAt": "2026-12-26T18:09:59.000Z",
+      "measuredAt": "2026-12-26T18:25:02.505Z",
+      "policy": {
+        "rounds": 6,
+        "warmupRounds": 1,
+        "edits": 6,
+        "warmupEdits": 2
+      },
+      "gate": "pass",
+      "regressions": [],
+      "rows": {
+        "devup-ui-turbo": [326, 2138, 43],
+        "tailwind": [324, 4825, 213],
+        "devup-ui": [325, 4730, 222],
+        "vite-tailwind": [289, 559, 30],
+        "vite-devup-ui": [287, 534, 35],
+        "rsbuild-tailwind": [370, 475, 60],
+        "rsbuild-devup-ui": [298, 402, 60],
+        "tailwind-turbo": [328, 2191, 31]
+      }
+    },
+    {
+      "sha": "aad645d58cac8d542ead0e2882f20a5982f786c9",
+      "run": "52051776767",
+      "committedAt": "2026-12-27T03:38:41.000Z",
+      "measuredAt": "2026-12-27T03:53:32.213Z",
+      "policy": {
+        "rounds": 6,
+        "warmupRounds": 1,
+        "edits": 6,
+        "warmupEdits": 2
+      },
+      "gate": "pass",
+      "regressions": [],
+      "rows": {
+        "devup-ui-turbo": [311, 2034, 42],
+        "tailwind": [313, 4699, 201],
+        "devup-ui": [318, 5376, 207],
+        "vite-tailwind": [277, 522, 29],
+        "vite-devup-ui": [274, 514, 34],
+        "rsbuild-tailwind": [352, 451, 59],
+        "rsbuild-devup-ui": [291, 393, 59],
+        "tailwind-turbo": [312, 2120, 29]
+      }
+    },
+    {
+      "sha": "08e4c26761ef830eae543c5e9de555d4fce36408",
+      "run": "52054491059",
+      "committedAt": "2026-12-27T04:05:37.000Z",
+      "measuredAt": "2026-12-27T04:19:58.652Z",
+      "policy": {
+        "rounds": 6,
+        "warmupRounds": 1,
+        "edits": 6,
+        "warmupEdits": 2
+      },
+      "gate": "pass",
+      "regressions": [],
+      "rows": {
+        "devup-ui-turbo": [331, 2194, 44],
+        "tailwind": [333, 4923, 221],
+        "devup-ui": [330, 4818, 227],
+        "vite-tailwind": [297, 556, 30],
+        "vite-devup-ui": [289, 546, 35],
+        "rsbuild-tailwind": [373, 484, 60],
+        "rsbuild-devup-ui": [312, 421, 62],
+        "tailwind-turbo": [332, 2259, 31]
+      }
     }
   ]
 }

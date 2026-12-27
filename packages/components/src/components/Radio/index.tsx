@@ -124,6 +124,9 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
         primaryText: colors?.primaryText ?? colors?.primary,
         secondary: colors?.primary && 'initial',
       }}
+      userSelect="none"
+      // A press that lasts selects text on iOS, and is then dropped
+      WebkitUserSelect="none"
     >
       {isButton ? (
         <Input

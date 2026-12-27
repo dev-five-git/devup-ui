@@ -169,6 +169,8 @@ export function Wheel({
       styleOrder={1}
       tabIndex={0}
       userSelect="none"
+      // Safari on iOS knows only the prefixed name
+      WebkitUserSelect="none"
     >
       <Box aria-hidden styleOrder={1}>
         {Array.from({ length: copies * count }, (_, at) => (

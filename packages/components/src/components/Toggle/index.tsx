@@ -108,6 +108,8 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
         styleOrder={1}
         styleVars={{ text: colors?.text, caption: colors?.caption }}
         userSelect="none"
+        // Safari on iOS knows only the prefixed name
+        WebkitUserSelect="none"
       >
         {text}
       </Text>

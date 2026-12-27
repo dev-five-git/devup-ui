@@ -654,6 +654,8 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         selectors={{ '&[data-still]': { animation: 'none' } }}
         styleOrder={1}
         userSelect="none"
+        // Safari on iOS knows only the prefixed name
+        WebkitUserSelect="none"
         zIndex={1}
         {...props}
         // After the spread: positioning needs the container
