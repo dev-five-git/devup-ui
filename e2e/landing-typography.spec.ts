@@ -188,5 +188,14 @@ test('landing fonts load from the site without a font CDN', async ({
   expect(fonts.size).toBe(8)
   const origin = new URL(page.url()).origin
   for (const url of fonts) expect(new URL(url).origin).toBe(origin)
-  await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(2)
+  // Next can emit the same hint twice. Check the distinct resources.
+  const preloads = await page
+    .locator('link[rel="preload"][as="font"]')
+    .evaluateAll((links: HTMLLinkElement[]) => links.map((link) => link.href))
+  expect(new Set(preloads)).toEqual(
+    new Set([
+      `${origin}/fonts/Pretendard-ExtraBold.woff2`,
+      `${origin}/fonts/Pretendard-Medium.woff2`,
+    ]),
+  )
 })
