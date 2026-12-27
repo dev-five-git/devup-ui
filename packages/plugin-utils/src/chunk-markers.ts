@@ -84,14 +84,22 @@ export function createChunkMarkers() {
         warned = true
         return null
       }
-      const foreign = new Set<string>()
-      for (const [id, module] of Object.entries(chunk.modules))
-        if (!ledger.recorded(id.replaceAll('\\', '/')) && module.code)
-          for (const token of markerLikeTokens(module.code)) foreign.add(token)
-      const strip = new Set(
-        [...plan.strip].filter((marker) => !foreign.has(marker)),
-      )
-      const edits = markerEdits(code, strip)
+      // Bundlers may materialize the rendered modules lazily.
+      const candidates = markerEdits(code, plan.strip)
+      if (!candidates.length) return null
+      let strip: Set<string> | undefined
+      for (const [id, module] of Object.entries(chunk.modules)) {
+        if (ledger.recorded(id.replaceAll('\\', '/'))) continue
+        const source = module.code
+        if (!source) continue
+        for (const token of markerLikeTokens(source)) {
+          if (!plan.strip.has(token)) continue
+          strip ??= new Set(plan.strip)
+          strip.delete(token)
+          if (!strip.size) return null
+        }
+      }
+      const edits = strip ? markerEdits(code, strip) : candidates
       if (!edits.length) return null
       return {
         code: applyMarkerEdits(code, edits),

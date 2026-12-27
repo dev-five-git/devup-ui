@@ -107,6 +107,7 @@ interface ConfigHookMeta {
   rolldownVersion?: string
 }
 interface CodeSplittingGroup {
+  debugName?: string
   name: (id: string) => string | null
   minSize?: number
   minShareCount?: number
@@ -588,6 +589,7 @@ describe('devupUIVitePlugin', () => {
       // its client environment); without an explicit per-group value that
       // fallback folds the devup css chunks back into every route chunk.
       const group = rolldownGroup(ROLLDOWN_META)
+      expect(group.debugName).toBe('devup-ui-css')
       expect(group.minSize).toBe(0)
       expect(group.minShareCount).toBe(1)
     })

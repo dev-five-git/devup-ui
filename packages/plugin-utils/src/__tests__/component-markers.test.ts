@@ -251,6 +251,21 @@ function decode(mappings: string): [number, number, number, number][] {
 }
 
 describe('markerEditMap', () => {
+  it('maps words after adjacent removals and later class lists', () => {
+    const code = 'x("a--a a--b"); y("a--b $next_9")'
+    const edits = markerEdits(code, strip())
+    const result = applyMarkerEdits(code, edits)
+    expect(result).toBe('x(""); y("$next_9")')
+    const segments = decode(markerEditMap(code, edits).mappings)
+    for (const word of ['y', '$next_9'])
+      expect(segments).toContainEqual([
+        0,
+        result.indexOf(word),
+        0,
+        code.indexOf(word),
+      ])
+  })
+
   it('maps each word of the rewritten code back to where it was', () => {
     // Given
     const code = 'const x = "a--a b";\nf(`a--b c ${d}`, -1);'
