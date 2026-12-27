@@ -529,15 +529,24 @@ export function planAtomHoist(
   fileReach: Record<string, number[]>,
   atomHoist: number,
 ): AtomHoistPlan | null {
-  const reachByBucket: Record<string, number[]> = {}
+  const routes = new Set<number>()
+  const buckets = new Map<string, Set<number>>()
   for (const [file, ids] of Object.entries(fileReach)) {
+    // The gate counts all routes, including ones reaching only global files.
+    for (const id of ids) {
+      if (routes.size === 2) break
+      routes.add(id)
+    }
     const bucket = canonicalMap[file] ?? file
     if (bucket === '@global') continue
-    const set = (reachByBucket[bucket] ??= [])
-    for (const id of ids) if (!set.includes(id)) set.push(id)
+    const seen = buckets.get(bucket)
+    if (seen) for (const id of ids) seen.add(id)
+    else buckets.set(bucket, new Set(ids))
   }
-  const routeCount = new Set(Object.values(fileReach).flat()).size
-  if (routeCount < 2) return null
+  if (routes.size < 2) return null
+  const reachByBucket = Object.fromEntries(
+    Array.from(buckets, ([bucket, ids]) => [bucket, [...ids]]),
+  )
   return { threshold: Math.max(2, atomHoist), reachByBucket }
 }
 

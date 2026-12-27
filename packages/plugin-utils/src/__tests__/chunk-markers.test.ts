@@ -18,6 +18,29 @@ afterEach(() => {
 
 const silent = { warn: mock() }
 
+it('skips module getters when there is nothing to strip from a chunk', () => {
+  const modules = mock(() => ({ '/vendor.js': { code: 'f("a--x")' } }))
+  const chunk = {
+    get modules() {
+      return modules()
+    },
+  }
+  const markers = createChunkMarkers()
+  markers.scanned([], [])
+  expect(markers.renderChunk('"a--x"', chunk, silent)).toBeNull()
+  markers.reset()
+  markers.scanned([], [])
+  markers.record('/a.tsx', '', { givenMarkers: ['a--x'] })
+  expect(markers.renderChunk('"plain"', chunk, silent)).toBeNull()
+  expect(markers.renderChunk('"other--class"', chunk, silent)).toBeNull()
+  expect(modules).not.toHaveBeenCalled()
+  expect(markers.renderChunk('"a--x"', chunk, silent)).toBeNull()
+  expect(modules).toHaveBeenCalledTimes(1)
+  // Exclusions belong to this chunk alone.
+  const other = { modules: { '/other.js': { code: '"a--other"' } } }
+  expect(markers.renderChunk('"a--x"', other, silent)?.code).toBe('""')
+})
+
 it('drops the markers no module selects from each chunk, with a map', () => {
   // Given
   const markers = createChunkMarkers()

@@ -29,6 +29,21 @@ function write(files: Record<string, string>) {
   }
 }
 
+it('folds repeated route ids in first-seen order and counts global routes', () => {
+  const map = { a: 'shared', b: 'shared', c: '@global' }
+  expect(planAtomHoist(map, { a: [2, 2], b: [2] }, 1)).toBeNull()
+  expect(planAtomHoist(map, { a: [2], c: [7] }, 1)).toEqual({
+    threshold: 2,
+    reachByBucket: { shared: [2] },
+  })
+  expect(planAtomHoist(map, { a: [5, 5, 3], b: [3, 2], other: [] }, 4)).toEqual(
+    {
+      threshold: 4,
+      reachByBucket: { shared: [5, 3, 2], other: [] },
+    },
+  )
+})
+
 describe('conventionalSourceRoots', () => {
   it('lists src and app of every project root once', () => {
     expect(conventionalSourceRoots(root, root, join(root, 'web'))).toEqual(

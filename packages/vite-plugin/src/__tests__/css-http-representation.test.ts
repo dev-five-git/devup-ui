@@ -27,11 +27,16 @@ it.each(['text/css', '*/*'])(
         : tmpdir()
     const root = realpathSync(mkdtempSync(join(temp, 'devup-css-http-')))
     try {
-      symlinkSync(
-        resolve(import.meta.dir, '../../node_modules'),
-        join(root, 'node_modules'),
-        process.platform === 'win32' ? 'junction' : 'dir',
-      )
+      // A junction to node_modules would resolve Bun's relative package
+      // symlinks from the temporary directory on Windows.
+      const modules = join(root, 'node_modules')
+      mkdirSync(join(modules, '@devup-ui'), { recursive: true })
+      for (const name of ['vite', '@devup-ui/plugin-utils', 'parse5'])
+        symlinkSync(
+          realpathSync(resolve(import.meta.dir, '../../node_modules', name)),
+          join(modules, name),
+          process.platform === 'win32' ? 'junction' : 'dir',
+        )
       const bundle = await Bun.build({
         entrypoints: [resolve(import.meta.dir, 'css-http-native.ts')],
         outdir: root,

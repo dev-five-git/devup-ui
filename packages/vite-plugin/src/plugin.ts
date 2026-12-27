@@ -288,6 +288,7 @@ function createCssChunkBuildOptions(
     codeSplitting: {
       groups: [
         {
+          debugName: 'devup-ui-css',
           name: (id: string) => getDevupCssChunkName(id) ?? null,
           // Opt out of any framework-level `minSize` / `minShareCount`
           // fallback, which would otherwise fold these small CSS chunks back

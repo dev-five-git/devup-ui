@@ -259,7 +259,10 @@ export function markerEdits(
     )
       continue
     if (code[end] === ' ') edits.push([start, end + 1])
-    else if (code[start - 1] === ' ') edits.push([start - 1, end])
+    // Adjacent markers can share a space. Consume it only once so the
+    // source map can advance through every removal in order.
+    else if (code[start - 1] === ' ' && edits.at(-1)?.[1] !== start)
+      edits.push([start - 1, end])
     else edits.push([start, end])
   }
   return edits
@@ -294,7 +297,16 @@ function vlq(value: number): string {
   return encoded
 }
 
-const WORD = /[\w$]/
+/** ASCII word characters and $ (the source map's identifier boundaries). */
+function isWord(code: number): boolean {
+  const lower = code | 32
+  return (
+    (lower >= 97 && lower <= 122) ||
+    (code >= 48 && code <= 57) ||
+    code === 95 ||
+    code === 36
+  )
+}
 
 /**
  * A source map from `code` with `edits` removed back to `code`, with a
@@ -333,13 +345,10 @@ export function markerEditMap(
       edit++
       continue
     }
-    const char = code[index]
-    if (
-      column === 0 ||
-      WORD.test(char ?? '') !== WORD.test(code[index - 1] ?? '')
-    )
+    const char = code.charCodeAt(index)
+    if (column === 0 || isWord(char) !== isWord(code.charCodeAt(index - 1)))
       segment()
-    if (char === '\n') {
+    if (char === 10) {
       lines.push(segments.join(','))
       segments = []
       generated = 0
