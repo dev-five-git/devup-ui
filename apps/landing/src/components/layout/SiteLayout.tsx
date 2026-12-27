@@ -83,49 +83,49 @@ globalCss({
   fontFaces: [
     {
       fontFamily: 'Pretendard',
-      src: 'url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2) format("woff2")',
+      src: 'url(/fonts/Pretendard-ExtraBold.woff2) format("woff2")',
       fontWeight: 800,
       fontStyle: 'normal',
     },
     {
       fontFamily: 'Pretendard',
-      src: 'url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2) format("woff2")',
+      src: 'url(/fonts/Pretendard-Bold.woff2) format("woff2")',
       fontWeight: 700,
       fontStyle: 'normal',
     },
     {
       fontFamily: 'Pretendard',
-      src: 'url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2) format("woff2")',
+      src: 'url(/fonts/Pretendard-SemiBold.woff2) format("woff2")',
       fontWeight: 600,
       fontStyle: 'normal',
     },
     {
       fontFamily: 'Pretendard',
-      src: 'url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2) format("woff2")',
+      src: 'url(/fonts/Pretendard-Medium.woff2) format("woff2")',
       fontWeight: 500,
       fontStyle: 'normal',
     },
     {
       fontFamily: 'Pretendard',
-      src: 'url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2) format("woff2")',
+      src: 'url(/fonts/Pretendard-Regular.woff2) format("woff2")',
       fontWeight: 400,
       fontStyle: 'normal',
     },
     {
       fontFamily: 'Pretendard',
-      src: 'url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Light.woff2) format("woff2")',
+      src: 'url(/fonts/Pretendard-Light.woff2) format("woff2")',
       fontWeight: 300,
       fontStyle: 'normal',
     },
     {
       fontFamily: 'Pretendard',
-      src: 'url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Thin.woff2) format("woff2")',
+      src: 'url(/fonts/Pretendard-Thin.woff2) format("woff2")',
       fontWeight: 100,
       fontStyle: 'normal',
     },
     {
       fontFamily: 'D2Coding',
-      src: 'url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_three@1.0/D2Coding.woff) format("woff")',
+      src: 'url(/fonts/D2Coding.woff) format("woff")',
       fontWeight: 400,
       fontDisplay: 'swap',
     },
@@ -163,27 +163,13 @@ export async function SiteLayout({
           </script>
         )}
         <script>{googleTagManagerScript}</script>
-        <link
-          as="font"
-          crossOrigin="anonymous"
-          href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_three@1.0/D2Coding.woff"
-          rel="preload"
-          type="font/woff"
-        />
-        {[
-          'ExtraBold',
-          'Bold',
-          'SemiBold',
-          'Medium',
-          'Regular',
-          'Light',
-          'Thin',
-        ].map((font) => (
+        {/* Prioritize the hero and body. CSS loads the remaining faces on demand. */}
+        {['ExtraBold', 'Medium'].map((font) => (
           <link
             key={font}
             as="font"
             crossOrigin="anonymous"
-            href={`https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-${font}.woff2`}
+            href={`/fonts/Pretendard-${font}.woff2`}
             rel="preload"
             type="font/woff2"
           />
