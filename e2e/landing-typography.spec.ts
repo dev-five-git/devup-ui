@@ -162,3 +162,40 @@ test.describe('Landing Page - Typography', () => {
     expect(letterSpacing).toBe('correct')
   })
 })
+
+test('landing fonts load from the site without a font CDN', async ({
+  page,
+}) => {
+  const fonts = new Set<string>()
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.add(request.url())
+  })
+  await page.goto('/')
+
+  // Exercise the less common weights and code font even on pages without code.
+  const loaded = await page.evaluate(async () => {
+    const faces = [100, 300, 400, 500, 600, 700, 800].map(
+      (weight) => `${weight} 16px Pretendard`,
+    )
+    faces.push('400 16px D2Coding')
+    const results = await Promise.all(
+      faces.map((face) => document.fonts.load(face)),
+    )
+    return results.every((matches) => matches.length > 0)
+  })
+
+  expect(loaded).toBe(true)
+  expect(fonts.size).toBe(8)
+  const origin = new URL(page.url()).origin
+  for (const url of fonts) expect(new URL(url).origin).toBe(origin)
+  // Next can emit the same hint twice. Check the distinct resources.
+  const preloads = await page
+    .locator('link[rel="preload"][as="font"]')
+    .evaluateAll((links: HTMLLinkElement[]) => links.map((link) => link.href))
+  expect(new Set(preloads)).toEqual(
+    new Set([
+      `${origin}/fonts/Pretendard-ExtraBold.woff2`,
+      `${origin}/fonts/Pretendard-Medium.woff2`,
+    ]),
+  )
+})
