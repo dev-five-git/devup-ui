@@ -1920,6 +1920,30 @@
         "rsbuild-devup-ui": [204, 282, 51],
         "tailwind-turbo": [227, 1442, 26]
       }
+    },
+    {
+      "sha": "056beb4945705513ee9628649c19e52e423cee4b",
+      "run": "52141123094",
+      "committedAt": "2026-12-27T16:56:10.000Z",
+      "measuredAt": "2026-12-27T17:11:48.701Z",
+      "policy": {
+        "rounds": 6,
+        "warmupRounds": 1,
+        "edits": 6,
+        "warmupEdits": 2
+      },
+      "gate": "pass",
+      "regressions": [],
+      "rows": {
+        "devup-ui-turbo": [251, 1570, 37],
+        "tailwind": [252, 3401, 157],
+        "devup-ui": [251, 3546, 163],
+        "vite-tailwind": [226, 420, 27],
+        "vite-devup-ui": [221, 413, 30],
+        "rsbuild-tailwind": [277, 356, 54],
+        "rsbuild-devup-ui": [230, 310, 54],
+        "tailwind-turbo": [248, 1639, 27]
+      }
     }
   ]
 }
