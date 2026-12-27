@@ -1,0 +1,8 @@
+{
+  "changes": {
+    "packages/plugin-utils/package.json": "Patch",
+    "packages/next-plugin/package.json": "Patch"
+  },
+  "note": "Traverse shared imports once for compilation, avoid recursion on deep graphs, and serve prewarmed Next.js CSS chunks without blocking unrelated MDX loaders. Retry one interrupted CSS read.",
+  "date": "2026-12-27T23:47:15.662Z"
+}

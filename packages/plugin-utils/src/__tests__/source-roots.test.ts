@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 import {
   buildCanonicalMap,
   buildStaticImportGraph,
+  computeCompiledFiles,
   computeFileReach,
+  computeFileRoutes,
   conventionalSourceRoots,
   planAtomHoist,
 } from '../import-graph'
@@ -28,6 +30,58 @@ function write(files: Record<string, string>) {
     writeFileSync(join(root, path), code)
   }
 }
+
+it('resolves a deep chain of single importers without recursion', () => {
+  const files = Array.from({ length: 15000 }, (_, i) => join(root, i + '.ts'))
+  const end = join(root, 'page.tsx')
+  const staticImporters = new Map(
+    files.map((file, i) => [file, new Set([files[i + 1] ?? end])]),
+  )
+  files.push(end)
+  const map = buildCanonicalMap({
+    cwd: root,
+    srcDir: root,
+    graph: {
+      files,
+      fileSet: new Set(files),
+      staticImporters,
+      staticImports: new Map(),
+      dynamicImports: new Map(),
+      dynamicTargets: new Set(),
+    },
+  })
+
+  expect(Object.keys(map)).toHaveLength(files.length - 1)
+  expect(map['0.ts']).toBe('page.tsx')
+  expect(map['14999.ts']).toBe('page.tsx')
+})
+
+it('preserves each cycle member as a separate bucket for its descendants', () => {
+  write({
+    'a.ts': 'export const a = 1',
+    'b.ts': 'export const b = 2',
+    'x.ts': "import './a'; import './y'",
+    'y.ts': "import './b'; import './x'",
+    'one/page.tsx': "import './shared'; import('../lazy')",
+    'two/page.tsx': "import '../one/shared'; import('../lazy')",
+    'one/shared.ts': "import('../lazy')",
+    'lazy.ts': "import './one/shared'",
+    'unused.ts': 'export const unused = 3',
+  })
+  const options = {
+    cwd: root,
+    srcDir: root,
+    graph: buildStaticImportGraph(root),
+  }
+  expect(buildCanonicalMap(options)).toEqual({ 'a.ts': 'x.ts', 'b.ts': 'y.ts' })
+  expect(computeCompiledFiles(options)).toEqual([
+    'lazy.ts',
+    'one/page.tsx',
+    'one/shared.ts',
+    'two/page.tsx',
+  ])
+  expect(computeFileRoutes(options)['one/shared.ts']).toEqual([0, 1])
+})
 
 it('folds repeated route ids in first-seen order and counts global routes', () => {
   const map = { a: 'shared', b: 'shared', c: '@global' }

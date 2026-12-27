@@ -149,6 +149,7 @@ function send(
     },
     (res) => {
       const chunks: Buffer[] = []
+      res.on('error', settle)
       res.on('data', (chunk: Buffer) => chunks.push(chunk))
       res.on('end', () =>
         settle(null, {
@@ -214,7 +215,16 @@ export function callCoordinator(
           portFile,
           PORT_FILE_RETRIES,
           (next) => {
-            if (next.port === target.port && next.token === target.token) {
+            // A pooled connection can reset while the same coordinator is
+            // still healthy. Only a read is safe to replay in that case.
+            const retryRead =
+              call.method === 'GET' &&
+              (error as NodeJS.ErrnoException | null)?.code === 'ECONNRESET'
+            if (
+              next.port === target.port &&
+              next.token === target.token &&
+              !retryRead
+            ) {
               fail(target.port, error, reply)
               return
             }

@@ -450,6 +450,16 @@ interface CoordinatorState {
 }
 
 function createState(options: CoordinatorOptions): CoordinatorState {
+  // A warm Turbopack build can request numbered CSS before rerunning the
+  // source loader. Waiting for all MDX here can occupy every loader worker.
+  // Use the same bucket as /extract and still require all of its members.
+  const fileNumToBucket = new Map<number, string>()
+  for (const [file, output] of options.prewarmedOutputs ?? []) {
+    if (!output.cssFile) continue
+    const num = getFileNumByFilename(output.cssFile)
+    if (num != null)
+      fileNumToBucket.set(num, options.canonicalMap[file] ?? file)
+  }
   return {
     activeExtractions: 0,
     totalExtractions: 0,
@@ -461,7 +471,7 @@ function createState(options: CoordinatorOptions): CoordinatorState {
     extractedFiles: new Set(options.prewarmedFiles),
     extractedSources: new Map(),
     transformCache: new Map(),
-    fileNumToBucket: new Map(),
+    fileNumToBucket,
     bucketToMembers: buildBucketToMembers(options.canonicalMap),
     canonicalMap: options.canonicalMap,
     expectedBaseFiles: new Set(options.expectedBaseFiles),
