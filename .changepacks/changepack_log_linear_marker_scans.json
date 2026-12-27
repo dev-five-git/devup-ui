@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/plugin-utils/package.json": "Patch"
-  },
-  "note": "Avoid repeatedly scanning long embedded assets when finding or removing component marker classes.",
-  "date": "2026-12-27T12:37:17.019155Z"
-}
