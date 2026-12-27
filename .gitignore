@@ -38,3 +38,6 @@ release-package-build.json
 
 # Written by the installed-package type test of @devup-ui/react
 /packages/react/type-tests/published/installed/
+
+# Local locks from dependency-check-updates
+.dcu-lock-*
