@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "`Dropdown`, `SegmentedControl` and `Radio` show that they are pressed on a phone, where nothing changed while a finger was on them",
+  "date": "2026-12-26T17:09:57.261Z"
+}

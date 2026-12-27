@@ -373,6 +373,14 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             pr="11px"
             py="0"
             role="combobox"
+            selectors={{
+              '&:active:not(:focus-visible)': !disabled &&
+                !error &&
+                !open && {
+                  borderColor:
+                    'var(--borderBold, light-dark(#93939B, #75757F))',
+                },
+            }}
             styleOrder={1}
             textAlign="left"
             transition="border-color 0.15s, box-shadow 0.15s"
@@ -490,6 +498,12 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
               {options.map((option, index) => (
                 <Box
                   key={option.value}
+                  _active={
+                    !option.disabled &&
+                    option.value !== value && {
+                      bg: 'var(--containerPush, light-dark(#E6E6E9, #595963))',
+                    }
+                  }
                   _media={{ '(pointer: coarse)': { minH: '48px' } }}
                   alignItems="center"
                   aria-disabled={option.disabled || undefined}
