@@ -218,7 +218,10 @@ function SegmentedControlWithRef<T extends SegmentValue>(
               styleOrder={1}
               textAlign="center"
               transition="background-color 0.15s, color 0.15s"
+              userSelect="none"
               w="100%"
+              // A press that lasts selects text on iOS, and is then dropped
+              WebkitUserSelect="none"
               wordBreak="keep-all"
             >
               {holdBoldWidth(label)}

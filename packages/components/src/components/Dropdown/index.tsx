@@ -548,6 +548,9 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                   p="10px 8px"
                   role="option"
                   styleOrder={1}
+                  userSelect="none"
+                  // A press that lasts selects text on iOS, and is then dropped
+                  WebkitUserSelect="none"
                 >
                   <Box as="span" flex="1" minW="0" styleOrder={1}>
                     {labelOf(option)}

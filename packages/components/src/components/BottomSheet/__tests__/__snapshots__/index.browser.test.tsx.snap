@@ -69,7 +69,7 @@ exports[`BottomSheet renders things to pick from 1`] = `
         <span class="background-0-var_lp_--sheetHandle_cm_var_lp_--border_cm_light-dark_lp__h_D4D4D9_cm__h_595963_rp__rp__rp_--1 border-radius-0-100px--1 display-0-block--1 height-0-4px--1 width-0-32px--1">
         </span>
       </button>
-      <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-size-0-16px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-24px--1 overflow-wrap-0-anywhere--1 padding-0-39px_s_23px_s_0--1 user-select-0-none--1 word-break-0-keep-all--1">
+      <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-size-0-16px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-24px--1 overflow-wrap-0-anywhere--1 padding-0-39px_s_23px_s_0--1 user-select-0-none--1 -webkit-user-select-0-none--1 word-break-0-keep-all--1">
         Items per page
       </div>
     </div>
