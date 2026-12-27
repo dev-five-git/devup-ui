@@ -286,6 +286,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 lineHeight="20px"
                 styleVars={{ text: colors?.text }}
                 userSelect="none"
+                // Safari on iOS knows only the prefixed name
+                WebkitUserSelect="none"
               >
                 {children}
               </Text>

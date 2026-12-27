@@ -286,6 +286,8 @@ const Sheet = forwardRef<
             p="39px 23px 0"
             styleOrder={1}
             userSelect="none"
+            // Safari on iOS knows only the prefixed name
+            WebkitUserSelect="none"
             // Korean goes to the next line between words
             wordBreak="keep-all"
           >

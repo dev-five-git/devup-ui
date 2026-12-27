@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "A long press on `Dropdown`, `SegmentedControl`, `Radio`, `Checkbox`, `Toggle`, `Select`, `BottomSheet`, `ColorPicker` and `TimePicker` no longer selects their text on iOS",
+  "date": "2026-12-27T10:00:00.000Z"
+}
