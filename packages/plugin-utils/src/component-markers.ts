@@ -90,10 +90,13 @@ export function resetMarkerProcessState(): void {
   processState.stripped = new Set()
 }
 
-const TOKEN = /[^\s"'`${}]+--[^\s"'`${}]*/g
+// Only try the start of each token. Retrying every suffix of a long
+// data URL when it has no marker would make the scan quadratic.
+const TOKEN = /(?<![^\s"'`${}])[^\s"'`${}]+--[^\s"'`${}]*/g
 
 /** The tokens of `code` written like a marker class (`a--b`) */
 export function markerLikeTokens(code: string): Set<string> {
+  if (!code.includes('--')) return new Set()
   return new Set(code.match(TOKEN))
 }
 
@@ -245,7 +248,7 @@ export function markerEdits(
   markers: ReadonlySet<string>,
 ): MarkerEdit[] {
   const edits: MarkerEdit[] = []
-  if (!markers.size) return edits
+  if (!markers.size || !code.includes('--')) return edits
   for (const match of code.matchAll(TOKEN)) {
     const start = match.index
     const end = start + match[0].length
