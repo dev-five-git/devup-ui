@@ -2,7 +2,11 @@ import { Box, css } from '@devup-ui/react'
 import { clsx } from 'clsx'
 import { type ReactNode, type Ref } from 'react'
 
-import { IconCloudUpload, IconImagePlus } from '../../utils/icons'
+import {
+  IconCircleAlert,
+  IconCloudUpload,
+  IconImagePlus,
+} from '../../utils/icons'
 import { Button } from '../Button'
 
 /** Of what is there where files can be dropped with a mouse, and there is room for it */
@@ -53,11 +57,17 @@ interface UploaderZoneProps {
   image: boolean
   /** Whether it is 200px tall where there is a mouse and room for it */
   tall: boolean
-  /** Whether files are over it */
-  over: boolean
+  /** What is over it: files, or those of which none can be taken */
+  over?: 'files' | 'refused'
   full?: boolean
   disabled?: boolean
-  title: { drop?: string; upload?: string; over: string; full?: string }
+  title: {
+    drop?: string
+    upload?: string
+    over: string
+    refused: string
+    full?: string
+  }
   /** Tells what can be picked, or what to do where there is no room for more */
   hint: ReactNode
   hintId?: string
@@ -88,7 +98,12 @@ export function UploaderZone({
   onPick,
 }: UploaderZoneProps) {
   const off = disabled || full
-  const Icon = image ? IconImagePlus : IconCloudUpload
+  const refused = over === 'refused'
+  const Icon = refused
+    ? IconCircleAlert
+    : image
+      ? IconImagePlus
+      : IconCloudUpload
   return (
     <Box
       _media={{
@@ -109,22 +124,26 @@ export function UploaderZone({
       bg={
         off
           ? 'var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32))'
-          : over
-            ? 'var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent)))'
-            : 'var(--uploaderBackground, light-dark(#F4F4F6, #101015))'
+          : refused
+            ? 'light-dark(#FEF3F3, #F138632E)'
+            : over
+              ? 'var(--primaryBg, light-dark(color-mix(in srgb, var(--primary, #634AF8) 6%, #FFF), color-mix(in srgb, var(--primary, #766EFF) 22%, transparent)))'
+              : 'var(--uploaderBackground, light-dark(#F4F4F6, #101015))'
       }
       border="1px dashed"
       borderColor={
         off
           ? 'var(--border, light-dark(#E6E6E9, #43434C))'
-          : over
-            ? 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))'
-            : 'var(--uploaderBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
+          : refused
+            ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+            : over
+              ? 'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))'
+              : 'var(--uploaderBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
       }
       borderRadius="12px"
       boxSizing="border-box"
       className={className}
-      data-over={over || undefined}
+      data-over={over}
       display="flex"
       gap="12px"
       gridArea="1 / 1"
@@ -137,9 +156,11 @@ export function UploaderZone({
         className={css({
           color: off
             ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
-            : over
-              ? 'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))'
-              : 'var(--inputIcon, light-dark(#75757F, #93939B))',
+            : refused
+              ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+              : over
+                ? 'light-dark(var(--primaryLine, var(--primary, #634AF8)), var(--primaryText, var(--primary, #9E95FF)))'
+                : 'var(--inputIcon, light-dark(#75757F, #93939B))',
         })}
         size={24}
       />
@@ -165,9 +186,11 @@ export function UploaderZone({
           color={
             disabled
               ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
-              : over && !full
-                ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
-                : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
+              : refused
+                ? 'var(--error, light-dark(#DB0F50, #FA6F84))'
+                : over
+                  ? 'var(--primaryText, var(--primary, light-dark(#5235DC, #9E95FF)))'
+                  : 'var(--text, light-dark(#1B1B21, #FAFAFB))'
           }
           fontSize="14px"
           fontWeight="600"
@@ -178,7 +201,11 @@ export function UploaderZone({
           {full ? (
             title.full
           ) : over ? (
-            title.over
+            refused ? (
+              title.refused
+            ) : (
+              title.over
+            )
           ) : (
             <>
               <span className={withMouse}>{title.drop}</span>

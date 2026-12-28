@@ -16,7 +16,7 @@ import { joinIds } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
-import { droppedFiles, rulesText, sizeText } from './files'
+import { droppedFiles, refusesAll, rulesText, sizeText } from './files'
 import { UploaderItem } from './UploaderItem'
 import { UploaderSingle } from './UploaderSingle'
 import { UploaderZone } from './UploaderZone'
@@ -235,8 +235,10 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
     // Those the page came with do not fade in
     const [firstIds] = useState(() => new Set(files.map((file) => file.id)))
     const empty = shown.length === 0
-    const [dragged, setDragged] = useState(false)
-    const over = dragged && !disabled && !full
+    const [dragged, setDragged] = useState<'files' | 'refused'>()
+    const over = disabled || full ? undefined : dragged
+    const draggedOf = ({ dataTransfer }: DragEvent) =>
+      refusesAll(dataTransfer.items, accepted) ? 'refused' : 'files'
 
     // The button goes as the only file comes, and comes back as it goes
     const focusNextRef = useRef<'button' | 'file'>(undefined)
@@ -332,23 +334,32 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
         onDragEnter={(event) => {
           if (!holdsFiles(event)) return
           event.preventDefault()
-          setDragged(true)
+          setDragged(draggedOf(event))
         }}
         onDragLeave={(event) => {
-          // What is in it takes no part while files are over it
-          if (event.target === event.currentTarget) setDragged(false)
+          // What is in it takes no part while files are over it, once that is drawn. They can be gone by then
+          const { currentTarget, relatedTarget, target } = event
+          const isGone =
+            target === currentTarget ||
+            (relatedTarget && !currentTarget.contains(relatedTarget as Node))
+          if (isGone) setDragged(undefined)
         }}
         onDragOver={(event) => {
           if (!holdsFiles(event)) return
           // Without it the browser opens the file in place of the page
           event.preventDefault()
-          event.dataTransfer.dropEffect = disabled || full ? 'none' : 'copy'
+          event.dataTransfer.dropEffect =
+            disabled || full || draggedOf(event) === 'refused' ? 'none' : 'copy'
         }}
         onDrop={(event) => {
           if (!holdsFiles(event)) return
           event.preventDefault()
-          setDragged(false)
-          if (!disabled && !full) add(droppedFiles(event.dataTransfer))
+          setDragged(undefined)
+          // Those that were let over it are taken, and told what is wrong with each of them. Safari does
+          // not tell of their types before
+          if (!disabled && !full && dragged !== 'refused') {
+            add(droppedFiles(event.dataTransfer))
+          }
         }}
         pos="relative"
         styleOrder={1}
@@ -435,7 +446,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                   key={only.file.id}
                   cardRef={cardRef}
                   className={classNames?.item}
-                  covered={over}
+                  covered={!!over}
                   describedBy={told}
                   disabled={disabled}
                   file={only.file}
@@ -464,9 +475,12 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                     className={classNames?.zone}
                     hint={hint}
                     image={image}
-                    over
+                    over={over}
                     tall={tall}
-                    title={{ over: words.dropToReplace }}
+                    title={{
+                      over: words.dropToReplace,
+                      refused: words.wrongType,
+                    }}
                   />
                 )}
               </Box>
@@ -490,6 +504,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                   drop: words.drop,
                   full: words.full(max),
                   over: words.dropHere,
+                  refused: words.wrongType,
                   upload: words.upload,
                 }}
               />

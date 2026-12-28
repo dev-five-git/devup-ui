@@ -121,7 +121,7 @@ export function UploaderSingle({
       opacity={covered ? 0 : 1}
       overflow="hidden"
       p="15px 11px 15px 15px"
-      pointerEvents={leaving ? 'none' : 'auto'}
+      pointerEvents={leaving || covered ? 'none' : 'auto'}
       pos="relative"
       styleOrder={1}
     >
