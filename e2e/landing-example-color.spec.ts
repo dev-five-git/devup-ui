@@ -77,6 +77,14 @@ test('a SegmentedControl that goes by the main color takes the one that is chose
   await write(page, '#12A46B')
   await expect(thumb).toHaveCSS('background-color', GREEN)
   await expect(control.getByText('°C')).toHaveCSS('color', 'rgb(0, 0, 0)')
+
+  // Under the mouse is as much of the color again as there is behind the options
+  const other = control.locator('label', { hasText: '°F' })
+  await other.hover()
+  await expect(other.locator('> span')).toHaveCSS(
+    'background-color',
+    await control.evaluate((e) => getComputedStyle(e).backgroundColor),
+  )
 })
 
 for (const [component, part] of [
