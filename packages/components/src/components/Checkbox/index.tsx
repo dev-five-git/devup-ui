@@ -1,6 +1,6 @@
 'use client'
 
-import { Center, css, Flex, Input, Text } from '@devup-ui/react'
+import { Box, Center, css, Flex, Input, Text } from '@devup-ui/react'
 import clsx from 'clsx'
 import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
@@ -66,6 +66,11 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const [innerChecked, setInnerChecked] = useState(defaultChecked)
     const finalChecked = checked ?? innerChecked
     const filled = finalChecked || indeterminate
+    // Whether its mark is in the place of another one, for which the box is filled already
+    const [last, setLast] = useState({ filled, indeterminate, swaps: false })
+    if (last.filled !== filled || last.indeterminate !== indeterminate) {
+      setLast({ filled, indeterminate, swaps: last.filled && filled })
+    }
     const bare = children === undefined || children === null
     const isPlain = [children].flat().every(isText)
     const alone = variant === 'check'
@@ -120,29 +125,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         >
           <Input
             ref={mergeRefs(ref, inputRef)}
-            _checked={{
-              _disabled: {
-                bg: !alone && 'var(--toggleBg, light-dark(#93939B, #595963))',
-              },
-              bg: !alone && 'var(--primary, #634AF8)',
-            }}
-            _disabled={{
-              bg:
-                !alone &&
-                'var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32))',
-              boxShadow:
-                !alone &&
-                'inset 0 0 0 1.5px var(--border, light-dark(#E6E6E9, #43434C))',
-            }}
             _focusVisible={{
               bg:
                 alone &&
                 'var(--containerBackground, light-dark(#FFFFFF, #1B1B21))',
               boxShadow: alone
                 ? 'inset 0 0 0 1px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))'
-                : filled
-                  ? 'none'
-                  : 'inset 0 0 0 1.5px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
+                : !filled &&
+                  'inset 0 0 0 0 var(--primary, #634AF8), inset 0 0 0 1.5px var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))), 0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
               // One that is filled hides a ring next to it
               outline:
                 filled && !alone
@@ -161,15 +151,26 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                         'var(--containerHover, light-dark(#F4F4F6, #43434C))',
                       boxShadow:
                         !alone &&
-                        'inset 0 0 0 1.5px var(--inputIcon, light-dark(#75757F, #93939B))',
+                        'inset 0 0 0 0 var(--primary, #634AF8), inset 0 0 0 1.5px var(--inputIcon, light-dark(#75757F, #93939B))',
                     },
                   '&:is(:checked, :indeterminate):hover:not(:disabled)': {
-                    bg:
+                    boxShadow:
                       !alone &&
-                      'var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848)))',
+                      'inset 0 0 0 24px var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848))), inset 0 0 0 1.5px transparent',
                   },
                 },
               },
+            }}
+            _motionSafe={{
+              selectors: {
+                // What is behind its line goes once it is covered
+                '&:is(:checked, :indeterminate)': {
+                  transition:
+                    !alone &&
+                    'background-color 0s 0.3s, box-shadow 0.3s linear',
+                },
+              },
+              transition: !alone && 'box-shadow 0.3s linear',
             }}
             appearance="none"
             bg={
@@ -182,7 +183,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             // Not a border, which browsers draw 1px thick where it is 1.5px
             boxShadow={
               !alone &&
-              'inset 0 0 0 1.5px var(--checkBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
+              'inset 0 0 0 0 var(--primary, #634AF8), inset 0 0 0 1.5px var(--checkBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
             }
             boxSizing="border-box"
             checked={finalChecked}
@@ -203,12 +204,26 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             pointerEvents="none"
             pos="absolute"
             selectors={{
-              '&:indeterminate': { bg: !alone && 'var(--primary, #634AF8)' },
-              '&:indeterminate:disabled': {
-                bg: !alone && 'var(--toggleBg, light-dark(#93939B, #595963))',
+              '&:disabled:not(:checked, :indeterminate)': {
+                bg:
+                  !alone &&
+                  'var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32))',
+                boxShadow:
+                  !alone &&
+                  'inset 0 0 0 0 var(--primary, #634AF8), inset 0 0 0 1.5px var(--border, light-dark(#E6E6E9, #43434C))',
               },
-              '&:is(:checked, :indeterminate):not(:focus-visible)': {
-                boxShadow: 'none',
+              // A line of the main color gets thicker over that of the box, and covers it at once. One line
+              // that changes its color on the way is a muddy one. It fills the box by 10px, in 0.125s
+              '&:is(:checked, :indeterminate)': {
+                bg: !alone && 'transparent',
+                boxShadow:
+                  !alone &&
+                  'inset 0 0 0 24px var(--primary, #634AF8), inset 0 0 0 1.5px transparent',
+              },
+              '&:is(:checked, :indeterminate):disabled': {
+                boxShadow:
+                  !alone &&
+                  'inset 0 0 0 24px var(--toggleBg, light-dark(#93939B, #595963)), inset 0 0 0 1.5px transparent',
               },
             }}
             styleOrder={1}
@@ -218,43 +233,71 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             zIndex={0}
             {...props}
           />
-          {(filled || alone) && (
-            <Center
-              _media={{
-                '(hover: hover)': {
-                  selectors: {
-                    'input:hover:not(:disabled) + &': {
-                      color:
-                        alone &&
-                        (filled
-                          ? 'var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848)))'
-                          : 'var(--inputIcon, light-dark(#75757F, #93939B))'),
-                    },
+          <Center
+            _media={{
+              '(hover: hover)': {
+                selectors: {
+                  'input:hover:not(:disabled) + &': {
+                    color:
+                      alone &&
+                      (filled
+                        ? 'var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848)))'
+                        : 'var(--inputIcon, light-dark(#75757F, #93939B))'),
                   },
                 },
-              }}
-              as="span"
-              color={
-                alone
-                  ? filled
-                    ? disabled
-                      ? 'var(--toggleBg, light-dark(#93939B, #595963))'
-                      : 'var(--primaryLine, var(--primary, #634AF8))'
-                    : disabled
-                      ? 'var(--border, light-dark(#D4D4D9, #595963))'
-                      : 'var(--checkBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
+              },
+            }}
+            as="span"
+            boxSize="20px"
+            color={
+              alone
+                ? filled
+                  ? disabled
+                    ? 'var(--toggleBg, light-dark(#93939B, #595963))'
+                    : 'var(--primaryLine, var(--primary, #634AF8))'
                   : disabled
-                    ? 'var(--checkIcon, #FFF)'
-                    : 'var(--checkIcon, var(--onPrimary, #FFF))'
-              }
-              pointerEvents="none"
-              pos="relative"
-              styleOrder={1}
-              zIndex="1"
-            >
-              <CheckIcon alone={alone} mixed={indeterminate} />
-            </Center>
-          )}
+                    ? 'var(--border, light-dark(#D4D4D9, #595963))'
+                    : 'var(--checkBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
+                : disabled
+                  ? 'var(--checkIcon, #FFF)'
+                  : 'var(--checkIcon, var(--onPrimary, #FFF))'
+            }
+            pointerEvents="none"
+            pos="relative"
+            styleOrder={1}
+            zIndex="1"
+          >
+            {alone ? (
+              <CheckIcon alone mixed={indeterminate} />
+            ) : (
+              // Both of them, for the one that goes to be seen until it is gone
+              [false, true].map((mixed) => {
+                const shown = filled && mixed === indeterminate
+                return (
+                  <Box
+                    key={String(mixed)}
+                    _motionSafe={{
+                      transition: shown
+                        ? last.swaps
+                          ? 'transform 0.1s ease-out 0.05s'
+                          : // Once the box is filled
+                            'transform 0.1s ease-out 0.2s'
+                        : 'transform 0.1s ease-in',
+                    }}
+                    as="span"
+                    boxSize="20px"
+                    left="0"
+                    pos="absolute"
+                    styleOrder={1}
+                    top="0"
+                    transform={shown ? 'none' : 'scale(0)'}
+                  >
+                    <CheckIcon alone={false} mixed={mixed} />
+                  </Box>
+                )
+              })
+            )}
+          </Center>
         </Center>
 
         {!bare && (

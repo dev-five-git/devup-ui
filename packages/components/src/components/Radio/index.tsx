@@ -149,6 +149,17 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
       ) : (
         <Input
           ref={ref}
+          // What one that is chosen is filled with, a dot of 8px and the color around it. It pops out of the middle
+          _before={{
+            backgroundImage:
+              'radial-gradient(circle, var(--onPrimary, #FFF) 3.75px, transparent 4.25px)',
+            bgColor: 'var(--checkedBg, var(--primary, #634AF8))',
+            borderRadius: '100%',
+            content: '""',
+            inset: '0',
+            pos: 'absolute',
+            transform: 'scale(0)',
+          }}
           _focusVisible={{ outlineWidth: '2px' }}
           // A touch leaves hover behind
           _media={{
@@ -159,10 +170,25 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
                   boxShadow:
                     'inset 0 0 0 1.5px var(--hoverBorder, var(--inputIcon, light-dark(#75757F, #93939B)))',
                 },
-                '&:checked:hover:not(:disabled)': {
+                '&:checked:hover:not(:disabled)::before': {
                   bgColor:
                     'var(--checkedBg, var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848))))',
                 },
+              },
+            },
+          }}
+          _motionReduce={{ transition: 'none' }}
+          _motionSafe={{
+            selectors: {
+              '&::before': { transition: 'transform 0.15s ease-in' },
+              // What is behind it goes once it is covered
+              '&:checked': {
+                transition: 'background-color 0s 0.3s, box-shadow 0.3s',
+              },
+              // Larger than it is for a moment
+              '&:checked::before': {
+                transition:
+                  'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s',
               },
             },
           }}
@@ -183,6 +209,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           // Shadows are not drawn in forced colors, where this is the circle
           outline="1px solid transparent"
           outlineOffset="-1px"
+          pos="relative"
           selectors={{
             // What a mouse is over, for a finger as well
             '&:active:not(:disabled, :checked, :focus-visible)': {
@@ -190,7 +217,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
               boxShadow:
                 'inset 0 0 0 1.5px var(--hoverBorder, var(--inputIcon, light-dark(#75757F, #93939B)))',
             },
-            '&:checked:active:not(:disabled)': {
+            '&:checked:active:not(:disabled)::before': {
               bgColor:
                 'var(--checkedBg, var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848))))',
             },
@@ -200,34 +227,30 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
             },
             // One that is filled hides a ring next to it
             '&:checked:focus-visible': {
-              boxShadow: 'none',
               outline:
                 '2px solid var(--primaryFocus, var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE))))',
               outlineOffset: '2px',
             },
-            // A dot of 8px, which the color around it does not reach
+            // Nothing of what is covered is seen at the edge
             '&:checked': {
-              backgroundImage:
-                'radial-gradient(circle, var(--onPrimary, #FFF) 3.75px, transparent 4.25px)',
+              bgColor: 'transparent',
+              boxShadow: 'inset 0 0 0 1.5px transparent',
             },
-            '&:checked:not(:disabled)': {
-              bgColor: 'var(--checkedBg, var(--primary, #634AF8))',
-            },
+            '&:checked::before': { transform: 'none' },
             // A line of its own only where it is given one
-            '&:checked:not(:disabled, :focus-visible)': {
+            '&:checked:not(:disabled, :focus-visible)::before': {
               boxShadow: 'inset 0 0 0 1.5px var(--checkedBorder, transparent)',
             },
-            '&:is(:disabled, [aria-disabled=true])': {
+            '&:is(:disabled, [aria-disabled=true]):not(:checked)': {
               bgColor:
                 'var(--disabledBg, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
               boxShadow:
                 'inset 0 0 0 1.5px var(--border, light-dark(#E6E6E9, #43434C))',
             },
-            '&:checked:disabled': {
+            '&:checked:disabled::before': {
               backgroundImage:
                 'radial-gradient(circle, #FFF 3.75px, transparent 4.25px)',
               bgColor: 'var(--toggleBg, light-dark(#93939B, #595963))',
-              boxShadow: 'none',
             },
           }}
           styleOrder={1}
