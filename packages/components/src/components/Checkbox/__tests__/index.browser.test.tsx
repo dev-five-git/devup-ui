@@ -4,6 +4,12 @@ import { createRef } from 'react'
 
 import { Checkbox } from '../index'
 
+/** The marks in a box that are as large as they are, and not at the size of nothing */
+const marks = (container: HTMLElement) =>
+  [...container.querySelectorAll('svg')].filter(
+    (svg) => !svg.parentElement!.className.includes('scale'),
+  )
+
 describe('Checkbox', () => {
   it('should render basic checkbox', () => {
     const { container } = render(
@@ -210,8 +216,7 @@ describe('Checkbox', () => {
       </Checkbox>,
     )
 
-    const checkIcon = container.querySelector('svg')
-    expect(checkIcon).toBeInTheDocument()
+    expect(marks(container)).toHaveLength(1)
   })
 
   it('should not display CheckIcon when unchecked', () => {
@@ -221,8 +226,7 @@ describe('Checkbox', () => {
       </Checkbox>,
     )
 
-    const checkIcon = container.querySelector('svg')
-    expect(checkIcon).not.toBeInTheDocument()
+    expect(marks(container)).toHaveLength(0)
   })
 
   it('should pass through additional props to input element', () => {
@@ -503,13 +507,15 @@ describe('Checkbox', () => {
         </Checkbox>,
       )
       expect(getByRole('checkbox').matches(':checked')).toBe(checked)
-      expect(container.querySelector('svg') !== null).toBe(has)
+      expect(marks(container)).toHaveLength(has ? 1 : 0)
     },
   )
 
   describe('for some of a list', () => {
     const line = (container: HTMLElement) =>
-      container.querySelector('path')?.getAttribute('d')?.includes('H')
+      marks(container).map((svg) =>
+        svg.querySelector('path')!.getAttribute('d')!.includes('H'),
+      )
 
     it.each([
       ['box', false],
@@ -523,7 +529,7 @@ describe('Checkbox', () => {
         </Checkbox>,
       )
       expect(getByRole('checkbox')).toBePartiallyChecked()
-      expect(line(container)).toBe(true)
+      expect(line(container)).toEqual([true])
 
       rerender(
         <Checkbox checked variant={variant}>
@@ -531,7 +537,7 @@ describe('Checkbox', () => {
         </Checkbox>,
       )
       expect(getByRole('checkbox')).not.toBePartiallyChecked()
-      expect(line(container)).toBe(false)
+      expect(line(container)).toEqual([false])
     })
 
     it('keeps the line when a press changes nothing', async () => {
