@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Have a Radio that is chosen pop out of its middle, and the line of a Checkbox fill it before its check grows. They change at once where less motion is asked for.",
-  "date": "2026-12-28T01:32:14.208Z"
-}

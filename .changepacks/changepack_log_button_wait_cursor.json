@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Show the wait cursor over a loading Button. One that is disabled keeps not-allowed.",
-  "date": "2026-12-28T01:19:38.488Z"
-}
