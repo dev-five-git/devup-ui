@@ -64,7 +64,7 @@ export function DropdownSearch({
         color="var(--text, light-dark(#1B1B21, #FAFAFB))"
         enterKeyHint="done"
         flex="1"
-        fontSize="14px"
+        fontSize="var(--dropdownText, 14px)"
         letterSpacing="-0.02em"
         lineHeight="20px"
         minW="0"

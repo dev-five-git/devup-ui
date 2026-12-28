@@ -28,4 +28,17 @@ export const Default: Story = {
   },
 }
 
+export const Fit: Story = {
+  args: {
+    'aria-label': 'Questions about',
+    defaultValue: 'all',
+    fit: true,
+    options: [
+      { label: 'All', value: 'all' },
+      { label: 'Opening hours and tickets', value: 'visit' },
+      { label: 'Members', value: 'members' },
+    ],
+  },
+}
+
 export default meta

@@ -70,6 +70,12 @@ describe('Dropdown with a search', () => {
     expect(stableAnimations(container)).toMatchSnapshot()
   })
 
+  it('has its text as large as that of the field', () => {
+    open({ style: { fontSize: '15px' } })
+    const popup = search().closest<HTMLElement>('[data-side]')!
+    expect(popup.style.getPropertyValue('--dropdownText')).toBe('15px')
+  })
+
   it('opens at the option chosen, with the focus where it is typed', () => {
     open()
     expect(search()).toHaveFocus()
