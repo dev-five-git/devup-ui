@@ -157,6 +157,23 @@ describe('Button looks', () => {
   )
 
   it.each([
+    [{}, 'not-allowed'],
+    [{ disabled: true }, 'not-allowed'],
+    [{ disabled: true, loading: true }, 'not-allowed'],
+    [{ loading: true }, 'wait'],
+  ])(
+    'has the cursor of what cannot be pressed ready, for a fieldset too, with %p: %s',
+    (props, cursor) => {
+      const { getByRole } = render(<Button {...props}>Save</Button>)
+      expect(
+        [...getByRole('button').classList].filter(
+          (name) => name.startsWith('cursor-') && name.includes('_disabled'),
+        ),
+      ).toEqual([expect.stringContaining(`-${cursor}-`)])
+    },
+  )
+
+  it.each([
     [undefined, ''],
     [{ primary: 'teal' }, 'initial'],
     [{ primary: 'teal', primaryFocus: 'navy' }, 'initial', 'navy'],

@@ -113,7 +113,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           color:
             !waiting &&
             'var(--inputDisabledText, light-dark(#93939B, #595963))',
-          cursor: 'not-allowed',
+          // It can be pressed again once it is done
+          cursor: waiting ? 'wait' : 'not-allowed',
         }}
         _focusVisible={
           look === 'default' || look === 'ghost'
