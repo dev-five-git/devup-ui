@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Add fit to SegmentedControl: each option is as wide as its own label, and what is behind the one that is chosen slides from width to width. The text of a searchable Dropdown is as large as that of its field where a class name gives that another size.",
-  "date": "2026-12-28T17:41:02.000Z"
-}
