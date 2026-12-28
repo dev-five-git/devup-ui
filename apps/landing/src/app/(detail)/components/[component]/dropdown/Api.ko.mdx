@@ -9,7 +9,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'options',
       description: '고를 수 있는 항목',
-      type: '```{<br>  value: string<br>  label?: string<br>  disabled?: boolean<br>}[]```',
+      type: '```{<br>  value: string<br>  label?: string<br>  keywords?: string[]<br>  disabled?: boolean<br>}[]```',
       default: '-',
     },
     {
@@ -58,6 +58,20 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'errorMessage',
       description: '오류 상태일 때 입력칸 아래에 보이는 설명',
       type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'searchable',
+      description:
+        '목록 위에 검색칸을 둘지 여부. 항목의 `label`과 `keywords`에서 찾습니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description:
+        '검색칸에 쓸 문구. `results`는 남은 항목 수를 화면 낭독기로 알립니다',
+      type: '```{<br>  search?: string<br>  clear?: string<br>  empty?: string<br>  results?: (count: number) => string<br>}```',
       default: '`undefined`',
     },
     {

@@ -9,7 +9,7 @@ import { PropsTable } from '@/components/PropsTable'
     {
       property: 'options',
       description: 'What there is to choose from',
-      type: '```{<br>  value: string<br>  label?: string<br>  disabled?: boolean<br>}[]```',
+      type: '```{<br>  value: string<br>  label?: string<br>  keywords?: string[]<br>  disabled?: boolean<br>}[]```',
       default: '-',
     },
     {
@@ -59,6 +59,20 @@ import { PropsTable } from '@/components/PropsTable'
       property: 'errorMessage',
       description: 'Shows under the field in the error state, and describes it',
       type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'searchable',
+      description:
+        'Whether the list has a field to search in, which looks in the `label` and the `keywords` of the options',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description:
+        'The texts of a search. `results` is read to those who do not see how many options are left',
+      type: '```{<br>  search?: string<br>  clear?: string<br>  empty?: string<br>  results?: (count: number) => string<br>}```',
       default: '`undefined`',
     },
     {
