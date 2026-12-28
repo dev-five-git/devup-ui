@@ -540,6 +540,22 @@ describe('Checkbox', () => {
       expect(line(container)).toEqual([false])
     })
 
+    it('has the check wait for the box to be filled, and not for a line in it', () => {
+      const wait = () =>
+        /ease-out_s_(\S+?)s-/.exec(
+          marks(container)[0]!.parentElement!.className,
+        )?.[1]
+      const { container, rerender } = render(<Checkbox checked readOnly />)
+      expect(wait()).toBe('_d_2')
+      rerender(<Checkbox checked indeterminate readOnly />)
+      expect(wait()).toBe('_d_05')
+      rerender(<Checkbox checked readOnly />)
+      expect(wait()).toBe('_d_05')
+      rerender(<Checkbox checked={false} readOnly />)
+      rerender(<Checkbox checked readOnly />)
+      expect(wait()).toBe('_d_2')
+    })
+
     it('keeps the line when a press changes nothing', async () => {
       const onChange = mock()
       const ref = createRef<HTMLInputElement>()
