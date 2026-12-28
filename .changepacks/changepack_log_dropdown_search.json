@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Add searchable to Dropdown: a field at the top of its list leaves the options with a text in their label or keywords, and finds Korean at every step of typing it. Tab no longer loses the focus from a long list in Chrome.",
+  "date": "2026-12-28T08:58:20.718Z"
+}
