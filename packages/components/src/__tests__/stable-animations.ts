@@ -6,7 +6,7 @@ export function stableAnimations(element: HTMLElement): HTMLElement {
       'class',
       node.className
         .toString()
-        .replace(/(animation(?:-name)?-0-)[a-z]+(?=_s_|--)/g, '$1name'),
+        .replace(/(animation(?:-name)?-0-)[a-z]+(?=_s_|--|-_at_)/g, '$1name'),
     )
   }
   return copy

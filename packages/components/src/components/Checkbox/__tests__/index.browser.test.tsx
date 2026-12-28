@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test'
-import { act, render, userEvent } from 'bun-test-env-dom'
+import { act, fireEvent, render, userEvent } from 'bun-test-env-dom'
 import { createRef } from 'react'
 
 import { Checkbox } from '../index'
@@ -540,20 +540,34 @@ describe('Checkbox', () => {
       expect(line(container)).toEqual([false])
     })
 
-    it('has the check wait for the box to be filled, and not for a line in it', () => {
-      const wait = () =>
-        /ease-out_s_(\S+?)s-/.exec(
-          marks(container)[0]!.parentElement!.className,
-        )?.[1]
+    it('bounces as it is filled or emptied, and only then', () => {
+      const box = () => container.querySelector('label')!
+      const motion = () =>
+        [...box().classList].find((name) => name.startsWith('animation-name-'))
       const { container, rerender } = render(<Checkbox checked readOnly />)
-      expect(wait()).toBe('_d_2')
-      rerender(<Checkbox checked indeterminate readOnly />)
-      expect(wait()).toBe('_d_05')
-      rerender(<Checkbox checked readOnly />)
-      expect(wait()).toBe('_d_05')
+      expect(motion()).toBeUndefined()
       rerender(<Checkbox checked={false} readOnly />)
+      const out = motion()
+      expect(out).toBeDefined()
       rerender(<Checkbox checked readOnly />)
-      expect(wait()).toBe('_d_2')
+      expect(motion()).toBeDefined()
+      expect(motion()).not.toBe(out)
+      // It would bounce again where it is hidden and shown
+      fireEvent.animationEnd(box())
+      expect(motion()).toBeUndefined()
+      // Its mark alone changes
+      rerender(<Checkbox checked indeterminate readOnly />)
+      expect(motion()).toBeUndefined()
+    })
+
+    it('does not bounce without a box', () => {
+      const { container, rerender } = render(
+        <Checkbox checked readOnly variant="check" />,
+      )
+      rerender(<Checkbox checked={false} readOnly variant="check" />)
+      expect(container.querySelector('label')!.className).not.toContain(
+        'animation-name-',
+      )
     })
 
     it('keeps the line when a press changes nothing', async () => {

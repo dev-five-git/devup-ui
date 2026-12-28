@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Center, css, Flex, Input, Text } from '@devup-ui/react'
+import { Box, Center, css, Flex, Input, keyframes, Text } from '@devup-ui/react'
 import clsx from 'clsx'
 import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
@@ -27,6 +27,21 @@ interface CheckboxProps extends Omit<
     checkIcon?: string
   }
 }
+
+/** As its line closes in on the middle, and out again further than it was */
+const bounceIn = keyframes({
+  '0%': { transform: 'none' },
+  '20%': { transform: 'scale(0.9)' },
+  '55%': { transform: 'scale(1.12)' },
+  '80%': { transform: 'scale(0.98)' },
+  '100%': { transform: 'none' },
+})
+const bounceOut = keyframes({
+  '0%': { transform: 'none' },
+  '45%': { transform: 'scale(0.9)' },
+  '80%': { transform: 'scale(1.04)' },
+  '100%': { transform: 'none' },
+})
 
 /** Whether it is text, which has several parts where there is a value in it */
 const isText = (child: React.ReactNode) =>
@@ -66,11 +81,9 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const [innerChecked, setInnerChecked] = useState(defaultChecked)
     const finalChecked = checked ?? innerChecked
     const filled = finalChecked || indeterminate
-    // Whether its mark is in the place of another one, for which the box is filled already
-    const [last, setLast] = useState({ filled, indeterminate, swaps: false })
-    if (last.filled !== filled || last.indeterminate !== indeterminate) {
-      setLast({ filled, indeterminate, swaps: last.filled && filled })
-    }
+    // It bounces as it is filled or emptied, and not when it is drawn first
+    const [last, setLast] = useState({ filled, bounces: false })
+    if (last.filled !== filled) setLast({ filled, bounces: true })
     const bare = children === undefined || children === null
     const isPlain = [children].flat().every(isText)
     const alone = variant === 'check'
@@ -102,12 +115,20 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             // A line of the text without a width, in the middle of the box as the box is of the first line
             content: '"\\200B"',
           }}
+          _motionSafe={{
+            animationDuration: filled ? '0.3s' : '0.2s',
+            animationName:
+              last.bounces && !alone && (filled ? bounceIn : bounceOut),
+            animationTimingFunction: 'ease-in-out',
+          }}
           as="label"
           boxSize="20px"
           cursor={disabled ? 'not-allowed' : 'pointer'}
           flexShrink="0"
           fontSize={isPlain && '14px'}
           lineHeight={isPlain && '20px'}
+          // It would bounce again where it is hidden and shown
+          onAnimationEnd={() => setLast({ filled, bounces: false })}
           pos="relative"
           props={{ htmlFor: generateId }}
           styleOrder={1}
@@ -167,10 +188,10 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 '&:is(:checked, :indeterminate)': {
                   transition:
                     !alone &&
-                    'background-color 0s 0.3s, box-shadow 0.3s linear',
+                    'background-color 0s 0.15s, box-shadow 0.15s linear',
                 },
               },
-              transition: !alone && 'box-shadow 0.3s linear',
+              transition: !alone && 'box-shadow 0.15s linear',
             }}
             appearance="none"
             bg={
@@ -213,7 +234,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                   'inset 0 0 0 0 var(--primary, #634AF8), inset 0 0 0 1.5px var(--border, light-dark(#E6E6E9, #43434C))',
               },
               // A line of the main color gets thicker over that of the box, and covers it at once. One line
-              // that changes its color on the way is a muddy one. It fills the box by 10px, in 0.125s
+              // that changes its color on the way is a muddy one. It fills the box by 10px, in 0.06s
               '&:is(:checked, :indeterminate)': {
                 bg: !alone && 'transparent',
                 boxShadow:
@@ -278,11 +299,9 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                     key={String(mixed)}
                     _motionSafe={{
                       transition: shown
-                        ? last.swaps
-                          ? 'transform 0.1s ease-out 0.05s'
-                          : // Once the box is filled
-                            'transform 0.1s ease-out 0.2s'
-                        : 'transform 0.1s ease-in',
+                        ? // Larger than it is for a moment, once the box is filled or the other one is smaller
+                          'transform 0.25s cubic-bezier(0.34, 1.8, 0.64, 1) 0.05s'
+                        : 'transform 0.08s ease-in',
                     }}
                     as="span"
                     boxSize="20px"
