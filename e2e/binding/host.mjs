@@ -26,7 +26,7 @@ const nativeImages = []
 const dlopen = process.dlopen
 let w
 process.dlopen = function (...args) {
-  nativeImages.push(realpathSync(args[1]))
+  nativeImages.push(realpathSync.native(args[1]))
   return Reflect.apply(dlopen, this, args)
 }
 try {

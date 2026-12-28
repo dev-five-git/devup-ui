@@ -29,7 +29,7 @@ assert.deepEqual(
 assert.equal([...source.matchAll(/\bhandleError\(/g)].length, 7)
 assert.match(
   source,
-  /function handleError\(f, args\) \{\s*try \{\s*return f.apply\(this, args\);\s*\} catch \(e\) \{\s*const idx = addToExternrefTable0\(e\);\s*wasm\.\w+\(idx\);\s*\}\s*\}/,
+  /function handleError\(f, args\) \{\s*try \{\s*return f.apply\(this, args\);\s*\} catch \(e\) \{\s*const idx = addToExternrefTable0\(e\);\s*wasm\.\w+\(idx\);\s*return null;\s*\}\s*\}/,
 )
 for (const operation of ['begin', 'end', 'error', 'fail'])
   assert.equal(

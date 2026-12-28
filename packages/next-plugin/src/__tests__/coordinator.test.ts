@@ -2133,6 +2133,59 @@ describe('coordinator per-bucket completion', () => {
     coordinator.close()
   })
 
+  it('serves a prewarmed bucket before the MDX loaders can run', async () => {
+    getCssSpy.mockReturnValue('prewarmed-css')
+    const { coordinator, port } = await startAndGetPort(
+      makeOptions({
+        canonicalMap: {
+          'src/child.tsx': 'src/page.tsx',
+          'src/docs.mdx': 'src/other.tsx',
+        },
+        expectedBaseFiles: ['src/page.tsx', 'src/child.tsx', 'src/docs.mdx'],
+        prewarmedFiles: ['src/page.tsx', 'src/child.tsx', 'src/other.tsx'],
+        prewarmedOutputs: new Map([
+          [
+            'src/child.tsx',
+            {
+              code: 'import "./devup-ui-17.css"',
+              cssFile: 'devup-ui-17.css',
+              source: 'const button = <Box />',
+              updatedBaseStyle: false,
+            },
+          ],
+          ['src/page.tsx', { code: '', source: '', updatedBaseStyle: false }],
+          [
+            'src/other.tsx',
+            {
+              code: 'import "./devup-ui-18.css"',
+              cssFile: 'devup-ui-18.css',
+              source: 'const other = <Text />',
+              updatedBaseStyle: false,
+            },
+          ],
+        ]),
+        maxWaitMs: 200,
+      }),
+    )
+    try {
+      const [bucket, base, incomplete] = await Promise.all([
+        httpRequest(port, 'GET', '/css?fileNum=17&waitForIdle=true'),
+        httpRequest(port, 'GET', '/css?waitForIdle=true'),
+        httpRequest(port, 'GET', '/css?fileNum=18&waitForIdle=true'),
+      ])
+      expect(bucket.status).toBe(200)
+      expect(bucket.body).toBe('prewarmed-css')
+      expect(base.status).toBe(500)
+      expect(base.body).toContain('src/docs.mdx')
+      expect(incomplete.status).toBe(500)
+      expect(incomplete.body).toContain('bucket "src/other.tsx"')
+      expect(incomplete.body).toContain('src/docs.mdx')
+      expect(codeExtractSpy).not.toHaveBeenCalled()
+    } finally {
+      coordinator.close()
+    }
+  })
+
   it('serves prewarmed singleCss before any source loader runs', async () => {
     getCssSpy.mockReturnValue('prewarmed-single-css')
     const { coordinator, port } = await startAndGetPort(

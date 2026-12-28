@@ -33,7 +33,13 @@ describe('ownRepositoryEnv', () => {
   })
 
   it('keeps the environment of the process by default', () => {
-    expect(ownRepositoryEnv().PATH).toBe(process.env.PATH)
+    // Windows exposes PATH case-insensitively, but copying process.env
+    // preserves the original spelling (often "Path") in a plain object.
+    const key = Object.keys(process.env).find(
+      (name) => name.toUpperCase() === 'PATH',
+    )
+    expect(key).toBeDefined()
+    expect(ownRepositoryEnv()[key!]).toBe(process.env.PATH)
   })
 
   it('lets git work on the repository of its own directory', () => {

@@ -15,14 +15,14 @@ crate-type = ["cdylib"]
 
 [dependencies]
 devup-ui-binding-core = { path = "../../libs/binding" }
-wasm-bindgen = "0.2.130"
+wasm-bindgen = "0.2.131"
 extractor = { path = "../../libs/extractor" }
 sheet = { path = "../../libs/sheet" }
 css = { path = "../../libs/css" }
 rustc-hash = "2.1.5"
 
 bimap = { version = "0.6.3", features = ["serde"] }
-js-sys = "0.3.107"
+js-sys = "0.3.108"
 serde = "1.0.230"
 serde_json = "1.0.157"
 serde-wasm-bindgen = "0.6.5"
@@ -39,7 +39,7 @@ getrandom = { version = "0.4.4", features = ["wasm_js"] }
 boa_engine = { version = "0.22.0", features = ["js"] }
 
 [dev-dependencies]
-wasm-bindgen-test = "0.3.80"
+wasm-bindgen-test = "0.3.81"
 serial_test = "4.0.1"
 insta = "1.49.0"
 rstest = "0.29.1"

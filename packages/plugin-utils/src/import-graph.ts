@@ -44,9 +44,18 @@ import { decodeStringLiteral } from './string-literal'
 export type GraphKeyMode = 'cwd-relative' | 'absolute'
 
 function makeToKey(cwd: string, keyBy: GraphKeyMode): (file: string) => string {
-  return keyBy === 'absolute'
-    ? (file: string) => file.replaceAll('\\', '/')
-    : (file: string) => toPosixRelative(cwd, file)
+  const keys = new Map<string, string>()
+  return (file) => {
+    let key = keys.get(file)
+    if (key === undefined) {
+      key =
+        keyBy === 'absolute'
+          ? file.replaceAll('\\', '/')
+          : toPosixRelative(cwd, file)
+      keys.set(file, key)
+    }
+    return key
+  }
 }
 
 export interface BuildCanonicalMapOptions {
@@ -259,24 +268,16 @@ export function buildCanonicalMap(
     opts.hoistV,
   )
 
-  const roots = new Set<string>()
+  const buckets = new Map<string, string>()
   for (const file of files) {
-    const relPath = toPosixRelative(srcDir, file)
-    const importerCount = staticImporters.get(file)?.size ?? 0
     if (
-      routeFileRegex.test(relPath) ||
-      importerCount !== 1 ||
-      dynamicTargets.has(file)
+      staticImporters.get(file)?.size !== 1 ||
+      dynamicTargets.has(file) ||
+      routeFileRegex.test(toPosixRelative(srcDir, file))
     ) {
-      roots.add(file)
+      buckets.set(file, file)
     }
   }
-
-  for (const cycleRoot of findClosedCycles(files, roots, staticImporters)) {
-    roots.add(cycleRoot)
-  }
-
-  const parents = buildParentsMap(files, roots, staticImporters)
 
   const toKey = makeToKey(cwd, opts.keyBy ?? 'cwd-relative')
   const map: Record<string, string> = {}
@@ -285,8 +286,7 @@ export function buildCanonicalMap(
       map[toKey(file)] = '@global'
       continue
     }
-    if (roots.has(file)) continue
-    const bucketRoot = findBucketRoot(file, parents, roots)
+    const bucketRoot = findBucketRoot(file, staticImporters, buckets)
     if (bucketRoot === file) continue
     map[toKey(file)] = toKey(bucketRoot)
   }
@@ -330,6 +330,7 @@ export function computeFileRoutes(
   )
   const routeShellFilesByDir = getRouteShellFilesByDir(files, srcDir)
 
+  const toKey = makeToKey(cwd, 'cwd-relative')
   const fileRoutes: Record<string, number[]> = {}
   leafRoutes.forEach((leafRoute, routeId) => {
     const closure = getLeafRouteClosure(
@@ -339,7 +340,7 @@ export function computeFileRoutes(
       routeShellFilesByDir,
     )
     for (const file of closure) {
-      const key = toPosixRelative(cwd, file)
+      const key = toKey(file)
       ;(fileRoutes[key] ??= []).push(routeId)
     }
   })
@@ -383,20 +384,11 @@ export function computeCompiledFiles(
   const { files, staticImports, dynamicImports } =
     opts.graph ?? buildStaticImportGraph(srcDir, opts.tsconfigPath)
 
-  const allImports = new Map<string, Set<string>>()
-  for (const file of files) {
-    const edges = new Set(staticImports.get(file))
-    for (const target of dynamicImports.get(file) ?? []) edges.add(target)
-    allImports.set(file, edges)
-  }
-
   const compiled = new Set<string>()
   for (const file of files) {
-    if (!isCompiledRouteEntry(toPosixRelative(srcDir, file))) continue
-    for (const reached of getStaticClosure(file, allImports)) {
-      compiled.add(reached)
-    }
+    if (isCompiledRouteEntry(toPosixRelative(srcDir, file))) compiled.add(file)
   }
+  expandImports(compiled, staticImports, dynamicImports)
 
   return [...compiled].map((file) => toPosixRelative(cwd, file)).sort()
 }
@@ -421,20 +413,12 @@ export function computeReachableFiles(
 ): string[] {
   const { files, fileSet, staticImports, dynamicImports } =
     opts.graph ?? buildStaticImportGraph(opts.srcDir, opts.tsconfigPath)
-  const queue = opts.entries
-    .map((entry) => resolveFile(resolve(entry)))
-    .filter(
-      (entry): entry is string => entry !== undefined && fileSet.has(entry),
-    )
   const reached = new Set<string>()
-  for (let index = 0; index < queue.length; index += 1) {
-    const file = queue[index]
-    if (reached.has(file)) continue
-    reached.add(file)
-    for (const imports of [staticImports, dynamicImports]) {
-      for (const target of imports.get(file) ?? []) queue.push(target)
-    }
+  for (const entry of opts.entries) {
+    const file = resolveFile(resolve(entry))
+    if (file && fileSet.has(file)) reached.add(file)
   }
+  expandImports(reached, staticImports, dynamicImports)
   return files.filter((file) => reached.has(file))
 }
 
@@ -653,22 +637,24 @@ function getStaticClosure(
   routeEntry: string,
   staticImports: Map<string, Set<string>>,
 ): Set<string> {
-  const closure = new Set<string>()
-  const queue = [routeEntry]
-
-  for (let index = 0; index < queue.length; index += 1) {
-    const file = queue[index]
-    if (closure.has(file)) continue
-    closure.add(file)
-
-    const importedFiles = staticImports.get(file)
-    if (!importedFiles) continue
-    for (const importedFile of importedFiles) {
-      if (!closure.has(importedFile)) queue.push(importedFile)
-    }
-  }
-
+  const closure = new Set([routeEntry])
+  expandImports(closure, staticImports)
   return closure
+}
+
+function expandImports(
+  reached: Set<string>,
+  staticImports: Map<string, Set<string>>,
+  dynamicImports?: Map<string, Set<string>>,
+): void {
+  // Set iteration visits newly added files in order, once per file even
+  // when many entries share dependencies or an import cycle.
+  for (const file of reached) {
+    const imports = staticImports.get(file)
+    if (imports) for (const target of imports) reached.add(target)
+    const lazy = dynamicImports?.get(file)
+    if (lazy) for (const target of lazy) reached.add(target)
+  }
 }
 
 /** Order that is the same on every machine, unlike localeCompare. */
@@ -1585,77 +1571,30 @@ function isInsideDir(dir: string, file: string): boolean {
   return relPath === '' || (!relPath.startsWith('..') && !isAbsolute(relPath))
 }
 
-function buildParentsMap(
-  files: string[],
-  roots: Set<string>,
-  staticImporters: Map<string, Set<string>>,
-): Map<string, string> {
-  const parents = new Map<string, string>()
-  for (const file of files) {
-    if (roots.has(file)) continue
-    const importers = staticImporters.get(file)
-    if (importers?.size !== 1) continue
-    const [importer] = importers
-    parents.set(file, importer)
-  }
-  return parents
-}
-
-function findClosedCycles(
-  files: string[],
-  roots: Set<string>,
-  staticImporters: Map<string, Set<string>>,
-): Set<string> {
-  const parents = buildParentsMap(files, roots, staticImporters)
-
-  const cycleRoots = new Set<string>()
-  const visiting = new Set<string>()
-  const visited = new Set<string>()
-  const stack: string[] = []
-
-  function visit(file: string): void {
-    if (visited.has(file) || roots.has(file)) return
-    if (visiting.has(file)) {
-      const cycleStart = stack.indexOf(file)
-      for (const cycleFile of stack.slice(cycleStart)) {
-        cycleRoots.add(cycleFile)
-      }
-      return
-    }
-
-    visiting.add(file)
-    stack.push(file)
-    const parent = parents.get(file)
-    if (parent && parents.has(parent)) visit(parent)
-    stack.pop()
-    visiting.delete(file)
-    visited.add(file)
-  }
-
-  for (const file of files) {
-    visit(file)
-  }
-
-  return cycleRoots
-}
-
 function findBucketRoot(
   file: string,
-  parents: Map<string, string>,
-  roots: Set<string>,
+  staticImporters: Map<string, Set<string>>,
+  buckets: Map<string, string>,
 ): string {
+  const path: string[] = []
   let current = file
-  const seen = new Set<string>()
-
-  while (!roots.has(current)) {
-    if (seen.has(current)) return file
-    seen.add(current)
-    const parent = parents.get(current)
-    if (!parent) return current
+  while (!buckets.has(current)) {
+    // A provisional self-root makes a back edge stop at the cycle entry.
+    buckets.set(current, current)
+    path.push(current)
+    const [parent] = staticImporters.get(current) ?? []
+    if (parent === undefined) break
     current = parent
   }
 
-  return current
+  const root = buckets.get(current)!
+  // Compress the path up to (but not into) the cycle. Each member of a
+  // closed cycle must keep its own bucket, even when reached from a tail.
+  for (const step of path) {
+    if (step === current) break
+    buckets.set(step, root)
+  }
+  return root
 }
 
 function toPosixRelative(from: string, to: string): string {

@@ -125,6 +125,34 @@ describe('callCoordinator', () => {
     expect((await call(portFile)).body).toBe('NEW:GET:/css:')
   })
 
+  it('retries a reset CSS read once without replaying extraction', async () => {
+    let attempts = 0
+    const server = createServer((_req, res) => {
+      attempts++
+      if (attempts === 1) {
+        res.write('partial')
+        setTimeout(() => res.destroy(), 10)
+      } else if (attempts === 2) res.end('ready')
+      else res.destroy()
+    })
+    servers.push(server)
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+    const portFile = join(tmp(), 'coordinator.port')
+    writeFileSync(
+      portFile,
+      formatPortFile((server.address() as { port: number }).port),
+    )
+
+    expect((await call(portFile)).body).toBe('ready')
+    expect(attempts).toBe(2)
+    await expect(
+      call(portFile, { path: '/extract', method: 'POST', body: '{}' }),
+    ).rejects.toThrow('Coordinator unreachable')
+    expect(attempts).toBe(3)
+    await expect(call(portFile)).rejects.toThrow('Coordinator unreachable')
+    expect(attempts).toBe(5)
+  })
+
   it('reports a coordinator that still names the port that refused', async () => {
     const dir = tmp()
     const portFile = join(dir, 'coordinator.port')
