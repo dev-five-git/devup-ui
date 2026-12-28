@@ -9,10 +9,13 @@ import {
   type ReactNode,
   type Ref,
   useId,
+  useRef,
   useState,
 } from 'react'
 
 import { holdBoldWidth } from '../../utils/holdBoldWidth'
+import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
+import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 
 type SegmentValue = string | number | boolean
 
@@ -32,6 +35,8 @@ export interface SegmentedControlProps<T extends SegmentValue> extends Omit<
   /** Called with the value of the option the user chooses */
   onChange?: (value: T) => void
   disabled?: boolean
+  /** Whether each option is as wide as its own label, for labels of very different lengths. All are as wide as the widest without it. It gets no narrower than them, so put it in a box that scrolls where there may be less room */
+  fit?: boolean
   /** The name its radios share, generated when not given */
   name?: string
   classNames?: {
@@ -56,6 +61,31 @@ export interface SegmentedControlProps<T extends SegmentValue> extends Omit<
   }
 }
 
+/** What is behind the option that is chosen, and where it set off from: pixels between its sides and those of the option */
+interface Slide {
+  option: Element
+  left: number
+  right: number
+  motion?: Animation
+}
+
+/** Slides it to an option from where it is, which is between two of them when it has not arrived yet */
+function slideTo(option: Element, from: Slide, thumb: HTMLElement): Slide {
+  const start = from.option.getBoundingClientRect()
+  const end = option.getBoundingClientRect()
+  // Without a layout there is nowhere to slide from
+  if (!start.width || !end.width || prefersReducedMotion())
+    return { option, left: 0, right: 0 }
+  const ahead = 1 - (from.motion?.effect?.getComputedTiming().progress ?? 1)
+  const left = start.left + from.left * ahead - end.left
+  const right = end.right - start.right + from.right * ahead
+  const motion = thumb.animate?.(
+    { left: [`${left}px`, '0px'], right: [`${right}px`, '0px'] },
+    { duration: 200, easing: 'ease-out' },
+  )
+  return { option, left, right, motion }
+}
+
 function SegmentedControlWithRef<T extends SegmentValue>(
   {
     options,
@@ -63,6 +93,7 @@ function SegmentedControlWithRef<T extends SegmentValue>(
     defaultValue,
     onChange,
     disabled = false,
+    fit = false,
     name,
     className,
     classNames,
@@ -75,6 +106,21 @@ function SegmentedControlWithRef<T extends SegmentValue>(
   const [innerValue, setInnerValue] = useState(defaultValue)
   const value = valueProp ?? innerValue
   const chosen = options.findIndex((option) => option.value === value)
+  const thumbRef = useRef<HTMLDivElement>(null)
+  const slideRef = useRef<Slide>(undefined)
+
+  // Those of one width are a number of widths apart, which CSS can slide by itself
+  useBrowserLayoutEffect(() => {
+    const thumb = thumbRef.current
+    const from = slideRef.current
+    // It is before the options
+    const option = fit && thumb?.parentElement?.children[chosen + 1]
+    if (!thumb || !option) slideRef.current = undefined
+    else
+      slideRef.current = from
+        ? slideTo(option, from, thumb)
+        : { option, left: 0, right: 0 }
+  }, [chosen, fit])
 
   return (
     <Box
@@ -86,7 +132,9 @@ function SegmentedControlWithRef<T extends SegmentValue>(
       className={className}
       display="grid"
       // Each is as wide as the widest of them, and at least 88px where there is room
-      gridAutoColumns={['minmax(0, 1fr)', null, 'minmax(88px, 1fr)']}
+      gridAutoColumns={
+        fit ? 'max-content' : ['minmax(0, 1fr)', null, 'minmax(88px, 1fr)']
+      }
       gridAutoFlow="column"
       isolation="isolate"
       p="4px"
@@ -107,12 +155,13 @@ function SegmentedControlWithRef<T extends SegmentValue>(
         segmentChosen: colors?.selectedText,
         segmentOff: colors?.disabledText,
       }}
-      w={['100%', null, 'fit-content']}
+      w={fit ? 'fit-content' : ['100%', null, 'fit-content']}
       {...props}
     >
       {chosen >= 0 && (
         // Behind the option that is chosen, which it slides to
         <Box
+          ref={thumbRef}
           _motionReduce={{ transition: 'none' }}
           aria-hidden
           bg="var(--segmentThumb, var(--containerBackground, light-dark(#FFFFFF, #2A2A32)))"
@@ -122,14 +171,17 @@ function SegmentedControlWithRef<T extends SegmentValue>(
           boxShadow="0 1px 2px light-dark(#1010151F, #00000080)"
           boxSizing="border-box"
           className={classNames?.thumb}
-          left="4px"
+          // In the column of the option, whatever width that has
+          gridColumn={fit && 'calc(var(--segment) + 1) / span 1'}
+          left={fit ? '0' : '4px'}
           pos="absolute"
+          right={fit && '0'}
           styleOrder={1}
           styleVars={{ segment: chosen, segments: options.length }}
           top="4px"
-          transform="translateX(calc(var(--segment) * 100%))"
-          transition="transform 200ms ease-out"
-          w="calc((100% - 8px) / var(--segments))"
+          transform={!fit && 'translateX(calc(var(--segment) * 100%))'}
+          transition={!fit && 'transform 200ms ease-out'}
+          w={!fit && 'calc((100% - 8px) / var(--segments))'}
         />
       )}
       {options.map(({ value: own, label, disabled: off }) => {

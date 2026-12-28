@@ -200,6 +200,15 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
       buttonRef,
     })
 
+    // What is typed is as large as what is chosen, whatever size a class name gives that
+    useBrowserLayoutEffect(() => {
+      if (!searchable || !open || !buttonRef.current) return
+      popupRef.current?.style.setProperty(
+        '--dropdownText',
+        getComputedStyle(buttonRef.current).fontSize,
+      )
+    }, [open, searchable])
+
     // The option it opened at, until another one is moved to
     const openedAtRef = useRef<number>(undefined)
     const byPointerRef = useRef(false)
@@ -734,7 +743,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                     {items.length === 0 ? (
                       <Box
                         color="var(--caption, light-dark(#595963, #D4D4D9))"
-                        fontSize="14px"
+                        fontSize="var(--dropdownText, 14px)"
                         letterSpacing="-0.02em"
                         lineHeight="20px"
                         p="24px 11px 23px"
