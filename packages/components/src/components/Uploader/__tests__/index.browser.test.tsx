@@ -405,7 +405,8 @@ describe('Uploader', () => {
     it('says so while they are over it, and takes none of them', () => {
       render(<Uploader accept=".pdf,.hwp" multiple />)
       const files = [png, jpg]
-      drag('dragEnter', { files })
+      // From the start, for the cursor to be right before it moves
+      expect(drag('dragEnter', { files }).dropEffect).toBe('none')
       expect(refused()).toBe(1)
       expect(group()).toHaveTextContent('Not a type that can be uploaded')
       expect(group()).toHaveTextContent('pdf, hwp')
@@ -443,7 +444,7 @@ describe('Uploader', () => {
       ['the browser does not tell', [png], false],
     ])('waits for the drop where %s', (_, files, tells) => {
       render(<Uploader accept=".pdf,.hwp" multiple />)
-      drag('dragEnter', { files, tells })
+      expect(drag('dragEnter', { files, tells }).dropEffect).toBe('copy')
       expect(refused()).toBe(0)
       expect(over()).toBe(1)
       expect(drag('dragOver', { files, tells }).dropEffect).toBe('copy')

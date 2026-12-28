@@ -237,8 +237,16 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
     const empty = shown.length === 0
     const [dragged, setDragged] = useState<'files' | 'refused'>()
     const over = disabled || full ? undefined : dragged
-    const draggedOf = ({ dataTransfer }: DragEvent) =>
-      refusesAll(dataTransfer.items, accepted) ? 'refused' : 'files'
+    /** Tells what is over it, and the browser whether it can be dropped, which the cursor shows */
+    const meet = (event: DragEvent) => {
+      // Without it the browser opens the file in place of the page
+      event.preventDefault()
+      const { dataTransfer } = event
+      const met = refusesAll(dataTransfer.items, accepted) ? 'refused' : 'files'
+      dataTransfer.dropEffect =
+        disabled || full || met === 'refused' ? 'none' : 'copy'
+      return met
+    }
 
     // The button goes as the only file comes, and comes back as it goes
     const focusNextRef = useRef<'button' | 'file'>(undefined)
@@ -332,9 +340,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
         ref={ref}
         containerType="inline-size"
         onDragEnter={(event) => {
-          if (!holdsFiles(event)) return
-          event.preventDefault()
-          setDragged(draggedOf(event))
+          if (holdsFiles(event)) setDragged(meet(event))
         }}
         onDragLeave={(event) => {
           // What is in it takes no part while files are over it, once that is drawn. They can be gone by then
@@ -345,11 +351,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
           if (isGone) setDragged(undefined)
         }}
         onDragOver={(event) => {
-          if (!holdsFiles(event)) return
-          // Without it the browser opens the file in place of the page
-          event.preventDefault()
-          event.dataTransfer.dropEffect =
-            disabled || full || draggedOf(event) === 'refused' ? 'none' : 'copy'
+          if (holdsFiles(event)) meet(event)
         }}
         onDrop={(event) => {
           if (!holdsFiles(event)) return
