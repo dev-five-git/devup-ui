@@ -70,7 +70,8 @@ export const ColorNumber = forwardRef<HTMLInputElement, ColorNumberProps>(
           if (control === document.activeElement) return
           // It would put the caret into the number, all of which another one takes the place of
           event.preventDefault()
-          control?.focus()
+          // It is in sight, or it would not be pressed
+          control?.focus({ preventScroll: true })
         }}
         px="3px"
         styleOrder={1}

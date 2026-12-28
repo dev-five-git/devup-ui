@@ -97,9 +97,9 @@ function Dialog({
       color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       h="fit-content"
       // In the middle of what the keyboard of a phone leaves
-      inset="0 0 calc(1px * var(--keyboard, 0))"
+      inset="calc(1px * var(--keyboardTop, 0)) 0 calc(1px * var(--keyboard, 0))"
       m="auto"
-      maxH="calc(100dvh - 32px - 1px * var(--keyboard, 0))"
+      maxH="calc(100dvh - 32px - 1px * var(--keyboard, 0) - 1px * var(--keyboardTop, 0))"
       maxW="calc(100vw - 32px)"
       onClick={(event) => {
         // The page behind it, which the dialog stands for

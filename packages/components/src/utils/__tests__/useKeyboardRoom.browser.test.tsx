@@ -44,19 +44,29 @@ describe('useKeyboardRoom', () => {
   })
 
   it.each([
-    ['a keyboard', 460, {}, '340'],
-    ['a keyboard, with the page moved up', 460, { offsetTop: 40.4 }, '300'],
-    ['no keyboard', 800, {}, '0'],
-    ['more than there is', 810, {}, '0'],
-    ['a page that is zoomed in on', 400, { scale: 2 }, '0'],
+    ['a keyboard', 460, {}, ['340', '0']],
+    ['a page moved up', 460, { offsetTop: 40.4 }, ['300', '40']],
+    ['one moved up by more', 460, { offsetTop: 400 }, ['0', '400']],
+    ['one pulled down', 460, { offsetTop: -20 }, ['360', '0']],
+    ['no keyboard', 800, {}, ['0', '0']],
+    ['more than there is', 810, { offsetTop: 10 }, ['0', '0']],
+    ['one zoomed in on', 400, { offsetTop: 40, scale: 2 }, ['0', '0']],
   ])('tells of %s', (_, height, more, room) => {
     const viewport = showsOf(height, more)
     const { getByTestId, unmount } = render(<Sheet />)
-    act(() => void viewport.dispatchEvent(new Event('resize')))
-    const sheet = getByTestId('sheet')
-    expect(sheet.style.getPropertyValue('--keyboard')).toBe(room)
+    const { style } = getByTestId('sheet')
+    for (const type of ['resize', 'scroll']) {
+      style.cssText = ''
+      act(() => void viewport.dispatchEvent(new Event(type)))
+      expect(
+        ['--keyboard', '--keyboardTop'].map((name) =>
+          style.getPropertyValue(name),
+        ),
+      ).toEqual(room)
+    }
     unmount()
     viewport.dispatchEvent(new Event('resize'))
+    viewport.dispatchEvent(new Event('scroll'))
   })
 
   it.each([
@@ -71,6 +81,8 @@ describe('useKeyboardRoom', () => {
     input.scrollIntoView = scrollIntoView
     input.focus()
     act(() => void viewport.dispatchEvent(new Event('resize')))
+    // Not again as the page moves, which that does as well
+    act(() => void viewport.dispatchEvent(new Event('scroll')))
     expect(scrollIntoView).toHaveBeenCalledTimes(times)
   })
 

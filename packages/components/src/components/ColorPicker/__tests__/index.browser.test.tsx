@@ -53,7 +53,15 @@ describe('ColorPicker', () => {
   ])('renders %s', (_, props, open) => {
     const { container } = render(<ColorPicker id="color" {...props} />)
     if (open) fireEvent.click(opener())
-    expect(stableAnimations(container)).toMatchSnapshot()
+    const copy = stableAnimations(container)
+    // They count up over all of the tests that run
+    for (const node of copy.querySelectorAll('[aria-describedby^="_r_"]')) {
+      copy
+        .querySelector(`[id="${node.getAttribute('aria-describedby')}"]`)!
+        .setAttribute('id', 'sign')
+      node.setAttribute('aria-describedby', 'sign')
+    }
+    expect(copy).toMatchSnapshot()
   })
 
   describe('typed', () => {
