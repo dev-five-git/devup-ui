@@ -32,6 +32,70 @@ export function accepts(
   })
 }
 
+/** The extensions of files that a browser tells to be of a type. One that is not here can be of any */
+const EXTENSIONS: Record<string, string> = {
+  'application/msword': 'doc dot',
+  'application/pdf': 'pdf',
+  'application/vnd.ms-powerpoint': 'ppt pot pps',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation':
+    'pptx',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+    'docx',
+  'application/x-zip-compressed': 'zip',
+  'application/zip': 'zip',
+  'audio/aac': 'aac',
+  'audio/flac': 'flac',
+  'audio/mpeg': 'mp3 mpga',
+  'audio/wav': 'wav',
+  'audio/x-m4a': 'm4a',
+  'audio/x-wav': 'wav',
+  'image/apng': 'apng png',
+  'image/avif': 'avif',
+  'image/bmp': 'bmp dib',
+  'image/gif': 'gif',
+  'image/heic': 'heic heif',
+  'image/heif': 'heif heic',
+  'image/jpeg': 'jpg jpeg jpe jfif pjpeg pjp',
+  'image/png': 'png',
+  'image/svg+xml': 'svg svgz',
+  'image/tiff': 'tif tiff',
+  'image/webp': 'webp',
+  'video/mp4': 'mp4 m4v mp4v',
+  'video/quicktime': 'mov qt',
+  'video/webm': 'webm',
+  'video/x-matroska': 'mkv',
+  'video/x-msvideo': 'avi',
+}
+
+/** What a browser calls a file it knows no type of */
+const UNKNOWN = ['', 'application/octet-stream', 'application/x-moz-file']
+
+/**
+ * Whether none of the files that are dragged can be taken, as far as their types tell. Their names are
+ * kept from the page until they are dropped, and Safari does not tell of the files at all
+ */
+export function refusesAll(
+  items: Iterable<Pick<DataTransferItem, 'kind' | 'type'>>,
+  accept = '',
+): boolean {
+  const types = [...items].flatMap(({ kind, type }) =>
+    kind === 'file' ? [type.toLowerCase()] : [],
+  )
+  return (
+    types.length > 0 &&
+    types.every((type) => {
+      if (UNKNOWN.includes(type)) return false
+      const extensions = EXTENSIONS[type]?.split(' ')
+      // Of a type with other extensions, a file can have the one that is asked for
+      if (!extensions && /(?:^|,)\s*\./.test(accept)) return false
+      return (extensions ?? ['']).every(
+        (extension) => !accepts({ name: `.${extension}`, type }, accept),
+      )
+    })
+  )
+}
+
 /** Why a file is refused, if it is */
 export function refusalOf(
   file: Pick<File, 'name' | 'size' | 'type'>,

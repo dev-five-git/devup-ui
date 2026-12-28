@@ -27,20 +27,29 @@ const pick = (...files: File[]) =>
   fireEvent.change(picker(), { target: { files } })
 const drag = (
   type: 'dragEnter' | 'dragOver' | 'dragLeave' | 'drop',
-  { files = [file('a.pdf')], target = group(), types = ['Files'] } = {},
+  {
+    files = [file('a.pdf')],
+    relatedTarget = null as Element | null,
+    target = group(),
+    // Whether the browser tells of the files before they are dropped
+    tells = true,
+    types = ['Files'],
+  } = {},
 ) => {
   const dataTransfer = {
     dropEffect: '',
     files,
-    items: files.map(() => ({ kind: 'file' })),
+    items: tells ? files.map(({ type }) => ({ kind: 'file', type })) : [],
     types,
   }
   const event = createEvent[type](target, { dataTransfer })
+  Object.defineProperty(event, 'relatedTarget', { value: relatedTarget })
   fireEvent(target, event)
   const { dropEffect } = (event as DragEvent).dataTransfer!
   return { dropEffect, taken: event.defaultPrevented }
 }
 const over = () => document.querySelectorAll('[data-over]').length
+const refused = () => document.querySelectorAll('[data-over=refused]').length
 const names = () =>
   [...document.querySelectorAll('[title]')].map((name) =>
     name.getAttribute('title'),
@@ -373,6 +382,12 @@ describe('Uploader', () => {
     expect(over()).toBe(1)
     drag('dragLeave', { target: inner })
     expect(over()).toBe(1)
+    drag('dragLeave', { relatedTarget: group(), target: inner })
+    expect(over()).toBe(1)
+    // Gone before it is drawn
+    drag('dragLeave', { relatedTarget: document.body, target: inner })
+    expect(over()).toBe(0)
+    drag('dragEnter', { target: inner })
     expect(drag('dragOver')).toEqual({ dropEffect: 'copy', taken: true })
     drag('dragLeave')
     expect(over()).toBe(0)
@@ -381,6 +396,72 @@ describe('Uploader', () => {
     drag('drop')
     expect(over()).toBe(0)
     expect(names()).toEqual(['a.pdf'])
+  })
+
+  describe('with files that cannot be taken', () => {
+    const png = file('a.png', 'image/png')
+    const jpg = file('b.jpg', 'image/jpeg')
+
+    it('says so while they are over it, and takes none of them', () => {
+      render(<Uploader accept=".pdf,.hwp" multiple />)
+      const files = [png, jpg]
+      // From the start, for the cursor to be right before it moves
+      expect(drag('dragEnter', { files }).dropEffect).toBe('none')
+      expect(refused()).toBe(1)
+      expect(group()).toHaveTextContent('Not a type that can be uploaded')
+      expect(group()).toHaveTextContent('pdf, hwp')
+      expect(button('Choose files')).toBeEnabled()
+      expect(drag('dragOver', { files })).toEqual({
+        dropEffect: 'none',
+        taken: true,
+      })
+      drag('dragLeave', { files })
+      expect(over()).toBe(0)
+      expect(group()).not.toHaveTextContent('Not a type that can be uploaded')
+
+      drag('dragEnter', { files })
+      // A browser that drops them anyway would open one of them
+      expect(drag('drop', { files }).taken).toBe(true)
+      expect(over()).toBe(0)
+      expect(names()).toEqual([])
+      expect(alerts()).toEqual([])
+    })
+
+    it('says so in the place of the only file', () => {
+      render(<Uploader accept=".pdf" defaultFiles={sent('a.pdf')} />)
+      drag('dragEnter', { files: [png] })
+      expect(refused()).toBe(1)
+      expect(group()).toHaveTextContent('Not a type that can be uploaded')
+      expect(group()).not.toHaveTextContent('Drop to replace it')
+      drag('dragLeave')
+      expect(over()).toBe(0)
+      expect(names()).toEqual(['a.pdf'])
+    })
+
+    it.each([
+      ['one of them can', [png, file('c.pdf')], true],
+      ['one of them may', [png, file('c.hwp', '')], true],
+      ['the browser does not tell', [png], false],
+    ])('waits for the drop where %s', (_, files, tells) => {
+      render(<Uploader accept=".pdf,.hwp" multiple />)
+      expect(drag('dragEnter', { files, tells }).dropEffect).toBe('copy')
+      expect(refused()).toBe(0)
+      expect(over()).toBe(1)
+      expect(drag('dragOver', { files, tells }).dropEffect).toBe('copy')
+      drag('drop', { files })
+      expect(names()).toEqual(files.map(({ name }) => name))
+      expect(alerts()).toEqual(['Not a type that can be uploaded'])
+    })
+
+    it.each([
+      ['disabled', { disabled: true }],
+      ['full', { defaultFiles: sent('a.pdf'), maxFiles: 1 }],
+    ])('looks as it does while it is %s', (_, props) => {
+      render(<Uploader accept=".pdf" multiple {...props} />)
+      drag('dragEnter', { files: [png] })
+      expect(over()).toBe(0)
+      expect(drag('dragOver', { files: [png] }).dropEffect).toBe('none')
+    })
   })
 
   it.each(['dragEnter', 'dragOver', 'drop'] as const)(

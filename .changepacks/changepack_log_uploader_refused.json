@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Have Uploader tell that files cannot be taken while they are dragged over it, where the browser tells that all of them are of other types. It no longer stays marked when they are gone at once.",
+  "date": "2026-12-28T02:07:34.400Z"
+}

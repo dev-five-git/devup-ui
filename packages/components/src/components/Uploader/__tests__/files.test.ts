@@ -6,6 +6,7 @@ import {
   hasPicture,
   noteOf,
   refusalOf,
+  refusesAll,
   rulesText,
   sizeText,
   splitName,
@@ -106,6 +107,45 @@ describe('what there is of a file', () => {
       expect(noteOf({ ...own, ...more }, uploading)).toBe(note)
     },
   )
+})
+
+describe('refusesAll', () => {
+  const files = (...types: string[]) =>
+    types.map((type) => ({ kind: 'file' as const, type }))
+
+  it.each([
+    [['image/png'], '.pdf,.hwp', true],
+    [['image/png', 'video/mp4'], '.pdf,.hwp', true],
+    [['application/pdf'], 'image/*', true],
+    [['application/pdf'], '.jpg, .PNG', true],
+    [['application/zip'], '.pdf', true],
+    [['image/png'], 'image/jpeg', true],
+    // Of a type without a list, a file can still have an extension that is asked for
+    [['text/plain'], 'image/*', true],
+    [['text/plain'], '.md, .pdf', false],
+    [['application/x-hwp'], '.hwp', false],
+    [['text/plain'], 'image/*, .txt', false],
+    // Any of them is enough
+    [['image/png', 'application/pdf'], '.pdf', false],
+    [['image/jpeg'], '.JPEG', false],
+    [['IMAGE/PNG'], 'image/*', false],
+    [['application/x-zip-compressed'], '.zip', false],
+    [['image/png'], '*/*', false],
+    [['image/png'], undefined, false],
+    // Not known
+    [[''], 'image/*', false],
+    [['application/octet-stream'], '.pdf', false],
+    [['image/png', ''], '.pdf', false],
+    [[], '.pdf', false],
+  ])('of %p by "%s": %p', (types, accept, all) => {
+    expect(refusesAll(files(...types), accept)).toBe(all)
+  })
+
+  it('leaves out what is no file', () => {
+    const text = { kind: 'string' as const, type: 'text/plain' }
+    expect(refusesAll([text], 'image/*')).toBe(false)
+    expect(refusesAll([text, ...files('image/png')], '.pdf')).toBe(true)
+  })
 })
 
 describe('droppedFiles', () => {
