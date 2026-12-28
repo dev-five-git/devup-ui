@@ -20,6 +20,7 @@ import {
   computeFileRoutes,
   computeReachableFiles,
   createModuleResolver,
+  listSourceFiles,
   planAtomHoist,
   runImportGraphCli,
 } from './import-graph'
@@ -729,6 +730,31 @@ describe('computeFileRoutes', () => {
     expect(routes['src/app/b/b-only.tsx']).toEqual([1])
   })
 
+  it('expands a shared dependency once in page and nearest-layout order', () => {
+    writeFixture('src/app/a/page.tsx', "import '../shared'\n")
+    writeFixture('src/app/shared.ts', "import './layout'\n")
+    writeFixture('src/app/layout.tsx', "import './shared'\n")
+    writeFixture(
+      'src/app/a/layout.tsx',
+      "import '../shared'\nimport './local'\nimport('./lazy')\n",
+    )
+    writeFixture('src/app/a/local.ts', '')
+    writeFixture('src/app/a/lazy.ts', '')
+    const graph = buildStaticImportGraph(srcDir)
+    // A caller-supplied graph may omit empty adjacency lists.
+    graph.staticImports.delete(join(srcDir, 'app/a/local.ts'))
+    const read = spyOn(graph.staticImports, 'get')
+    const routes = computeFileRoutes({ cwd, srcDir, graph })
+    expect(Object.keys(routes)).toEqual([
+      'src/app/a/page.tsx',
+      'src/app/shared.ts',
+      'src/app/layout.tsx',
+      'src/app/a/layout.tsx',
+      'src/app/a/local.ts',
+    ])
+    expect(read).toHaveBeenCalledTimes(5)
+  })
+
   it('assigns a shared layout/component to every leaf route it wraps', () => {
     writeFixture('src/app/layout.tsx', "import './shared'\n")
     writeFixture('src/app/shared.tsx', 'export const Shared = 1\n')
@@ -1029,6 +1055,35 @@ describe('buildStaticImportGraph sharing', () => {
     mkdirSync(dirname(filePath), { recursive: true })
     writeFileSync(filePath, code)
   }
+
+  it('keeps absolute file names for a relative source root', () => {
+    writeFixture('src/main.ts', '')
+    expect(listSourceFiles(relative(process.cwd(), srcDir))).toEqual([
+      join(srcDir, 'main.ts'),
+    ])
+    expect(listSourceFiles('')).toEqual([])
+  })
+
+  it('orders overlapping roots by source path and keeps explicit hidden roots', () => {
+    writeFixture('src/a/index.ts', "import '../a-extra'\n")
+    writeFixture('src/a-extra.ts', '')
+    writeFixture('src/a/.hidden/manual.ts', '')
+    writeFixture('src/a/skip.spec.ts', '')
+    const nested = join(srcDir, 'a')
+    const hidden = join(nested, '.hidden')
+    const graph = buildStaticImportGraph(srcDir, undefined, [
+      nested,
+      srcDir,
+      hidden,
+      nested,
+      join(cwd, 'missing'),
+    ])
+    const index = join(nested, 'index.ts')
+    const extra = join(srcDir, 'a-extra.ts')
+    expect(graph.files).toEqual([extra, join(hidden, 'manual.ts'), index])
+    expect([...graph.fileSet]).toEqual(graph.files)
+    expect(graph.staticImports.get(index)).toEqual(new Set([extra]))
+  })
 
   it('yields identical results whether builders scan or reuse one graph', () => {
     writeFixture('src/app/layout.tsx', "import './shared'\n")

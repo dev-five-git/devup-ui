@@ -1,0 +1,18 @@
+{
+  "changes": {
+    "packages/plugin-utils/package.json": "Patch",
+    "bindings/devup-ui-binding/package.json": "Patch",
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "packages/eslint-plugin/package.json": "Patch",
+    "bindings/devup-ui-binding-darwin-arm64/package.json": "Patch",
+    "bindings/devup-ui-binding-darwin-x64/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-arm64-gnu/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-arm64-musl/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-x64-gnu/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-x64-musl/package.json": "Patch",
+    "bindings/devup-ui-binding-win32-arm64-msvc/package.json": "Patch",
+    "bindings/devup-ui-binding-win32-x64-msvc/package.json": "Patch"
+  },
+  "note": "Scan overlapping source roots once, sort the combined graph once and collect page and layout entries together. Update the native and WebAssembly extractors to Oxc 0.165.1 and the ESLint plugin to typescript-eslint 8.79.",
+  "date": "2026-12-28T23:34:28.801Z"
+}

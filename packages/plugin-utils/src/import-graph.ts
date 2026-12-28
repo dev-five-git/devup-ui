@@ -173,9 +173,10 @@ export function buildStaticImportGraph(
   roots: readonly string[] = [srcDir],
 ): StaticImportGraph {
   const resolvedSrcDir = resolve(srcDir)
-  const files = sortByPosixRelative(resolvedSrcDir, [
-    ...new Set(roots.flatMap((root) => listSourceFiles(resolve(root)))),
-  ])
+  const files = sortByPosixRelative(
+    resolvedSrcDir,
+    collectSourceFiles(roots.map((root) => resolve(root))),
+  )
   const fileSet = new Set(files)
   const aliases = readPathAliases(tsconfigPath)
   const context: ResolveContext = {
@@ -322,13 +323,8 @@ export function computeFileRoutes(
   const { files, staticImports } =
     opts.graph ?? buildStaticImportGraph(srcDir, opts.tsconfigPath)
 
-  const leafRoutes = sortByPosixRelative(
-    srcDir,
-    files.filter((file) =>
-      leafRouteFileRegex.test(toPosixRelative(srcDir, file)),
-    ),
-  )
-  const routeShellFilesByDir = getRouteShellFilesByDir(files, srcDir)
+  const { pages, routeShellFilesByDir } = collectRouteEntries(files, srcDir)
+  const leafRoutes = sortByPosixRelative(srcDir, pages)
 
   const toKey = makeToKey(cwd, 'cwd-relative')
   const fileRoutes: Record<string, number[]> = {}
@@ -542,14 +538,11 @@ function getRouteReachableGlobalFiles(
 ): Set<string> {
   if (hoistV === undefined || hoistV <= 0) return new Set()
 
-  const leafRoutes = files.filter((file) =>
-    leafRouteFileRegex.test(toPosixRelative(srcDir, file)),
-  )
-  const routeShellFilesByDir = getRouteShellFilesByDir(files, srcDir)
-  const threshold = leafRoutes.length / hoistV
+  const { pages, routeShellFilesByDir } = collectRouteEntries(files, srcDir)
+  const threshold = pages.length / hoistV
   const reachedBy = new Map<string, number>()
 
-  for (const leafRoute of leafRoutes) {
+  for (const leafRoute of pages) {
     const closure = getLeafRouteClosure(
       leafRoute,
       srcDir,
@@ -571,15 +564,18 @@ function getRouteReachableGlobalFiles(
   return globalFiles
 }
 
-function getRouteShellFilesByDir(
+function collectRouteEntries(
   files: string[],
   srcDir: string,
-): Map<string, string[]> {
+): { pages: string[]; routeShellFilesByDir: Map<string, string[]> } {
+  const pages: string[] = []
   const routeShellFilesByDir = new Map<string, string[]>()
 
   for (const file of files) {
     const relPath = toPosixRelative(srcDir, file)
-    if (!routeFileRegex.test(relPath) || leafRouteFileRegex.test(relPath)) {
+    if (!routeFileRegex.test(relPath)) continue
+    if (leafRouteFileRegex.test(relPath)) {
+      pages.push(file)
       continue
     }
 
@@ -589,7 +585,7 @@ function getRouteShellFilesByDir(
     routeShellFilesByDir.set(dir, routeShellFiles)
   }
 
-  return routeShellFilesByDir
+  return { pages, routeShellFilesByDir }
 }
 
 function getLeafRouteClosure(
@@ -605,8 +601,19 @@ function getLeafRouteClosure(
     srcDir,
     routeShellFilesByDir,
   )) {
-    for (const file of getStaticClosure(routeShellFile, staticImports)) {
-      closure.add(file)
+    // Preserve page-first, then nearest-shell order. A dependency already
+    // reached by the page or an earlier shell has been fully expanded.
+    if (closure.has(routeShellFile)) continue
+    closure.add(routeShellFile)
+    const pending = [routeShellFile]
+    for (const file of pending) {
+      const imports = staticImports.get(file)
+      if (!imports) continue
+      for (const target of imports) {
+        if (closure.has(target)) continue
+        closure.add(target)
+        pending.push(target)
+      }
     }
   }
 
@@ -674,15 +681,27 @@ export function listSourceFiles(
   srcDir: string,
   onReadError?: (error: unknown) => boolean,
 ): string[] {
+  return sortByPosixRelative(srcDir, collectSourceFiles([srcDir], onReadError))
+}
+
+// Roots can overlap. Visit a directory once and let each caller sort the
+// entire list once, relative to its own base.
+function collectSourceFiles(
+  roots: readonly string[],
+  onReadError?: (error: unknown) => boolean,
+): string[] {
   const files: string[] = []
+  const visited = roots.length > 1 ? new Set<string>() : undefined
 
   function visit(dir: string): void {
+    if (visited?.has(dir)) return
+    visited?.add(dir)
     if (!existsSync(dir)) return
-    let entries: readonly Dirent[]
+    let entries: Dirent[]
     try {
-      entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
-        compareCodePoints(a.name, b.name),
-      )
+      entries = readdirSync(dir, { withFileTypes: true })
+      // Only the error callback can observe the traversal order.
+      if (onReadError) entries.sort((a, b) => compareCodePoints(a.name, b.name))
     } catch (error) {
       if (onReadError?.(error)) return
       throw error
@@ -697,12 +716,12 @@ export function listSourceFiles(
       }
       if (!entry.isFile()) continue
       if (!isSourceFile(entry.name)) continue
-      files.push(resolve(entryPath))
+      files.push(isAbsolute(entryPath) ? entryPath : resolve(entryPath))
     }
   }
 
-  visit(srcDir)
-  return sortByPosixRelative(srcDir, files)
+  for (const root of roots) visit(root)
+  return files
 }
 
 /**
@@ -1207,7 +1226,7 @@ function resolveImport(
   }
 
   for (const candidateBase of candidateBases) {
-    const resolvedFile = resolveFileOnce(candidateBase, context.resolved)
+    const resolvedFile = resolveFileOnce(candidateBase, context)
     if (!resolvedFile) continue
     if (!context.files.has(resolvedFile)) continue
     return resolvedFile
@@ -1526,29 +1545,36 @@ function resolveAliasCandidates(
 /** `resolveFile`, asking the disk once for each target of `resolved` */
 function resolveFileOnce(
   candidateBase: string,
-  resolved: Map<string, string | undefined>,
+  { files, resolved }: ResolveContext,
 ): string | undefined {
   if (resolved.has(candidateBase)) return resolved.get(candidateBase)
-  const file = resolveFile(candidateBase)
+  const file = resolveFile(candidateBase, files)
   resolved.set(candidateBase, file)
   return file
 }
 
-function resolveFile(candidateBase: string): string | undefined {
+function resolveFile(
+  candidateBase: string,
+  files?: Set<string>,
+): string | undefined {
+  // The scan already confirmed regular source files. Still probe unknown
+  // paths in order: a file outside the graph can shadow a later candidate.
   const ext = extname(candidateBase)
   if (ext) {
     if (!sourceExtensions.includes(ext)) return undefined
-    const found = sourceFileCandidates(candidateBase).find(isFile)
+    const found = sourceFileCandidates(candidateBase).find(
+      (path) => files?.has(path) || isFile(path),
+    )
     return found && resolve(found)
   }
 
   for (const jsExtension of jsExtensions) {
     const candidate = `${candidateBase}${jsExtension}`
-    if (isFile(candidate)) return resolve(candidate)
+    if (files?.has(candidate) || isFile(candidate)) return resolve(candidate)
   }
   for (const jsExtension of jsExtensions) {
     const candidate = join(candidateBase, `index${jsExtension}`)
-    if (isFile(candidate)) return resolve(candidate)
+    if (files?.has(candidate) || isFile(candidate)) return resolve(candidate)
   }
 
   return undefined
