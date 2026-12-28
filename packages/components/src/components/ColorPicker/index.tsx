@@ -73,13 +73,17 @@ export interface ColorPickerProps extends Omit<
 const LABELS = {
   alpha: 'Opacity',
   area: 'Saturation and brightness',
+  blue: 'Blue',
   brightness: 'Brightness',
   cancel: 'Cancel',
   code: 'Color code',
   confirm: 'Confirm',
   format: 'Format',
+  green: 'Green',
   hue: 'Hue',
+  lightness: 'Lightness',
   open: 'Choose a color',
+  red: 'Red',
   saturation: 'Saturation',
   title: 'Choose a color',
 }

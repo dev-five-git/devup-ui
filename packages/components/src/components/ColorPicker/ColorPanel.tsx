@@ -8,17 +8,25 @@ import { pageFont } from '../../utils/pageFont'
 import { hexOf, type Hsva, hsvOf, overWhite, readHex, rgbOf } from './color'
 import { ColorArea } from './ColorArea'
 import { ColorBar } from './ColorBar'
+import { ColorNumber } from './ColorNumber'
+import { ColorNumbers, type ColorNumbersLabels } from './ColorNumbers'
 import { ColorText } from './ColorText'
-import { type Format, FORMATS, isFull, read, write } from './formats'
+import {
+  type Code,
+  colorOf,
+  type Format,
+  FORMATS,
+  isFull,
+  numbersOf,
+  readCode,
+} from './formats'
+import { frame } from './frame'
 
-export interface ColorPanelLabels {
+export interface ColorPanelLabels extends ColorNumbersLabels {
   area: string
-  saturation: string
   brightness: string
-  hue: string
   alpha: string
   format: string
-  code: string
 }
 
 /** Squares of so many pixels behind what is not opaque */
@@ -76,6 +84,26 @@ export function ColorPanel({
   const percent = Math.round(color.a * 100)
   const opaque = `#${hexOf(rgbOf(color))}`
 
+  // The numbers as they are typed, which not every color tells: there is no saturation in white
+  const [typed, setTyped] = useState<Code & { of: Hsva }>()
+  const isTyped =
+    typed?.format === format &&
+    typed.of.h === color.h &&
+    typed.of.s === color.s &&
+    typed.of.v === color.v
+  const take = (code: Code) => {
+    const next = colorOf(code.format, code.numbers, {
+      ...color,
+      a: (alpha ? code.a : undefined) ?? color.a,
+    })
+    setTyped({ ...code, of: next })
+    pick(next)
+  }
+  const takeCode = (text: string) => {
+    const code = readCode(format === 'HEX' ? 'RGB' : format, text)
+    if (code) take(code)
+  }
+
   return (
     <Flex
       color="var(--text, light-dark(#1B1B21, #FAFAFB))"
@@ -106,47 +134,38 @@ export function ColorPanel({
           value={Math.round(color.h)}
         />
         {alpha && (
-          <ColorBar
-            fill={overWhite(rgbOf(color))}
-            label={labels.alpha}
-            max={100}
-            onPick={(a) => pick({ ...color, a: a / 100 })}
-            text={`${percent}%`}
-            touch={touch}
-            track={`linear-gradient(to right, transparent 8px, ${opaque} calc(100% - 8px)), ${checksOf(4)}`}
-            value={percent}
-          />
+          <Flex alignItems="center" gap="8px" styleOrder={1}>
+            <ColorBar
+              fill={overWhite(rgbOf(color))}
+              label={labels.alpha}
+              max={100}
+              onPick={(a) => pick({ ...color, a: a / 100 })}
+              text={`${percent}%`}
+              touch={touch}
+              track={`linear-gradient(to right, transparent 8px, ${opaque} calc(100% - 8px)), ${checksOf(4)}`}
+              value={percent}
+            />
+            <ColorNumber
+              beside
+              label={labels.alpha}
+              most={100}
+              onCode={takeCode}
+              onNumber={(a) => pick({ ...color, a: a / 100 })}
+              percent
+              value={percent}
+            />
+          </Flex>
         )}
       </Flex>
       <Flex gap="8px" styleOrder={1}>
         <Flex
-          _focusWithin={{
-            borderColor:
-              'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
-            boxShadow:
-              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
-          }}
-          // A touch leaves hover behind
-          _media={{
-            '(hover: hover)': {
-              selectors: {
-                '&:hover:not(:focus-within)': {
-                  borderColor:
-                    'var(--borderBold, light-dark(#93939B, #75757F))',
-                },
-              },
-            },
-          }}
           // Its text is larger there
           _supports={{ '(-webkit-touch-callout: none)': { w: '68px' } }}
-          border="1px solid var(--border, light-dark(#D4D4D9, #595963))"
-          borderRadius="8px"
-          boxSizing="border-box"
+          className={frame}
           flexShrink="0"
-          h="32px"
           pos="relative"
           styleOrder={1}
-          w="62px"
+          w="64px"
         >
           <Box
             appearance="none"
@@ -184,63 +203,50 @@ export function ColorPanel({
             })}
           />
         </Flex>
-        <Flex
-          _focusWithin={{
-            borderColor:
-              'var(--primaryLine, var(--primary, light-dark(#634AF8, #7B6CFE)))',
-            boxShadow:
-              '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
-          }}
-          // A touch leaves hover behind
-          _media={{
-            '(hover: hover)': {
-              selectors: {
-                '&:hover:not(:focus-within)': {
-                  borderColor:
-                    'var(--borderBold, light-dark(#93939B, #75757F))',
-                },
-              },
-            },
-          }}
-          alignItems="center"
-          border="1px solid var(--border, light-dark(#D4D4D9, #595963))"
-          borderRadius="8px"
-          boxSizing="border-box"
-          flex="1"
-          h="32px"
-          minW="0"
-          px="7px"
-          styleOrder={1}
-        >
-          {swatch && (
-            <Box
-              aria-hidden
-              borderRadius="4px"
-              boxShadow="inset 0 0 0 1px var(--border, light-dark(#E6E6E9, #43434C))"
-              boxSize="18px"
-              className={swatchClassName}
-              flexShrink="0"
-              mr="6px"
-              style={{
-                background: alpha ? overChecks(textOf(color)) : opaque,
+        {format === 'HEX' ? (
+          <Flex
+            alignItems="center"
+            className={frame}
+            flex="1"
+            minW="0"
+            px="7px"
+            styleOrder={1}
+          >
+            {swatch && (
+              <Box
+                aria-hidden
+                borderRadius="4px"
+                boxShadow="inset 0 0 0 1px var(--border, light-dark(#E6E6E9, #43434C))"
+                boxSize="18px"
+                className={swatchClassName}
+                flexShrink="0"
+                mr="6px"
+                style={{
+                  background: alpha ? overChecks(textOf(color)) : opaque,
+                }}
+                styleOrder={1}
+              />
+            )}
+            <ColorText
+              aria-label={labels.code}
+              onText={(text, done) => {
+                if (!done && !isFull(text, alpha)) return false
+                const code = readHex(text)
+                if (code) pick(hsvOf(alpha ? code : { ...code, a: 1 }, color))
+                return !!code
               }}
-              styleOrder={1}
+              value={textOf(color)}
             />
-          )}
-          <ColorText
-            key={format}
-            aria-label={labels.code}
-            onText={(text, done) => {
-              if (!done && (format !== 'HEX' || !isFull(text, alpha))) {
-                return false
-              }
-              const next = read(format, text, color)
-              if (next) pick(alpha ? next : { ...next, a: 1 })
-              return !!next
-            }}
-            value={write(format, color, alpha)}
+          </Flex>
+        ) : (
+          <ColorNumbers
+            format={format}
+            labels={labels}
+            onCode={takeCode}
+            onNumbers={(numbers) => take({ format, numbers })}
+            value={isTyped ? typed.numbers : numbersOf(format, color)}
           />
-        </Flex>
+        )}
       </Flex>
     </Flex>
   )
