@@ -2,16 +2,20 @@ import { Dropdown, Label } from '@devup-ui/components'
 import { Flex } from '@devup-ui/react'
 
 const CITIES = [
-  { keywords: ['Netherlands'], label: 'Amsterdam', value: 'ams' },
-  { keywords: ['Thailand', 'Krung Thep'], label: 'Bangkok', value: 'bkk' },
-  { keywords: ['Germany'], label: 'Berlin', value: 'ber' },
-  { keywords: ['UK', 'England'], label: 'London', value: 'lon' },
-  { keywords: ['USA', 'NYC'], label: 'New York', value: 'nyc' },
-  { keywords: ['France'], label: 'Paris', value: 'par' },
+  { keywords: ['Netherlands', '암스테르담'], label: 'Amsterdam', value: 'ams' },
+  {
+    keywords: ['Thailand', 'Krung Thep', '방콕'],
+    label: 'Bangkok',
+    value: 'bkk',
+  },
+  { keywords: ['Germany', '베를린'], label: 'Berlin', value: 'ber' },
+  { keywords: ['UK', 'England', '런던'], label: 'London', value: 'lon' },
+  { keywords: ['USA', 'NYC', '뉴욕'], label: 'New York', value: 'nyc' },
+  { keywords: ['France', '파리'], label: 'Paris', value: 'par' },
   { keywords: ['Korea', '서울'], label: 'Seoul', value: 'sel' },
-  { keywords: ['Singapore'], label: 'Singapore', value: 'sin' },
-  { keywords: ['Australia'], label: 'Sydney', value: 'syd' },
-  { keywords: ['Japan', '東京'], label: 'Tokyo', value: 'tyo' },
+  { keywords: ['Singapore', '싱가포르'], label: 'Singapore', value: 'sin' },
+  { keywords: ['Australia', '시드니'], label: 'Sydney', value: 'syd' },
+  { keywords: ['Japan', '東京', '도쿄'], label: 'Tokyo', value: 'tyo' },
 ]
 
 /**
