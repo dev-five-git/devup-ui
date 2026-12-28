@@ -5,6 +5,7 @@ import { useId, useRef, useState } from 'react'
 import { mergeRefs } from '../../utils/dom'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'
 import { popupScrollbar, useScrollbar } from '../../utils/scrollbar'
+import { useKeyboardRoom } from '../../utils/useKeyboardRoom'
 import { Button } from '../Button'
 import { ColorPanel, type ColorPanelLabels } from './ColorPanel'
 
@@ -66,6 +67,7 @@ function Dialog({
   useModal(dialogRef, (dialog) =>
     dialog.querySelector<HTMLElement>('[role="slider"]')?.focus(),
   )
+  useKeyboardRoom(dialogRef)
   const button = css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 
   return (
@@ -94,9 +96,10 @@ function Dialog({
       className={clsx(popupScrollbar, className)}
       color="var(--text, light-dark(#1B1B21, #FAFAFB))"
       h="fit-content"
-      inset="0"
+      // In the middle of what the keyboard of a phone leaves
+      inset="0 0 calc(1px * var(--keyboard, 0))"
       m="auto"
-      maxH="calc(100dvh - 32px)"
+      maxH="calc(100dvh - 32px - 1px * var(--keyboard, 0))"
       maxW="calc(100vw - 32px)"
       onClick={(event) => {
         // The page behind it, which the dialog stands for

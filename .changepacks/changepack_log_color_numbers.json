@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Have the RGB and HSL of ColorPicker in three fields of numbers, and its opacity in a field beside the bar. They count as they are typed, and a code that is pasted fills all of them. Its dialog stays above the keyboard of a phone.",
+  "date": "2026-12-28T02:00:23.006Z"
+}
