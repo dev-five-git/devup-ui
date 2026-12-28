@@ -12,6 +12,7 @@ export default function Colors() {
       aria-label="Unit"
       colors={{
         background: `color-mix(in srgb, ${PRIMARY} 10%, transparent)`,
+        hoverBackground: `color-mix(in srgb, ${PRIMARY} 10%, transparent)`,
         selectedBackground: PRIMARY,
         selectedBorder: PRIMARY,
         selectedText: 'var(--onPrimary, #FFF)',
