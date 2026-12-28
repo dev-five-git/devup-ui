@@ -706,6 +706,20 @@ describe('DevupUINextPlugin', () => {
     })
   })
   describe('turbo', () => {
+    function mockExistingTheme() {
+      // Claim only these fixture paths. Reporting that app/ or pages/ exists
+      // makes the import graph scan the entire checkout on every setup.
+      const existing = new Set([
+        resolve('devup.json'),
+        resolve('df'),
+        resolve('df/devup-ui'),
+        resolve('df/.gitignore'),
+      ])
+      existsSyncSpy.mockImplementation((path: fs.PathLike) =>
+        existing.has(resolve(String(path))),
+      )
+    }
+
     it.each([
       ['production', 'production', {}, true],
       [
@@ -1027,7 +1041,7 @@ describe('DevupUINextPlugin', () => {
       process.env.TURBOPACK = '1'
       // Every file keeps the loader (see `turbo-skip.test.ts`)
       process.env.DEVUP_UI_TURBOPACK_SKIP = '0'
-      existsSyncSpy.mockReturnValue(true)
+      mockExistingTheme()
       readFileSyncSpy.mockReturnValue(JSON.stringify({ theme: 'theme' }))
       mkdirSyncSpy.mockReturnValue('')
       writeFileSyncSpy.mockReturnValue(undefined)
@@ -1204,7 +1218,7 @@ export const box = style({ color: 'red' })`
     })
     it('should create theme.d.ts file', async () => {
       process.env.TURBOPACK = '1'
-      existsSyncSpy.mockReturnValue(true)
+      mockExistingTheme()
       getThemeInterfaceSpy.mockReturnValue('interface code')
       readFileSyncSpy.mockReturnValue(JSON.stringify({ theme: 'theme' }))
       mkdirSyncSpy.mockReturnValue('')
@@ -1596,7 +1610,7 @@ export const box = style({ color: 'red' })`
     })
     it('keys the loaders on the setup state without shipping it in the config', () => {
       process.env.TURBOPACK = '1'
-      existsSyncSpy.mockReturnValue(true)
+      mockExistingTheme()
       mkdirSyncSpy.mockReturnValue('')
       writeFileSyncSpy.mockReturnValue(undefined)
       const setup = (theme: string) => {
