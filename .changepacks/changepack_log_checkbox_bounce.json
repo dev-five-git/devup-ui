@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Have a Checkbox filled and emptied in half the time, with its check there sooner, and bounce as a Radio does.",
-  "date": "2026-12-28T08:18:55.443Z"
-}
