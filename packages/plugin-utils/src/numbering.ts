@@ -77,7 +77,10 @@ export function collectNumberedFiles({
   for (const [index, directory] of directories.entries()) {
     const mdx: string[] | undefined =
       onProjectMdxFiles && index < roots.length ? [] : undefined
-    for (const file of listSourceFiles(directory, undefined, mdx)) {
+    const sources = mdx
+      ? listSourceFiles(directory, undefined, mdx)
+      : listSourceFiles(directory)
+    for (const file of sources) {
       const filename = toId(file)
       if (
         !needles ||
