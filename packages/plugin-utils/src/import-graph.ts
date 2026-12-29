@@ -1353,7 +1353,7 @@ export function createModuleResolver({
     if (
       cached &&
       fileStamp(cached.manifest) === cached.stamp &&
-      (isSnapshotFile(cached.path) || isFile(cached.path))
+      isFile(cached.path)
     ) {
       onPackageManifest?.(cached.manifest)
       return cached.path
@@ -1428,17 +1428,15 @@ export function createModuleResolver({
     return undefined
   }
   /**
-   * The project files found inside each `withSourceCache` run, by importing
-   * directory and specifier: a run takes the files as they were when it
-   * started, so it looks each one up once, not again for every importer
-   * and every pass of an extraction.
+   * Keep each snapshot's resolutions separate even when a later pass reuses
+   * the source cache. Only a successful tsconfig alias is independent of
+   * the importer. Relative paths and misses stay local to each directory,
+   * and a package lookup below still starts at the importer.
    */
-  const projectFiles = new WeakMap<
-    SourceCache,
-    Map<string, string | undefined>
-  >()
+  const projectFiles = new WeakMap<object, Map<string, string | undefined>>()
   const findProjectFile = (specifier: string, from: string) => {
-    const cache = activeSourceCache()
+    const snapshot = activeSourceSnapshot()
+    const cache = snapshot ?? activeSourceCache()
     if (cache === undefined) return resolveProjectFile(specifier, from)
     let found = projectFiles.get(cache)
     if (found === undefined) {
@@ -1447,8 +1445,19 @@ export function createModuleResolver({
     }
     const key = `${dirname(from)}\0${specifier}`
     if (found.has(key)) return found.get(key)
+    const alias =
+      snapshot &&
+      aliases.length > 0 &&
+      !specifier.startsWith('.') &&
+      !isAbsolute(specifier)
+        ? `\0${specifier}`
+        : undefined
+    if (alias) {
+      const hit = found.get(alias)
+      if (hit) return hit
+    }
     const path = resolveProjectFile(specifier, from)
-    found.set(key, path)
+    found.set(alias && path ? alias : key, path)
     return path
   }
   return (specifier, importer) => {
@@ -1670,6 +1679,7 @@ function resolveWithExtensions(
  * answered without an error made and caught for it.
  */
 function isFile(path: string): boolean {
+  if (isSnapshotFile(path)) return true
   try {
     return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false
   } catch {

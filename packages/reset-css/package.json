@@ -32,6 +32,7 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
+      "webpack": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     }
   },
