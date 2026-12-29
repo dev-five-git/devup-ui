@@ -3383,6 +3383,26 @@ describe('coordinator structure', () => {
   const rel = (path: string) =>
     relative(process.cwd(), path).replaceAll('\\', '/')
 
+  it('checks paths once during a replan and still checks a moved source', async () => {
+    const root = makeRoot()
+    try {
+      const file = rel(join(root, 'a.tsx'))
+      const { coordinator, extract } = await start(root, {})
+      await extract(file, 'first')
+      using exists = spyOn(fs, 'existsSync')
+      await extract(file, 'second')
+      expect(
+        exists.mock.calls.filter(([p]) => p === import.meta.path),
+      ).toHaveLength(1)
+      const moved = join(root, 'absent.tsx')
+      await extract(file, 'third', moved)
+      expect(exists).toHaveBeenCalledWith(moved)
+      coordinator.close()
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
+  })
+
   it('plans again before a file whose imports changed extracts, and runs the loaders it moved again', async () => {
     const root = makeRoot()
     try {

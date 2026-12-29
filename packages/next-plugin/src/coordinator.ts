@@ -338,7 +338,10 @@ function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = []
     req.on('data', (chunk: Buffer) => chunks.push(chunk))
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')))
+    req.on('end', () => {
+      const body = chunks.length === 1 ? chunks[0]! : Buffer.concat(chunks)
+      resolve(body.toString('utf-8'))
+    })
     req.on('error', reject)
   })
 }
@@ -1213,9 +1216,13 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         const affected = structure?.check(filename, code)
         const replanWrites = affected ? replanned(affected, filename) : []
         structure?.extracted(filename)
-        const repeated = watch && extractedSources.has(filename)
+        let checkForDeletes = false
         if (watch) {
-          if (!repeated) sparse.clear()
+          const previous = extractedSources.get(filename)
+          // Replanning just checked all the previous paths in this same turn.
+          // A changed resource path has not been checked yet.
+          if (previous === undefined) sparse.clear()
+          else checkForDeletes = !affected || previous !== resourcePath
           extractedSources.set(filename, resourcePath)
         }
 
@@ -1298,7 +1305,8 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         let sheetSnapshotBytes: number | undefined
         let sheetSnapshotMs: number | undefined
         const promises: Promise<void>[] = replanWrites
-        if (repeated && removeDeletedSources(false)) refreshStyles(promises)
+        if (checkForDeletes && removeDeletedSources(false))
+          refreshStyles(promises)
 
         // Rewriting devup-ui.css re-runs the CSS loader of every stylesheet
         let baseWritten = false
