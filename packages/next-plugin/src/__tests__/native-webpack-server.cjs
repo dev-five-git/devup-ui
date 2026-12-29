@@ -40,23 +40,25 @@ async function run() {
     let revised
     if (mode === 'development') {
       observer.revise()
-      const complete = observer.until(
-        (records) =>
-          records.some(
-            (entry) =>
-              entry.kind === 'done' &&
-              entry.phase === 'revision' &&
-              records.some(
-                (item) =>
-                  item.kind === 'extract' && item.args[0] === 'src/app/A.js',
-              ) &&
-              records.some(
-                (item) =>
-                  item.kind === 'extract' && item.args[0] === 'src/app/B.js',
-              ),
-          ),
-        scope.signal,
-      )
+      const complete = observer.until((records) => {
+        // Next can finish a client build before the server extracts A and B.
+        // Only a later client build emits their styles to the linked CSS.
+        const entry = records.at(-1)
+        return (
+          entry?.kind === 'done' &&
+          entry.phase === 'revision' &&
+          entry.role === 'client' &&
+          !entry.errors &&
+          ['src/app/A.js', 'src/app/B.js'].every((file) =>
+            records.some(
+              (item) =>
+                item.phase === 'revision' &&
+                item.kind === 'extract' &&
+                item.args[0] === file,
+            ),
+          )
+        )
+      }, scope.signal)
       await Promise.all([
         complete,
         Promise.resolve().then(() => revision(root)),
