@@ -5,6 +5,7 @@ import { Fragment, useEffect, useState } from 'react'
 
 import { DEFAULT_LOCALE } from '@/i18n/locales'
 import { Link } from '@/i18n/navigation'
+import { stopTyping } from '@/utils/search-modal'
 import { getKind, type SearchPage, searchPages } from '@/utils/search-pages'
 import { useQueryParam } from '@/utils/use-query-param'
 
@@ -44,7 +45,7 @@ export function SearchContent() {
   const query = useQueryParam('query')
   const locale = useLocale()
   const t = useTranslations('Search')
-  const [data, setData] = useState<SearchPage[]>()
+  const [data, setData] = useState<SearchPage[] | 'failed'>()
   useEffect(() => {
     if (!query) return
 
@@ -66,89 +67,82 @@ export function SearchContent() {
         setData(searchPages(pages, query))
       })
       .catch(() => {
-        if (!controller.signal.aborted) setData([])
+        if (!controller.signal.aborted) setData('failed')
       })
 
     return () => controller.abort()
   }, [query, locale])
   if (!query) return
-  const inner = data ? (
-    <>
-      {data.length ? (
-        data.map((item, idx) => (
-          <Fragment key={item.url}>
-            <Link
-              className={css({
-                textDecoration: 'none',
-                color: '$text',
-                outline: 'none',
-                // Inside of the row, as the list cuts off what is around it
-                selectors: {
-                  '&:focus-visible > div': {
-                    outline: '2px solid $primary',
-                    outlineOffset: '-2px',
-                  },
+  const message =
+    data === undefined
+      ? t('loading')
+      : data === 'failed'
+        ? t('failed')
+        : !data.length && t('noResults')
+  const inner =
+    data === undefined || data === 'failed' || message ? (
+      <Center py="40px">
+        <Text flex="1" role="status" textAlign="center" typography="caption">
+          {message}
+        </Text>
+      </Center>
+    ) : (
+      data.map((item, idx) => (
+        <Fragment key={item.url}>
+          <Link
+            className={css({
+              textDecoration: 'none',
+              color: '$text',
+              outline: 'none',
+              // Inside of the row, as the list cuts off what is around it
+              selectors: {
+                '&:focus-visible > div': {
+                  outline: '2px solid $primary',
+                  outlineOffset: '-2px',
                 },
-              })}
-              href={item.url}
-            >
-              <VStack
-                _hover={{
-                  bg: '$menuHover',
-                }}
-                borderRadius="6px"
-                gap="4px"
-                justifyContent="center"
-                p="10px"
-              >
-                <Flex alignItems="baseline" gap="8px">
-                  <Text flex="1" typography="textSbold">
-                    {item.title}
-                  </Text>
-                  <Text typography="caption" whiteSpace="nowrap">
-                    {t(`kinds.${getKind(item)}`)}
-                  </Text>
-                </Flex>
-                <Text typography="caption">
-                  {getHighlightedParts(item.description, query.trim()).map(
-                    (part) =>
-                      part.highlighted ? (
-                        <Text
-                          key={part.start}
-                          color="$search"
-                          fontWeight="bold"
-                        >
-                          {part.text}
-                        </Text>
-                      ) : (
-                        <Text key={part.start} as="span">
-                          {part.text}
-                        </Text>
-                      ),
-                  )}
-                </Text>
-              </VStack>
-            </Link>
-
-            {idx !== data.length - 1 && <Box bg="$border" minH="1px" />}
-          </Fragment>
-        ))
-      ) : (
-        <Center gap="10px" py="40px">
-          <Text
-            color="$caption"
-            flex="1"
-            textAlign="center"
-            typography="caption"
+              },
+            })}
+            href={item.url}
+            onClick={stopTyping}
           >
-            {t('noResults')}
-          </Text>
-        </Center>
-      )}
-    </>
-  ) : (
-    <h3>{t('loading')}</h3>
-  )
+            <VStack
+              _hover={{
+                bg: '$menuHover',
+              }}
+              borderRadius="6px"
+              gap="4px"
+              justifyContent="center"
+              p="10px"
+            >
+              <Flex alignItems="baseline" gap="8px">
+                <Text flex="1" typography="textSbold">
+                  {item.title}
+                </Text>
+                <Text typography="caption" whiteSpace="nowrap">
+                  {t(`kinds.${getKind(item)}`)}
+                </Text>
+              </Flex>
+              <Text typography="caption">
+                {getHighlightedParts(item.description, query.trim()).map(
+                  (part) =>
+                    part.highlighted ? (
+                      <Text key={part.start} color="$search" fontWeight="bold">
+                        {part.text}
+                      </Text>
+                    ) : (
+                      <Text key={part.start} as="span">
+                        {part.text}
+                      </Text>
+                    ),
+                )}
+              </Text>
+            </VStack>
+          </Link>
+
+          {idx !== data.length - 1 && <Box bg="$border" minH="1px" />}
+        </Fragment>
+      ))
+    )
 
   return (
     <>

@@ -24,6 +24,8 @@ export function HeaderInput(props: React.ComponentProps<'input'>) {
     >
       <Image boxSize="24px" src="/search.svg" />
       <Input
+        // Safari on phones enlarges the page for a field with smaller text
+        _media={{ '(pointer: coarse)': { fontSize: '16px', py: '0' } }}
         _placeholder={{
           color: '$caption',
         }}

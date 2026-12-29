@@ -1,23 +1,27 @@
 'use client'
 import { useRouter } from 'next/navigation'
 
-import { replaceQuery } from '@/utils/use-query-param'
+import { searchFor, stopTyping } from '@/utils/search-modal'
 
 import { HeaderInput } from '../Header/HeaderInput'
+
+/** Out of the component, as one made in each render would put the query of the address over what is typed */
+function start(input: HTMLInputElement | null) {
+  if (input) {
+    input.focus()
+    const query = new URLSearchParams(window.location.search).get('query')
+    if (query) input.value = query
+  }
+  return stopTyping
+}
 
 export function SearchInput() {
   const router = useRouter()
   return (
     <HeaderInput
-      ref={(input) => {
-        if (input) {
-          input.focus()
-          const query = new URLSearchParams(window.location.search).get('query')
-          if (query) input.value = query
-        }
-      }}
-      onChange={(e) => {
-        replaceQuery(router, '?search=1&query=' + e.target.value)
+      ref={start}
+      onChange={(event) => {
+        searchFor(router, event.target.value)
       }}
     />
   )

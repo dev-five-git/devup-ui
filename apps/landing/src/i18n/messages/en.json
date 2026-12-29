@@ -140,13 +140,15 @@
     "editThisPage": "Edit this page"
   },
   "Search": {
+    "close": "Close search",
+    "failed": "Couldn't load the search results. Check your connection and type again.",
     "kinds": {
       "api": "API",
       "component": "Component",
       "docs": "Docs"
     },
     "loading": "Loading...",
-    "noResults": "No recent searches"
+    "noResults": "No results found"
   },
   "Showcase": {
     "segments": {

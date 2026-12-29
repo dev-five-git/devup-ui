@@ -140,6 +140,8 @@
     "editThisPage": "이 페이지 편집"
   },
   "Search": {
+    "close": "검색 닫기",
+    "failed": "검색 목록을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 입력해 주세요.",
     "kinds": {
       "api": "API",
       "component": "컴포넌트",
