@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Draw the check of a Checkbox without a box from its left as it is checked, with a small pop at the end, and pop it as it is unchecked. With reduced motion, only its color changes.",
+  "date": "2026-12-29T01:56:35.769Z"
+}

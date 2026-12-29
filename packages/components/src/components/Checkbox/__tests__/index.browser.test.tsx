@@ -587,6 +587,105 @@ describe('Checkbox', () => {
     })
   })
 
+  describe('without a box', () => {
+    const motion = (element: Element) =>
+      [...element.classList].find((name) => name.startsWith('animation-name-'))
+    /** What moves, and how many marks are in it: the gray one is under the one that is drawn */
+    const look = (container: HTMLElement) => {
+      const all = marks(container)
+      const moved = container.querySelector('input + * > span')!
+      return {
+        moved,
+        pops: motion(moved),
+        draws: motion(all.at(-1)!.parentElement!),
+        count: all.length,
+        lines: all.map((svg) =>
+          svg.querySelector('path')!.getAttribute('d')!.includes('H'),
+        ),
+      }
+    }
+    const show = (props: { checked?: boolean; indeterminate?: boolean }) => (
+      <Checkbox checked={false} readOnly variant="check" {...props}>
+        Terms
+      </Checkbox>
+    )
+
+    it.each([
+      ['a check', { checked: true }, false],
+      ['a line', { indeterminate: true }, true],
+    ])('draws %s over the gray one and pops', (_, props, line) => {
+      const { container, rerender } = render(show({}))
+      const rest = look(container)
+      expect(rest).toMatchObject({ count: 1, lines: [false] })
+      expect(rest.pops).toBeUndefined()
+      expect(rest.draws).toBeUndefined()
+
+      rerender(show(props))
+      const on = look(container)
+      expect(on).toMatchObject({ count: 2, lines: [line, line] })
+      expect(on.pops).toBeDefined()
+      expect(on.draws).toBeDefined()
+
+      // The line is drawn before it has popped
+      fireEvent.animationEnd(marks(container).at(-1)!)
+      expect(look(container).count).toBe(2)
+      // It would move again where it is hidden and shown
+      fireEvent.animationEnd(on.moved)
+      const end = look(container)
+      expect(end).toMatchObject({ count: 1, lines: [line] })
+      expect(end.pops).toBeUndefined()
+      expect(end.draws).toBeUndefined()
+    })
+
+    it('is gray at once as it is unchecked, and pops another way', () => {
+      const { container, rerender } = render(show({}))
+      rerender(show({ checked: true }))
+      const on = look(container)
+      rerender(show({}))
+      const off = look(container)
+      expect(off.count).toBe(1)
+      expect(off.draws).toBeUndefined()
+      expect(off.pops).toBeDefined()
+      expect(off.pops).not.toBe(on.pops)
+      // It starts again, where the one before has not ended
+      expect(off.moved).not.toBe(on.moved)
+    })
+
+    it('only pops as a line and a check take the place of each other', () => {
+      const { container, rerender } = render(show({ indeterminate: true }))
+      expect(look(container).pops).toBeUndefined()
+      for (const [props, line] of [
+        [{ checked: true }, false],
+        [{ indeterminate: true }, true],
+      ] as const) {
+        rerender(show(props))
+        const now = look(container)
+        expect(now).toMatchObject({ count: 1, lines: [line] })
+        expect(now.pops).toBeDefined()
+        expect(now.draws).toBeUndefined()
+      }
+    })
+
+    it('stays as it is where its parent is drawn again', () => {
+      const { container, rerender } = render(show({ checked: true }))
+      const { moved } = look(container)
+      rerender(show({ checked: true }))
+      expect(look(container)).toMatchObject({ count: 1, moved })
+      expect(look(container).pops).toBeUndefined()
+    })
+
+    it('has the gray of a disabled one under it', () => {
+      const under = (disabled: boolean) => {
+        const { container, rerender } = render(
+          <Checkbox checked={false} disabled={disabled} variant="check" />,
+        )
+        rerender(<Checkbox checked disabled={disabled} variant="check" />)
+        return marks(container)[0]!.parentElement!.className
+      }
+      expect(under(true)).not.toBe(under(false))
+    })
+  })
+
   it('has no label where it is named without one', () => {
     const { container, getByRole } = render(<Checkbox aria-label="Row 1" />)
 

@@ -6,6 +6,7 @@ import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
 import { mergeRefs } from '../../utils/dom'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
+import { CheckAlone } from './CheckAlone'
 import { CheckIcon } from './CheckIcon'
 
 interface CheckboxProps extends Omit<
@@ -289,7 +290,11 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             zIndex="1"
           >
             {alone ? (
-              <CheckIcon alone mixed={indeterminate} />
+              <CheckAlone
+                disabled={disabled}
+                filled={filled}
+                mixed={indeterminate}
+              />
             ) : (
               // Both of them, for the one that goes to be seen until it is gone
               [false, true].map((mixed) => {
