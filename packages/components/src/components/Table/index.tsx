@@ -388,7 +388,7 @@ function TableOf<T>(
                             <IconPackage size={24} />
                           ))}
                       </Box>
-                      <Box fontWeight="600" styleOrder={1}>
+                      <Box fontWeight="600" styleOrder={1} wordBreak="keep-all">
                         {notice.title}
                       </Box>
                       {notice.description !== undefined && (
