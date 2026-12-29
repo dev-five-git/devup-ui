@@ -55,9 +55,9 @@ pub struct StyleEntry {
     /// Whether the variable holding it is exported
     pub exported: bool,
     /// Styles composed before this one: placeholders, names once named
-    pub bases: SmallVec<String, 2>,
+    pub bases: SmallVec<[String; 2]>,
     /// Class names composed as they are
-    pub classes: SmallVec<String, 1>,
+    pub classes: SmallVec<[String; 1]>,
 }
 
 /// What a vanilla-extract stylesheet defines
