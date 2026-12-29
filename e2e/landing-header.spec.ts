@@ -114,7 +114,9 @@ test.describe('Landing Page - Header & Navigation', () => {
           }
         })
 
-        test('search opens and closes with the keyboard', async ({ page }) => {
+        test('search gives the focus back to what opened it', async ({
+          page,
+        }) => {
           for (const width of [1024, 1280]) {
             await page.setViewportSize({ width, height: 900 })
             await page.goto(`${prefix}/docs/overview`)
@@ -123,12 +125,29 @@ test.describe('Landing Page - Header & Navigation', () => {
               width < 1280
                 ? page.getByRole('button', { name: search, exact: true })
                 : page.locator('header nav input')
+            // The ring of the field is on its box
+            const box = width < 1280 ? opener : opener.locator('..')
+            const field = page.locator('input:not([readonly])')
+            await expect(box).toHaveCSS('cursor', 'pointer')
+
             await opener.focus()
             await page.keyboard.press('Enter')
-            await expect(page).toHaveURL(/search=1/u)
-            await expect(page.locator('input:not([readonly])')).toBeFocused()
+            await expect(field).toBeFocused()
             await page.keyboard.press('Escape')
-            await expect(page).not.toHaveURL(/search=1/u)
+            await expect(field).toHaveCount(0)
+            await expect(opener).toBeFocused()
+            await expect(box).toHaveCSS('outline-style', 'solid')
+            await expect(box).toHaveCSS('outline-width', '2px')
+            await expect(box).toHaveCSS('outline-offset', '2px')
+
+            await page.evaluate(() => scrollTo(0, 300))
+            await expect.poll(() => page.evaluate(() => scrollY)).toBe(300)
+            await opener.click()
+            await expect(field).toBeFocused()
+            await page.mouse.click(10, 890)
+            await expect(field).toHaveCount(0)
+            await expect(opener).toBeFocused()
+            expect(await page.evaluate(() => scrollY)).toBe(300)
           }
         })
       })

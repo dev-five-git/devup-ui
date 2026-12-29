@@ -11,6 +11,15 @@ export function HeaderInput(props: React.ComponentProps<'input'>) {
       borderRadius="8px"
       gap="10px"
       p="8px 8px 6px"
+      selectors={{
+        // Read only it opens the search, and is no field to type in
+        '&:has([readonly])': { cursor: 'pointer' },
+        '& [readonly]': { cursor: 'pointer' },
+        '&:has([readonly]:focus-visible)': {
+          outline: '2px solid $primary',
+          outlineOffset: '2px',
+        },
+      }}
       w="100%"
     >
       <Image boxSize="24px" src="/search.svg" />
