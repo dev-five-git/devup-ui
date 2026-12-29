@@ -419,6 +419,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Verify the producer checkout before restoring its untracked outputs elsewhere.
+          git diff --exit-code HEAD --
           # Every file the build created: untracked, outside node_modules and
           # the Cargo target directory.
           git ls-files -z --others -- ':(exclude,glob)**/node_modules/**' ':(exclude,glob)target/**' > "$RUNNER_TEMP/build-files"
