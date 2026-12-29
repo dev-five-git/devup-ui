@@ -3,6 +3,15 @@ import type { MDXComponents } from 'mdx/types'
 import { isValidElement, type ReactNode } from 'react'
 
 import { Code } from './components/Code'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableCellText,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from './components/mdx/components/Table'
 import { Link } from './i18n/navigation'
 
 interface MarkdownCodeProps extends React.ComponentProps<'code'> {
@@ -100,80 +109,25 @@ export const _components = {
     return <Box as="pre">{children}</Box>
   },
   table({ children }: { children: React.ReactNode }) {
-    return (
-      <Box
-        as="table"
-        border="none"
-        maxW="100%"
-        minW="600px"
-        selectors={{
-          '& thead, & tbody': {
-            border: 'none',
-          },
-        }}
-        typography="bodyBold"
-      >
-        {children}
-      </Box>
-    )
+    return <Table>{children}</Table>
   },
   thead({ children }: { children: React.ReactNode }) {
-    return (
-      <Text
-        as="thead"
-        bg="$cardBg"
-        border="none"
-        color="$captionBold"
-        m="0"
-        textAlign="left"
-        typography="bodyReg"
-      >
-        {children}
-      </Text>
-    )
+    return <TableHead>{children}</TableHead>
   },
-  th({ children }: { children: React.ReactNode }) {
-    return (
-      <Text
-        as="th"
-        border="none"
-        color="$captionBold"
-        m="0"
-        px="20px"
-        py="14px"
-      >
-        {children}
-      </Text>
-    )
+  tbody({ children }: { children: React.ReactNode }) {
+    return <TableBody>{children}</TableBody>
   },
   tr({ children }: { children: React.ReactNode }) {
-    return (
-      <Text
-        as="tr"
-        borderBottom="1px solid $border"
-        borderTop="1px solid $border"
-        color="$text"
-        m="0"
-        typography="body"
-      >
-        {children}
-      </Text>
-    )
+    return <TableRow>{children}</TableRow>
+  },
+  th({ children }: { children: React.ReactNode }) {
+    return <TableHeaderCell>{children}</TableHeaderCell>
   },
   td({ children }: { children: React.ReactNode }) {
     return (
-      <Text
-        as="td"
-        border="none"
-        color="$text"
-        m="0"
-        px="20px"
-        py="14px"
-        typography="body"
-        whiteSpace="pre-wrap"
-      >
-        {children}
-      </Text>
+      <TableCell>
+        <TableCellText>{children}</TableCellText>
+      </TableCell>
     )
   },
 }

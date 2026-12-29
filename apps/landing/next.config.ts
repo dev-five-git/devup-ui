@@ -31,9 +31,10 @@ export default process.env.LANDING_BUILD_MODE === 'next'
   ? createNextIntlPlugin()(
       createMDX({
         extension: /\.mdx?$/,
-        // By its path, as Turbopack takes no functions
+        // By their paths, as Turbopack takes no functions
         options: {
           rehypePlugins: [resolve('src/utils/join-korean-particles.ts')],
+          remarkPlugins: ['remark-gfm'],
         },
       })(
         DevupUI(baseConfig, {

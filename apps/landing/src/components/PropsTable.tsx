@@ -9,6 +9,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableCellText,
   TableHead,
   TableHeaderCell,
   TableRow,
@@ -79,16 +80,11 @@ export const PropsTable = async (props: PropTableProps) => {
                   <Text typography="bodyBold">{property}</Text>
                 </TableCell>
                 <TableCell>
-                  {/* Not on the cell, as browsers differ in what `max-width` does to one */}
-                  <Box
-                    maxW={['280px', '360px']}
-                    w="max-content"
-                    whiteSpace="normal"
-                  >
+                  <TableCellText>
                     <MdxComponentsWithCodeBlock>
                       {description}
                     </MdxComponentsWithCodeBlock>
-                  </Box>
+                  </TableCellText>
                 </TableCell>
                 <TableCell>
                   <VStack>

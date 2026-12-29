@@ -20,7 +20,19 @@ export const TableBody = ({ ...props }: ComponentProps<'tbody'>) => {
 }
 
 export const TableCell = ({ ...props }: ComponentProps<'th'>) => {
-  return <Box {...props} as="td" padding="0.5rem 1rem" />
+  return <Box {...props} as="td" padding="0.5rem 1rem" typography="bodyReg" />
+}
+
+/** Text of a cell that wraps. It is not on the cell, as browsers differ in what `max-width` does to one */
+export const TableCellText = ({ ...props }: ComponentProps<'div'>) => {
+  return (
+    <Box
+      {...props}
+      maxW={['280px', '360px']}
+      w="max-content"
+      whiteSpace="normal"
+    />
+  )
 }
 
 export const TableHead = ({ ...props }: ComponentProps<'thead'>) => {
@@ -38,7 +50,15 @@ export const TableHead = ({ ...props }: ComponentProps<'thead'>) => {
 }
 
 export const TableHeaderCell = ({ ...props }: ComponentProps<'th'>) => {
-  return <Box {...props} as="th" padding="0.5rem 1rem" textAlign="left" />
+  return (
+    <Box
+      {...props}
+      as="th"
+      padding="0.5rem 1rem"
+      textAlign="left"
+      typography="bodyBold"
+    />
+  )
 }
 
 export const TableRow = ({ ...props }: ComponentProps<'tr'>) => {

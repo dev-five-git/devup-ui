@@ -1,6 +1,7 @@
 import { DevupUI } from '@devup-ui/vite-plugin'
 import mdx from '@mdx-js/rollup'
 import { getPluginApi } from '@vitejs/plugin-rsc/plugin'
+import remarkGfm from 'remark-gfm'
 import vinext from 'vinext'
 import { defineConfig, type Plugin, type ResolvedConfig } from 'vite'
 
@@ -58,6 +59,7 @@ export default defineConfig({
       ...mdx({
         providerImportSource: '@/mdx-components',
         rehypePlugins: [joinKoreanParticles],
+        remarkPlugins: [remarkGfm],
       }),
       enforce: 'pre',
     },

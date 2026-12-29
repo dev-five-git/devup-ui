@@ -7,7 +7,10 @@ interface ExampleGridProps {
 
 export function ExampleGrid({ children }: ExampleGridProps) {
   return (
-    <Grid gap="16px" gridTemplateColumns={['repeat(1, 1fr)', 'repeat(2, 1fr)']}>
+    <Grid
+      gap="16px"
+      gridTemplateColumns={['minmax(0, 1fr)', 'repeat(2, minmax(0, 1fr))']}
+    >
       {children}
     </Grid>
   )

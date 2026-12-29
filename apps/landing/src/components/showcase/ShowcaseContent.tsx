@@ -70,7 +70,11 @@ export function ShowcaseContent({ list }: ShowcaseContentProps) {
       </Flex>
       <Grid
         columnGap="24px"
-        gridTemplateColumns={[null, 'repeat(3, 1fr)']}
+        gridTemplateColumns={[
+          null,
+          'repeat(2, minmax(0, 1fr))',
+          'repeat(3, minmax(0, 1fr))',
+        ]}
         rowGap="36px"
       >
         {filteredList.map((showcase) => (
