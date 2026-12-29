@@ -1,3 +1,8 @@
+import { getSentences, shorten } from './mdx-prose'
+
+/** Of what is seen of a page in the results */
+const LENGTH = 100
+
 export interface SearchPage {
   title: string
   description: string
@@ -25,6 +30,19 @@ function rank({ title, url, names: others = [] }: SearchPage, query: string) {
   return names.some((item) => item.includes(name)) ? 2 : 3
 }
 
+/** The sentence that has the query in it, as it tells why the page is here. In code only, it is what the page is about */
+function describe({ description, text }: SearchPage, query: string) {
+  const has = (item: string) => item.toLowerCase().includes(query)
+  if (has(description)) return description
+  const sentence = getSentences(text).find(has)
+  if (!sentence) return description
+  const start = shorten(sentence, LENGTH)
+  if (has(start)) return start
+  const near = sentence.toLowerCase().indexOf(query) - LENGTH / 4
+  const from = sentence.indexOf(' ', near) + 1
+  return `...${shorten(sentence.slice(from), LENGTH)}`
+}
+
 export function searchPages(pages: SearchPage[], query: string) {
   const text = query.trim().toLowerCase()
   if (!nameOf(text)) return []
@@ -34,5 +52,7 @@ export function searchPages(pages: SearchPage[], query: string) {
       ({ page, rank }) => rank < 3 || page.text.toLowerCase().includes(text),
     )
     .sort((a, b) => a.rank - b.rank)
-    .map(({ page }) => page)
+    .map(({ page, rank }) =>
+      rank < 3 ? page : { ...page, description: describe(page, text) },
+    )
 }
