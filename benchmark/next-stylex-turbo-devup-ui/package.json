@@ -4,8 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "predev": "rimraf .next df",
-    "prebuild": "rimraf .next df",
+    "predev": "node -e \"for(const path of ['.next','df']) require('node:fs').rmSync(path,{recursive:true,force:true,maxRetries:3})\"",
+    "prebuild": "node -e \"for(const path of ['.next','df']) require('node:fs').rmSync(path,{recursive:true,force:true,maxRetries:3})\"",
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
@@ -22,7 +22,6 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "rimraf": "^6.1.6",
     "typescript": "^7.1.2"
   }
 }

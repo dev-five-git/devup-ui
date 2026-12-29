@@ -103,8 +103,8 @@ const jsExtensions = ['.ts', '.tsx', '.js', '.jsx', '.mjs']
 const sourceExtensions: readonly string[] = SOURCE_EXTENSIONS
 const testFileRegex = /\.(?:test|spec)\.[mc]?[jt]sx?$/
 const routeFileRegex =
-  /(^|\/)(page|layout|template|default|loading|error|not-found|global-error)\.(tsx|ts|jsx|js)$/
-const leafRouteFileRegex = /(^|\/)page\.(tsx|ts|jsx|js)$/
+  /(^|[\\/])(page|layout|template|default|loading|error|not-found|global-error)\.(tsx|ts|jsx|js)$/
+const leafRouteFileRegex = /(^|[\\/])page\.(tsx|ts|jsx|js)$/
 // Every App Router file Next compiles as part of a route tree: pages, route
 // handlers, and each segment file, including the ones (parallel-route
 // `default`, root `not-found`) no page sits below.
@@ -274,7 +274,7 @@ export function buildCanonicalMap(
     if (
       staticImporters.get(file)?.size !== 1 ||
       dynamicTargets.has(file) ||
-      routeFileRegex.test(toPosixRelative(srcDir, file))
+      routeFileRegex.test(file)
     ) {
       buckets.set(file, file)
     }
@@ -287,7 +287,8 @@ export function buildCanonicalMap(
       map[toKey(file)] = '@global'
       continue
     }
-    const bucketRoot = findBucketRoot(file, staticImporters, buckets)
+    const bucketRoot =
+      buckets.get(file) ?? findBucketRoot(file, staticImporters, buckets)
     if (bucketRoot === file) continue
     map[toKey(file)] = toKey(bucketRoot)
   }
@@ -323,25 +324,20 @@ export function computeFileRoutes(
   const { files, staticImports } =
     opts.graph ?? buildStaticImportGraph(srcDir, opts.tsconfigPath)
 
-  const { pages, routeShellFilesByDir } = collectRouteEntries(files, srcDir)
+  const { pages, routeShellFilesByDir } = collectRouteEntries(files)
   const leafRoutes = sortByPosixRelative(srcDir, pages)
 
-  const toKey = makeToKey(cwd, 'cwd-relative')
-  const fileRoutes: Record<string, number[]> = {}
-  leafRoutes.forEach((leafRoute, routeId) => {
-    const closure = getLeafRouteClosure(
-      leafRoute,
+  const routes = createReach(staticImports, cwd, 'cwd-relative')
+  leafRoutes.forEach((page, id) => {
+    routes.add(page, id)
+    for (const shell of getAncestorRouteShellFiles(
+      page,
       srcDir,
-      staticImports,
       routeShellFilesByDir,
-    )
-    for (const file of closure) {
-      const key = toKey(file)
-      ;(fileRoutes[key] ??= []).push(routeId)
-    }
+    ))
+      routes.add(shell, id)
   })
-
-  return fileRoutes
+  return routes.byFile
 }
 
 export interface ComputeCompiledFilesOptions {
@@ -472,16 +468,9 @@ export function computeFileReach(
   }
   entries = sortByPosixRelative(srcDir, [...new Set(entries)])
 
-  const toKey = makeToKey(cwd, opts.keyBy ?? 'cwd-relative')
-  const fileReach: Record<string, number[]> = {}
-  entries.forEach((entry, entryId) => {
-    for (const file of getStaticClosure(entry, staticImports)) {
-      const key = toKey(file)
-      ;(fileReach[key] ??= []).push(entryId)
-    }
-  })
-
-  return fileReach
+  const reach = createReach(staticImports, cwd, opts.keyBy ?? 'cwd-relative')
+  entries.forEach((entry, id) => reach.add(entry, id))
+  return reach.byFile
 }
 
 export interface AtomHoistPlan {
@@ -538,43 +527,43 @@ function getRouteReachableGlobalFiles(
 ): Set<string> {
   if (hoistV === undefined || hoistV <= 0) return new Set()
 
-  const { pages, routeShellFilesByDir } = collectRouteEntries(files, srcDir)
-  const threshold = pages.length / hoistV
-  const reachedBy = new Map<string, number>()
-
-  for (const leafRoute of pages) {
-    const closure = getLeafRouteClosure(
-      leafRoute,
-      srcDir,
-      staticImports,
-      routeShellFilesByDir,
-    )
-    for (const file of closure) {
-      reachedBy.set(file, (reachedBy.get(file) ?? 0) + 1)
-    }
-  }
-
+  const { pages, routeShellFilesByDir } = collectRouteEntries(files)
+  const threshold = Math.max(2, pages.length / hoistV)
   const globalFiles = new Set<string>()
-  for (const [file, routeCount] of reachedBy) {
-    if (routeCount >= threshold && routeCount >= 2) {
-      globalFiles.add(file)
+  if (threshold > pages.length) return globalFiles
+  const reachedBy = new Map<string, number>()
+  for (const page of pages) {
+    const reached = new Set([page])
+    for (const shell of getAncestorRouteShellFiles(
+      page,
+      srcDir,
+      routeShellFilesByDir,
+    ))
+      reached.add(shell)
+    for (const file of reached) {
+      // Every previous page reaching this file also reached all its imports.
+      // Once global, neither it nor its descendants need more votes.
+      if (globalFiles.has(file)) continue
+      const count = (reachedBy.get(file) ?? 0) + 1
+      if (count >= threshold) globalFiles.add(file)
+      else reachedBy.set(file, count)
+      const imports = staticImports.get(file)
+      if (imports) for (const target of imports) reached.add(target)
     }
   }
-
   return globalFiles
 }
 
-function collectRouteEntries(
-  files: string[],
-  srcDir: string,
-): { pages: string[]; routeShellFilesByDir: Map<string, string[]> } {
+function collectRouteEntries(files: string[]): {
+  pages: string[]
+  routeShellFilesByDir: Map<string, string[]>
+} {
   const pages: string[] = []
   const routeShellFilesByDir = new Map<string, string[]>()
 
   for (const file of files) {
-    const relPath = toPosixRelative(srcDir, file)
-    if (!routeFileRegex.test(relPath)) continue
-    if (leafRouteFileRegex.test(relPath)) {
+    if (!routeFileRegex.test(file)) continue
+    if (leafRouteFileRegex.test(file)) {
       pages.push(file)
       continue
     }
@@ -588,36 +577,46 @@ function collectRouteEntries(
   return { pages, routeShellFilesByDir }
 }
 
-function getLeafRouteClosure(
-  leafRoute: string,
-  srcDir: string,
-  staticImports: Map<string, Set<string>>,
-  routeShellFilesByDir: Map<string, string[]>,
-): Set<string> {
-  const closure = getStaticClosure(leafRoute, staticImports)
-
-  for (const routeShellFile of getAncestorRouteShellFiles(
-    leafRoute,
-    srcDir,
-    routeShellFilesByDir,
-  )) {
-    // Preserve page-first, then nearest-shell order. A dependency already
-    // reached by the page or an earlier shell has been fully expanded.
-    if (closure.has(routeShellFile)) continue
-    closure.add(routeShellFile)
-    const pending = [routeShellFile]
-    for (const file of pending) {
-      const imports = staticImports.get(file)
-      if (!imports) continue
-      for (const target of imports) {
-        if (closure.has(target)) continue
-        closure.add(target)
-        pending.push(target)
+// A route is processed in full before the next one starts. Remembering the
+// last route per file replaces a new visited set and a second pass per route.
+// Drain the queue for each root so page imports still precede layout imports.
+function createReach(
+  imports: Map<string, Set<string>>,
+  cwd: string,
+  keyBy: GraphKeyMode,
+) {
+  const byFile: Record<string, number[]> = {}
+  const files = new Map<
+    string,
+    { last: number; ids: number[]; targets: Set<string> | undefined }
+  >()
+  const pending: Set<string>[] = []
+  function visit(file: string, id: number) {
+    let entry = files.get(file)
+    if (!entry) {
+      const key =
+        keyBy === 'absolute'
+          ? file.replaceAll('\\', '/')
+          : toPosixRelative(cwd, file)
+      entry = {
+        last: -1,
+        ids: (byFile[key] ??= []),
+        targets: imports.get(file),
       }
+      files.set(file, entry)
     }
+    if (entry.last === id) return
+    entry.last = id
+    entry.ids.push(id)
+    if (entry.targets?.size) pending.push(entry.targets)
   }
-
-  return closure
+  function add(root: string, id: number) {
+    visit(root, id)
+    for (const targets of pending)
+      for (const target of targets) visit(target, id)
+    pending.length = 0
+  }
+  return { byFile, add }
 }
 
 function getAncestorRouteShellFiles(
@@ -638,15 +637,6 @@ function getAncestorRouteShellFiles(
   }
 
   return routeShellFiles
-}
-
-function getStaticClosure(
-  routeEntry: string,
-  staticImports: Map<string, Set<string>>,
-): Set<string> {
-  const closure = new Set([routeEntry])
-  expandImports(closure, staticImports)
-  return closure
 }
 
 function expandImports(

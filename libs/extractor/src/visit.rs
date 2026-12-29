@@ -305,6 +305,7 @@ pub struct DevupVisitor<'a> {
     css_capture_rules: Vec<Vec<ExtractStyleProp<'a>>>,
     /// The semantic analysis of the program, when built before the visit
     scoping: Option<Rc<oxc_semantic::Scoping>>,
+    pub(crate) bundled_results: FxHashSet<SymbolId>,
     /// The classes and keyframes names the file binds to a `const`
     style_values: crate::style_values::StyleValues<'a>,
     /// The styles of the last `css()` call giving a class, by where it starts,
@@ -1411,6 +1412,7 @@ impl<'a> DevupVisitor<'a> {
             css_capture_offsets: Vec::new(),
             css_capture_rules: Vec::new(),
             scoping: None,
+            bundled_results: FxHashSet::default(),
             style_values: crate::style_values::StyleValues::default(),
             css_styles: None,
             inline_css_styles: FxHashMap::default(),
@@ -5463,15 +5465,21 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
 
     fn visit_variable_declarator(&mut self, it: &mut VariableDeclarator<'a>) {
         self.compile_define_marker(it);
+        let styled_binding = self.style_values.constant(&it.id);
         let style_result = match &it.init {
             Some(Expression::CallExpression(call)) => self.util_type(&call.callee),
             Some(Expression::TaggedTemplateExpression(tag)) => self.util_type(&tag.tag),
             _ => None,
         }
         .filter(|util| util.is_css() || matches!(util.as_ref(), UtilType::Keyframes))
-        .and_then(|util| Some((util, self.style_values.constant(&it.id)?)));
+        .and_then(|util| {
+            let symbol = styled_binding.or_else(|| {
+                let symbol = it.id.get_binding_identifier()?.symbol_id.get()?;
+                self.bundled_results.contains(&symbol).then_some(symbol)
+            })?;
+            Some((util, symbol))
+        });
         let start = it.init.as_ref().map(|init| init.span().start);
-        let styled_binding = self.style_values.constant(&it.id);
         if let Some(((symbol, start), id)) = styled_binding
             .zip(start)
             .zip(it.id.get_binding_identifier())
@@ -5493,10 +5501,7 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                 .id
                 .get_binding_identifier()
                 .and_then(|id| id.symbol_id.get())
-                .filter(|symbol| {
-                    self.style_values.constant(&it.id).is_none()
-                        || self.style_values.is_local(*symbol)
-                })
+                .filter(|symbol| styled_binding.is_none() || self.style_values.is_local(*symbol))
         {
             self.local_styles.insert(symbol, requirement);
         }
@@ -5558,7 +5563,7 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
             }
             _ => None,
         }
-        .zip(self.style_values.constant(&it.id));
+        .zip(styled_binding);
 
         walk_variable_declarator(self, it);
 

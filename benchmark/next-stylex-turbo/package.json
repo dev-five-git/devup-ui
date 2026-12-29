@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "rimraf .next",
-    "prebuild": "rimraf .next",
+    "predev": "node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true,maxRetries:3})\"",
+    "prebuild": "node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true,maxRetries:3})\"",
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
@@ -22,7 +22,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.35",
-    "rimraf": "^6.1.6",
     "typescript": "^7.1.2"
   }
 }
