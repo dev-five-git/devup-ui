@@ -5,13 +5,8 @@ import { Fragment, useEffect, useState } from 'react'
 
 import { DEFAULT_LOCALE } from '@/i18n/locales'
 import { Link } from '@/i18n/navigation'
+import { getKind, type SearchPage, searchPages } from '@/utils/search-pages'
 import { useQueryParam } from '@/utils/use-query-param'
-
-interface SearchResult {
-  title: string
-  text: string
-  url: string
-}
 
 function getHighlightedParts(text: string, query: string) {
   const parts: { highlighted: boolean; start: number; text: string }[] = []
@@ -49,12 +44,11 @@ export function SearchContent() {
   const query = useQueryParam('query')
   const locale = useLocale()
   const t = useTranslations('Search')
-  const [data, setData] = useState<SearchResult[]>()
+  const [data, setData] = useState<SearchPage[]>()
   useEffect(() => {
     if (!query) return
 
     const controller = new AbortController()
-    const normalizedQuery = query.toLowerCase()
 
     void fetch(
       locale === DEFAULT_LOCALE ? '/search.json' : `/search.${locale}.json`,
@@ -66,16 +60,10 @@ export function SearchContent() {
         if (!response.ok) {
           throw new Error(`Search index request failed with ${response.status}`)
         }
-        return response.json() as Promise<SearchResult[]>
+        return response.json() as Promise<SearchPage[]>
       })
-      .then((results) => {
-        setData(
-          results.filter(
-            (item) =>
-              item.title.toLowerCase().includes(normalizedQuery) ||
-              item.text.toLowerCase().includes(normalizedQuery),
-          ),
-        )
+      .then((pages) => {
+        setData(searchPages(pages, query))
       })
       .catch(() => {
         if (!controller.signal.aborted) setData([])
@@ -90,7 +78,18 @@ export function SearchContent() {
         data.map((item, idx) => (
           <Fragment key={item.url}>
             <Link
-              className={css({ textDecoration: 'none', color: '$text' })}
+              className={css({
+                textDecoration: 'none',
+                color: '$text',
+                outline: 'none',
+                // Inside of the row, as the list cuts off what is around it
+                selectors: {
+                  '&:focus-visible > div': {
+                    outline: '2px solid $primary',
+                    outlineOffset: '-2px',
+                  },
+                },
+              })}
               href={item.url}
             >
               <VStack
@@ -102,9 +101,16 @@ export function SearchContent() {
                 justifyContent="center"
                 p="10px"
               >
-                <Text typography="textSbold">{item.title}</Text>
-                <Text color="$caption" typography="caption">
-                  {getHighlightedParts(item.text.substring(0, 100), query).map(
+                <Flex alignItems="baseline" gap="8px">
+                  <Text flex="1" typography="textSbold">
+                    {item.title}
+                  </Text>
+                  <Text typography="caption" whiteSpace="nowrap">
+                    {t(`kinds.${getKind(item)}`)}
+                  </Text>
+                </Flex>
+                <Text typography="caption">
+                  {getHighlightedParts(item.description, query.trim()).map(
                     (part) =>
                       part.highlighted ? (
                         <Text
@@ -120,7 +126,6 @@ export function SearchContent() {
                         </Text>
                       ),
                   )}
-                  ...
                 </Text>
               </VStack>
             </Link>

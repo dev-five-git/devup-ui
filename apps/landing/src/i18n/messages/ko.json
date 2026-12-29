@@ -140,6 +140,11 @@
     "editThisPage": "이 페이지 편집"
   },
   "Search": {
+    "kinds": {
+      "api": "API",
+      "component": "컴포넌트",
+      "docs": "문서"
+    },
     "loading": "불러오는 중...",
     "noResults": "검색 결과가 없습니다"
   },

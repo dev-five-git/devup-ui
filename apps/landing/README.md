@@ -85,7 +85,8 @@ component/API names unchanged.
 
 The shared header, sidebars, table of contents and search use these catalogs. Search
 indexes are built by script.js: Korean MDX replaces its English entry, and other
-entries stay English. Use Link and usePathname from @/i18n/navigation for internal
+entries stay English. A component is also found by what it is called in Korean, from
+src/i18n/component-names.ko.json. Use Link and usePathname from @/i18n/navigation for internal
 navigation; use next/link for static assets such as /storybook/index.html.
 
 ## Adding a new language

@@ -6,9 +6,9 @@ import type { ComponentType } from 'react'
 import { Icons } from '@/components/icons/components'
 import { COMPONENT_GROUPS } from '@/constants'
 import { Link } from '@/i18n/navigation'
+import { getComponentName } from '@/utils/component-name'
 
 import Card from '../Card'
-import { getComponentName } from '../ComponentDoc'
 
 const GROUP_LABELS = {
   Form: 'form',

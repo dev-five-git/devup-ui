@@ -3,85 +3,75 @@ import { glob, readFile, writeFile } from 'node:fs/promises'
 
 import { COMPONENT_GROUPS } from './src/constants/index.ts'
 import { TRANSLATED_LOCALES } from './src/i18n/locales.ts'
+import { getComponentName } from './src/utils/component-name.ts'
+import { getProse, shorten } from './src/utils/mdx-prose.ts'
 
-// `page.ko.mdx`, `Api.ko.mdx`, ...: a translation rather than an English file.
-const TRANSLATION_FILE = new RegExp(
-  `\\.(?:${TRANSLATED_LOCALES.join('|')})\\.mdx$`,
-  'u',
+// public/search.json, and public/search.<locale>.json for each translated
+// locale, whose files replace their English entry.
+//
+// A page is named by its first heading, and a component by its own name: its
+// headings are those of its parts, as "API". `description` is what is seen of
+// a page in the results, and `text` is what is searched, with the code and the
+// props in it. `names` are what a component is called in the language of the
+// index, from src/i18n/component-names.<locale>.json where there is one.
+const COMPONENTS = new Set(Object.values(COMPONENT_GROUPS).flat())
+const LOCALE_FILE = /\.([a-z]{2})\.mdx$/u
+
+/** `index.mdx` is read before `Api.mdx` */
+const searchFiles = []
+for await (const file of glob('src/app/(detail)/**/*.mdx')) {
+  searchFiles.push(file.replaceAll('\\', '/'))
+}
+searchFiles.sort(
+  (a, b) =>
+    Number(a.includes('/Api.')) - Number(b.includes('/Api.')) ||
+    (a < b ? -1 : 1),
 )
 
-const files = await glob('src/app/(detail)/**/*.mdx')
+const searchPages = new Map()
+for (const file of searchFiles) {
+  const locale = LOCALE_FILE.exec(file)?.[1] ?? 'en'
+  const url = file
+    .replace('src/app/(detail)', '')
+    .replace('/[component]', '')
+    .replace(/\/(?:page|index|Api|Description)(?:\.[a-z]{2})?\.mdx$/u, '')
+  const component = /^\/components\/(.+)$/u.exec(url)?.[1]
+  if (component && !COMPONENTS.has(component)) continue
 
-const q = []
-for await (const file of files) {
-  if (TRANSLATION_FILE.test(file)) continue
-  q.push(
-    readFile(file, {
-      encoding: 'utf-8',
-    }).then((content) => {
-      const titleIndex = content.toString().indexOf('#')
-      if (content.trim().length === 0 || titleIndex === -1) {
-        return null
-      }
-      const normalized = file.replaceAll('\\', '/')
-      const url = normalized
-        .replace('src/app/(detail)', '')
-        .replace('/[component]', '')
-        .replace(/\/(?:page|index|Api|Description)\.mdx$/u, '')
-      if (
-        url.startsWith('/components/') &&
-        url !== '/components/overview' &&
-        !Object.values(COMPONENT_GROUPS).flat().includes(url.split('/').at(-1))
-      )
-        return null
-
-      return {
-        text: content.toString().substring(titleIndex),
-        title: /(#)+ (.*)/.exec(content.toString())[2],
-        url,
-      }
+  const content = await readFile(file, 'utf8')
+  const heading = /^#{1,6} (.+)$/mu.exec(content)
+  if (!component && !heading) continue
+  const text = content.slice(heading?.index ?? 0)
+  const pages = searchPages.get(locale) ?? new Map()
+  const page = pages.get(url)
+  searchPages.set(
+    locale,
+    pages.set(url, {
+      title: component ? getComponentName(component) : heading[1],
+      text: page ? `${page.text}\n${text}` : text,
+      url,
     }),
   )
 }
 
-const res = (await Promise.all(q)).filter(Boolean)
-const search = new Map()
-for (const entry of res) {
-  const previous = search.get(entry.url)
-  search.set(
-    entry.url,
-    previous ? { ...previous, text: `${previous.text}\n${entry.text}` } : entry,
-  )
-}
-
-await writeFile('public/search.json', JSON.stringify([...search.values()]))
-// Each translated locale gets public/search.<locale>.json. Its files replace
-// their English entry. A component page has two (index.ko.mdx and
-// Api.ko.mdx), merged into one entry like the English ones.
-for (const locale of TRANSLATED_LOCALES) {
-  const translatedEntries = new Map()
-  for await (const file of glob(`src/app/(detail)/**/*.${locale}.mdx`)) {
-    const content = await readFile(file, 'utf8')
-    const heading = /^#{1,6} (.+)$/mu.exec(content)
-    if (!heading) continue
-    const url = file
-      .replaceAll('\\', '/')
-      .replace('src/app/(detail)', '')
-      .replace('/[component]', '')
-      .replace(`.${locale}.mdx`, '.mdx')
-      .replace(/\/(?:page|index|Api|Description)\.mdx$/u, '')
-    const entry = { title: heading[1], text: content.slice(heading.index), url }
-    const previous = translatedEntries.get(url)
-    translatedEntries.set(
-      url,
-      previous
-        ? { ...previous, text: `${previous.text}\n${entry.text}` }
-        : entry,
-    )
-  }
+for (const locale of ['en', ...TRANSLATED_LOCALES]) {
+  const pages = new Map([
+    ...searchPages.get('en'),
+    ...(searchPages.get(locale) ?? []),
+  ])
+  const namesFile = `src/i18n/component-names.${locale}.json`
+  const names = existsSync(namesFile)
+    ? JSON.parse(await readFile(namesFile, 'utf8'))
+    : {}
   await writeFile(
-    `public/search.${locale}.json`,
-    JSON.stringify([...new Map([...search, ...translatedEntries]).values()]),
+    locale === 'en' ? 'public/search.json' : `public/search.${locale}.json`,
+    JSON.stringify(
+      [...pages.values()].map((page) => ({
+        ...page,
+        description: shorten(getProse(page.text), 100),
+        names: names[page.url.replace('/components/', '')],
+      })),
+    ),
   )
 }
 

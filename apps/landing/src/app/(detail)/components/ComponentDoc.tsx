@@ -13,18 +13,11 @@ import { CustomPre } from '@/components/mdx/components/CustomPre'
 import { CustomStrong } from '@/components/mdx/components/CustomStrong'
 import { PropsTable } from '@/components/PropsTable'
 import { getLocaleMessages } from '@/i18n/messages'
+import { getComponentName } from '@/utils/component-name'
 import { getDemos } from '@/utils/get-demos'
 
 import { ExampleColorRows } from './ExampleColorRows'
 import MdxCard from './MdxCard'
-
-/** `date-picker` -> `Date Picker`; the component name stays English. */
-export function getComponentName(component: string) {
-  return component
-    .split('-')
-    .map((item) => item.charAt(0).toUpperCase() + item.slice(1))
-    .join(' ')
-}
 
 export function getComponentMetadata(
   component: string,

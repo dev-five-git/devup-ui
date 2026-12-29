@@ -303,7 +303,7 @@ test.describe('Landing Page - Header & Navigation', () => {
       await page.goto('/')
       await page.waitForLoadState('networkidle')
 
-      const menuButton = page.locator('svg[aria-label="Menu Button"]')
+      const menuButton = page.getByRole('button', { name: 'Menu Button' })
       await expect(menuButton).toBeVisible()
     })
 
@@ -312,7 +312,7 @@ test.describe('Landing Page - Header & Navigation', () => {
       await page.goto('/')
       await page.waitForLoadState('networkidle')
 
-      const menuButton = page.locator('svg[aria-label="Menu Button"]')
+      const menuButton = page.getByRole('button', { name: 'Menu Button' })
       const isVisible = await menuButton.isVisible().catch(() => false)
       expect(isVisible).toBeFalsy()
     })
@@ -322,7 +322,7 @@ test.describe('Landing Page - Header & Navigation', () => {
       await page.goto('/')
       await page.waitForLoadState('networkidle')
 
-      const menuButton = page.locator('svg[aria-label="Menu Button"]')
+      const menuButton = page.getByRole('button', { name: 'Menu Button' })
       await expect(menuButton).toBeVisible()
 
       await menuButton.click()
@@ -333,7 +333,7 @@ test.describe('Landing Page - Header & Navigation', () => {
         )
         .toBe('hidden')
 
-      await page.locator('svg[aria-label="Menu Button"]').click()
+      await page.getByRole('button', { name: 'Menu Button' }).click()
       await expect(page).toHaveURL(/\?menu=0$/)
       await expect
         .poll(() =>
