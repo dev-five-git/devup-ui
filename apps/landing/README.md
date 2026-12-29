@@ -1,11 +1,11 @@
 # Devup UI website
 
-English stays at the original URLs; Korean pages live under /ko. Only the
-Overview is translated initially. Missing Korean pages redirect to the English
-URL, including without JavaScript. Unknown URLs still return 404.
+English stays at the original URLs; Korean pages live under /ko and Japanese ones
+under /ja. A page without a translation redirects to the English URL, including
+without JavaScript. Unknown URLs still return 404.
 
 A visitor who opens an English URL from outside the site, and whose browser
-ranks Korean above English, goes to the Korean page when one exists. An inline
+ranks Korean or Japanese above English, goes to that page when one exists. An inline
 script at the top of the English `<head>` does this
 (src/utils/redirect-to-preferred-locale.ts), since a static export has no
 middleware. It never runs for crawlers, for navigation within the site, or once
@@ -89,14 +89,29 @@ entries stay English. A component is also found by what it is called in Korean, 
 src/i18n/component-names.ko.json. Use Link and usePathname from @/i18n/navigation for internal
 navigation; use next/link for static assets such as /storybook/index.html.
 
+## Japanese
+
+Every page has a Japanese file beside its Korean one, with `ja` for `ko`, and
+e2e/landing-japanese.spec.ts fails for one that is missing or has Korean left in it.
+When a page changes, change its Japanese one as well.
+
+- Write a paragraph in one line. Japanese has no spaces between its words, and a line
+  break in Markdown would be seen as one.
+- Leave no space between Japanese and a name or code, as in `css()`関数.
+- src/components/layout/japanese.ts has its type: no space taken from between the
+  letters, more of it between the lines, and lines that end between letters.
+- Its font is Pretendard JP in 119 parts (public/fonts/pretendard-jp), of which a browser
+  gets the ones a page needs. It has no Korean letters: Korean on a Japanese page would
+  get the whole Korean font.
+
 ## Adding a new language
 
-Korean is the first translation, but the setup is not Korean-specific. Open an
+Korean and Japanese are there, and the setup is for any language. Open an
 issue first so the language can get a tracking issue like Korean's (#584), then
 add the language in one PR and translate pages in later ones: a page without a
 translation falls back to English, so a new language can start with a single
-page. The examples below use `ja`; use the language's lowercase two-letter
-(ISO 639-1) code, which becomes the URL prefix (`/ja/docs/overview`).
+page. The examples below use `fr`; use the language's lowercase two-letter
+(ISO 639-1) code, which becomes the URL prefix (`/fr/docs/overview`).
 
 1. **Locale list.** Add the code to `LOCALES` in `src/i18n/locales.ts`. This is
    the only list of locales. It drives the next-intl routing
@@ -105,18 +120,18 @@ page. The examples below use `ja`; use the language's lowercase two-letter
    (`src/app/[locale]/layout.tsx`), the browser-language redirect on English
    pages (`src/components/layout/SiteLayout.tsx`), script.js and the e2e route
    list.
-2. **Messages.** Add `src/i18n/messages/ja.json` with the namespaces of `en.json`
+2. **Messages.** Add `src/i18n/messages/fr.json` with the namespaces of `en.json`
    and only the keys you translate; English fills in the rest. Import it in
    `src/i18n/messages.ts` and add it to `overrides`; TypeScript reports a locale
    without an entry there.
-3. **Pages.** Translate a page as `page.ja.mdx` or `page.ja.tsx` beside its English
-   `page.mdx` or `page.tsx` (component docs: `page.ja.tsx`, `index.ja.mdx` and
-   `Api.ja.mdx`), exactly as the Korean sections above describe with `ko`. Pass
-   `locale="ja"` where the Korean page passes `locale="ko"`. Nothing registers
+3. **Pages.** Translate a page as `page.fr.mdx` or `page.fr.tsx` beside its English
+   `page.mdx` or `page.tsx` (component docs: `page.fr.tsx`, `index.fr.mdx` and
+   `Api.fr.mdx`), exactly as the Korean sections above describe with `ko`. Pass
+   `locale="fr"` where the Korean page passes `locale="ko"`. Nothing registers
    the file: script.js (run by `dev`, `build` and `build:next`) finds every
    `page.<locale>.mdx` and `page.<locale>.tsx` for each non-English locale and
    writes the git-ignored `src/i18n/pages.generated.ts`, keyed by the localized
-   URL. It also writes `public/search.ja.json`, where translated MDX replaces
+   URL. It also writes `public/search.fr.json`, where translated MDX replaces
    its English entry.
 4. **Metadata.** Each translated page sets its canonical URL and lists its
    language alternates. Add the new URL to the alternates of the translated page
@@ -127,10 +142,10 @@ page. The examples below use `ja`; use the language's lowercase two-letter
    between English and Korean. A third language turns it into a menu, which
    belongs in the PR that adds the language.
 6. **End-to-end tests.** `EXPECTED_EXPORTED_ROUTES` in `e2e/exported-routes.ts`
-   adds every English route under `/ja` by itself, and the build-integrity specs
-   check those files. `getTranslatedRoutes('ja')` and
-   `getUntranslatedRoutes('ja')` list the `/ja` routes with and without a
-   translation. Add a spec modeled on `e2e/landing-i18n.spec.ts` that checks the
+   adds every English route under `/fr` by itself, and the build-integrity specs
+   check those files. `getTranslatedRoutes('fr')` and
+   `getUntranslatedRoutes('fr')` list the `/fr` routes with and without a
+   translation. Add a spec modeled on `e2e/landing-japanese.spec.ts` that checks the
    `lang` attribute, a translated heading, the switcher, search and the English
    fallback of an untranslated route. Screenshot baselines are Linux only:
    never commit baselines taken on Windows or macOS. When a change needs new
@@ -141,8 +156,8 @@ Then run the local validation below with the new locale's URLs.
 ## Local validation
 
 From the repository root, run bun install and bun run build to build packages.
-Then run bun dev and bun run build from apps/landing. Verify the English and
-Korean URLs on desktop/mobile, including links, tables, code and search.
+Then run bun dev and bun run build from apps/landing. Verify the English,
+Korean and Japanese URLs on desktop/mobile, including links, tables, code and search.
 
 From the repository root:
 

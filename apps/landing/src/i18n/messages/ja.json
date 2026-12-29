@@ -108,7 +108,7 @@
     "goFigmaCommunity": "Figmaコミュニティへ",
     "joinDiscord": "Discordに参加する",
     "openKakaoTalk": "カカオトークを開く",
-    "preprocessor": "CSS-in-JSプリプロセッサ",
+    "preprocessor": "CSS-\u2060in-\u2060JS\u200bプリプロセッサ",
     "reactNative": {
       "metro": {
         "title": "Metroプラグイン",

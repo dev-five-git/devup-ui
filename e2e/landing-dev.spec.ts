@@ -41,9 +41,11 @@ const routes = [
   ['/docs/overview', '/docs/overview'],
   ['/ko/docs/overview', '/ko/docs/overview'],
   ['/ko/docs/features', '/ko/docs/features'],
+  ['/ja/docs/overview', '/ja/docs/overview'],
   ['/team', '/team'],
   ['/components/button', '/components/button'],
   ['/ko/components/button', '/ko/components/button'],
+  ['/ja/components/button', '/ja/components/button'],
   // Any page still untranslated covers the English fallback; none once every
   // page has a Korean translation.
   ...getUntranslatedRoutes()
@@ -91,7 +93,9 @@ for (const [route, target] of routes) {
       .getByRole('button', {
         name: target.startsWith('/ko')
           ? /^(다크|라이트) 모드로 바꾸기$/u
-          : /^Switch to (dark|light) mode$/u,
+          : target.startsWith('/ja')
+            ? /^(ダーク|ライト)モードに切り替える$/u
+            : /^Switch to (dark|light) mode$/u,
       })
       .first()
     const initialTheme = await page.locator('html').getAttribute('data-theme')

@@ -3,7 +3,7 @@
 import { Table } from '@devup-ui/components'
 
 const DAYS = Array.from({ length: 24 }, (_, index) => ({
-  date: `2026.12.${String(24 - index).padStart(2, '0')}`,
+  date: `2026/12/${String(24 - index).padStart(2, '0')}`,
   orders: 40 + ((index * 17) % 23),
   visits: 1200 + ((index * 379) % 900),
 }))

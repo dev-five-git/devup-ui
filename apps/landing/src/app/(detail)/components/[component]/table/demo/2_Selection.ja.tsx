@@ -30,7 +30,7 @@ export default function Selection() {
       aria-label="チームメンバー"
       columns={[
         { header: '名前', key: 'name' },
-        { header: 'メールアドレス', key: 'email', width: 200 },
+        { header: 'メール', key: 'email', width: 200 },
         { header: '役割', key: 'role', width: 120 },
       ]}
       defaultSelected={['kenta', 'yui']}

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { TRANSLATED_LOCALES } from '../apps/landing/src/i18n/locales'
 import {
   EXPECTED_EXPORTED_HTML_FILES,
   EXPECTED_EXPORTED_ROUTES,
@@ -8,6 +9,9 @@ import {
   getLocalAssetPaths,
   getTranslatedRoutes,
 } from './exported-routes'
+
+const localeOf = (route: string) =>
+  TRANSLATED_LOCALES.find((locale) => route.split('/')[1] === locale) ?? 'en'
 
 const THEME_BACKGROUND = {
   dark: 'rgb(46, 48, 60)',
@@ -121,11 +125,13 @@ test.describe('Landing static export routes', () => {
           }),
         )
 
-        const translatedRoutes = getTranslatedRoutes()
+        const translatedRoutes = TRANSLATED_LOCALES.flatMap((locale) =>
+          getTranslatedRoutes(locale),
+        )
         for (const route of getExportedRoutes()) {
           activeRoute = route
           const target =
-            route.startsWith('/ko') && !translatedRoutes.includes(route)
+            localeOf(route) !== 'en' && !translatedRoutes.includes(route)
               ? route.slice(3) || '/'
               : route
           const response = await page.goto(route, { waitUntil: 'load' })
@@ -137,7 +143,7 @@ test.describe('Landing static export routes', () => {
           await expect(
             page.locator('html'),
             `${route} language`,
-          ).toHaveAttribute('lang', target.startsWith('/ko') ? 'ko' : 'en')
+          ).toHaveAttribute('lang', localeOf(target))
           await expect(page.locator('html'), `${route} theme`).toHaveAttribute(
             'data-theme',
             theme,
