@@ -224,6 +224,17 @@ it('rejects malformed, oversized, unavailable and stale snapshots', async () => 
     if (mode === 'replaced')
       writeFileSync(file, formatPortFile(1, process.pid, 'a'.repeat(64)))
     if (mode === 'status') res.writeHead(404)
+    if (mode === 'uncompressed') {
+      // Even an otherwise valid reply must be dropped before concatenating
+      // its chunks. JSON.parse alone would accept the space padding.
+      res.write(
+        JSON.stringify([
+          [moduleKey, { hash: sourceHash(source), code: 'oversized' }],
+        ]),
+      )
+      res.end(' '.repeat(MAX_SNAPSHOT_BYTES))
+      return
+    }
     if (mode === 'large') {
       res.writeHead(200, { 'content-encoding': 'gzip' })
       res.end(gzipSync('a'.repeat(MAX_SNAPSHOT_BYTES + 1)))
@@ -247,6 +258,7 @@ it('rejects malformed, oversized, unavailable and stale snapshots', async () => 
     for (const test of [
       'malformed',
       'large',
+      'uncompressed',
       'status',
       'invalid',
       'replaced',

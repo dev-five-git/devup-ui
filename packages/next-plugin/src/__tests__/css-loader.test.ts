@@ -2,6 +2,7 @@ import * as fs from 'node:fs'
 import * as http from 'node:http'
 import * as path from 'node:path'
 
+import { getFileNumByFilename } from '@devup-ui/plugin-utils'
 import * as wasm from '@devup-ui/wasm'
 import {
   afterAll,
@@ -71,6 +72,7 @@ afterEach(() => {
 })
 
 afterAll(() => {
+  setWasmForTesting(undefined)
   getCssSpy.mockRestore()
   registerThemeSpy.mockRestore()
   importSheetSpy.mockRestore()
@@ -81,6 +83,34 @@ afterAll(() => {
 })
 
 describe('devupUICssLoader', () => {
+  it('matches the shared CSS bucket parser for paths and query overrides', () => {
+    existsSyncSpy.mockReturnValue(false)
+    for (const filename of [
+      'devup-ui.css?dpl=prod',
+      'devup-ui-0.css',
+      String.raw`C:\devup-ui-test\df\devup-ui-123.css?dpl=x`,
+      'app/devup-ui-7.css?dpl=prod&fileNum=8&v=7a',
+      'app/devup-ui.css?fileNum=0&v=b',
+      'not-devup-ui-1.css',
+      'devup-ui.css?asset=/devup-ui-2.css',
+    ]) {
+      const callback = mock()
+      devupUICssLoader.call(
+        {
+          callback,
+          resourcePath: filename,
+          getOptions: () => ({ ...defaultOptions, watch: true }),
+        } as unknown as CssLoaderThis,
+        Buffer.from(''),
+        '',
+      )
+      expect(getCssSpy).toHaveBeenLastCalledWith(
+        getFileNumByFilename(filename),
+        true,
+      )
+    }
+  })
+
   it('should return css on no watch', () => {
     const callback = mock()
     const addContextDependency = mock()

@@ -40,6 +40,11 @@ export function isSnapshotFile(path: string): boolean {
   return globalThis.__devupSourceStamps?.has(path) === true
 }
 
+/** Identity for caches that must expire after a single synchronous pass. */
+export function activeSourceSnapshot(): object | undefined {
+  return globalThis.__devupSourceStamps
+}
+
 /**
  * Run `run` with `cache` holding the sources it reads through `readSource`,
  * so the passes of one build that run before the bundler (the import graph,

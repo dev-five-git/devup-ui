@@ -10,6 +10,7 @@ import {
 import { readdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import {
+  basename,
   dirname,
   extname,
   isAbsolute,
@@ -22,6 +23,7 @@ import {
 import { PackageManifestShapeError } from './package-manifest'
 import {
   activeSourceCache,
+  activeSourceSnapshot,
   fileStamp,
   isSnapshotFile,
   prefetchSources,
@@ -93,6 +95,7 @@ interface ResolveContext {
   aliases: PathAlias[]
   aliasBaseDir: string
   files: Set<string>
+  isFile: (path: string) => boolean
   /**
    * The file each import target named so far, or `undefined` for none: the
    * files of one graph import the same modules, each looked up on disk once
@@ -175,9 +178,13 @@ export function buildStaticImportGraph(
   roots: readonly string[] = [srcDir],
 ): StaticImportGraph {
   const resolvedSrcDir = resolve(srcDir)
+  const directories = new Map<string, Set<string>>()
   const files = sortByPosixRelative(
     resolvedSrcDir,
-    collectSourceFiles(roots.map((root) => resolve(root))),
+    collectSourceFiles(
+      roots.map((root) => resolve(root)),
+      { directories },
+    ),
   )
   const fileSet = new Set(files)
   const aliases = readPathAliases(tsconfigPath)
@@ -185,6 +192,17 @@ export function buildStaticImportGraph(
     aliases: aliases.aliases,
     aliasBaseDir: aliases.baseDir,
     files: fileSet,
+    isFile(path) {
+      if (fileSet.has(path)) return true
+      // A directory listing rules out missing candidates (e.g. Button.ts
+      // before Button.tsx). Probe other spellings, symlinks and excluded
+      // sources on disk because they can shadow a file in the graph.
+      const names = directories.get(dirname(path))
+      const name = basename(path)
+      if (names && /^[\w.-]+$/.test(name) && !names.has(name.toLowerCase()))
+        return false
+      return isFile(path)
+    },
     resolved: new Map(),
   }
   const staticImporters = new Map<string, Set<string>>()
@@ -677,7 +695,7 @@ export function listSourceFiles(
 ): string[] {
   return sortByPosixRelative(
     srcDir,
-    collectSourceFiles([srcDir], onReadError, mdxFiles),
+    collectSourceFiles([srcDir], { onReadError, mdxFiles }),
   )
 }
 
@@ -685,8 +703,15 @@ export function listSourceFiles(
 // entire list once, relative to its own base.
 function collectSourceFiles(
   roots: readonly string[],
-  onReadError?: (error: unknown) => boolean,
-  mdxFiles?: string[],
+  {
+    onReadError,
+    mdxFiles,
+    directories,
+  }: {
+    onReadError?: (error: unknown) => boolean
+    mdxFiles?: string[]
+    directories?: Map<string, Set<string>>
+  },
 ): string[] {
   const files: string[] = []
   const visited = roots.length > 1 ? new Set<string>() : undefined
@@ -705,6 +730,13 @@ function collectSourceFiles(
       if (onReadError ? onReadError(error) : !existsSync(dir)) return
       throw error
     }
+    // Only compare ordinary ASCII names. Unicode normalization and case
+    // folding of other names depend on the filesystem.
+    if (directories && entries.every(({ name }) => /^[ -~]+$/.test(name)))
+      directories.set(
+        dir,
+        new Set(entries.map(({ name }) => name.toLowerCase())),
+      )
     for (const entry of entries) {
       const entryPath = join(dir, entry.name)
       if (entry.isDirectory()) {
@@ -940,7 +972,7 @@ function isImportCallee(node: unknown): boolean {
 // A mixed clause (`{ type A, b }`) still imports the module for `b` and is
 // kept. A default/namespace clause is always a value import and is kept.
 function isAllInlineTypeSpecifiers(clause: string | undefined): boolean {
-  if (!clause) return false
+  if (!clause?.includes('type')) return false
   const trimmed = clause.trim()
   if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return false
   const specifiers = trimmed
@@ -954,62 +986,76 @@ function isAllInlineTypeSpecifiers(clause: string | undefined): boolean {
   )
 }
 
+// The leading `(type\s+)?` is CAPTURED (not skipped) so we can drop type-only
+// statements: `import type ... from` / `export type ... from` are erased by
+// the bundler and produce NO runtime module — counting them as static graph
+// edges merges phantom members into a bucket that the bundler never compiles,
+// which is exactly what forced the coordinator's wall-clock fail-open to fire.
+// The clause between the keyword and `from` is captured too, so all-inline-
+// type specifier lists (`import { type A } from` / `export { type A } from`)
+// — which the bundler also erases — are dropped via
+// `isAllInlineTypeSpecifiers`. Mixed lists (`import { type A, b } from`)
+// keep importing the module for `b`, so they are kept.
+// Consume whole literals before looking for keywords inside their payloads.
+// Real import/export matches start before their specifier's opening quote.
+const quotedLiteral =
+  /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/.source
+const staticImportRegex = new RegExp(
+  `${quotedLiteral}|${/\bimport\s+(type\s+)?(?:([^'"`]*?)\s+from\s*)?(['"])([^'"]+)\3/.source}`,
+  'gm',
+)
+const exportFromRegex = new RegExp(
+  `${quotedLiteral}|${/\bexport\s+(type\s+)?(\*[^'"`]*?|\{[^}]*\})\s+from\s*(['"])([^'"]+)\3/.source}`,
+  'gm',
+)
+const dynamicImportRegex = new RegExp(
+  `${quotedLiteral}|${/\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/.source}`,
+  'gm',
+)
+const requireRegex = new RegExp(
+  `${quotedLiteral}|${/(?<![\w$.]|\.\s*|\bnew\s+)\brequire\s*\(\s*("(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')\s*\)/.source}`,
+  'gm',
+)
+
 function scanImports(source: string): ImportReference[] {
   const imports: ImportReference[] = []
   const code = stripComments(source)
-  // The leading `(type\s+)?` is CAPTURED (not skipped) so we can drop type-only
-  // statements: `import type ... from` / `export type ... from` are erased by
-  // the bundler and produce NO runtime module — counting them as static graph
-  // edges merges phantom members into a bucket that the bundler never compiles,
-  // which is exactly what forced the coordinator's wall-clock fail-open to fire.
-  // The clause between the keyword and `from` is captured too, so all-inline-
-  // type specifier lists (`import { type A } from` / `export { type A } from`)
-  // — which the bundler also erases — are dropped via
-  // `isAllInlineTypeSpecifiers`. Mixed lists (`import { type A, b } from`)
-  // keep importing the module for `b`, so they are kept.
-  // Consume whole literals before looking for keywords inside their payloads.
-  // Real import/export matches start before their specifier's opening quote.
-  const quotedLiteral =
-    /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/
-      .source
-  const staticImportRegex = new RegExp(
-    `${quotedLiteral}|${/\bimport\s+(type\s+)?(?:([^'"`]*?)\s+from\s*)?(['"])([^'"]+)\3/.source}`,
-    'gm',
-  )
-  const exportFromRegex = new RegExp(
-    `${quotedLiteral}|${/\bexport\s+(type\s+)?(\*[^'"`]*?|\{[^}]*\})\s+from\s*(['"])([^'"]+)\3/.source}`,
-    'gm',
-  )
-  const dynamicImportRegex = new RegExp(
-    `${quotedLiteral}|${/\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/.source}`,
-    'gm',
-  )
-  const requireRegex = new RegExp(
-    `${quotedLiteral}|${/(?<![\w$.]|\.\s*|\bnew\s+)\brequire\s*\(\s*("(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')\s*\)/.source}`,
-    'gm',
-  )
-
-  for (const match of code.matchAll(staticImportRegex)) {
-    if (!match[4] || match[1] || isAllInlineTypeSpecifiers(match[2])) continue
-    imports.push({ kind: 'static', specifier: match[4] })
+  // Each pattern also scans every string literal. Skip passes whose keyword
+  // cannot match. Check after stripping comments, e.g. import/* lazy */(...).
+  const hasImport = code.includes('import')
+  if (hasImport) {
+    for (const match of code.matchAll(staticImportRegex)) {
+      if (!match[4] || match[1] || isAllInlineTypeSpecifiers(match[2])) continue
+      imports.push({ kind: 'static', specifier: match[4] })
+    }
   }
-  for (const match of code.matchAll(exportFromRegex)) {
-    if (!match[4] || match[1] || isAllInlineTypeSpecifiers(match[2])) continue
-    imports.push({ kind: 'static', specifier: match[4] })
+  if (/\bexport\s+(?:type\s+)?[*{]/.test(code)) {
+    for (const match of code.matchAll(exportFromRegex)) {
+      if (!match[4] || match[1] || isAllInlineTypeSpecifiers(match[2])) continue
+      imports.push({ kind: 'static', specifier: match[4] })
+    }
   }
-  for (const match of code.matchAll(dynamicImportRegex)) {
-    if (match[2]) imports.push({ kind: 'dynamic', specifier: match[2] })
+  if (hasImport && /\bimport\s*\(/.test(code)) {
+    for (const match of code.matchAll(dynamicImportRegex)) {
+      if (match[2]) imports.push({ kind: 'dynamic', specifier: match[2] })
+    }
   }
-  for (const match of code.matchAll(requireRegex)) {
-    const specifier = match[1] ? decodeStringLiteral(match[1]) : undefined
-    if (specifier) imports.push({ kind: 'static', specifier })
+  if (code.includes('require')) {
+    for (const match of code.matchAll(requireRegex)) {
+      const specifier = match[1] ? decodeStringLiteral(match[1]) : undefined
+      if (specifier) imports.push({ kind: 'static', specifier })
+    }
   }
-
   return imports
 }
 
 function stripComments(source: string): string {
+  if (!source.includes('`') && !source.includes('//') && !source.includes('/*'))
+    return source
+  // Copy unchanged spans together. Even a single URL in a long source file
+  // can enter this path without a comment to strip.
   let result = ''
+  let start = 0
   let index = 0
   let quote: false | '"' | "'" | '`' = false
 
@@ -1031,13 +1077,14 @@ function stripComments(source: string): string {
           continue
         }
         result += char === '`' || char === '\n' ? char : ' '
-        if (char === '`') quote = false
+        if (char === '`') {
+          quote = false
+          start = index + 1
+        }
         index += 1
         continue
       }
-      result += char
       if (char === '\\') {
-        result += next ?? ''
         index += 2
         continue
       }
@@ -1048,20 +1095,23 @@ function stripComments(source: string): string {
 
     if (char === '"' || char === "'" || char === '`') {
       quote = char
-      result += char
+      if (char === '`') result += source.slice(start, index + 1)
       index += 1
       continue
     }
 
     if (char === '/' && next === '/') {
+      result += source.slice(start, index)
       while (index < source.length && source[index] !== '\n') {
         result += ' '
         index += 1
       }
+      start = index
       continue
     }
 
     if (char === '/' && next === '*') {
+      result += source.slice(start, index)
       result += '  '
       index += 2
       while (
@@ -1073,14 +1123,14 @@ function stripComments(source: string): string {
       }
       result += '  '
       index += 2
+      start = index
       continue
     }
 
-    result += char
     index += 1
   }
 
-  return result
+  return quote === '`' ? result : result + source.slice(start)
 }
 
 function readPathAliases(tsconfigPath: string | undefined): {
@@ -1289,6 +1339,7 @@ export function createModuleResolver({
 ) => ResolvedModule | undefined {
   const { aliases, baseDir } = readPathAliases(tsconfigPath)
   const packages = new Map<string, CachedPackage>()
+  const snapshotEntries = new WeakMap<object, Map<string, CachedPackage>>()
   const sources = new Map<string, CachedSource>()
   /**
    * `resolvePackage`, remembered per importing directory while the manifest
@@ -1296,7 +1347,8 @@ export function createModuleResolver({
    * be installed later.
    */
   const resolveCachedPackage = (specifier: string, from: string) => {
-    const key = `${dirname(from)}\0${specifier}`
+    const dir = dirname(from)
+    const key = `${dir}\0${specifier}`
     const cached = packages.get(key)
     if (
       cached &&
@@ -1306,15 +1358,45 @@ export function createModuleResolver({
       onPackageManifest?.(cached.manifest)
       return cached.path
     }
-    let manifest = ''
-    const path = resolvePackage(specifier, from, conditions, (found) => {
-      manifest = onPackageManifest
-        ? realpathSync(found)
-        : manifestStampPath(found)
-      onPackageManifest?.(manifest)
-    })
+    // Still search from each importer: a closer installation may shadow the
+    // shared one. Only reuse a successful entry of the same physical package
+    // and subpath within one synchronous snapshot.
+    const parts = specifier.split('/')
+    const nameLength = specifier.startsWith('@') ? 2 : 1
+    const packageDir = findPackage(dir, parts.slice(0, nameLength).join('/'))
+    if (!packageDir) return undefined
+    const snapshot = activeSourceSnapshot()
+    let entries = snapshot && snapshotEntries.get(snapshot)
+    if (snapshot && !entries) {
+      entries = new Map()
+      snapshotEntries.set(snapshot, entries)
+    }
+    const entryKey = `${packageDir}\0${specifier}`
+    const shared = entries?.get(entryKey)
+    if (
+      shared &&
+      isSnapshotFile(shared.path) &&
+      isSnapshotFile(shared.manifest)
+    ) {
+      onPackageManifest?.(shared.manifest)
+      packages.set(key, shared)
+      return shared.path
+    }
+    const found = join(packageDir, 'package.json')
+    const manifest = onPackageManifest
+      ? realpathSync(found)
+      : manifestStampPath(found)
+    onPackageManifest?.(manifest)
+    const path = resolvePackage(
+      packageDir,
+      found,
+      ['.', ...parts.slice(nameLength)].join('/'),
+      conditions,
+    )
     if (path) {
-      packages.set(key, { manifest, stamp: fileStamp(manifest), path })
+      const entry = { manifest, stamp: fileStamp(manifest), path }
+      packages.set(key, entry)
+      entries?.set(entryKey, entry)
     }
     return path
   }
@@ -1413,28 +1495,16 @@ function resolveSourceFile(base: string): string | undefined {
 }
 
 function resolvePackage(
-  specifier: string,
-  importer: string,
+  packageDir: string,
+  manifestPath: string,
+  subpath: string,
   conditions: readonly string[],
-  onManifestPath: (path: string) => void,
 ): string | undefined {
-  const parts = specifier.split('/')
-  const nameLength = specifier.startsWith('@') ? 2 : 1
-  const name = parts.slice(0, nameLength).join('/')
-  const packageDir = findPackage(dirname(importer), name)
-  if (!packageDir) return undefined
-  const manifestPath = join(packageDir, 'package.json')
-  onManifestPath(manifestPath)
   const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf-8'))
   if (!isRecord(manifest) || Array.isArray(manifest)) {
     throw new PackageManifestShapeError(manifestPath)
   }
-  const found = resolvePackageEntry(
-    packageDir,
-    manifest,
-    ['.', ...parts.slice(nameLength)].join('/'),
-    conditions,
-  )
+  const found = resolvePackageEntry(packageDir, manifest, subpath, conditions)
   return found && realpathSync(found)
 }
 
@@ -1557,43 +1627,39 @@ function resolveAliasCandidates(
 /** `resolveFile`, asking the disk once for each target of `resolved` */
 function resolveFileOnce(
   candidateBase: string,
-  { files, resolved }: ResolveContext,
+  { isFile, resolved }: ResolveContext,
 ): string | undefined {
   if (resolved.has(candidateBase)) return resolved.get(candidateBase)
-  const file = resolveFile(candidateBase, files)
+  const file = resolveFile(candidateBase, isFile)
   resolved.set(candidateBase, file)
   return file
 }
 
 function resolveFile(
   candidateBase: string,
-  files?: Set<string>,
+  fileExists = isFile,
 ): string | undefined {
-  // The scan already confirmed regular source files. Still probe unknown
-  // paths in order: a file outside the graph can shadow a later candidate.
   const ext = extname(candidateBase)
   if (ext) {
     if (!sourceExtensions.includes(ext)) return undefined
-    const found = sourceFileCandidates(candidateBase).find(
-      (path) => files?.has(path) || isFile(path),
-    )
+    const found = sourceFileCandidates(candidateBase).find(fileExists)
     return found && resolve(found)
   }
 
-  return resolveWithExtensions(candidateBase, files)
+  return resolveWithExtensions(candidateBase, fileExists)
 }
 
 function resolveWithExtensions(
   candidateBase: string,
-  files?: Set<string>,
+  fileExists = isFile,
 ): string | undefined {
   for (const jsExtension of jsExtensions) {
     const candidate = `${candidateBase}${jsExtension}`
-    if (files?.has(candidate) || isFile(candidate)) return resolve(candidate)
+    if (fileExists(candidate)) return resolve(candidate)
   }
   for (const jsExtension of jsExtensions) {
     const candidate = join(candidateBase, `index${jsExtension}`)
-    if (files?.has(candidate) || isFile(candidate)) return resolve(candidate)
+    if (fileExists(candidate)) return resolve(candidate)
   }
 
   return undefined

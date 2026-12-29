@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-29T18:09:20.047Z",
+  "changes": {
+    "packages/plugin-utils/package.json": "Patch",
+    "packages/next-plugin/package.json": "Patch",
+    "packages/react/package.json": "Patch"
+  },
+  "note": "Reduce module graph and Turbopack setup work, avoid loading a compiler in CSS workers, batch checks for deleted sources during development, and simplify React prop type evaluation."
+}

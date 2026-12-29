@@ -110,6 +110,24 @@ describe('collectProductionPrewarmFiles', () => {
     )
   })
 
+  it('merges route keys and normalizes additional files without resolving a runtime-only graph', () => {
+    const files = [join(cwd, 'src/card.tsx'), join(cwd, 'src/app/page.tsx')]
+    const graph = makeGraph(files, ['@devup-ui/react', '@devup-ui/react/scale'])
+    expect(
+      collectProductionPrewarmFiles({
+        cwd,
+        graph,
+        expectedBaseFiles: [
+          'src/card.tsx',
+          './src/card.tsx',
+          join(cwd, 'other.ts'),
+        ],
+        libPackage: '@devup-ui/react',
+        include: [],
+      }),
+    ).toEqual(['other.ts', 'src/app/page.tsx', 'src/card.tsx'])
+  })
+
   it('normalizes an absolute expected file without source or package imports', () => {
     const page = join(cwd, 'src/app/page.tsx')
 
