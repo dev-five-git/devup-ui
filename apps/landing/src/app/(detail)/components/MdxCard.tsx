@@ -105,7 +105,7 @@ export default async function MdxCard({
       >
         {demo}
       </Box>
-      <VStack pb="32px" pt="20px" px="24px">
+      <VStack pb="32px" pt="20px" px="24px" wordBreak="keep-all">
         <ReactMarkdown components={markdownComponents}>
           {translation ?? normalizedComment ?? ''}
         </ReactMarkdown>

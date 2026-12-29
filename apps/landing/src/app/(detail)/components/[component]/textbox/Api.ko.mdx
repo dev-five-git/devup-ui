@@ -8,7 +8,7 @@ import { PropsTable } from '@/components/PropsTable'
   componentProps={[
     {
       property: 'type',
-      description: '입력 필드의 type(file 타입 제외)',
+      description: '입력칸의 type(file 타입 제외)',
       type: "`Exclude<InputType, 'file'>`",
       default: '`undefined`',
     },
@@ -27,14 +27,13 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'error',
-      description: '입력 필드의 오류 상태 여부',
+      description: '입력칸의 오류 상태 여부',
       type: '`boolean`',
       default: '`false`',
     },
     {
       property: 'errorMessage',
-      description:
-        '입력 필드 아래에 표시할 오류 메시지. 그만큼 자리를 차지합니다',
+      description: '입력칸 아래에 표시할 오류 메시지. 그만큼 자리를 차지합니다',
       type: '`string`',
       default: '`undefined`',
     },
@@ -58,13 +57,13 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'icon',
-      description: '입력 필드 왼쪽에 표시할 16px 아이콘',
+      description: '입력칸 왼쪽에 표시할 16px 아이콘',
       type: '`React.ReactNode`',
       default: '`undefined`',
     },
     {
       property: 'disabled',
-      description: '입력 필드의 비활성화 여부',
+      description: '입력칸의 비활성화 여부',
       type: '`boolean`',
       default: '`false`',
     },
@@ -76,7 +75,7 @@ import { PropsTable } from '@/components/PropsTable'
     },
     {
       property: 'colors',
-      description: '입력 필드의 사용자 정의 색상 변수',
+      description: '입력칸의 사용자 정의 색상 변수',
       type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  iconBold?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>}```',
       default: '`undefined`',
     },
