@@ -2,6 +2,6 @@
   "changes": {
     "packages/components/package.json": "Patch"
   },
-  "note": "Break Korean between words, and not inside of them, in the items and titles of Menu, the options of Dropdown, and the cards and the empty title of Table. A word that is longer than its room still breaks.",
+  "note": "Break Korean between words, and not inside of them, in the items and titles of Menu, the options of Dropdown, and the cards of Table. A word that is longer than its room still breaks, now also in what a Table shows when it is empty or has an error, where it went over the edges.",
   "date": "2026-12-29T04:39:03.858Z"
 }
