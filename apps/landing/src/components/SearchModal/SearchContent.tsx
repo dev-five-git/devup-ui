@@ -5,13 +5,8 @@ import { Fragment, useEffect, useState } from 'react'
 
 import { DEFAULT_LOCALE } from '@/i18n/locales'
 import { Link } from '@/i18n/navigation'
+import { type SearchPage, searchPages } from '@/utils/search-pages'
 import { useQueryParam } from '@/utils/use-query-param'
-
-interface SearchResult {
-  title: string
-  text: string
-  url: string
-}
 
 function getHighlightedParts(text: string, query: string) {
   const parts: { highlighted: boolean; start: number; text: string }[] = []
@@ -49,12 +44,11 @@ export function SearchContent() {
   const query = useQueryParam('query')
   const locale = useLocale()
   const t = useTranslations('Search')
-  const [data, setData] = useState<SearchResult[]>()
+  const [data, setData] = useState<SearchPage[]>()
   useEffect(() => {
     if (!query) return
 
     const controller = new AbortController()
-    const normalizedQuery = query.toLowerCase()
 
     void fetch(
       locale === DEFAULT_LOCALE ? '/search.json' : `/search.${locale}.json`,
@@ -66,16 +60,10 @@ export function SearchContent() {
         if (!response.ok) {
           throw new Error(`Search index request failed with ${response.status}`)
         }
-        return response.json() as Promise<SearchResult[]>
+        return response.json() as Promise<SearchPage[]>
       })
-      .then((results) => {
-        setData(
-          results.filter(
-            (item) =>
-              item.title.toLowerCase().includes(normalizedQuery) ||
-              item.text.toLowerCase().includes(normalizedQuery),
-          ),
-        )
+      .then((pages) => {
+        setData(searchPages(pages, query))
       })
       .catch(() => {
         if (!controller.signal.aborted) setData([])
@@ -104,7 +92,7 @@ export function SearchContent() {
               >
                 <Text typography="textSbold">{item.title}</Text>
                 <Text color="$caption" typography="caption">
-                  {getHighlightedParts(item.text.substring(0, 100), query).map(
+                  {getHighlightedParts(item.description, query.trim()).map(
                     (part) =>
                       part.highlighted ? (
                         <Text
@@ -120,7 +108,6 @@ export function SearchContent() {
                         </Text>
                       ),
                   )}
-                  ...
                 </Text>
               </VStack>
             </Link>

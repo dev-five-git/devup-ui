@@ -220,13 +220,7 @@ export async function Header({ locale }: { locale: Locale }) {
         </Box>
         {top}
       </Flex>
-      <Flex
-        alignItems="center"
-        cursor="pointer"
-        display={['flex', null, null, 'none']}
-        gap="10px"
-        p="10px"
-      >
+      <Flex alignItems="center" display={['flex', null, null, 'none']}>
         <Suspense>
           <MobMenuButton>
             <MobMenu locale={locale} />

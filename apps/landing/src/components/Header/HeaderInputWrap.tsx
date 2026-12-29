@@ -9,15 +9,22 @@ import { isRoot } from '../../utils/is-root'
 
 interface HeaderInputWrapProps {
   children: React.ReactNode
+  /** Id of what has the focus after the search, where the field is gone by then */
+  returnTo?: string
 }
 
-export function HeaderInputWrap({ children }: HeaderInputWrapProps) {
+export function HeaderInputWrap({ children, returnTo }: HeaderInputWrapProps) {
   const path = usePathname()
   const root = isRoot(path)
   const router = useRouter()
 
   const open = (event: React.SyntheticEvent<HTMLElement>) => {
-    openSearch(router, event.currentTarget.querySelector('input'))
+    openSearch(
+      router,
+      returnTo
+        ? document.getElementById(returnTo)
+        : event.currentTarget.querySelector('input'),
+    )
   }
 
   return root ? null : (

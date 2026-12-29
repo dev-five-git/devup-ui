@@ -23,6 +23,7 @@ export function SearchModal() {
           top={[null, null, '40%']}
           transform={[null, null, 'translate(-50%, -50%)']}
           w="100%"
+          wordBreak="keep-all"
         >
           <SearchInput />
           <SearchContent />

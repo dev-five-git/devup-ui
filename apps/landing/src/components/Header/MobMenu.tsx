@@ -8,6 +8,7 @@ import { LeftMenu as LeftMenuComponents } from '../../app/(detail)/components/Le
 import { LeftMenu as LeftMenuDocs } from '../../app/(detail)/docs/LeftMenu'
 import { HeaderInput } from './HeaderInput'
 import { HeaderInputWrap } from './HeaderInputWrap'
+import { MENU_BUTTON_ID } from './MobMenuButton'
 import { MobMenuWrap } from './MobMenuWrap'
 
 export async function MobMenu({ locale }: { locale: Locale }) {
@@ -15,7 +16,7 @@ export async function MobMenu({ locale }: { locale: Locale }) {
   return (
     <MobMenuWrap>
       <Box px={4} py={2.5}>
-        <HeaderInputWrap>
+        <HeaderInputWrap returnTo={MENU_BUTTON_ID}>
           <HeaderInput readOnly />
         </HeaderInputWrap>
       </Box>
