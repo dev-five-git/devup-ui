@@ -95,6 +95,7 @@ const cardValue = css({
           overflowWrap: 'anywhere',
           textAlign: 'start',
           w: '88px',
+          wordBreak: 'keep-all',
         },
       },
     },
@@ -127,6 +128,7 @@ const cardText = css({
       overflowWrap: 'anywhere',
       textAlign: 'start',
       whiteSpace: 'normal',
+      wordBreak: 'keep-all',
     },
   },
 })

@@ -197,7 +197,13 @@ function Name({
           {icon}
         </Box>
       )}
-      <Box as="span" minW="0" overflowWrap="anywhere" styleOrder={1}>
+      <Box
+        as="span"
+        minW="0"
+        overflowWrap="anywhere"
+        styleOrder={1}
+        wordBreak="keep-all"
+      >
         {label}
       </Box>
     </Box>
@@ -298,6 +304,7 @@ function Branch({
                     minW="0"
                     overflowWrap="anywhere"
                     styleOrder={1}
+                    wordBreak="keep-all"
                   >
                     {item.label}
                   </Box>
@@ -376,6 +383,7 @@ function Group({ title, items, ...part }: MenuGroup & PartProps) {
           px="12px"
           py="8px"
           styleOrder={1}
+          wordBreak="keep-all"
         >
           {title}
         </Text>
