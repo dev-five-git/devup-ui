@@ -3,14 +3,22 @@ export interface SearchPage {
   description: string
   text: string
   url: string
+  /** What it is called in the language of the page, besides its title */
+  names?: string[]
+}
+
+export function getKind({ url }: SearchPage) {
+  if (url.startsWith('/components/')) return 'component'
+  return url.startsWith('/docs/api/') ? 'api' : 'docs'
 }
 
 /** `Date Picker`, `date-picker` and `DatePicker` are one name */
 const nameOf = (text: string) => text.toLowerCase().replace(/[\s-]+/gu, '')
 
 /** 0 is the name itself, and 3 is a page that has the query in its text only */
-function rank({ title, url }: SearchPage, query: string) {
-  const names = [title, url.slice(url.lastIndexOf('/') + 1)].map(nameOf)
+function rank({ title, url, names: others = [] }: SearchPage, query: string) {
+  const slug = url.slice(url.lastIndexOf('/') + 1)
+  const names = [title, slug, ...others].map(nameOf)
   const name = nameOf(query)
   if (names.includes(name)) return 0
   if (names.some((item) => item.startsWith(name))) return 1

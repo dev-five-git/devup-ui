@@ -140,6 +140,11 @@
     "editThisPage": "Edit this page"
   },
   "Search": {
+    "kinds": {
+      "api": "API",
+      "component": "Component",
+      "docs": "Docs"
+    },
     "loading": "Loading...",
     "noResults": "No recent searches"
   },

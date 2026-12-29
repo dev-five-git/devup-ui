@@ -5,7 +5,7 @@ import { Fragment, useEffect, useState } from 'react'
 
 import { DEFAULT_LOCALE } from '@/i18n/locales'
 import { Link } from '@/i18n/navigation'
-import { type SearchPage, searchPages } from '@/utils/search-pages'
+import { getKind, type SearchPage, searchPages } from '@/utils/search-pages'
 import { useQueryParam } from '@/utils/use-query-param'
 
 function getHighlightedParts(text: string, query: string) {
@@ -78,7 +78,18 @@ export function SearchContent() {
         data.map((item, idx) => (
           <Fragment key={item.url}>
             <Link
-              className={css({ textDecoration: 'none', color: '$text' })}
+              className={css({
+                textDecoration: 'none',
+                color: '$text',
+                outline: 'none',
+                // Inside of the row, as the list cuts off what is around it
+                selectors: {
+                  '&:focus-visible > div': {
+                    outline: '2px solid $primary',
+                    outlineOffset: '-2px',
+                  },
+                },
+              })}
               href={item.url}
             >
               <VStack
@@ -90,8 +101,15 @@ export function SearchContent() {
                 justifyContent="center"
                 p="10px"
               >
-                <Text typography="textSbold">{item.title}</Text>
-                <Text color="$caption" typography="caption">
+                <Flex alignItems="baseline" gap="8px">
+                  <Text flex="1" typography="textSbold">
+                    {item.title}
+                  </Text>
+                  <Text typography="caption" whiteSpace="nowrap">
+                    {t(`kinds.${getKind(item)}`)}
+                  </Text>
+                </Flex>
+                <Text typography="caption">
                   {getHighlightedParts(item.description, query.trim()).map(
                     (part) =>
                       part.highlighted ? (

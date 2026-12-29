@@ -1,14 +1,15 @@
+import { readFileSync } from 'node:fs'
+
 import { expect, test } from '@playwright/test'
 
-interface Entry {
-  title: string
-  description: string
-  url: string
-}
+import {
+  type SearchPage,
+  searchPages,
+} from '../apps/landing/src/utils/search-pages'
 
 test('pages are named and described in words', async ({ request }) => {
   for (const file of ['/search.json', '/search.ko.json']) {
-    const entries = (await (await request.get(file)).json()) as Entry[]
+    const entries = (await (await request.get(file)).json()) as SearchPage[]
     expect(entries.length, file).toBeGreaterThan(50)
     expect(
       entries.filter(
@@ -20,6 +21,49 @@ test('pages are named and described in words', async ({ request }) => {
       ),
       file,
     ).toEqual([])
+  }
+})
+
+test('a component is found by what it is called in Korean', async ({
+  request,
+}) => {
+  const names = JSON.parse(
+    readFileSync('apps/landing/src/i18n/component-names.ko.json', 'utf8'),
+  ) as Record<string, string[]>
+  const pages = (await (
+    await request.get('/search.ko.json')
+  ).json()) as SearchPage[]
+  const components = pages
+    .map(({ url }) => /^\/components\/(.+)$/u.exec(url)?.[1])
+    .filter((component) => component !== undefined)
+  expect(Object.keys(names).sort()).toEqual(components.sort())
+  for (const [component, words] of Object.entries(names))
+    for (const word of words)
+      expect(searchPages(pages, word)[0]?.url, word).toBe(
+        `/components/${component}`,
+      )
+})
+
+test('a result tells its kind, and has its ring inside', async ({ page }) => {
+  for (const [path, kinds] of [
+    ['/docs/overview', ['Component', 'API']],
+    ['/ko/docs/overview', ['컴포넌트', 'API']],
+  ] as const) {
+    await page.goto(`${path}?search=1&query=button`)
+    const results = page
+      .locator('div:has(> div > input:not([readonly]))')
+      .getByRole('link')
+    for (const [index, kind] of kinds.entries())
+      await expect(
+        results.nth(index).getByText(kind, { exact: true }),
+      ).toBeVisible()
+
+    await expect(page.locator('input:not([readonly])')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(results.first()).toBeFocused()
+    const row = results.first().locator('> div')
+    await expect(row).toHaveCSS('outline-style', 'solid')
+    await expect(row).toHaveCSS('outline-offset', '-2px')
   }
 })
 

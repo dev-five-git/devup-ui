@@ -12,7 +12,8 @@ import { getProse, shorten } from './src/utils/mdx-prose.ts'
 // A page is named by its first heading, and a component by its own name: its
 // headings are those of its parts, as "API". `description` is what is seen of
 // a page in the results, and `text` is what is searched, with the code and the
-// props in it.
+// props in it. `names` are what a component is called in the language of the
+// index, from src/i18n/component-names.<locale>.json where there is one.
 const COMPONENTS = new Set(Object.values(COMPONENT_GROUPS).flat())
 const LOCALE_FILE = /\.([a-z]{2})\.mdx$/u
 
@@ -58,12 +59,17 @@ for (const locale of ['en', ...TRANSLATED_LOCALES]) {
     ...searchPages.get('en'),
     ...(searchPages.get(locale) ?? []),
   ])
+  const namesFile = `src/i18n/component-names.${locale}.json`
+  const names = existsSync(namesFile)
+    ? JSON.parse(await readFile(namesFile, 'utf8'))
+    : {}
   await writeFile(
     locale === 'en' ? 'public/search.json' : `public/search.${locale}.json`,
     JSON.stringify(
       [...pages.values()].map((page) => ({
         ...page,
         description: shorten(getProse(page.text), 100),
+        names: names[page.url.replace('/components/', '')],
       })),
     ),
   )
