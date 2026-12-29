@@ -75,7 +75,7 @@ export async function ComponentDoc({
   locale = 'en',
 }: ComponentDocProps) {
   const t = await getTranslations({ locale, namespace: 'ComponentPage' })
-  const c = await getDemos(component)
+  const c = await getDemos(component, locale)
   // One beside the other leaves a table no room to be one
   const wide = component === 'table'
   const m = wide ? c.length : Math.ceil(c.length / 2)

@@ -227,7 +227,9 @@ test('every example is described in Korean on the Korean pages', async ({
   page,
 }) => {
   const root = resolve('apps/landing/src/app/(detail)/components/[component]')
-  const demos = globSync('*/demo/*.tsx', { cwd: root })
+  const demos = globSync('*/demo/*.tsx', { cwd: root }).filter(
+    (demo) => !demo.endsWith('.ko.tsx'),
+  )
   const titles = new Map<string, string[]>()
   const missing = demos.filter((demo) => {
     const file = resolve(root, demo.replace(/\.tsx$/u, '.ko.md'))
@@ -251,6 +253,53 @@ test('every example is described in Korean on the Korean pages', async ({
   }
   await page.goto('/components/textbox')
   await expect(page.locator('main')).not.toContainText('지우기 버튼')
+})
+
+test('a Korean example is its English one in other words', () => {
+  const root = resolve('apps/landing/src/app/(detail)/components/[component]')
+  const elementsOf = (file: string) =>
+    [
+      ...readFileSync(resolve(root, file), 'utf8')
+        .replace(/\/\*\*[\s\S]*?\*\//u, '')
+        .matchAll(/<([A-Z][A-Za-z]*)[\s/>]/gu),
+    ].map(([, name]) => name)
+  const examples = globSync('*/demo/*.ko.tsx', { cwd: root })
+  expect(examples.length).toBeGreaterThan(0)
+
+  const different = examples.filter((example) => {
+    const english = example.replace(/\.ko\.tsx$/u, '.tsx')
+    return (
+      !existsSync(resolve(root, english)) ||
+      elementsOf(example).join() !== elementsOf(english).join()
+    )
+  })
+  expect(different).toEqual([])
+})
+
+test('examples and their code are in the language of the page', async ({
+  page,
+}) => {
+  const korean = '이용약관에 동의합니다'
+  const english = 'Agree to terms and conditions'
+  const code = page.locator('main pre').first()
+
+  await page.goto('/ko/components/checkbox')
+  await expect(page.getByRole('checkbox', { name: korean })).toBeVisible()
+  await page.getByText('코드 보기').first().click()
+  await expect(code).toContainText(korean)
+  await expect(page.locator('main')).not.toContainText(english)
+
+  await page.goto('/components/checkbox')
+  await expect(page.getByRole('checkbox', { name: english })).toBeVisible()
+  await expect(code).toContainText(english)
+  await expect(page.locator('main')).not.toContainText(korean)
+
+  // The button of `Select` is Korean by itself
+  await page.goto('/components/select')
+  await page.getByText('Select options', { exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Done', exact: true }),
+  ).toBeVisible()
 })
 
 test('untranslated Korean routes fall back to English without JavaScript', async ({

@@ -28,7 +28,7 @@ export default function Checkbox() {
       <SelectTrigger>
         {value.length > 0 ? value.join(', ') : 'Select options'}
       </SelectTrigger>
-      <SelectContainer showConfirmButton>
+      <SelectContainer confirmButtonText="Done" showConfirmButton>
         <SelectOption value="option1">Option 1</SelectOption>
         <SelectOption value="option2">Option 2</SelectOption>
         <SelectOption value="option3">Option 3</SelectOption>

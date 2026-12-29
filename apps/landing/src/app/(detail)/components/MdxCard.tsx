@@ -41,13 +41,16 @@ export default async function MdxCard({
   const normalizedComment = comment
     ?.replace(/\/\*\*|\*\//g, '')
     ?.replace(/^\s*\*\s*/gm, '')
-  // `1_Default.ko.md` beside `1_Default.tsx`, or the English comment where there is none
+  // `1_Default.ko.md` beside `1_Default.tsx` and `1_Default.ko.tsx`, or the English comment where there is none
   const translation =
     locale === 'en'
       ? undefined
-      : await readFile(file.replace(/\.tsx$/u, `.${locale}.md`), {
-          encoding: 'utf-8',
-        }).catch(() => undefined)
+      : await readFile(
+          file.replace(/(?:\.[a-z]{2})?\.tsx$/u, `.${locale}.md`),
+          {
+            encoding: 'utf-8',
+          },
+        ).catch(() => undefined)
 
   return (
     <Card
