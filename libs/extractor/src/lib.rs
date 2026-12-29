@@ -4,6 +4,8 @@ mod barrel;
 mod barrel_pipeline_tests;
 mod build_time_values;
 #[cfg(test)]
+mod bundled_style_tests;
+#[cfg(test)]
 mod ci_coverage_tests;
 mod class_arguments;
 #[cfg(test)]
@@ -975,6 +977,7 @@ fn extract_source(
     );
     visitor.import_stylex(inlined.stylex_vars, inlined.stylex_themes);
     visitor.import_css(inlined.css_styles);
+    visitor.bundled_results = inlined.bundled_results;
     visitor.errors.extend(inlined.errors);
     visitor.unknown_bindings(&inlined.unknown);
     visitor.rule_spreads(inlined.rule_spreads);
@@ -21591,7 +21594,7 @@ export const J = other(Base).attrs({ id: 'j' })({ margin: 4 });",
         ));
         for (code, error) in [
             (
-                "import { css } from '@devup-ui/react';\nlet X = 'x';\nexport const a = css({ selectors: { [X]: { m: 1 } } });",
+                "import { css } from '@devup-ui/react';\nlet X = 'x'; X = prop;\nexport const a = css({ selectors: { [X]: { m: 1 } } });",
                 "`css()` cannot use `[X]`",
             ),
             (
@@ -23218,7 +23221,7 @@ export const g = <Global styles={{ html: { animationName: fadeIn } }} />;",
 
         for code in [
             "const fadeIn = keyframes({ from: { opacity: 0 } });\nexport const f = (fadeIn) => css({ animationName: fadeIn });",
-            "let fadeIn = keyframes({ from: { opacity: 0 } });\nexport const a = css({ animationName: fadeIn });",
+            "let fadeIn = keyframes({ from: { opacity: 0 } }); fadeIn = other;\nexport const a = css({ animationName: fadeIn });",
             "const { fadeIn } = { fadeIn: keyframes({ from: { opacity: 0 } }) };\nexport const a = css({ animationName: fadeIn });",
         ] {
             reset_class_map();
@@ -23404,7 +23407,7 @@ export const f = css(card, { p: String(SIZE) + 'px' });",
                 "`css()` cannot use `Math.random()",
             ),
             (
-                "let changing = 1;\nexport const a = css({ width: String(changing) });",
+                "let changing = 1; changing++;\nexport const a = css({ width: String(changing) });",
                 "`css()` cannot use `String(changing)`",
             ),
             (
