@@ -1,4 +1,4 @@
-import { Box, Text } from '@devup-ui/react'
+import { Box, css, Text } from '@devup-ui/react'
 import type { MDXComponents } from 'mdx/types'
 import { isValidElement, type ReactNode } from 'react'
 
@@ -41,6 +41,9 @@ function getHeadingId(children: ReactNode): string {
     .replace(/-+/g, '-')
 }
 
+/** Bold text in a heading is as bold as the heading, which is bold itself */
+const heading = css({ selectors: { '& strong': { fontWeight: 'inherit' } } })
+
 export const _components = {
   a({ href, ...props }: React.ComponentProps<'a'>) {
     return <Link {...props} href={href ?? '#'} />
@@ -63,6 +66,7 @@ export const _components = {
     return (
       <Text
         as="h1"
+        className={heading}
         color="$title"
         id={getHeadingId(children)}
         scrollMarginTop="100px"
@@ -76,6 +80,7 @@ export const _components = {
     return (
       <Text
         as="h2"
+        className={heading}
         color="$title"
         id={getHeadingId(children)}
         scrollMarginTop="100px"
@@ -89,6 +94,7 @@ export const _components = {
     return (
       <Text
         as="h3"
+        className={heading}
         color="$title"
         id={getHeadingId(children)}
         scrollMarginTop="100px"
@@ -96,6 +102,45 @@ export const _components = {
       >
         {children}
       </Text>
+    )
+  },
+  h4({ children }: { children: React.ReactNode }) {
+    return (
+      <Text
+        as="h4"
+        className={heading}
+        color="$title"
+        id={getHeadingId(children)}
+        scrollMarginTop="100px"
+        typography="h6"
+      >
+        {children}
+      </Text>
+    )
+  },
+  ul({ children }: { children: React.ReactNode }) {
+    return (
+      <Box as="ul" pl="24px">
+        {children}
+      </Box>
+    )
+  },
+  ol({ children, start }: React.ComponentProps<'ol'>) {
+    return (
+      <Box as="ol" pl="24px" start={start}>
+        {children}
+      </Box>
+    )
+  },
+  li({ children }: { children: React.ReactNode }) {
+    return (
+      <Box
+        as="li"
+        selectors={{ '& + &, & > ul, & > ol': { mt: '4px' } }}
+        typography="bodyReg"
+      >
+        {children}
+      </Box>
     )
   },
   p({ children }: { children: React.ReactNode }) {

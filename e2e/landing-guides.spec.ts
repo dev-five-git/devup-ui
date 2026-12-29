@@ -58,6 +58,61 @@ test('a cell of a table wraps, and the table scrolls by itself', async ({
   }
 })
 
+test('both of a pair of names are on the screen', async ({ page }) => {
+  for (const width of [360, 480, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const [path, count] of [
+      ['/docs/api/style-props', 30],
+      ['/ko/docs/api/style-props', 30],
+      ['/docs/api/selector', 2],
+      ['/ko/docs/api/selector', 2],
+    ] as const) {
+      await page.goto(path)
+      await page.evaluate(() => document.fonts.ready)
+      const tables = await page.locator('main table').evaluateAll((found) =>
+        found.map((table) => ({
+          over:
+            table.parentElement!.scrollWidth - table.parentElement!.clientWidth,
+          header: getComputedStyle(table.querySelector('th')!).fontFamily,
+        })),
+      )
+      const at = `${path} at ${width}`
+      expect(tables, at).toHaveLength(count)
+      expect(
+        tables.filter(({ over }) => over > 0),
+        at,
+      ).toEqual([])
+      expect(new Set(tables.map(({ header }) => header)), at).toEqual(
+        new Set(['Pretendard']),
+      )
+    }
+  }
+})
+
+test('lists and small headings of the guides have their type', async ({
+  page,
+}) => {
+  await page.goto('/ko/docs/figma-and-theme-integration/devup-json')
+  const list = page.locator('main ul:not(nav ul)').first()
+  await expect(list).toHaveCSS('padding-left', '24px')
+  await expect(list.locator('li').first()).toHaveCSS('margin-top', '0px')
+  const item = list.locator('li').nth(1)
+  await expect(item).toHaveCSS('margin-top', '4px')
+  await expect(item).toHaveCSS('font-family', 'Pretendard')
+  await expect(item).toHaveCSS('font-size', '16px')
+
+  const heading = page.locator('main h4').first()
+  await expect(heading).toHaveCSS('font-family', 'Pretendard')
+  await expect(heading).toHaveCSS('font-size', '24px')
+  // Bold text in a heading is not bolder than the heading
+  await expect(heading).toHaveCSS('font-weight', '600')
+  await expect(heading.locator('strong')).toHaveCSS('font-weight', '600')
+  await expect(page.locator('main h3 strong').first()).toHaveCSS(
+    'font-weight',
+    '700',
+  )
+})
+
 test('the showcase and code beside code stay on the screen', async ({
   page,
 }) => {

@@ -95,7 +95,8 @@ export const PropsTable = async (props: PropTableProps) => {
                 </TableCell>
                 <TableCell>
                   <MdxComponentsWithCodeBlock>
-                    {defaultValue}
+                    {/* By itself it is a list with nothing in it */}
+                    {defaultValue === '-' ? '\\-' : defaultValue}
                   </MdxComponentsWithCodeBlock>
                 </TableCell>
               </TableRow>

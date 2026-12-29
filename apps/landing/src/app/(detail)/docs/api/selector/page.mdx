@@ -1,3 +1,12 @@
+import {
+  PairTable,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/mdx/components/Table'
+
 export const metadata = {
   title: 'Selector',
   alternates: {
@@ -17,177 +26,177 @@ The attributes defined in Pseudo-Class correspond to those defined in Selector, 
 
 <br />
 
-<table>
-  <thead>
-    <tr>
-      <th width="300px">Selector</th>
-      <th width="300px">Pseudo-Class</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
+<PairTable>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>Selector</TableHeaderCell>
+      <TableHeaderCell>Pseudo-Class</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>
         <code>_active</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:active</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_checked</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:checked</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_default</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:default</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_disabled</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:disabled</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_empty</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:empty</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_enabled</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:enabled</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_first</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:first</code> (the <code>@page</code> pseudo-class; it does not
         match the first child, use <code>_firstChild</code> for that)
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_firstChild</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:first-child</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_firstOfType</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:first-of-type</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_focus</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:focus</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_focusVisible</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:focus-visible</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_focusWithin</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:focus-within</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_hover</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:hover</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_invalid</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:invalid</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_lastChild</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:last-child</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_lastOfType</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:last-of-type</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_link</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:link</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_onlyChild</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:only-child</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_optional</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:optional</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_readOnly</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:read-only</code>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</PairTable>
 
 Any other pseudo-class or pseudo-element works the same way, as `_nthChild` for `:nth-child` or `_placeholder` for `::placeholder`. A name that selects nothing, such as `_notASelector`, is a build error rather than CSS that matches nothing.
 
@@ -268,96 +277,96 @@ These props wrap their styles in a fixed media query. They accept responsive arr
 
 <br />
 
-<table>
-  <thead>
-    <tr>
-      <th width="300px">Selector</th>
-      <th width="300px">Media Query</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
+<PairTable>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>Selector</TableHeaderCell>
+      <TableHeaderCell>Media Query</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>
         <code>_print</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>print</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_screen</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>screen</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_all</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>all</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_portrait</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(orientation:portrait)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_landscape</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(orientation:landscape)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_motionReduce</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(prefers-reduced-motion:reduce)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_motionSafe</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(prefers-reduced-motion:no-preference)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_contrastMore</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(prefers-contrast:more)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_contrastLess</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(prefers-contrast:less)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_forcedColors</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(forced-colors:active)</code>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</PairTable>
 
 ```tsx
 const example = (

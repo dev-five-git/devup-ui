@@ -15,6 +15,25 @@ export const Table = ({ ...props }: ComponentProps<'table'>) => {
   )
 }
 
+/** Names that are read in pairs. They wrap in their cells, so that both of a pair are on the screen */
+export const PairTable = ({ ...props }: ComponentProps<'table'>) => {
+  return (
+    <Box borderRadius="0.5rem" overflowX="auto">
+      <Box
+        {...props}
+        as="table"
+        borderCollapse="collapse"
+        borderSpacing={0}
+        selectors={{
+          // Safari does not break after a hyphen where Korean is kept together
+          '& code': { wordBreak: 'normal' },
+          '& th': { w: [null, null, null, '300px'] },
+        }}
+      />
+    </Box>
+  )
+}
+
 export const TableBody = ({ ...props }: ComponentProps<'tbody'>) => {
   return <Box {...props} as="tbody" />
 }
