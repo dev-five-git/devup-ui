@@ -48,9 +48,14 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
       fontWeight="600"
       letterSpacing="-0.02em"
       lineHeight="20px"
+      // Beside its icon it gets as narrow as there is room for
+      minW={help ? '0' : undefined}
+      // Not `anywhere`, which lets what is beside it squeeze it to one letter in a line
+      overflowWrap="break-word"
       styleOrder={1}
       styleVars={{ text: colors?.text }}
       typography={typography}
+      wordBreak="keep-all"
       {...props}
     >
       {children}
@@ -76,6 +81,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
       alignItems="center"
       className={classNames?.container}
       gap="4px"
+      maxW="100%"
       styleOrder={1}
       w="fit-content"
     >

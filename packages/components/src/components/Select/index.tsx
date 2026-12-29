@@ -666,7 +666,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         {covers && (
           <>
             <Flex
-              _media={{ '(pointer: coarse)': { h: '48px' } }}
+              _media={{ '(pointer: coarse)': { minH: '48px' } }}
               alignItems="center"
               aria-label={`${backLabel}, ${title}`}
               as="button"
@@ -680,15 +680,16 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
               fontSize="inherit"
               fontWeight="600"
               gap="8px"
-              h="40px"
               letterSpacing="inherit"
               lineHeight="inherit"
+              minH="40px"
               onClick={close}
-              px="8px"
-              py="0"
+              overflowWrap="anywhere"
+              p="8px"
               styleOrder={1}
               textAlign="start"
               type="button"
+              wordBreak="keep-all"
             >
               <IconChevronLeft />
               {title}
@@ -831,7 +832,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
             },
           },
           // For fingers
-          '(pointer: coarse)': { h: '48px' },
+          '(pointer: coarse)': { minH: '48px' },
         }}
         alignItems="center"
         aria-disabled={disabled}
@@ -852,7 +853,7 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
         fontWeight={isChosen ? '600' : '400'}
         // What an option without a mark is made of keeps the room it has by itself
         gap={type !== 'default' || icon || opens ? '8px' : '0'}
-        h="40px"
+        minH="40px"
         onClick={disabled ? undefined : handleClick}
         onKeyDown={(e) => {
           onKeyDown?.(e)
@@ -861,13 +862,15 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
           handleClick(opens ? e : undefined)
           e.preventDefault()
         }}
-        px="8px"
+        overflowWrap="anywhere"
+        p="8px"
         role="option"
         // Where the list beside it is from
         selectors={{ '&[aria-expanded=true]': { bg: litUp } }}
         styleOrder={1}
         tabIndex={disabled ? undefined : -1}
         transition="background-color 0.1s ease-in-out"
+        wordBreak="keep-all"
         {...props}
       >
         {showCheck && type === 'checkbox' && (
