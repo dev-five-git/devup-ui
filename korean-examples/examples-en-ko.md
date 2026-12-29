@@ -25,7 +25,7 @@
 
 | 파일 | 영어 | 한국어 |
 | --- | --- | --- |
-| 1_Default | **Default**<br>Basic checkbox with a label. Users can click to toggle the checked state. | **기본**<br>레이블이 있는 체크박스입니다. 누를 때마다 선택하거나 해제합니다. |
+| 1_Default | **Default**<br>Basic checkbox with a label. Users can click to toggle the checked state. | **기본**<br>레이블이 있는 체크박스입니다. 누를 때마다 선택되거나 해제됩니다. |
 | 2_Checked | **Checked**<br>Use `defaultChecked` prop to set the initial checked state for uncontrolled usage, or use `checked` prop for controlled state management. | **선택됨**<br>처음부터 선택해 두려면 `defaultChecked`를 쓰세요. 선택 상태를 직접 관리하려면 `checked`를 쓰세요. |
 | 3_Disabled | **Disabled**<br>Use `disabled` prop to prevent user interaction. The checkbox will have a muted appearance and cannot be toggled. | **비활성**<br>선택을 바꿀 수 없게 하려면 `disabled`를 쓰세요. 체크박스가 흐리게 보입니다. |
 | 4_Colors | **Colors**<br>Pass in an object containing color tokens into `colors` prop. You can customize the checkbox appearance using `primary`, `border`, `text`, `inputBg`, and `checkIcon` color values. | **색상**<br>체크박스의 색은 `colors`로 바꾸세요. `primary`, `border`, `text`, `inputBg`, `checkIcon`을 정할 수 있습니다. |
@@ -80,7 +80,7 @@
 
 | 파일 | 영어 | 한국어 |
 | --- | --- | --- |
-| 1_Default | **Default**<br>The company goes inside, under a `logo`. A line of a string breaks where a `\|` is. `policies` are links of which `strong` ones stand out, and `contact` calls and writes to the company. They are under each other here, and side by side where the footer is 1280px wide or more, as in the next example. `onNavigate` is only here to keep the links from leaving this page. | **기본**<br>회사 정보를 안에 넣고, 로고는 `logo`에 넣으세요. 문자열로 넣은 줄은 좁은 곳에서 `\|`를 기준으로 줄이 바뀝니다. 약관 같은 링크는 `policies`에 넣고, 강조할 링크에는 `strong`을 쓰세요. `contact`를 누르면 회사에 전화를 걸거나 메일을 쓸 수 있습니다. 여기서는 위아래로 놓였지만, 푸터의 폭이 1280px 이상이면 다음 예제처럼 옆으로 나란히 놓입니다. `onNavigate`는 예제의 링크를 눌러도 이 페이지를 벗어나지 않게 하려고 넣었습니다. |
+| 1_Default | **Default**<br>The company goes inside, under a `logo`. A line of a string breaks where a `\|` is. `policies` are links of which `strong` ones stand out, and `contact` calls and writes to the company. They are under each other here, and side by side where the footer is 1280px wide or more, as in the next example. `onNavigate` is only here to keep the links from leaving this page. | **기본**<br>회사 정보를 안에 넣고, 로고는 `logo`에 넣으세요. 문자열로 넣은 줄은 좁은 곳에서 `\|`를 기준으로 줄이 바뀝니다. 약관 같은 링크는 `policies`에 넣고, 강조할 링크에는 `strong`을 쓰세요. 연락처는 `contact`에 넣으세요. 누르면 전화를 걸거나 메일을 쓸 수 있습니다. 여기서는 위아래로 놓였지만, 푸터의 폭이 1280px 이상이면 다음 예제처럼 옆으로 나란히 놓입니다. `onNavigate`는 예제의 링크를 눌러도 이 페이지를 벗어나지 않게 하려고 넣었습니다. |
 | 2_Wide | **On a wide screen**<br>The same footer 1280px wide. Scroll it sideways to see the rest. It goes by its own width, and not by that of the screen. | **넓은 화면**<br>같은 푸터를 1280px 폭으로 보여 줍니다. 옆으로 스크롤하면 나머지도 볼 수 있습니다. 푸터의 모양은 화면이 아니라 푸터가 놓인 폭을 따릅니다. |
 | 3_Bar | **Languages and other places**<br>`languages`, `social` and `familySites` are at the end, after what the company promises. Icons of eight places are known by their `type`, and others take an `icon` and a `label`. The button for languages says the one in `language`. | **언어와 다른 사이트**<br>언어를 고르는 버튼은 `languages`, SNS 링크는 `social`, 다른 사이트 목록은 `familySites`에 넣으세요. 약관 뒤, 맨 끝에 놓입니다. `social`에서 아이콘이 준비된 여덟 곳은 `type`만 넣으면 되고, 다른 곳은 `icon`과 `label`을 넣으세요. 언어 버튼에는 `language`로 정한 언어가 보입니다. |
 | 4_Menus | **Menus**<br>With `menus` the pages of the site are in columns beside the company, which fold under it where the footer is narrow. They are there in place of `contact` and `awards`. | **사이트 메뉴**<br>회사 정보 옆에 사이트의 페이지를 여러 단으로 보여 줄 때 `menus`를 쓰세요. 푸터가 좁으면 회사 정보 아래로 내려가 접힙니다. `contact`와 `awards` 대신 쓰는 모양입니다. |
@@ -154,7 +154,7 @@
 | 파일 | 영어 | 한국어 |
 | --- | --- | --- |
 | 1_Default | **Default**<br>Use `RadioGroup` with an `options` array to create a group of radio buttons. Only one option can be selected at a time. | **기본**<br>여러 옵션 중 하나만 고르게 합니다. `RadioGroup`에 `options` 배열을 넣으세요. |
-| 2_Variant | **Variant**<br>Use `variant="button"` for buttons that are joined, and as wide as each other. The one that is chosen has a line of its own. | **모양**<br>폭이 같은 버튼을 이어 붙인 모양으로 쓰려면 `variant="button"`을 쓰세요. 고른 버튼에는 테두리가 따로 생깁니다. |
+| 2_Variant | **Variant**<br>Use `variant="button"` for buttons that are joined, and as wide as each other. The one that is chosen has a line of its own. | **모양**<br>폭이 같은 버튼을 이어 붙인 모양으로 쓰려면 `variant="button"`을 쓰세요. 고른 버튼은 배경과 테두리 색이 달라집니다. |
 | 3_Direction | **Direction**<br>Use `direction="column"` to stack radio buttons vertically. Without it, they are in a row from 768px and in a column below. | **방향**<br>768px부터는 가로로, 그보다 좁으면 세로로 놓입니다. 항상 세로로 놓으려면 `direction="column"`을 쓰세요. |
 | 4_Disabled | **Disabled**<br>Use `disabled` prop to prevent user interaction with all radio options. All radios will have a muted appearance and cannot be selected. | **비활성**<br>모든 옵션을 고를 수 없게 하려면 `disabled`를 쓰세요. 라디오가 모두 흐리게 보입니다. |
 | 5_OneDisabled | **One disabled**<br>Use `disabled` of an option to keep that one from being chosen. | **하나만 비활성**<br>옵션 하나만 고를 수 없게 하려면 그 옵션에 `disabled`를 넣으세요. |
@@ -175,7 +175,7 @@
 | --- | --- | --- |
 | 1_Default | **Default**<br>Give it `options` and an `aria-label`. What it changes should change at once. Arrow keys move between the options, and choose them. | **기본**<br>고르는 즉시 화면이 바뀌는 곳에 씁니다. `options`를 넣고, `aria-label`로 이름을 붙이세요. 화살표 키로 옵션을 옮기면 바로 선택됩니다. |
 | 2_Disabled | **Disabled**<br>Use `disabled` for all of it, or for one of its options. | **비활성**<br>고를 수 없게 하려면 `disabled`를 쓰세요. 전체에도, 옵션 하나에도 넣을 수 있습니다. |
-| 3_Colors | **Colors**<br>Use the `colors` prop to change what is behind the options and the one that is chosen. Here they go by `primary` of the theme. | **색상**<br>옵션 뒤의 바탕과 고른 옵션의 색은 `colors`로 바꾸세요. 이 예제는 테마의 `primary`를 따릅니다. |
+| 3_Colors | **Colors**<br>Use the `colors` prop to change what is behind the options and the one that is chosen. Here they go by `primary` of the theme. | **색상**<br>옵션 뒤의 바탕과 고른 옵션의 색은 `colors`로 바꾸세요. 이 예제는 테마의 Primary 색을 따릅니다. |
 | 4_Fit | **Fit**<br>Use `fit` for labels of very different lengths, so that each option is as wide as its own. It gets no narrower than they are: put it in a box that scrolls where there may be less room. | **글자 폭에 맞추기**<br>옵션마다 글자 길이가 많이 다르면 `fit`을 쓰세요. 옵션이 각자 자기 글자 폭에 맞춰집니다. 글자보다 좁아지지는 않으니, 자리가 모자랄 수 있으면 스크롤되는 상자 안에 넣으세요. |
 
 ## select
@@ -186,7 +186,7 @@
 | 2_Radio | **Radio Type**<br>Use `type="radio"` for single selection mode. The selected option is highlighted with a check icon, and the dropdown closes after selection. | **하나만 고르기**<br>옵션을 하나만 고르게 하려면 `type="radio"`를 쓰세요. 고른 옵션에 체크 아이콘이 붙고 목록이 닫힙니다. |
 | 3_Checkbox | **Checkbox Type**<br>Use `type="checkbox"` for multiple selection mode. Users can select multiple options, and use `showConfirmButton` on the container to add a confirm button. | **여러 개 고르기**<br>옵션을 여러 개 고르게 하려면 `type="checkbox"`를 쓰세요. 확인 버튼을 두려면 `SelectContainer`에 `showConfirmButton`을 넣으세요. |
 | 4_Options | **Options**<br>Use the `options` prop as a shorthand to define options without compound components. Each option can have `label`, `value`, `disabled`, and `onClick` properties. | **옵션 한 번에 넣기**<br>부분을 조합하지 않고 옵션을 한 번에 넣을 때 `options`를 쓰세요. 옵션마다 `label`, `value`, `disabled`, `onClick`을 정할 수 있습니다. |
-| 5_SubMenu | **Sub Menu**<br>Put a `Select` in the list of another one, with an option as its trigger. It opens beside the option, or in place of the list around it where neither side has room, as on a phone. | **하위 메뉴**<br>옵션에서 목록을 하나 더 열려면 목록 안에 `Select`를 넣고 옵션을 트리거로 쓰세요. 하위 메뉴는 옵션 옆에 열립니다. 휴대폰처럼 양옆에 자리가 없으면 원래 목록이 있던 자리에 열립니다. |
+| 5_SubMenu | **Sub Menu**<br>Put a `Select` in the list of another one, with an option as its trigger. It opens beside the option, or in place of the list around it where neither side has room, as on a phone. | **하위 메뉴**<br>옵션에서 목록을 하나 더 열려면 목록 안에 `Select`를 넣고, 옵션을 그 목록을 여는 버튼으로 쓰세요. 하위 메뉴는 옵션 옆에 열립니다. 휴대폰처럼 양옆에 자리가 없으면 원래 목록이 있던 자리에 열립니다. |
 | 6_Icons | **Icons**<br>Use `icon` for an icon of 16px before the text of an option, and `danger` for an option that does what cannot be undone. | **아이콘**<br>옵션 글자 앞에 16px 아이콘을 넣을 때 `icon`을 쓰세요. 삭제처럼 되돌릴 수 없는 옵션에는 `danger`를 쓰세요. |
 
 ## slider
@@ -234,7 +234,7 @@
 | 1_Default | **Default**<br>Give it `columns`, `rows` and a `rowKey`. With `rowHref` the first column is a link, which is pressed anywhere in the row. A column with `compare` sorts the rows, and `actions` are at the end of each. `onNavigate` is only here to keep the rows from leaving this page. | **기본**<br>`columns`, `rows`, `rowKey`를 넣으세요. 줄을 눌러 상세 화면으로 가게 하려면 `rowHref`를 쓰세요. 첫 칸이 링크가 되고, 줄 어디를 눌러도 이동합니다. 정렬할 칸에는 `compare`를, 줄 끝에 둘 버튼은 `actions`에 넣으세요. `onNavigate`는 예제의 줄을 눌러도 이 페이지를 벗어나지 않게 하려고 넣었습니다. |
 | 2_Selection | **Selection**<br>Rows have a checkbox with `selectable`, `selected` or `defaultSelected`, and `onSelect` gets the keys of those that are checked. `isRowSelectable` keeps some out of it. | **줄 고르기**<br>줄마다 체크박스를 두려면 `selectable`을 쓰세요. `selected`나 `defaultSelected`를 넣어도 생깁니다. 고른 줄의 키는 `onSelect`로 받고, 고를 수 있는 줄은 `isRowSelectable`로 정합니다. |
 | 3_Totals | **Totals**<br>`footer` has what is under each column. `size="sm"` makes the rows 40px tall in place of 48px. | **합계**<br>칸마다 맨 아래에 합계를 보여 줄 때 `footer`를 쓰세요. 줄 높이를 48px에서 40px로 줄이려면 `size="sm"`을 쓰세요. |
-| 4_Filter | **Filter**<br>A column with `filter` has a list in its header, which counts once `Done` is pressed. Give it the rows that are left. Cards have no headers, so keep a `Search` or a `Dropdown` over a table that is read on a phone. | **필터**<br>머리 칸에서 조건을 골라 줄을 걸러 내려면 칸에 `filter`를 넣으세요. `Done`을 누르면 적용됩니다. 걸러 낸 줄은 직접 `rows`에 넣어야 합니다. 카드 모양에는 머리 칸이 없으니, 휴대폰에서도 보는 표라면 위에 `Search`나 `Dropdown`을 함께 두세요. |
+| 4_Filter | **Filter**<br>A column with `filter` has a list in its header, which counts once `Done` is pressed. Give it the rows that are left. Cards have no headers, so keep a `Search` or a `Dropdown` over a table that is read on a phone. | **필터**<br>머리 칸에서 조건을 골라 맞는 줄만 보여 주려면 칸에 `filter`를 넣으세요. `Done`을 누르면 적용됩니다. 조건에 맞는 줄만 골라 `rows`에 넣는 일은 직접 해야 합니다. 카드 모양에는 머리 칸이 없으니, 휴대폰에서도 보는 표라면 위에 `Search`나 `Dropdown`을 함께 두세요. |
 | 5_Height | **Height**<br>With a `height` the rows scroll under the header, which stays where it is. | **높이**<br>줄이 많아 표 안에서 스크롤하게 하려면 `height`를 정하세요. 머리 줄은 그대로 있고 그 아래의 줄만 스크롤됩니다. |
 | 6_LongText | **Long text**<br>Text that is too long for its column is cut off, and a tooltip shows all of it. `note` is a smaller line under it. | **긴 글**<br>칸보다 긴 글은 잘리고, 전체 내용은 툴팁으로 볼 수 있습니다. 그 아래에 작은 글을 더 넣으려면 `note`를 쓰세요. |
 | 7_States | **States**<br>`loading` shows gray bars where there are no rows yet, and dims those that are there. `empty` is what it says without rows, and `error` where they could not be loaded. | **상태**<br>불러오는 동안 `loading`을 쓰세요. 줄이 아직 없으면 회색 막대가 보이고, 있으면 그 줄이 흐려집니다. 줄이 없을 때의 안내는 `empty`, 불러오지 못했을 때의 안내는 `error`에 넣으세요. |
@@ -266,7 +266,7 @@
 
 | 파일 | 영어 | 한국어 |
 | --- | --- | --- |
-| 1_Default | **Default**<br>Shows the theme the page is in and switches to the other one. Put `ThemeScript` in the head, so the page starts in the theme that was chosen before. | **기본**<br>지금 테마를 보여 주고, 누르면 다른 테마로 바꿉니다. 다음에 열 때도 고른 테마로 시작하려면 `ThemeScript`를 head에 넣으세요. |
+| 1_Default | **Default**<br>Shows the theme the page is in and switches to the other one. Put `ThemeScript` in the head, so the page starts in the theme that was chosen before. | **기본**<br>지금 테마를 보여 주고, 누르면 다른 테마로 바꿉니다. 다음에 열 때도 고른 테마로 시작하려면 `ThemeScript`를 `<head>`에 넣으세요. |
 | 2_Size | **Size**<br>Use `size` for a button of 32px, 40px or 48px. Its icon is 16px, 20px or 24px large. | **크기**<br>버튼의 크기는 `size`로 고르세요. 32px, 40px, 48px이고 아이콘은 각각 16px, 20px, 24px입니다. |
 | 3_Labels | **Labels**<br>Screen readers say what a press does. Use `labels` to say it in the language of the page. | **화면 낭독기 문구**<br>화면 낭독기는 버튼을 누르면 일어날 일을 읽어 줍니다. 페이지의 언어에 맞게 `labels`로 바꾸세요. |
 | 4_Colors | **Colors**<br>Use the `colors` prop to change the icon (`text`) and the focus ring (`primaryFocus`). Here the icon goes by the main color of the theme. | **색상**<br>아이콘(`text`)과 포커스 테두리(`primaryFocus`)의 색은 `colors`로 바꾸세요. 이 예제의 아이콘은 테마의 Primary 색을 따릅니다. |
@@ -276,10 +276,10 @@
 
 | 파일 | 영어 | 한국어 |
 | --- | --- | --- |
-| 1_Default | **Default**<br>Type the time, where 15 is 3 in the afternoon, and arrow keys change the part they are in. Without a mouse, a sheet has wheels to turn. The value is a string such as `15:43`. | **기본**<br>시간을 입력합니다. 15를 치면 오후 3시가 되고, 화살표 키를 누르면 커서가 있는 부분이 바뀝니다. 마우스를 쓰지 않는 기기에서는 시트가 열려 돌려서 고릅니다. 값은 `15:43` 같은 문자열입니다. |
+| 1_Default | **Default**<br>Type the time, where 15 is 3 in the afternoon, and arrow keys change the part they are in. Without a mouse, a sheet has wheels to turn. The value is a string such as `15:43`. | **기본**<br>시간을 입력합니다. 15를 치면 오후 3시가 되고, 화살표 키를 누르면 커서가 있는 부분이 바뀝니다. 마우스를 쓰지 않는 기기에서는 시트가 열리고, 숫자를 위아래로 돌려 고릅니다. 값은 `15:43` 같은 문자열입니다. |
 | 2_Limits | **Limits**<br>Use `min` and `max` for the first and the last time there is, and `minuteStep` for the minutes between them. A time that is typed and cannot be picked is told, and not taken. | **고를 수 있는 범위**<br>고를 수 있는 첫 시간과 마지막 시간은 `min`과 `max`로, 분 간격은 `minuteStep`으로 정하세요. 고를 수 없는 시간을 입력하면 오류로 알려 주고 값은 바꾸지 않습니다. |
 | 3_Seconds | **Seconds and the whole day**<br>Use `seconds` for a time to the second, and `hour12={false}` for hours from 0 to 23. | **초와 24시간**<br>초까지 입력받으려면 `seconds`를 쓰세요. 오전과 오후 없이 0시부터 23시까지 쓰려면 `hour12={false}`를 넣으세요. |
-| 4_Language | **Language**<br>Use `locale` for the halves of the day and their place, `separator="unit"` for units in place of colons, and `labels` for the other words. | **언어**<br>오전과 오후를 나타내는 말과 그 자리는 `locale`을 따릅니다. 쌍점 대신 시, 분 같은 단위를 쓰려면 `separator="unit"`을 쓰세요. 나머지 문구는 `labels`로 바꿉니다. |
+| 4_Language | **Language**<br>Use `locale` for the halves of the day and their place, `separator="unit"` for units in place of colons, and `labels` for the other words. | **언어**<br>오전과 오후를 나타내는 말과 그 자리는 `locale`을 따릅니다. `:` 대신 시, 분 같은 단위를 쓰려면 `separator="unit"`을 쓰세요. 나머지 문구는 `labels`로 바꿉니다. |
 | 5_Error | **Error**<br>Use `error` and `errorMessage` to tell what is wrong with it. | **오류**<br>무엇이 잘못됐는지 알려 줄 때 `error`와 `errorMessage`를 쓰세요. |
 | 6_Disabled | **Disabled**<br>Use `disabled` to keep the time as it is. | **비활성**<br>시간을 바꿀 수 없게 하려면 `disabled`를 쓰세요. |
 | 7_Colors | **Colors**<br>Use the `colors` prop to change the line and what is picked (`primary`), the part that is typed (`primary20`), the icon and the rest. | **색상**<br>선과 고른 시간(`primary`), 입력 중인 부분(`primary20`), 아이콘 등의 색은 `colors`로 바꾸세요. |
@@ -289,7 +289,7 @@
 | 파일 | 영어 | 한국어 |
 | --- | --- | --- |
 | 1_Default | **Default**<br>Basic toggle switch. Click to toggle between on and off states. Use `value` or `defaultValue` to control the toggle state. | **기본**<br>누를 때마다 켜지고 꺼집니다. 처음 상태만 정하려면 `defaultValue`를, 상태를 직접 관리하려면 `value`를 쓰세요. |
-| 2_Variant | **Variant**<br>Use `variant="switch"` for a thin bar under a larger knob. | **모양**<br>가는 막대 위에 더 큰 동그라미가 놓인 모양으로 쓰려면 `variant="switch"`를 쓰세요. |
+| 2_Variant | **Variant**<br>Use `variant="switch"` for a thin bar under a larger knob. | **모양**<br>얇은 막대 위에 큰 손잡이가 놓인 모양으로 쓰려면 `variant="switch"`를 쓰세요. |
 | 3_Disabled | **Disabled**<br>Use `disabled` prop to prevent user interaction. The toggle is faded and cannot be toggled. | **비활성**<br>켜거나 끌 수 없게 하려면 `disabled`를 쓰세요. 토글이 흐리게 보입니다. |
 | 4_Colors | **Colors**<br>Pass in an object containing color tokens into `colors` prop. Customize the toggle appearance using `primary`, `bg`, `hoverBg`, `primaryHoverBg`, `disabledBg`, and more. | **색상**<br>토글의 색은 `colors`로 바꾸세요. `primary`, `bg`, `hoverBg`, `primaryHoverBg`, `disabledBg` 등을 정할 수 있습니다. |
 | 5_Labels | **Labels**<br>Use `labels` to write what it is off and on at its sides. A press on the other one switches to it. A screen reader hears the switch, not its labels, so give it an `aria-label`. | **양옆 글자**<br>꺼짐과 켜짐이 무엇인지 양옆에 적을 때 `labels`를 쓰세요. 반대쪽 글자를 누르면 그쪽으로 바뀝니다. 화면 낭독기는 이 글자가 아니라 스위치를 읽으니 `aria-label`도 넣으세요. |
@@ -308,7 +308,7 @@
 
 | 파일 | 영어 | 한국어 |
 | --- | --- | --- |
-| 1_Default | **Default**<br>Drop files or pick them. The uploader keeps the list and tells what cannot be uploaded; sending the files is up to you. `onAdd` has the files to send, and `progress` of a file shows how far it is. | **기본**<br>파일을 끌어다 놓거나 눌러서 고릅니다. 파일 목록과 올릴 수 없는 파일의 안내는 컴포넌트가 보여 주고, 전송은 직접 해야 합니다. 보낼 파일은 `onAdd`로 받고, 얼마나 보냈는지는 파일의 `progress`로 보여 주세요. |
+| 1_Default | **Default**<br>Drop files or pick them. The uploader keeps the list and tells what cannot be uploaded; sending the files is up to you. `onAdd` has the files to send, and `progress` of a file shows how far it is. | **기본**<br>파일을 끌어다 놓거나 눌러서 고릅니다. 파일 목록과 올릴 수 없는 파일의 안내는 컴포넌트가 보여 줍니다. 파일을 서버로 보내는 코드는 직접 작성하세요. 보낼 파일은 `onAdd`로 받고, 얼마나 보냈는지는 파일의 `progress`로 보여 주세요. |
 | 2_Image | **Image**<br>Use `type="image"` to show a picture of each file, in a row that scrolls. `src` is the address of one that was uploaded before. | **이미지**<br>파일마다 그림을 보여 줄 때 `type="image"`를 쓰세요. 그림은 옆으로 스크롤되는 한 줄에 놓입니다. 이미 올라간 그림의 주소는 `src`에 넣으세요. |
 | 3_Single | **One file**<br>Without `multiple` there is one file, in the place of where it was dropped. Another one that is picked or dropped takes its place. `name` sends it with a form, like a file input. | **파일 하나**<br>`multiple`이 없으면 파일을 하나만 받고, 파일을 놓던 자리에 그 파일이 보입니다. 다른 파일을 고르거나 놓으면 바뀝니다. 파일 input처럼 폼과 함께 보내려면 `name`을 넣으세요. |
 | 4_States | **States**<br>`progress` goes from 0 to 1, or is `unknown` where there is no telling. Leave it out for a file that is done, and set `error` for one that could not be sent. `size` is for one that is on a server already, and so is `href`, which downloads it by its name. | **상태**<br>얼마나 올라갔는지는 `progress`에 0부터 1까지로 넣으세요. 알 수 없으면 `unknown`을 넣고, 다 올라갔으면 비워 두세요. 보내지 못한 파일에는 `error`를 넣으세요. 이미 서버에 있는 파일은 `size`로 크기를 알려 주고, 이름을 눌러 내려받게 하려면 `href`를 넣으세요. |
