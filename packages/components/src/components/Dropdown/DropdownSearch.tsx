@@ -2,6 +2,7 @@ import { Box, css, Input } from '@devup-ui/react'
 import { clsx } from 'clsx'
 import type { ComponentProps, Ref } from 'react'
 
+import { clearSquare } from '../../utils/clearSquare'
 import { IconSearch, IconX } from '../../utils/icons'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
@@ -62,6 +63,8 @@ export function DropdownSearch({
         border="none"
         className={clsx(pageFont, iosText)}
         color="var(--text, light-dark(#1B1B21, #FAFAFB))"
+        // The reset has a pointer over what controls something else
+        cursor="text"
         enterKeyHint="done"
         flex="1"
         fontSize="var(--dropdownText, 14px)"
@@ -84,18 +87,21 @@ export function DropdownSearch({
       {value && (
         <button
           aria-label={labels.clear}
-          className={css({
-            _after: { content: '""', inset: '-11px', pos: 'absolute' },
-            bg: 'transparent',
-            border: 'none',
-            color: 'inherit',
-            cursor: 'pointer',
-            display: 'flex',
-            flexShrink: 0,
-            p: '0',
-            pos: 'relative',
-            styleOrder: 1,
-          })}
+          className={clsx(
+            clearSquare,
+            css({
+              _before: { content: '""', inset: '-11px', pos: 'absolute' },
+              bg: 'transparent',
+              border: 'none',
+              color: 'inherit',
+              cursor: 'pointer',
+              display: 'flex',
+              flexShrink: 0,
+              p: '0',
+              pos: 'relative',
+              styleOrder: 1,
+            }),
+          )}
           onClick={() => onSearch('')}
           // Escape and the keys that delete do so as well
           tabIndex={-1}

@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react'
 
+import { clearSquare } from '../../utils/clearSquare'
 import { clearInput, joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
 import { IconX } from '../../utils/icons'
@@ -181,7 +182,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
                 : 'var(--inputIcon, light-dark(#75757F, #93939B))'
             }
             left="12px"
+            // A press on it is one on the field under it, which has the cursor of text
+            pointerEvents="none"
             pos="absolute"
+            selectors={{ '& :is(a, button)': { pointerEvents: 'auto' } }}
             styleOrder={1}
             top="50%"
             transform="translateY(-50%)"
@@ -198,6 +202,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             bg: 'var(--inputDisabledBackground, var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32)))',
             borderColor: 'var(--border, light-dark(#E6E6E9, #43434C))',
             color: 'var(--inputDisabledText, light-dark(#93939B, #595963))',
+            cursor: 'not-allowed',
             // Safari on iOS draws one that is disabled at 40%
             opacity: 1,
           }}
@@ -253,6 +258,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             classNames?.input,
           )}
           color="var(--text, light-dark(#1B1B21, #FAFAFB))"
+          cursor="text"
           disabled={disabled}
           display="block"
           // Left to a typography that is given, which is under these
@@ -283,7 +289,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           // Where the field ends, which is before what it is in does where that is wider
           <Box flexShrink="0" pos="relative" styleOrder={1} w="0">
             {clearButtonVisible && (
-              <ClearButton aria-label={labels?.clear} onClick={handleClear} />
+              <ClearButton
+                aria-label={labels?.clear}
+                onClick={handleClear}
+                // The focus stays in the field, and what shows it
+                onMouseDown={(event) => event.preventDefault()}
+              />
             )}
             {end && (
               <Box
@@ -328,6 +339,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 
 export function ClearButton({
   'aria-label': label = 'Clear',
+  className,
   ...props
 }: ComponentProps<'button'>) {
   return (
@@ -344,6 +356,7 @@ export function ClearButton({
       border="none"
       borderRadius="2px"
       boxSize="16px"
+      className={clsx(clearSquare, className)}
       color="var(--inputIcon, light-dark(#75757F, #93939B))"
       cursor="pointer"
       display="flex"
