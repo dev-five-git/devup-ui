@@ -768,7 +768,7 @@ dependencies = [
  "rustc-hash",
  "serde_json",
  "serial_test",
- "smallvec 1.16.7",
+ "smallvec 2.0.0",
  "strum",
  "strum_macros",
 ]
