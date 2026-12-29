@@ -69,6 +69,34 @@ test('the overview is in Japanese and tells its other languages', async ({
     ).toHaveAttribute('href', `https://devup-ui.com${path}/docs/overview`)
 })
 
+test('Japanese sharing and edit links point to the localized document and source', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('/ja/docs/api/custom-shorthands')
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    'content',
+    'https://devup-ui.com/ja/docs/api/custom-shorthands',
+  )
+  const edit = page.getByRole('link', { name: 'このページを編集' })
+  const repo = 'https://github.com/dev-five-git/devup-ui'
+  const source = 'main/apps/landing/src/app/(detail)'
+  await expect(edit).toHaveAttribute(
+    'href',
+    `${repo}/blob/${source}/docs/api/custom-shorthands/page.ja.mdx`,
+  )
+  await page.goto('/ja/components/button')
+  await expect(edit).toHaveAttribute(
+    'href',
+    `${repo}/tree/${source}/components/[component]/button/`,
+  )
+  await page.goto('/ja/components/overview')
+  await expect(edit).toHaveAttribute(
+    'href',
+    `${repo}/tree/${source}/components/overview/`,
+  )
+})
+
 test.describe('a browser preferring Japanese', () => {
   test.use({ locale: 'ja-JP' })
 

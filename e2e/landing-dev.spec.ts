@@ -98,9 +98,16 @@ for (const [route, target] of routes) {
             : /^Switch to (dark|light) mode$/u,
       })
       .first()
-    const initialTheme = await page.locator('html').getAttribute('data-theme')
+    // Icons and labels are visible before React attaches the click handler.
+    // Wait for the client layout that wraps the header to mount.
+    const root = page.locator('html')
+    await expect(root).toHaveClass(/(?:^|\s)lenis(?:\s|$)/u, {
+      timeout: 30_000,
+    })
+    await expect(root).toHaveAttribute('data-theme', /^(?:light|dark)$/u)
+    const initialTheme = await root.getAttribute('data-theme')
     await theme.click()
-    await expect(page.locator('html')).toHaveAttribute(
+    await expect(root).toHaveAttribute(
       'data-theme',
       initialTheme === 'dark' ? 'light' : 'dark',
     )

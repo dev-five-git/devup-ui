@@ -39,7 +39,7 @@ export const metadata = {
 </Box>
 ```
 
-> **`role="group"`からの移行**: 以前のバージョンでは、グループの親を示すために`role="group"`を使っていました。現在は両方の形式に対応していますが、`role="group"`は、スタイリング用のフックではなく、実際に意味を持つグループ（例: `<fieldset>`の代替）にのみ使うべきARIAのセマンティクスを持っています。今後は`data-group`を使うことをおすすめします。`role="group"`の形式はv2で削除されます。[CHANGELOG](https://github.com/dev-five-git/devup-ui/blob/main/CHANGELOG.md)を参照してください。
+> **`role="group"`からの移行**: 以前のバージョンでは、グループの親を示すために`role="group"`を使っていました。現在は両方の形式に対応していますが、`role="group"`は、スタイリング用のフックではなく、実際に意味を持つグループ（例: `<fieldset>`の代替）にのみ使うべきARIAのセマンティクスを持っています。今後は`data-group`を使うことをおすすめします。`role="group"`の形式はv2で削除されます。
 
 ## 使用できるグループセレクター
 
@@ -198,7 +198,7 @@ export const metadata = {
 
 ## ネストしたグループ
 
-グループがネストしている場合、セレクターは`data-group`を持つ最も近い親を基準に適用されます。
+グループをネストすると、最も近い親だけでなく、条件に一致する外側のグループの状態も子孫要素に反映されます。
 
 ```tsx
 <Box bg="white" data-group p={4}>

@@ -43,13 +43,15 @@ export function RightIndex() {
   const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations('RightIndex')
-  const isDocs = pathname.startsWith('/docs/')
-  const isComponents = pathname.startsWith('/components/')
-  const editUrl = isDocs
-    ? `https://github.com/dev-five-git/devup-ui/tree/main/apps/landing/src/app/(detail)${pathname}/page${locale === 'en' ? '' : '.' + locale}.mdx`
-    : isComponents
-      ? `https://github.com/dev-five-git/devup-ui/tree/main/apps/landing/src/app/(detail)${pathname}/`
-      : ''
+  const repo = 'https://github.com/dev-five-git/devup-ui'
+  const source = 'main/apps/landing/src/app/(detail)'
+  const componentPath =
+    pathname === '/components/overview'
+      ? pathname
+      : pathname.replace('/components/', '/components/[component]/')
+  const editUrl = pathname.startsWith('/docs/')
+    ? `${repo}/blob/${source}${pathname}/page${locale === 'en' ? '' : '.' + locale}.mdx`
+    : `${repo}/tree/${source}${componentPath}/`
   const [menus, setMenus] = useState<
     {
       text: string
