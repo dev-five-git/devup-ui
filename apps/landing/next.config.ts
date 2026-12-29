@@ -1,3 +1,5 @@
+import { resolve } from 'node:path'
+
 import { DevupUI } from '@devup-ui/next-plugin'
 import createMDX from '@next/mdx'
 import type { NextConfig } from 'next'
@@ -27,7 +29,14 @@ const baseConfig: NextConfig & {
 // only invoked on this branch.
 export default process.env.LANDING_BUILD_MODE === 'next'
   ? createNextIntlPlugin()(
-      createMDX({ extension: /\.mdx?$/ })(
+      createMDX({
+        extension: /\.mdx?$/,
+        // By their paths, as Turbopack takes no functions
+        options: {
+          rehypePlugins: [resolve('src/utils/join-korean-particles.ts')],
+          remarkPlugins: ['remark-gfm'],
+        },
+      })(
         DevupUI(baseConfig, {
           singleCss: process.env.DEVUP_SINGLE_CSS === '1',
         }),

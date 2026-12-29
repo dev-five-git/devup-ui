@@ -28,6 +28,7 @@
     "react-markdown": "^10.1.0",
     "react-server-dom-webpack": "^19.3.1",
     "react-syntax-highlighter": "^16.1.2",
+    "remark-gfm": "^4.0.1",
     "vinext": "^1.4.9"
   },
   "devDependencies": {

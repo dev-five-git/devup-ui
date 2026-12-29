@@ -194,7 +194,10 @@ export async function SiteLayout({
             <SearchModal />
             <Box bg="$background">
               <Header locale={locale} />
-              <Box as="main">{children}</Box>
+              {/* Korean breaks between words */}
+              <Box as="main" wordBreak="keep-all">
+                {children}
+              </Box>
             </Box>
             <Footer />
           </ReactLenis>

@@ -21,7 +21,7 @@ export function ShowcaseCard({ name, image }: ShowcaseCardProps) {
       </Box>
       <Flex alignItems="center" gap="12px">
         <Text
-          color="#000"
+          color="$text"
           flex="1"
           overflow="hidden"
           textOverflow="ellipsis"

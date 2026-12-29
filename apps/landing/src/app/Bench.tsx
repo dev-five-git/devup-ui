@@ -77,7 +77,6 @@ export async function Bench({ locale = 'en' }: { locale?: Locale }) {
           gap="16px"
           mx={[4, null, '40px', null, 0]}
           textAlign={['center', null, 'left']}
-          wordBreak="keep-all"
         >
           <Text as="h2" color="$title" m="0" typography="h4">
             {t('benchmarksTitle')}

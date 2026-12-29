@@ -1,3 +1,12 @@
+import {
+  PairTable,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/mdx/components/Table'
+
 export const metadata = {
   title: '선택자',
   alternates: {
@@ -16,178 +25,178 @@ export const metadata = {
 
 <br />
 
-<table>
-  <thead>
-    <tr>
-      <th width="300px">선택자</th>
-      <th width="300px">의사 클래스</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
+<PairTable>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>선택자</TableHeaderCell>
+      <TableHeaderCell>의사 클래스</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>
         <code>_active</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:active</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_checked</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:checked</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_default</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:default</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_disabled</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:disabled</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_empty</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:empty</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_enabled</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:enabled</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_first</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:first</code> (<code>@page</code> 의사 클래스입니다. 첫 번째
         자식과는 일치하지 않으며, 첫 번째 자식에는 <code>_firstChild</code>를
         사용합니다)
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_firstChild</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:first-child</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_firstOfType</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:first-of-type</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_focus</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:focus</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_focusVisible</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:focus-visible</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_focusWithin</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:focus-within</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_hover</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:hover</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_invalid</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:invalid</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_lastChild</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:last-child</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_lastOfType</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:last-of-type</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_link</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:link</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_onlyChild</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:only-child</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_optional</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:optional</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_readOnly</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>:read-only</code>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</PairTable>
 
 다른 의사 클래스나 의사 요소도 같은 방식으로 동작합니다. 예를 들어 `_nthChild`는 `:nth-child`, `_placeholder`는 `::placeholder`에 해당합니다. `_notASelector`처럼 아무것도 선택하지 않는 이름은 아무것과도 일치하지 않는 CSS를 만드는 대신 빌드 오류가 됩니다.
 
@@ -268,96 +277,96 @@ globalCss({ body: { color: 'black', a: { color: 'blue' } } })
 
 <br />
 
-<table>
-  <thead>
-    <tr>
-      <th width="300px">선택자</th>
-      <th width="300px">미디어 쿼리</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
+<PairTable>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>선택자</TableHeaderCell>
+      <TableHeaderCell>미디어 쿼리</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>
         <code>_print</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>print</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_screen</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>screen</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_all</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>all</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_portrait</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(orientation:portrait)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_landscape</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(orientation:landscape)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_motionReduce</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(prefers-reduced-motion:reduce)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_motionSafe</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(prefers-reduced-motion:no-preference)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_contrastMore</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(prefers-contrast:more)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_contrastLess</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(prefers-contrast:less)</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
         <code>_forcedColors</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <code>(forced-colors:active)</code>
-      </td>
-    </tr>
-  </tbody>
-</table>
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</PairTable>
 
 ```tsx
 const example = (

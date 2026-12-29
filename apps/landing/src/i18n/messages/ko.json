@@ -114,7 +114,7 @@
         "description": "Expo나 React Native CLI의 Metro 설정을 withDevupUI로 감싸면 됩니다. Box, Text, css, styled는 그대로 @devup-ui/react에서 import합니다."
       },
       "runtime": {
-        "description": "정적 스타일에는 런타임이 필요 없습니다. 작은 런타임(gzip 약 1.3 kB)은 테마나 창 크기를 읽는 스타일(테마, 반응형 값 등)에서만 import됩니다. _pressed는 Pressable의 스타일 함수로 컴파일됩니다.",
+        "description": "정적 스타일에는 런타임이 필요 없습니다. 테마나 반응형 값처럼 현재 테마와 창 크기를 읽는 스타일만 작은 런타임을 import합니다(gzip 약 1.3 kB). _pressed는 Pressable의 스타일 함수로 컴파일됩니다.",
         "title": "최소한의 런타임"
       },
       "styleSheet": {

@@ -1,8 +1,17 @@
-import { Box, Text } from '@devup-ui/react'
+import { Box, css, Text } from '@devup-ui/react'
 import type { MDXComponents } from 'mdx/types'
 import { isValidElement, type ReactNode } from 'react'
 
 import { Code } from './components/Code'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableCellText,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from './components/mdx/components/Table'
 import { Link } from './i18n/navigation'
 
 interface MarkdownCodeProps extends React.ComponentProps<'code'> {
@@ -32,6 +41,9 @@ function getHeadingId(children: ReactNode): string {
     .replace(/-+/g, '-')
 }
 
+/** Bold text in a heading is as bold as the heading, which is bold itself */
+const heading = css({ selectors: { '& strong': { fontWeight: 'inherit' } } })
+
 export const _components = {
   a({ href, ...props }: React.ComponentProps<'a'>) {
     return <Link {...props} href={href ?? '#'} />
@@ -54,6 +66,7 @@ export const _components = {
     return (
       <Text
         as="h1"
+        className={heading}
         color="$title"
         id={getHeadingId(children)}
         scrollMarginTop="100px"
@@ -67,6 +80,7 @@ export const _components = {
     return (
       <Text
         as="h2"
+        className={heading}
         color="$title"
         id={getHeadingId(children)}
         scrollMarginTop="100px"
@@ -80,6 +94,7 @@ export const _components = {
     return (
       <Text
         as="h3"
+        className={heading}
         color="$title"
         id={getHeadingId(children)}
         scrollMarginTop="100px"
@@ -87,6 +102,45 @@ export const _components = {
       >
         {children}
       </Text>
+    )
+  },
+  h4({ children }: { children: React.ReactNode }) {
+    return (
+      <Text
+        as="h4"
+        className={heading}
+        color="$title"
+        id={getHeadingId(children)}
+        scrollMarginTop="100px"
+        typography="h6"
+      >
+        {children}
+      </Text>
+    )
+  },
+  ul({ children }: { children: React.ReactNode }) {
+    return (
+      <Box as="ul" pl="24px">
+        {children}
+      </Box>
+    )
+  },
+  ol({ children, start }: React.ComponentProps<'ol'>) {
+    return (
+      <Box as="ol" pl="24px" start={start}>
+        {children}
+      </Box>
+    )
+  },
+  li({ children }: { children: React.ReactNode }) {
+    return (
+      <Box
+        as="li"
+        selectors={{ '& + &, & > ul, & > ol': { mt: '4px' } }}
+        typography="bodyReg"
+      >
+        {children}
+      </Box>
     )
   },
   p({ children }: { children: React.ReactNode }) {
@@ -100,80 +154,25 @@ export const _components = {
     return <Box as="pre">{children}</Box>
   },
   table({ children }: { children: React.ReactNode }) {
-    return (
-      <Box
-        as="table"
-        border="none"
-        maxW="100%"
-        minW="600px"
-        selectors={{
-          '& thead, & tbody': {
-            border: 'none',
-          },
-        }}
-        typography="bodyBold"
-      >
-        {children}
-      </Box>
-    )
+    return <Table>{children}</Table>
   },
   thead({ children }: { children: React.ReactNode }) {
-    return (
-      <Text
-        as="thead"
-        bg="$cardBg"
-        border="none"
-        color="$captionBold"
-        m="0"
-        textAlign="left"
-        typography="bodyReg"
-      >
-        {children}
-      </Text>
-    )
+    return <TableHead>{children}</TableHead>
   },
-  th({ children }: { children: React.ReactNode }) {
-    return (
-      <Text
-        as="th"
-        border="none"
-        color="$captionBold"
-        m="0"
-        px="20px"
-        py="14px"
-      >
-        {children}
-      </Text>
-    )
+  tbody({ children }: { children: React.ReactNode }) {
+    return <TableBody>{children}</TableBody>
   },
   tr({ children }: { children: React.ReactNode }) {
-    return (
-      <Text
-        as="tr"
-        borderBottom="1px solid $border"
-        borderTop="1px solid $border"
-        color="$text"
-        m="0"
-        typography="body"
-      >
-        {children}
-      </Text>
-    )
+    return <TableRow>{children}</TableRow>
+  },
+  th({ children }: { children: React.ReactNode }) {
+    return <TableHeaderCell>{children}</TableHeaderCell>
   },
   td({ children }: { children: React.ReactNode }) {
     return (
-      <Text
-        as="td"
-        border="none"
-        color="$text"
-        m="0"
-        px="20px"
-        py="14px"
-        typography="body"
-        whiteSpace="pre-wrap"
-      >
-        {children}
-      </Text>
+      <TableCell>
+        <TableCellText>{children}</TableCellText>
+      </TableCell>
     )
   },
 }

@@ -2,12 +2,14 @@ import { Box, Text, VStack } from '@devup-ui/react'
 import Markdown from 'react-markdown'
 
 import { _components } from '@/mdx-components'
+import joinKoreanParticles from '@/utils/join-korean-particles'
 
 import { CustomCodeBlock } from './mdx/components/CustomCodeBlock'
 import {
   Table,
   TableBody,
   TableCell,
+  TableCellText,
   TableHead,
   TableHeaderCell,
   TableRow,
@@ -28,6 +30,7 @@ const MdxComponentsWithCodeBlock = ({ children }: { children?: string }) => {
         ...(_components as any),
         code: CustomCodeBlock,
       }}
+      rehypePlugins={[joinKoreanParticles]}
     >
       {children}
     </Markdown>
@@ -77,9 +80,11 @@ export const PropsTable = async (props: PropTableProps) => {
                   <Text typography="bodyBold">{property}</Text>
                 </TableCell>
                 <TableCell>
-                  <MdxComponentsWithCodeBlock>
-                    {description}
-                  </MdxComponentsWithCodeBlock>
+                  <TableCellText>
+                    <MdxComponentsWithCodeBlock>
+                      {description}
+                    </MdxComponentsWithCodeBlock>
+                  </TableCellText>
                 </TableCell>
                 <TableCell>
                   <VStack>
@@ -90,7 +95,8 @@ export const PropsTable = async (props: PropTableProps) => {
                 </TableCell>
                 <TableCell>
                   <MdxComponentsWithCodeBlock>
-                    {defaultValue}
+                    {/* By itself it is a list with nothing in it */}
+                    {defaultValue === '-' ? '\\-' : defaultValue}
                   </MdxComponentsWithCodeBlock>
                 </TableCell>
               </TableRow>

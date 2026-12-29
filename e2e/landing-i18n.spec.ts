@@ -302,6 +302,103 @@ test('examples and their code are in the language of the page', async ({
   ).toBeVisible()
 })
 
+test('Korean pages break between words', async ({ page }) => {
+  for (const width of [360, 412]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of [
+      '',
+      '/components/menu',
+      '/components/table',
+      '/components/tooltip',
+      '/docs/build-errors',
+      '/docs/limitations',
+      '/docs/migration/styled-components',
+    ]) {
+      await page.goto(`/ko${path}`)
+      await page.evaluate(() => document.fonts.ready)
+      const text = await page.locator('main').evaluate((main) => {
+        const broken: string[] = []
+        let lines = 0
+        let block: Element | undefined
+        let before = ' '
+        let top = Infinity
+        const nodes = document.createTreeWalker(main)
+        const range = document.createRange()
+        while (nodes.nextNode()) {
+          const node = nodes.currentNode
+          if (node.nodeName === 'BR') top = Infinity
+          if (!(node instanceof Text)) continue
+          let parent = node.parentElement!
+          // An example breaks its Korean by itself
+          if (
+            parent.closest('pre') ||
+            getComputedStyle(parent).wordBreak !== 'keep-all'
+          )
+            continue
+          while (getComputedStyle(parent).display.startsWith('inline'))
+            parent = parent.parentElement!
+          if (parent !== block) {
+            block = parent
+            before = ' '
+            top = Infinity
+          }
+          for (let at = 0; at < node.length; at++) {
+            const letter = node.data[at]!
+            if (letter === '\u2060') continue
+            range.setStart(node, at)
+            range.setEnd(node, at + 1)
+            const box = [...range.getClientRects()].at(-1)
+            if (box?.width) {
+              if (box.top > top + 8) {
+                lines++
+                if (/[^\s/·–—][가-힣]/u.test(before + letter))
+                  broken.push(before + '|' + node.data.slice(at, at + 8))
+              }
+              top = box.top
+            }
+            before = letter
+          }
+        }
+        return { broken, lines }
+      })
+      expect(text.lines, `${path} at ${width}`).toBeGreaterThan(0)
+      expect(text.broken, `${path} at ${width}`).toEqual([])
+    }
+  }
+})
+
+test('descriptions of props wrap in their column', async ({ page }) => {
+  for (const [width, limit] of [
+    [479, 280],
+    [480, 360],
+    [1440, 360],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of ['/components/table', '/ko/components/table']) {
+      await page.goto(path)
+      await page.evaluate(() => document.fonts.ready)
+      const widths = await page
+        .locator('main table')
+        .last()
+        .locator('td:nth-child(2) > *')
+        .evaluateAll((descriptions) =>
+          descriptions.map(({ clientWidth, scrollWidth }) => {
+            return { clientWidth, scrollWidth }
+          }),
+        )
+      expect(
+        Math.max(...widths.map(({ clientWidth }) => clientWidth)),
+        `${path} at ${width}`,
+      ).toBe(limit)
+      expect(
+        widths.filter(
+          ({ clientWidth, scrollWidth }) => scrollWidth > clientWidth,
+        ),
+      ).toEqual([])
+    }
+  }
+})
+
 test('untranslated Korean routes fall back to English without JavaScript', async ({
   browser,
 }) => {

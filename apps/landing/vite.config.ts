@@ -1,8 +1,11 @@
 import { DevupUI } from '@devup-ui/vite-plugin'
 import mdx from '@mdx-js/rollup'
 import { getPluginApi } from '@vitejs/plugin-rsc/plugin'
+import remarkGfm from 'remark-gfm'
 import vinext from 'vinext'
 import { defineConfig, type Plugin, type ResolvedConfig } from 'vite'
+
+import joinKoreanParticles from './src/utils/join-korean-particles'
 
 const DEVUP_CSS_PROXY_CHUNK = /\/devup-ui(?:-\d+)?\.css-[^/]+\.js$/u
 
@@ -52,7 +55,14 @@ export default defineConfig({
   },
   plugins: [
     DevupUI({ singleCss: process.env.DEVUP_SINGLE_CSS === '1' }),
-    { ...mdx({ providerImportSource: '@/mdx-components' }), enforce: 'pre' },
+    {
+      ...mdx({
+        providerImportSource: '@/mdx-components',
+        rehypePlugins: [joinKoreanParticles],
+        remarkPlugins: [remarkGfm],
+      }),
+      enforce: 'pre',
+    },
     vinext(),
     omitDevupCssProxyPreloads(),
   ],
