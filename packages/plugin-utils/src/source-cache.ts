@@ -28,11 +28,16 @@ export function fileStamp(path: string): string | undefined {
     const stats = statSync(path, { bigint: true, throwIfNoEntry: false })
     if (!stats) return undefined
     const stamp = `${stats.mtimeNs}:${stats.ctimeNs}:${stats.size}`
-    stamps?.set(path, stamp)
+    if (stamps && stats.isFile()) stamps.set(path, stamp)
     return stamp
   } catch {
     return undefined
   }
+}
+
+/** Only regular files successfully checked in the current synchronous pass. */
+export function isSnapshotFile(path: string): boolean {
+  return globalThis.__devupSourceStamps?.has(path) === true
 }
 
 /**

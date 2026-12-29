@@ -265,7 +265,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bun install --frozen-lockfile --ignore-scripts
+          # Only the root compiler is needed. Each consumer installs from its own registry.
+          bun install --frozen-lockfile --ignore-scripts --filter devup-ui
           node --input-type=module <<'NODE' 2>&1 | tee "$RUNNER_TEMP/native-evidence/consumer.log"
           import assert from 'node:assert/strict'
           import { dirname, join } from 'node:path'
@@ -299,7 +300,7 @@ jobs:
           docker run --rm -i --platform "linux/$CONTAINER_CPU" -v "$PWD:/repo" -v "$RUNNER_TEMP:/evidence" -w /repo -e NATIVE_SUFFIX -e NATIVE_CPU -e NATIVE_MODE -e BUN_ASSET "$CONTAINER_IMAGE" sh -eu <<'SH' 2>&1 | tee "$RUNNER_TEMP/native-evidence/consumer.log"
           if command -v apk >/dev/null; then apk add --no-cache libstdc++ tar; else apt-get update && apt-get install -y --no-install-recommends libatomic1; fi
           export PATH="/evidence/native-tools/${BUN_ASSET%.zip}:$PATH"
-          bun install --frozen-lockfile --ignore-scripts
+          bun install --frozen-lockfile --ignore-scripts --filter devup-ui
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict'
           import { realpathSync } from 'node:fs'

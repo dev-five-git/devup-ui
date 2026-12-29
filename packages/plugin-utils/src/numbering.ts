@@ -7,6 +7,8 @@ import { readSource } from './source-cache'
 export interface CollectNumberedFilesOptions {
   /** Directories holding the project's own source files */
   roots: string[]
+  /** MDX under the project roots, in root order, excluding included packages */
+  onProjectMdxFiles?: (files: string[]) => void
   /** Packages whose source the build extracts too (the `include` option) */
   include?: string[]
   cwd?: string
@@ -57,6 +59,7 @@ export function findPackageDir(cwd: string, name: string): string | undefined {
  */
 export function collectNumberedFiles({
   roots,
+  onProjectMdxFiles,
   include = [],
   cwd = process.cwd(),
   needles,
@@ -70,8 +73,11 @@ export function collectNumberedFiles({
       .filter((dir): dir is string => dir !== undefined),
   ]
   const files = new Set<string>()
-  for (const directory of directories) {
-    for (const file of listSourceFiles(directory)) {
+  const documents: string[][] = []
+  for (const [index, directory] of directories.entries()) {
+    const mdx: string[] | undefined =
+      onProjectMdxFiles && index < roots.length ? [] : undefined
+    for (const file of listSourceFiles(directory, undefined, mdx)) {
       const filename = toId(file)
       if (
         !needles ||
@@ -80,7 +86,9 @@ export function collectNumberedFiles({
       )
         files.add(filename)
     }
+    if (mdx) documents.push(mdx.sort())
   }
+  onProjectMdxFiles?.(documents.flat())
   return [...files].sort()
 }
 

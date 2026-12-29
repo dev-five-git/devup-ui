@@ -71,6 +71,39 @@ describe('collectNumberedFiles', () => {
       'b',
     ])
   })
+
+  it('reports project MDX alongside sources, excluding included packages and hidden directories', () => {
+    write('src/nested/b.test.mdx')
+    write('src/a.MDX')
+    write('src/.cache/old.mdx')
+    write('src/node_modules/dep/page.mdx')
+    write('node_modules/@acme/ui/readme.mdx')
+    write('app/page.mdx')
+    const options = {
+      roots: [join(root, 'src'), join(root, 'app')],
+      cwd: root,
+      include: ['@acme/ui'],
+    }
+    const onProjectMdxFiles = mock()
+    expect(collectNumberedFiles({ ...options, onProjectMdxFiles })).toEqual(
+      collectNumberedFiles(options),
+    )
+    expect(onProjectMdxFiles).toHaveBeenCalledWith([
+      join(root, 'src/a.MDX'),
+      join(root, 'src/nested/b.test.mdx'),
+      join(root, 'app/page.mdx'),
+    ])
+  })
+
+  it('reports an empty scan and sees new MDX files on the next scan', () => {
+    const onProjectMdxFiles = mock()
+    const options = { roots: [join(root, 'src')], onProjectMdxFiles }
+    collectNumberedFiles(options)
+    expect(onProjectMdxFiles).toHaveBeenCalledWith([])
+    write('src/new.mdx')
+    collectNumberedFiles(options)
+    expect(onProjectMdxFiles).toHaveBeenCalledWith([join(root, 'src/new.mdx')])
+  })
   it('does not depend on the order of the roots', () => {
     const first = collectNumberedFiles({
       roots: [join(root, 'src'), join(root, 'node_modules/@acme/ui')],

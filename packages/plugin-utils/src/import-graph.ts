@@ -23,6 +23,7 @@ import { PackageManifestShapeError } from './package-manifest'
 import {
   activeSourceCache,
   fileStamp,
+  isSnapshotFile,
   prefetchSources,
   readSource,
   type SourceCache,
@@ -666,13 +667,18 @@ export function compareCodePoints(a: string, b: string): number {
  * `.next` and `.git`, test/spec files, and non-JS/TS
  * files — the SAME filter `buildCanonicalMap` uses internally, so a plugin can
  * pre-warm the extractor over exactly the file set the canonical map was built
- * from. Returns absolute paths.
+ * from. Returns absolute paths. Numbering can collect MDX documents in the
+ * same walk without adding them to the JavaScript import graph.
  */
 export function listSourceFiles(
   srcDir: string,
   onReadError?: (error: unknown) => boolean,
+  mdxFiles?: string[],
 ): string[] {
-  return sortByPosixRelative(srcDir, collectSourceFiles([srcDir], onReadError))
+  return sortByPosixRelative(
+    srcDir,
+    collectSourceFiles([srcDir], onReadError, mdxFiles),
+  )
 }
 
 // Roots can overlap. Visit a directory once and let each caller sort the
@@ -680,6 +686,7 @@ export function listSourceFiles(
 function collectSourceFiles(
   roots: readonly string[],
   onReadError?: (error: unknown) => boolean,
+  mdxFiles?: string[],
 ): string[] {
   const files: string[] = []
   const visited = roots.length > 1 ? new Set<string>() : undefined
@@ -707,8 +714,10 @@ function collectSourceFiles(
         continue
       }
       if (!entry.isFile()) continue
-      if (!isSourceFile(entry.name)) continue
-      files.push(isAbsolute(entryPath) ? entryPath : resolve(entryPath))
+      if (isSourceFile(entry.name))
+        files.push(isAbsolute(entryPath) ? entryPath : resolve(entryPath))
+      else if (mdxFiles && /\.mdx$/i.test(entry.name))
+        mdxFiles.push(resolve(entryPath))
     }
   }
 
@@ -1292,7 +1301,7 @@ export function createModuleResolver({
     if (
       cached &&
       fileStamp(cached.manifest) === cached.stamp &&
-      isFile(cached.path)
+      (isSnapshotFile(cached.path) || isFile(cached.path))
     ) {
       onPackageManifest?.(cached.manifest)
       return cached.path

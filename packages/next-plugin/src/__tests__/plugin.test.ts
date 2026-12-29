@@ -1339,6 +1339,7 @@ export const box = style({ color: 'red' })`
             ['src', 'app', 'pages'].map((dir) => resolve(dir)),
           )
           expect(options.toId(resolve('src', 'a.tsx'))).toBe('src/a.tsx')
+          options.onProjectMdxFiles([resolve('src/a.mdx')])
           return ['src/a.tsx', 'src/b.tsx']
         })
         DevupUI({}, { include: ['@acme/ui'] })
@@ -1352,10 +1353,15 @@ export const box = style({ color: 'red' })`
           ['src', 'app', 'pages'].map((dir) => resolve(dir)),
           process.cwd(),
           expect.arrayContaining(['@devup-ui/react', '@stylexjs/stylex']),
+          [resolve('src/a.mdx')],
         )
         expect(collectSpy.mock.calls[0][0]).toMatchObject({
           include: ['@acme/ui'],
         })
+        // An older plugin-utils never calls onProjectMdxFiles.
+        collectSpy.mockReturnValue(['src/a.tsx'])
+        DevupUI({})
+        expect(mdxSpy.mock.calls.at(-1)?.[3]).toBeUndefined()
         collectSpy.mockImplementation(() => {
           throw 'scan boom'
         })

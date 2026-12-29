@@ -754,19 +754,25 @@ export function DevupUI(
           const cwd = process.cwd()
           const roots = ['src', 'app', 'pages'].map((dir) => resolve(cwd, dir))
           const needles = extractedNeedles(libPackage, importAliases)
+          // Older plugin-utils leaves this undefined, so MDX scans its roots.
+          let documents: string[] | undefined
+          const sources = collectNumberedFiles({
+            roots,
+            include,
+            cwd,
+            needles,
+            importAliases,
+            toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
+            onProjectMdxFiles: (files) => {
+              documents = files
+            },
+          })
           seedFileNumbers(
             { seedFileMap: wasm.seedFileMap },
             [
-              ...collectNumberedFiles({
-                roots,
-                include,
-                cwd,
-                needles,
-                importAliases,
-                toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-              }),
+              ...sources,
               // Compiled MDX reaches the loader under the document's own path.
-              ...collectNumberedMdxFiles(roots, cwd, needles),
+              ...collectNumberedMdxFiles(roots, cwd, needles, documents),
             ].sort(),
           )
         } catch (error) {
