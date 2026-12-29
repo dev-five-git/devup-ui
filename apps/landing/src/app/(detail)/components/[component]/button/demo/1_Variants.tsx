@@ -3,7 +3,7 @@ import { css, Flex } from '@devup-ui/react'
 
 /**
  * **Variant & Size**
- * `Button` components has `default`, `primary` and `ghost` variants. `Size` prop determines the paddings of the button. `xl` is the large one of a form, as to sign in.
+ * `variant` is `default`, `primary` or `ghost`. `size` is how tall the button is: 32px, 40px or 48px. `xl` is as large as `lg`.
  */
 export default function Variants() {
   return (

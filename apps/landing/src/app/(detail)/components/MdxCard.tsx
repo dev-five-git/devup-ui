@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { Box, css, VStack } from '@devup-ui/react'
+import type { Locale } from 'next-intl'
 import ReactMarkdown from 'react-markdown'
 
 import { Code } from '@/components/Code'
@@ -13,20 +14,20 @@ import MdxCardFooter from './MdxCardFooter'
 export default async function MdxCard({
   src,
   demo,
+  locale = 'en',
 }: {
   src: string
   demo: React.ReactNode
+  locale?: Locale
 }) {
-  const content = await readFile(
-    join(
-      process.cwd(),
-      'src/app/(detail)/components/[component]',
-      src ?? 'button/demo/Variants.tsx',
-    ),
-    {
-      encoding: 'utf-8',
-    },
+  const file = join(
+    process.cwd(),
+    'src/app/(detail)/components/[component]',
+    src ?? 'button/demo/Variants.tsx',
   )
+  const content = await readFile(file, {
+    encoding: 'utf-8',
+  })
   // extract comment
   const comment = content.match(/\/\*\*[\s\S]*?\*\//)?.[0]
   const code = comment ? content.replace(`\n${comment}`, '') : content
@@ -40,6 +41,13 @@ export default async function MdxCard({
   const normalizedComment = comment
     ?.replace(/\/\*\*|\*\//g, '')
     ?.replace(/^\s*\*\s*/gm, '')
+  // `1_Default.ko.md` beside `1_Default.tsx`, or the English comment where there is none
+  const translation =
+    locale === 'en'
+      ? undefined
+      : await readFile(file.replace(/\.tsx$/u, `.${locale}.md`), {
+          encoding: 'utf-8',
+        }).catch(() => undefined)
 
   return (
     <Card
@@ -99,7 +107,7 @@ export default async function MdxCard({
       </Box>
       <VStack pb="32px" pt="20px" px="24px">
         <ReactMarkdown components={markdownComponents}>
-          {normalizedComment ?? ''}
+          {translation ?? normalizedComment ?? ''}
         </ReactMarkdown>
       </VStack>
       <MdxCardFooter code={normalizedCode}>
