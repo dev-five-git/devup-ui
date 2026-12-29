@@ -2,17 +2,16 @@
 export function CheckIcon({
   alone,
   mixed = false,
-  className,
+  drawn = false,
 }: {
   alone: boolean
   mixed?: boolean
-  /** Of one that is drawn. Its line is as long as 1 for the dashes of it */
-  className?: string
+  /** Its line is as long as 1, for the dashes that draw it */
+  drawn?: boolean
 }) {
   return (
     <svg
       aria-hidden="true"
-      className={className}
       fill="none"
       height="20"
       stroke="currentColor"
@@ -32,7 +31,7 @@ export function CheckIcon({
               ? 'M4.3 10.1L8.2 14L15.7 6.5'
               : 'M5.15 10.2L8.45 13.5L14.85 7.1'
         }
-        pathLength={className ? 1 : undefined}
+        pathLength={drawn ? 1 : undefined}
       />
     </svg>
   )

@@ -597,7 +597,7 @@ describe('Checkbox', () => {
       return {
         moved,
         pops: motion(moved),
-        draws: motion(all.at(-1)!),
+        draws: motion(all.at(-1)!.parentElement!),
         count: all.length,
         lines: all.map((svg) =>
           svg.querySelector('path')!.getAttribute('d')!.includes('H'),

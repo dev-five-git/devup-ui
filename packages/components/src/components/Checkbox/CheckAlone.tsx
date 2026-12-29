@@ -1,4 +1,4 @@
-import { Box, css, keyframes } from '@devup-ui/react'
+import { Box, keyframes } from '@devup-ui/react'
 import { useState } from 'react'
 
 import { CheckIcon } from './CheckIcon'
@@ -25,26 +25,6 @@ const draw = keyframes({
 const stay = keyframes({
   from: { visibility: 'visible' },
   to: { visibility: 'visible' },
-})
-
-const drawn = css({
-  _motionSafe: {
-    animationDuration: '0.18s',
-    animationName: draw,
-    animationTimingFunction: 'cubic-bezier(0.3, 0, 0.4, 1)',
-  },
-  display: 'block',
-  pos: 'relative',
-  styleOrder: 1,
-})
-/** Seen until the one over it is drawn, which it would show at the edges of */
-const under = css({
-  _motionSafe: { animationDuration: '0.18s', animationName: stay },
-  left: '0',
-  pos: 'absolute',
-  styleOrder: 1,
-  top: '0',
-  visibility: 'hidden',
 })
 
 /** A check without a box, which is there in gray while it is not checked */
@@ -94,6 +74,7 @@ export function CheckAlone({
       pos="relative"
       styleOrder={1}
     >
+      {/* Seen until the one over it is drawn, which it would show at the edges of */}
       {motion === 'draw' && (
         <Box
           _media={{
@@ -105,22 +86,34 @@ export function CheckAlone({
               },
             },
           }}
+          _motionSafe={{ animationDuration: '0.18s', animationName: stay }}
           as="span"
           color={
             disabled
               ? 'var(--border, light-dark(#D4D4D9, #595963))'
               : 'var(--checkBorder, var(--borderBold, light-dark(#93939B, #75757F)))'
           }
+          left="0"
+          pos="absolute"
           styleOrder={1}
+          top="0"
+          visibility="hidden"
         >
-          <CheckIcon alone className={under} mixed={mixed} />
+          <CheckIcon alone mixed={mixed} />
         </Box>
       )}
-      <CheckIcon
-        alone
-        className={motion === 'draw' ? drawn : undefined}
-        mixed={mixed}
-      />
+      <Box
+        _motionSafe={{
+          animationDuration: '0.18s',
+          animationName: motion === 'draw' && draw,
+          animationTimingFunction: 'cubic-bezier(0.3, 0, 0.4, 1)',
+        }}
+        as="span"
+        pos="relative"
+        styleOrder={1}
+      >
+        <CheckIcon alone drawn={motion === 'draw'} mixed={mixed} />
+      </Box>
     </Box>
   )
 }
