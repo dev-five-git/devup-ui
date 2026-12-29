@@ -1675,6 +1675,34 @@ describe('createModuleResolver', () => {
     )
   })
 
+  it('checks package entries again after each synchronous snapshot', () => {
+    const directory = join(root, 'node_modules/pkg')
+    mkdirSync(directory, { recursive: true })
+    writeFileSync(join(directory, 'package.json'), '{"main":"a.js"}')
+    const entry = join(directory, 'a.js')
+    writeFileSync(entry, 'original')
+    const manifests: string[] = []
+    const resolveModule = createModuleResolver({
+      cwd: root,
+      onPackageManifest: (path) => manifests.push(path),
+    })
+    const cache: SourceCache = new Map()
+    const code = () => resolveModule('pkg', 'src/App.tsx')?.code
+    withSourceCache(
+      () => {
+        expect(code()).toBe('original')
+        rmSync(entry)
+        expect(code()).toBe('original')
+      },
+      cache,
+      { snapshot: true },
+    )
+    expect(manifests).toHaveLength(2)
+    expect(withSourceCache(code, cache, { snapshot: true })).toBeUndefined()
+    writeFileSync(entry, 'restored package')
+    expect(code()).toBe('restored package')
+  })
+
   it('remembers packages until the manifest or the entry changes', () => {
     const manifestPath = join(root, 'node_modules/pkg/package.json')
     mkdirSync(dirname(manifestPath), { recursive: true })

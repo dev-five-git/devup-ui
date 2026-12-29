@@ -18,15 +18,16 @@ describe('isSingleRouteApp', () => {
     fs.rmSync(root, { recursive: true, force: true })
   })
 
-  function write(files: Record<string, string>): boolean {
+  function graphFor(files: Record<string, string>) {
     for (const [file, code] of Object.entries(files)) {
       fs.mkdirSync(dirname(join(root, file)), { recursive: true })
       fs.writeFileSync(join(root, file), code)
     }
-    return isSingleRouteApp(
-      root,
-      buildStaticImportGraph(root, join(root, 'tsconfig.json')),
-    )
+    return buildStaticImportGraph(root, join(root, 'tsconfig.json'))
+  }
+
+  function write(files: Record<string, string>): boolean {
+    return isSingleRouteApp(root, graphFor(files))
   }
 
   const STYLED = 'export const Button = () => null'
@@ -59,22 +60,43 @@ describe('isSingleRouteApp', () => {
   })
 
   it.each([
-    ['two pages', { 'app/page.tsx': '', 'app/about/page.tsx': '' }],
+    ['two App Router pages', { 'app/page.tsx': '', 'app/shop/page.tsx': '' }],
+    ['both routers', { 'app/page.tsx': '', 'pages/about.tsx': '' }],
+    [
+      'a lazy import',
+      {
+        'app/page.tsx': "export const L = () => import('../lazy')",
+        'lazy.tsx': STYLED,
+      },
+    ],
+  ])('does not rescan the route tree when the graph shows %s', (_, files) => {
+    const graph = graphFor(files)
+    const readdir = spyOn(fs, 'readdirSync')
+    try {
+      expect(isSingleRouteApp(root, graph)).toBe(false)
+      expect(readdir).not.toHaveBeenCalled()
+    } finally {
+      readdir.mockRestore()
+    }
+  })
+
+  it('does not count a hidden file imported by a page as a second route', () => {
+    expect(
+      write({
+        'pages/index.tsx': "import './.helper'",
+        'pages/.helper.ts': STYLED,
+      }),
+    ).toBe(true)
+  })
+
+  it.each([
     [
       'a page Next reads as MDX',
       { 'app/page.tsx': '', 'app/docs/page.mdx': '' },
     ],
     ['a route of its own', { 'app/page.tsx': '', 'app/not-found.tsx': '' }],
     ['a route handler', { 'app/page.tsx': '', 'app/api/route.ts': '' }],
-    ['both routers', { 'app/page.tsx': '', 'pages/about.tsx': '' }],
     ['no route', { 'app/layout.tsx': '' }],
-    [
-      'a lazily imported module',
-      {
-        'app/page.tsx': "export const L = () => import('../lazy')",
-        'lazy.tsx': STYLED,
-      },
-    ],
     [
       'a module no route imports',
       { 'app/page.tsx': '', 'components/unused.tsx': STYLED },

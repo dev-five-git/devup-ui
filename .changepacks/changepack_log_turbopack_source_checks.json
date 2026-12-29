@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-29T13:57:42.137Z",
+  "changes": {
+    "packages/plugin-utils/package.json": "Patch",
+    "packages/next-plugin/package.json": "Patch"
+  },
+  "note": "Reduce filesystem checks in production Turbopack builds and follow re-exports once per module. Keep file deletion detection active during development."
+}

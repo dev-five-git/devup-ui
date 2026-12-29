@@ -174,6 +174,18 @@ describe('collectCompiledMdxFiles', () => {
 })
 
 describe('collectNumberedMdxFiles', () => {
+  it('uses the same source scan for MDX, including an empty result', () => {
+    const doc = write('src/a.MDX', '@devup-ui/react')
+    const plain = write('src/b.mdx', '# No styles')
+    write('src/later.mdx', '@devup-ui/react')
+    const roots = [join(root, 'src')]
+    const needles = ['@devup-ui/react']
+    expect(collectNumberedMdxFiles(roots, root, needles, [])).toEqual([])
+    expect(collectNumberedMdxFiles(roots, root, needles, [doc, plain])).toEqual(
+      ['src/a.MDX'],
+    )
+  })
+
   it('numbers the documents that mention a needle anywhere', () => {
     write('src/a.mdx', "import { Box } from '@devup-ui/react'\n\n<Box />")
     write('src/b.mdx', "```tsx\nimport { Box } from '@devup-ui/react'\n```")

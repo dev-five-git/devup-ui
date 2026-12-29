@@ -116,6 +116,19 @@
       "bytes": 1137993,
       "cssBytes": 1182
     },
+    "devup-ui-large-turbo": {
+      "control": "tailwind-large-turbo",
+      "ratio": 1.1601507916585367,
+      "calibration": [
+        1.166505939220836, 1.1757744405222545, 1.135662729453921,
+        1.1606058174017957, 1.159695765915278, 1.1612837345346503,
+        1.1080638364114688, 1.139452799444278, 1.1753208968173867,
+        1.1343881405927487
+      ],
+      "timeTolerance": 0.1167272471779079,
+      "bytes": 2188702,
+      "cssBytes": 1511
+    },
     "devup-ui-large-styled-turbo": {
       "control": "tailwind-large-link-turbo",
       "ratio": 1.27087555096103,

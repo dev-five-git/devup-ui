@@ -49,6 +49,43 @@ describe('readSource', () => {
     expect(read).toEqual(['cached', 'cached'])
   })
 
+  it('checks each source once per synchronous snapshot, including nested reads', () => {
+    const cache: SourceCache = new Map()
+    withSourceCache(
+      () => {
+        expect(readSource(file)).toBe('on disk')
+        writeFileSync(file, 'next version')
+        expect(withSourceCache(() => readSource(file), new Map())).toBe(
+          'on disk',
+        )
+      },
+      cache,
+      { snapshot: true },
+    )
+    expect(
+      withSourceCache(() => readSource(file), cache, { snapshot: true }),
+    ).toBe('next version')
+  })
+
+  it('retries missing files and releases the snapshot after an error', () => {
+    const cache: SourceCache = new Map()
+    rmSync(file)
+    expect(() =>
+      withSourceCache(
+        () => {
+          expect(() => readSource(file)).toThrow()
+          writeFileSync(file, 'created')
+          expect(readSource(file)).toBe('created')
+          throw new Error('stop')
+        },
+        cache,
+        { snapshot: true },
+      ),
+    ).toThrow('stop')
+    writeFileSync(file, 'after failure')
+    expect(withSourceCache(() => readSource(file), cache)).toBe('after failure')
+  })
+
   it('reads a changed file again and keeps it', () => {
     // Given
     const cache = holding('stale')

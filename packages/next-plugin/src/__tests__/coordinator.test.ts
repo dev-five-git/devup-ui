@@ -2837,6 +2837,22 @@ describe('coordinator state writes', () => {
     return { coordinator, extract, sheetWrites }
   }
 
+  it('does not scan for deleted files on repeated production requests', async () => {
+    exportSheetSpy.mockReturnValue('sheet-json')
+    const { coordinator, extract, sheetWrites } = await start({ watch: false })
+    using existsSync = spyOn(fs, 'existsSync').mockReturnValue(true)
+
+    const first = await extract('src/A.tsx')
+    expect(first.status).toBe(200)
+    expect((await extract('src/B.tsx')).status).toBe(200)
+    expect(await extract('src/A.tsx')).toEqual(first)
+
+    expect(existsSync).not.toHaveBeenCalled()
+    expect(codeExtractSpy).toHaveBeenCalledTimes(2)
+    expect(sheetWrites()).toEqual(['sheet-json'])
+    coordinator.close()
+  })
+
   it('writes a state no extraction changed once', async () => {
     exportSheetSpy.mockReturnValue('sheet-json')
     const { coordinator, extract, sheetWrites } = await start()
