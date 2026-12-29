@@ -54,6 +54,11 @@ files in src/app/(detail)/components/[component]/<name>. Use the English rendere
 src/app/(detail)/components/[component]/page.tsx as the composition reference;
 replace its computed MDX imports with imports from the translated files. Reuse
 getDemos and MdxCard, and import shared code through @/ paths. Do not copy demos.
+Each example is described by the comment over it. Put its translation beside it, as
+demo/1_Default.ko.md for demo/1_Default.tsx: the title in bold, and the text in the
+next line. Say when it is used or what it changes first, and name the prop after that.
+An example without one is described in English, which the e2e tests do not
+let pass for Korean. When a comment changes, change its translation with it.
 The page is served at /ko/components/<name> inside the components layout.
 
 For home, showcase and components overview, add page.ko.tsx beside page.tsx

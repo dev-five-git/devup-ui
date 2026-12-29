@@ -2,7 +2,7 @@ import { RadioGroup } from '@devup-ui/components'
 
 /**
  * **Direction**
- * Use `direction="column"` to stack radio buttons vertically. Default direction is `"row"` which displays options horizontally.
+ * Use `direction="column"` to stack radio buttons vertically. Without it, they are in a row from 768px and in a column below.
  */
 export default function Column() {
   return (

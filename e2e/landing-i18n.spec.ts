@@ -1,3 +1,6 @@
+import { existsSync, globSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { expect, test } from '@playwright/test'
 
 import { getUntranslatedRoutes } from './exported-routes'
@@ -218,6 +221,36 @@ test('Korean component pages translate their prose and keep API names', async ({
   ).toBeVisible()
   await expect(page.getByRole('columnheader', { name: '기본값' })).toBeVisible()
   await expect(page.getByText('코드 보기').first()).toBeVisible()
+})
+
+test('every example is described in Korean on the Korean pages', async ({
+  page,
+}) => {
+  const root = resolve('apps/landing/src/app/(detail)/components/[component]')
+  const demos = globSync('*/demo/*.tsx', { cwd: root })
+  const titles = new Map<string, string[]>()
+  const missing = demos.filter((demo) => {
+    const file = resolve(root, demo.replace(/\.tsx$/u, '.ko.md'))
+    const text = existsSync(file) ? readFileSync(file, 'utf8') : ''
+    const [, title] = /^\*\*(.+)\*\*\n.*[가-힣]/u.exec(text) ?? []
+    if (!title) return true
+    const component = demo.split(/[/\\]/u)[0]!
+    titles.set(component, [...(titles.get(component) ?? []), title])
+    return false
+  })
+  expect(demos.length).toBeGreaterThan(0)
+  expect(missing).toEqual([])
+
+  for (const component of ['button', 'textbox', 'table']) {
+    await page.goto(`/ko/components/${component}`)
+    for (const title of titles.get(component)!) {
+      await expect(
+        page.locator('main strong').getByText(title, { exact: true }),
+      ).toBeVisible()
+    }
+  }
+  await page.goto('/components/textbox')
+  await expect(page.locator('main')).not.toContainText('지우기 버튼')
 })
 
 test('untranslated Korean routes fall back to English without JavaScript', async ({
