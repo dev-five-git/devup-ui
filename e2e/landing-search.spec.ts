@@ -188,6 +188,42 @@ test('the search of small screens is closed by its button', async ({
   await expect(close).toBeHidden()
 })
 
+test('typing fast is not more than Safari takes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const changes = { count: 0 }
+    Object.assign(window, { changes })
+    const { replaceState } = history
+    history.replaceState = (...change) => {
+      changes.count++
+      replaceState.apply(history, change)
+    }
+  })
+  await page.goto('/ko/docs/overview?search=1')
+  await page.waitForLoadState('networkidle')
+  const field = page.locator('input:not([readonly])')
+  await expect(field).toBeFocused()
+  const started = Date.now()
+  for (let count = 0; count < 12; count++)
+    await page.keyboard.type('label', { delay: 30 })
+  await expect(page).toHaveURL(new RegExp(`query=(?:label){12}$`, 'u'))
+  await expect(field).toHaveValue('label'.repeat(12))
+  const seconds = (Date.now() - started) / 1000
+  const count = await page.evaluate(
+    () => (window as unknown as { changes: { count: number } }).changes.count,
+  )
+  // Safari fails at 100 in 10 seconds. A few are of the page as it loads
+  expect(count).toBeLessThan(seconds * 8 + 6)
+
+  // What was typed last does not open the search again
+  await field.fill('a&b#c')
+  await expect(page).toHaveURL(/query=a%26b%23c$/u)
+  await page.keyboard.type('de')
+  await page.keyboard.press('Escape')
+  await expect(field).toHaveCount(0)
+  await page.waitForTimeout(500)
+  await expect(field).toHaveCount(0)
+})
+
 test('the search tells when its list did not load', async ({ page }) => {
   await page.route('**/search.ko.json', (route) => route.abort())
   await page.goto('/ko/docs/overview?search=1&query=label')

@@ -5,6 +5,7 @@ import { Fragment, useEffect, useState } from 'react'
 
 import { DEFAULT_LOCALE } from '@/i18n/locales'
 import { Link } from '@/i18n/navigation'
+import { stopTyping } from '@/utils/search-modal'
 import { getKind, type SearchPage, searchPages } from '@/utils/search-pages'
 import { useQueryParam } from '@/utils/use-query-param'
 
@@ -102,6 +103,7 @@ export function SearchContent() {
               },
             })}
             href={item.url}
+            onClick={stopTyping}
           >
             <VStack
               _hover={{
