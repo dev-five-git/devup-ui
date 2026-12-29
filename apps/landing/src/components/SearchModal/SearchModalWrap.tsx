@@ -16,6 +16,11 @@ export function SearchModalWrap({ children }: { children?: React.ReactNode }) {
       onClick={(event) => {
         if (event.target === event.currentTarget) replaceQuery(router, '?')
       }}
+      onKeyDown={(event) => {
+        // Escape first ends a word that is being composed, as in Korean
+        if (event.key === 'Escape' && !event.nativeEvent.isComposing)
+          replaceQuery(router, '?')
+      }}
       pos="fixed"
       zIndex={10000}
     >

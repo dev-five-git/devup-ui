@@ -16,10 +16,15 @@ export function HeaderInputWrap({ children }: HeaderInputWrapProps) {
   const root = isRoot(path)
   const router = useRouter()
 
+  const open = () => {
+    replaceQuery(router, '?search=1')
+  }
+
   return root ? null : (
     <Box
-      onClick={() => {
-        replaceQuery(router, '?search=1')
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') open()
       }}
     >
       {children}
