@@ -1,0 +1,161 @@
+{
+  "ComponentPage": {
+    "copy": "コピー",
+    "description": "{name}コンポーネント",
+    "examples": "使用例",
+    "showCode": "コードを見る"
+  },
+  "ComponentsMenu": {
+    "form": "フォーム",
+    "layout": "レイアウト",
+    "overview": "概要",
+    "theme": "テーマ"
+  },
+  "ComponentsOverview": {
+    "examples": "使用例",
+    "title": "Devup UIコンポーネント"
+  },
+  "DocsMenu": {
+    "breakpoints": "ブレークポイント",
+    "buildErrors": "ビルドエラー",
+    "colors": "カラー",
+    "coreConcepts": "基本概念",
+    "customShorthands": "カスタムショートハンド",
+    "devupFigmaPlugin": "Devup Figmaプラグイン",
+    "devupJsonConfiguration": "devup.jsonの設定",
+    "features": "機能",
+    "figmaAndThemeIntegration": "Figmaとテーマの連携",
+    "figmaPlugin": "Figmaプラグイン",
+    "groupSelector": "グループセレクター",
+    "installation": "インストール",
+    "length": "長さ",
+    "limitations": "対応構文と制限事項",
+    "migration": "移行",
+    "migrationOverview": "概要",
+    "nmBase": "N/M進法",
+    "noDependencies": "依存関係なし",
+    "optimizeCss": "CSSの最適化",
+    "overview": "概要",
+    "quickStart": "クイックスタート",
+    "reactNative": "React Native",
+    "selector": "セレクター",
+    "shadow": "シャドウ",
+    "styleProps": "スタイルプロパティ",
+    "styleStorage": "スタイルストレージ",
+    "typeInferenceSystem": "型推論システム",
+    "typography": "タイポグラフィ",
+    "whatIsDevup": "devupとは？",
+    "zeroRuntime": "ゼロランタイム"
+  },
+  "ExampleColor": {
+    "area": "彩度と明度",
+    "auto": "自動",
+    "black": "黒",
+    "brightness": "明度",
+    "cancel": "キャンセル",
+    "code": "カラーコード",
+    "confirm": "確認",
+    "format": "形式",
+    "hue": "色相",
+    "on": "文字色",
+    "open": "色を選ぶ",
+    "primary": "Primaryカラー",
+    "reset": "最初の色に戻す",
+    "saturation": "彩度",
+    "white": "白"
+  },
+  "Header": {
+    "components": "コンポーネント",
+    "docs": "ドキュメント",
+    "menuButton": "メニューボタン",
+    "primaryNavigation": "メインメニュー",
+    "search": "ドキュメントを検索",
+    "searchPlaceholder": "ドキュメントを検索...",
+    "showcase": "ショーケース",
+    "team": "チーム",
+    "toDark": "ダークモードに切り替える",
+    "toLight": "ライトモードに切り替える"
+  },
+  "Home": {
+    "benchmarksCaption": "Next.js {next}のコールドビルド、{samples}回計測の中央値（GitHub Actions <runLink>実行{id}</runLink>、コミット<commitLink>{commit}</commitLink>）",
+    "benchmarksTitle": "ベンチマーク比較",
+    "buildSize": "ビルドサイズ",
+    "buildTime": "ビルド時間",
+    "communityDescription": "Discordに参加して、CSS-in-JSでフロントエンドの未来を一緒に作りましょう！",
+    "communityTitle": "コミュニティに参加する",
+    "devupBuildTime": "Next.jsのビルド時間（single CSS）",
+    "features": {
+      "figmaPlugin": {
+        "description": "より安全で速い開発を支えるFigmaプラグインです。",
+        "title": "Figmaプラグイン"
+      },
+      "topPerformance": {
+        "description": "CSS-in-JSソリューションの中で最も速いビルドと最も小さいバンドルサイズを実現します。",
+        "title": "最高のパフォーマンス"
+      },
+      "typeSafety": {
+        "description": "型にもとづくサポートで開発者体験を高めます。",
+        "title": "型安全性"
+      },
+      "zeroRuntime": {
+        "description": "パフォーマンス低下の根本原因をなくす、未来志向の設計です。",
+        "title": "ゼロランタイム"
+      }
+    },
+    "featuresDescription": "Devup UIは、パフォーマンスに最適化されたCSS-in-JSシステムとテーマの型サポート、<br></br>より速く安全な開発のための強力な機能を提供します。",
+    "featuresTitle": "主な機能",
+    "getStarted": "はじめる",
+    "goFigmaCommunity": "Figmaコミュニティへ",
+    "joinDiscord": "Discordに参加する",
+    "openKakaoTalk": "カカオトークを開く",
+    "preprocessor": "CSS-in-JSプリプロセッサ",
+    "reactNative": {
+      "metro": {
+        "title": "Metroプラグイン",
+        "description": "ExpoやReact Native CLIのMetro設定をwithDevupUIで囲むだけです。Box、Text、css、styledは、これまでどおり@devup-ui/reactからimportします。"
+      },
+      "runtime": {
+        "description": "静的なスタイルにランタイムは不要です。テーマやレスポンシブな値のように、現在のテーマやウィンドウサイズを読むスタイルだけが小さなランタイムをimportします（gzipで約1.3 kB）。_pressedはPressableのスタイル関数にコンパイルされます。",
+        "title": "最小限のランタイム"
+      },
+      "styleSheet": {
+        "description": "各要素はReact Nativeコンポーネントになり、スタイルpropsはファイルごとに1つのStyleSheet.create内のスタイルオブジェクトになります。ランタイムにCSSを解析することはありません。",
+        "title": "ビルド時のStyleSheet"
+      }
+    },
+    "reactNativeDescription": "同じコンポーネントをReact Native向けにもコンパイルできるようになりました。現在は実験的な機能です。",
+    "reactNativeDocs": "React Nativeのドキュメントを読む",
+    "reactNativeTitle": "React Native",
+    "tagline": "CSS-in-JSの未来をつくる<br></br>考えられるすべてのケースを最速で解析し、最適なパフォーマンスでスタイルを適用します。"
+  },
+  "PropsTable": {
+    "default": "デフォルト値",
+    "description": "説明",
+    "empty": "表示するpropsがありません",
+    "prop": "プロパティ",
+    "type": "型"
+  },
+  "RightIndex": {
+    "contents": "目次",
+    "editThisPage": "このページを編集"
+  },
+  "Search": {
+    "close": "検索を閉じる",
+    "failed": "検索リストを読み込めませんでした。インターネット接続を確認して、もう一度入力してください。",
+    "kinds": {
+      "api": "API",
+      "component": "コンポーネント",
+      "docs": "ドキュメント"
+    },
+    "loading": "読み込み中...",
+    "noResults": "検索結果がありません"
+  },
+  "Showcase": {
+    "segments": {
+      "All": "すべて",
+      "Mobile": "モバイル",
+      "Website": "ウェブサイト"
+    },
+    "visitSite": "サイトを見る"
+  }
+}

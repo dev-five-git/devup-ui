@@ -52,14 +52,21 @@ export function getSentences(mdx: string) {
     ...descriptions,
   ].flatMap((block) =>
     plain(block)
-      .split(/(?<=[.!?][)"”]?)(?<!\b(?:e\.g|i\.e|vs)\.)\s+/u)
+      .split(
+        /(?<=[.!?][)"”]?)(?<!\b(?:e\.g|i\.e|vs)\.)\s+|(?<=[。！？])(?![」）])/u,
+      )
       .filter(Boolean),
   )
 }
 
+/** Kana, which only Japanese has. It has no spaces between its words */
+export const isJapanese = (text: string) => /[\u3041-\u30ff]/u.test(text)
+
 /** The start of a text, up to the end of a word */
 export function shorten(text: string, length: number) {
   if (text.length <= length) return text
-  const end = Math.max(text.lastIndexOf(' ', length), length / 2)
-  return `${text.slice(0, end).replace(/[\s.,]+$/u, '')}...`
+  const end = isJapanese(text)
+    ? length
+    : Math.max(text.lastIndexOf(' ', length), length / 2)
+  return `${text.slice(0, end).replace(/[\s.,、。]+$/u, '')}...`
 }

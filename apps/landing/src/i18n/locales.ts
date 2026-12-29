@@ -4,7 +4,7 @@
  *
  * Adding a language starts here; apps/landing/README.md lists the rest.
  */
-export const LOCALES = ['en', 'ko'] as const
+export const LOCALES = ['en', 'ja', 'ko'] as const
 
 export type SiteLocale = (typeof LOCALES)[number]
 

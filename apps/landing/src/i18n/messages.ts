@@ -2,6 +2,7 @@ import type { Locale } from 'next-intl'
 
 import { DEFAULT_LOCALE, type TranslatedLocale } from './locales'
 import en from './messages/en.json'
+import ja from './messages/ja.json'
 import ko from './messages/ko.json'
 
 type Messages = typeof en
@@ -10,7 +11,7 @@ type MessageOverrides = {
 }
 
 // One catalog per translated locale; the type requires an entry for each.
-const overrides: Record<TranslatedLocale, MessageOverrides> = { ko }
+const overrides: Record<TranslatedLocale, MessageOverrides> = { ja, ko }
 
 /** English supplies every key; a translation replaces the keys it translates. */
 function mergeMessages(override: MessageOverrides): Messages {

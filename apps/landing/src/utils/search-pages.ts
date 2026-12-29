@@ -1,4 +1,4 @@
-import { getSentences, shorten } from './mdx-prose'
+import { getSentences, isJapanese, shorten } from './mdx-prose'
 
 /** Of what is seen of a page in the results */
 const LENGTH = 100
@@ -39,7 +39,7 @@ function describe({ description, text }: SearchPage, query: string) {
   const start = shorten(sentence, LENGTH)
   if (has(start)) return start
   const near = sentence.toLowerCase().indexOf(query) - LENGTH / 4
-  const from = sentence.indexOf(' ', near) + 1
+  const from = isJapanese(sentence) ? near : sentence.indexOf(' ', near) + 1
   return `...${shorten(sentence.slice(from), LENGTH)}`
 }
 

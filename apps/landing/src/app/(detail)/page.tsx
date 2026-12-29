@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     canonical: '/',
     languages: {
       en: '/',
+      ja: '/ja',
       ko: '/ko',
       'x-default': '/',
     },

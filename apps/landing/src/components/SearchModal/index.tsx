@@ -1,4 +1,5 @@
 import { Flex, VStack } from '@devup-ui/react'
+import type { Locale } from 'next-intl'
 import { Suspense } from 'react'
 
 import { SearchCloseButton } from './SearchCloseButton'
@@ -6,7 +7,7 @@ import { SearchContent } from './SearchContent'
 import { SearchInput } from './SearchInput'
 import { SearchModalWrap } from './SearchModalWrap'
 
-export function SearchModal() {
+export function SearchModal({ locale }: { locale: Locale }) {
   return (
     <Suspense>
       <SearchModalWrap>
@@ -25,7 +26,7 @@ export function SearchModal() {
           top={['16px', null, '10dvh']}
           transform={[null, null, 'translateX(-50%)']}
           w="100%"
-          wordBreak="keep-all"
+          wordBreak={locale === 'ja' ? 'normal' : 'keep-all'}
         >
           <Flex alignItems="center" gap="4px">
             <SearchInput />

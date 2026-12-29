@@ -191,11 +191,14 @@ export async function SiteLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ReactLenis options={{ duration: 1.4, allowNestedScroll: true }} root>
             <AnchorScroll />
-            <SearchModal />
+            <SearchModal locale={locale} />
             <Box bg="$background">
               <Header locale={locale} />
-              {/* Korean breaks between words */}
-              <Box as="main" wordBreak="keep-all">
+              {/* Korean breaks between words. Japanese has no spaces between them, and breaks between letters */}
+              <Box
+                as="main"
+                wordBreak={locale === 'ja' ? 'normal' : 'keep-all'}
+              >
                 {children}
               </Box>
             </Box>
