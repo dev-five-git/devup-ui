@@ -7,6 +7,7 @@ import ReactMarkdown from 'react-markdown'
 
 import { Code } from '@/components/Code'
 import { _components } from '@/mdx-components'
+import joinKoreanParticles from '@/utils/join-korean-particles'
 
 import Card from './Card'
 import MdxCardFooter from './MdxCardFooter'
@@ -78,7 +79,8 @@ export default async function MdxCard({
     >
       {/* Examples show the colors a component has by itself. Names the theme of the site has as well are
           taken away here, so what the package falls back to is what is seen, or a color that is chosen for all
-          examples. A name whose value is not there is as one that is taken away */}
+          examples. A name whose value is not there is as one that is taken away. The rule of the site for the
+          breaks of Korean ends here as well, as a component has its own */}
       <Box
         bg="light-dark(#FFFFFF, #1B1B21)"
         borderRadius="9px 9px 0 0"
@@ -105,11 +107,15 @@ export default async function MdxCard({
           text: 'initial',
           title: 'initial',
         }}
+        wordBreak="normal"
       >
         {demo}
       </Box>
-      <VStack pb="32px" pt="20px" px="24px" wordBreak="keep-all">
-        <ReactMarkdown components={markdownComponents}>
+      <VStack pb="32px" pt="20px" px="24px">
+        <ReactMarkdown
+          components={markdownComponents}
+          rehypePlugins={[joinKoreanParticles]}
+        >
           {translation ?? normalizedComment ?? ''}
         </ReactMarkdown>
       </VStack>

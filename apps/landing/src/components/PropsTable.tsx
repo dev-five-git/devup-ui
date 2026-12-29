@@ -2,6 +2,7 @@ import { Box, Text, VStack } from '@devup-ui/react'
 import Markdown from 'react-markdown'
 
 import { _components } from '@/mdx-components'
+import joinKoreanParticles from '@/utils/join-korean-particles'
 
 import { CustomCodeBlock } from './mdx/components/CustomCodeBlock'
 import {
@@ -28,6 +29,7 @@ const MdxComponentsWithCodeBlock = ({ children }: { children?: string }) => {
         ...(_components as any),
         code: CustomCodeBlock,
       }}
+      rehypePlugins={[joinKoreanParticles]}
     >
       {children}
     </Markdown>
@@ -77,9 +79,16 @@ export const PropsTable = async (props: PropTableProps) => {
                   <Text typography="bodyBold">{property}</Text>
                 </TableCell>
                 <TableCell>
-                  <MdxComponentsWithCodeBlock>
-                    {description}
-                  </MdxComponentsWithCodeBlock>
+                  {/* Not on the cell, as browsers differ in what `max-width` does to one */}
+                  <Box
+                    maxW={['280px', '360px']}
+                    w="max-content"
+                    whiteSpace="normal"
+                  >
+                    <MdxComponentsWithCodeBlock>
+                      {description}
+                    </MdxComponentsWithCodeBlock>
+                  </Box>
                 </TableCell>
                 <TableCell>
                   <VStack>

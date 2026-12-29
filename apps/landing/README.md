@@ -43,6 +43,10 @@ to merge before opening a translation PR.
 5. Run node script.js (or restart bun dev) to pick up the new page and refresh
    search data. There is nothing to register.
 
+Lines break between words, and not before the particle after a bracket or a quote
+either, as in `css()`를: src/utils/join-korean-particles.ts sees to it in Markdown.
+Nothing has to be written another way for it.
+
 For the team page, add src/app/(detail)/team/page.ko.mdx; it reuses the team
 layout automatically. No Korean directory or layout wrapper is needed. Pages
 without a Korean file keep the English redirect.
