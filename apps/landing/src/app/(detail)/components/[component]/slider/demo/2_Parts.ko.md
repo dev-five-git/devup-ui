@@ -1,2 +1,2 @@
 **보여 줄 부분**
-`showInput`과 `showRange`로 입력칸과 양 끝의 최솟값, 최댓값을 뺄 수 있습니다.
+입력칸을 빼려면 `showInput`을, 양 끝의 최솟값과 최댓값을 빼려면 `showRange`를 `false`로 두세요.

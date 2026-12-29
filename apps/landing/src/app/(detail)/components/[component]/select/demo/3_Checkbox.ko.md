@@ -1,2 +1,2 @@
 **여러 개 고르기**
-`type="checkbox"`이면 여러 개를 고를 수 있습니다. `SelectContainer`에 `showConfirmButton`을 넣으면 확인 버튼이 생깁니다.
+옵션을 여러 개 고르게 하려면 `type="checkbox"`를 쓰세요. 확인 버튼을 두려면 `SelectContainer`에 `showConfirmButton`을 넣으세요.

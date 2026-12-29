@@ -1,2 +1,2 @@
 **기본**
-`max`(기본값 100) 중 `value`만큼 채워지는 막대입니다. `label`은 하는 일을 보여 주고 `progressbar`의 이름도 됩니다. `label`이 없으면 `aria-label`을 넣어 주세요.
+일이 얼마나 진행됐는지 막대로 보여 줍니다. `max`(기본값 100) 중 `value`만큼 채워집니다. 무엇을 하는 중인지는 `label`에 적으세요. 막대 위에 보이고 `progressbar`의 이름도 됩니다. `label`이 없으면 `aria-label`을 넣으세요.

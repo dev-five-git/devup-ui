@@ -1,2 +1,2 @@
-**종류와 크기**
-`variant`는 `default`, `primary`, `ghost` 세 가지입니다. `size`는 버튼의 높이를 정하며 32px, 40px, 48px입니다. `xl`은 `lg`와 같습니다.
+**모양과 크기**
+버튼의 모양은 `variant`로 고르세요. `default`, `primary`, `ghost`가 있습니다. 높이는 `size`로 정하며 32px, 40px, 48px입니다. `xl`은 `lg`와 같습니다.
