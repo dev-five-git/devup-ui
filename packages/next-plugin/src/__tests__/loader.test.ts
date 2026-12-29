@@ -771,7 +771,7 @@ export const a = <div css={{ color: 'red' }} />`
       const document = join(process.cwd(), 'src', 'app', 'page.mdx')
       existsSyncSpy.mockImplementation((path) => path !== `${document}.tsx`)
       readFileSyncSpy.mockReturnValue(portFileText(12345))
-      const write = mock()
+      const end = mock()
       const requestSpy = spyOn(http, 'request').mockImplementation(
         (_options: any, callback?: any) => {
           const fakeRes = {
@@ -783,7 +783,7 @@ export const a = <div css={{ color: 'red' }} />`
             }),
           }
           if (callback) callback(fakeRes)
-          return asClientRequest({ on: mock(() => ({})), write, end: mock() })
+          return asClientRequest({ on: mock(() => ({})), write: mock(), end })
         },
       )
 
@@ -807,7 +807,7 @@ export const a = <div css={{ color: 'red' }} />`
         await waitFor(() => {
           expect(asyncCallback).toHaveBeenCalledWith(null, 'out', null)
         })
-        expect(JSON.parse(write.mock.calls[0]![0] as string)).toEqual({
+        expect(JSON.parse(end.mock.calls[0]![0] as string)).toEqual({
           filename: 'src/app/page.mdx',
           code: 'compiled',
           resourcePath: document,

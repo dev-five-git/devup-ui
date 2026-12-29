@@ -2,16 +2,22 @@ import { relative, resolve } from 'node:path'
 
 import type { RawLoaderDefinitionFunction } from 'webpack'
 
-import { callCoordinator, resetCoordinatorClient } from './coordinator-client'
+import {
+  callCoordinator,
+  prewarmedOutput,
+  resetCoordinatorClient,
+} from './coordinator-client'
 import { parseSourceMap, sourceFilePath, toLoaderError } from './loader-shared'
 import type { DevupUIStandaloneLoaderOptions } from './standalone-loader'
 
 export { sourceFilePath } from './loader-shared'
 export type { DevupUIStandaloneLoaderOptions } from './standalone-loader'
 
-/** Options of a loader that sends every file to the coordinator (Turbopack). */
+/** Options of the Turbopack loader that shares the coordinator's sheet. */
 export interface DevupUICoordinatorLoaderOptions {
   coordinatorPortFile: string
+  /** Share already extracted production modules within a loader worker. */
+  preload?: boolean
   /** Every file the theme is read from, relative to the project root or absolute */
   themeFiles?: string[]
   /** Changes with the settings and theme, so Turbopack re-runs the loader then */
@@ -104,7 +110,7 @@ const devupUILoader: RawLoaderDefinitionFunction<DevupUILoaderOptions> =
   function (source) {
     const options = this.getOptions()
 
-    // Coordinator mode: delegate to HTTP server
+    // Coordinator mode: use this session's prewarmed result or ask the server.
     if (isCoordinatorOptions(options)) {
       const { coordinatorPortFile, themeFiles = [] } = options
       this.addDependency(coordinatorPortFile)
@@ -120,22 +126,34 @@ const devupUILoader: RawLoaderDefinitionFunction<DevupUILoaderOptions> =
         '\\',
         '/',
       )
-      const body = JSON.stringify({
-        filename: relativePath,
-        code: source.toString(),
-        resourcePath,
-      })
-      coordinatorExtract(
-        coordinatorPortFile,
-        body,
-        (err, content, sourceMap, dependencies = []) => {
-          if (err) return callback(err)
-          for (const dependency of dependencies) {
-            this.addDependency(resolve(dependency))
-          }
-          callback(null, content, sourceMap as Parameters<typeof callback>[2])
-        },
-      )
+      const code = source.toString()
+      const finish = (
+        content: string | undefined,
+        map: string | null | undefined,
+        dependencies: string[] = [],
+      ) => {
+        for (const dependency of dependencies)
+          this.addDependency(resolve(dependency))
+        callback(null, content, map as Parameters<typeof callback>[2])
+      }
+      const extract = () =>
+        coordinatorExtract(
+          coordinatorPortFile,
+          JSON.stringify({ filename: relativePath, code, resourcePath }),
+          (err, content, sourceMap, dependencies) => {
+            if (err) return callback(err)
+            finish(content, sourceMap, dependencies)
+          },
+        )
+      if (options.preload) {
+        void prewarmedOutput(coordinatorPortFile, relativePath, code).then(
+          (hit) => {
+            if (hit) finish(hit.code, null, hit.dependencies)
+            else extract()
+          },
+          callback,
+        )
+      } else extract()
       return
     }
 

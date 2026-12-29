@@ -2241,6 +2241,43 @@ export const box = style({ color: 'red' })`
       }
     })
 
+    it('preloads only large production graphs without source maps', () => {
+      process.env.TURBOPACK = '1'
+      const page = resolve('src/app/page.tsx')
+      const files = [
+        page,
+        ...Array.from({ length: 63 }, (_, i) => resolve('src/C' + i + '.tsx')),
+      ]
+      const graph = {
+        ...createSingleFileGraph(page),
+        files,
+        fileSet: new Set(files),
+      }
+      const graphSpy = spyOn(
+        importGraphModule,
+        'buildStaticImportGraph',
+      ).mockReturnValue(graph)
+      const read = spyOn(importGraphModule, 'readSource').mockReturnValue(
+        "import { Box } from '@devup-ui/react'",
+      )
+      try {
+        for (const productionBrowserSourceMaps of [true, false]) {
+          const config = DevupUI({ productionBrowserSourceMaps })
+          const rule = config.turbopack?.rules?.[
+            '*.{tsx,ts,mts,cts,jsx,js,mjs,cjs}'
+          ] as {
+            loaders: { options: { preload?: boolean } }[]
+          }
+          expect(rule.loaders[0].options.preload).toBe(
+            productionBrowserSourceMaps ? undefined : true,
+          )
+        }
+      } finally {
+        graphSpy.mockRestore()
+        read.mockRestore()
+      }
+    })
+
     it('prewarms source candidates hidden from the route closure', () => {
       process.env.TURBOPACK = '1'
       const page = resolve('src/app/page.tsx')

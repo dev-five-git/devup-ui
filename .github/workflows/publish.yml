@@ -582,7 +582,7 @@ jobs:
       # `bun run test` is this command followed by `bun run test:bun`, which
       # the bun-tests job runs.
       - name: Rust coverage
-        run: node e2e/binding/native-coverage/run.mjs
+        run: node e2e/binding/native-coverage/run.mjs --reuse-dependencies
         env:
           RUSTUP_TOOLCHAIN: 1.99.1
       - name: Format Rollback

@@ -1308,8 +1308,10 @@ export function createModuleResolver({
     }
     let manifest = ''
     const path = resolvePackage(specifier, from, conditions, (found) => {
-      manifest = found
-      onPackageManifest?.(found)
+      manifest = onPackageManifest
+        ? realpathSync(found)
+        : manifestStampPath(found)
+      onPackageManifest?.(manifest)
     })
     if (path) {
       packages.set(key, { manifest, stamp: fileStamp(manifest), path })
@@ -1330,17 +1332,19 @@ export function createModuleResolver({
   }
   const readCode = readGiven ?? readStamped
   /** The project file `specifier` names from `from`, before packages. */
-  const resolveProjectFile = (specifier: string, from: string) =>
-    specifier.startsWith('.')
-      ? resolveSourceFile(resolve(dirname(from), specifier))
-      : isAbsolute(specifier)
-        ? resolveSourceFile(specifier)
-        : resolveAliasCandidates(specifier, {
-            aliases,
-            aliasBaseDir: baseDir,
-          })
-            .map(resolveSourceFile)
-            .find(Boolean)
+  const resolveProjectFile = (specifier: string, from: string) => {
+    if (specifier.startsWith('.'))
+      return resolveSourceFile(resolve(dirname(from), specifier))
+    if (isAbsolute(specifier)) return resolveSourceFile(specifier)
+    for (const candidate of resolveAliasCandidates(specifier, {
+      aliases,
+      aliasBaseDir: baseDir,
+    })) {
+      const path = resolveSourceFile(candidate)
+      if (path) return path
+    }
+    return undefined
+  }
   /**
    * The project files found inside each `withSourceCache` run, by importing
    * directory and specifier: a run takes the files as they were when it
@@ -1389,15 +1393,22 @@ interface CachedSource {
   code: string
 }
 
+// Native resolution avoids probing each ancestor from JS. It can change
+// the casing on Windows, so use it only for the private stat path.
+// Module IDs and the paths observed by manifest consumers keep their spelling.
+function manifestStampPath(path: string): string {
+  try {
+    return realpathSync.native(path)
+  } catch {
+    return realpathSync(path)
+  }
+}
+
 /** `resolveFile`, also completing a name like `theme.css` to `theme.css.ts`. */
 function resolveSourceFile(base: string): string | undefined {
-  const candidates = sourceExtensions.includes(extname(base))
-    ? sourceFileCandidates(base)
-    : [
-        ...jsExtensions.map((extension) => `${base}${extension}`),
-        ...jsExtensions.map((extension) => join(base, `index${extension}`)),
-      ]
-  const found = candidates.find(isFile)
+  if (!sourceExtensions.includes(extname(base)))
+    return resolveWithExtensions(base)
+  const found = sourceFileCandidates(base).find(isFile)
   return found && resolve(found)
 }
 
@@ -1405,7 +1416,7 @@ function resolvePackage(
   specifier: string,
   importer: string,
   conditions: readonly string[],
-  onPackageManifest?: (path: string) => void,
+  onManifestPath: (path: string) => void,
 ): string | undefined {
   const parts = specifier.split('/')
   const nameLength = specifier.startsWith('@') ? 2 : 1
@@ -1413,7 +1424,7 @@ function resolvePackage(
   const packageDir = findPackage(dirname(importer), name)
   if (!packageDir) return undefined
   const manifestPath = join(packageDir, 'package.json')
-  onPackageManifest?.(realpathSync(manifestPath))
+  onManifestPath(manifestPath)
   const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf-8'))
   if (!isRecord(manifest) || Array.isArray(manifest)) {
     throw new PackageManifestShapeError(manifestPath)
@@ -1569,6 +1580,13 @@ function resolveFile(
     return found && resolve(found)
   }
 
+  return resolveWithExtensions(candidateBase, files)
+}
+
+function resolveWithExtensions(
+  candidateBase: string,
+  files?: Set<string>,
+): string | undefined {
   for (const jsExtension of jsExtensions) {
     const candidate = `${candidateBase}${jsExtension}`
     if (files?.has(candidate) || isFile(candidate)) return resolve(candidate)
