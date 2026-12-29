@@ -254,7 +254,20 @@ function send(
     (res) => {
       const chunks: Buffer[] = []
       res.on('error', settle)
-      res.on('data', (chunk: Buffer) => chunks.push(chunk))
+      // Bound the wire representation as well as gunzip's output. A bad
+      // or older endpoint must not buffer an unlimited body in each worker.
+      let received = 0
+      res.on('data', (chunk: Buffer) => {
+        if (call.path === '/prewarm') {
+          received += chunk.length
+          if (received > MAX_SNAPSHOT_BYTES) {
+            res.destroy()
+            settle(new Error('Oversized coordinator snapshot'))
+            return
+          }
+        }
+        chunks.push(chunk)
+      })
       res.on('end', () => {
         let bytes = chunks.length === 1 ? chunks[0]! : Buffer.concat(chunks)
         if (

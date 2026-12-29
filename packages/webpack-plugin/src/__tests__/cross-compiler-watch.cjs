@@ -182,28 +182,34 @@ async function run() {
   const watching = compiler.watch({ aggregateTimeout: 20 }, (error) => {
     if (error) throw error
   })
-  await quiet()
-  assertCurrent('start')
   const steps = []
-  if (!fresh)
-    for (let step = 0; step < Number(stepsArg); step++) {
-      const before = compiles
-      const kind = await edit(step)
-      await quiet()
-      assertCurrent(`step ${step} (${kind})`)
-      steps.push({
-        kind,
-        compiles: compiles - before,
-        served: structuredClone(served),
-      })
-    }
-  await new Promise((resolve) => watching.close(resolve))
+  const close = (target) =>
+    new Promise((resolve, reject) =>
+      target.close((error) => (error ? reject(error) : resolve())),
+    )
+  try {
+    await quiet()
+    assertCurrent('start')
+    if (!fresh)
+      for (let step = 0; step < Number(stepsArg); step++) {
+        const before = compiles
+        const kind = await edit(step)
+        await quiet()
+        assertCurrent(`step ${step} (${kind})`)
+        steps.push({
+          kind,
+          compiles: compiles - before,
+          served: structuredClone(served),
+        })
+      }
+  } finally {
+    // Run shutdown hooks and let Node drain pending Windows watcher callbacks.
+    await close(watching)
+    await close(compiler)
+  }
   process.stdout.write(JSON.stringify({ steps, served, files }))
 }
-run().then(
-  () => process.exit(0),
-  (error) => {
-    console.error(error)
-    process.exit(1)
-  },
-)
+run().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

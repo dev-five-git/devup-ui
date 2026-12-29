@@ -2670,6 +2670,77 @@ describe('coordinator theme reload', () => {
 })
 
 describe('coordinator deleted sources', () => {
+  it('checks siblings together and confirms uncertain entries individually', async () => {
+    const dir = join(tmpDir, 'siblings')
+    fs.mkdirSync(dir)
+    const files = Array.from({ length: 10 }, (_, i) => join(dir, `${i}.tsx`))
+    for (const file of files) await Bun.write(file, 'code')
+    using removeFile = spyOn(wasm, 'removeFile').mockReturnValue(false)
+    codeExtractSpy.mockImplementation(() => ({
+      code: 'code',
+      map: undefined,
+      cssFile: undefined,
+      updatedBaseStyle: false,
+      free: mock(),
+      [Symbol.dispose]: mock(),
+    }))
+    const coordinator = startCoordinator(makeOptions())
+    await new Promise((r) => setTimeout(r, 100))
+    const port = parseInt(
+      (writeFileSyncSpy.mock.calls[0] as [string, string])[1],
+    )
+    const extract = (resourcePath: string) =>
+      httpRequest(
+        port,
+        'POST',
+        '/extract',
+        JSON.stringify({ filename: resourcePath, code: 'code', resourcePath }),
+      )
+    using open = spyOn(fs, 'opendirSync')
+    using exists = spyOn(fs, 'existsSync')
+    for (const file of files) await extract(file)
+    expect(open).not.toHaveBeenCalled()
+
+    // Keep the old existence check for non-files and names missing from the
+    // directory listing, including paths replaced by directories.
+    fs.unlinkSync(files[0])
+    fs.mkdirSync(files[0])
+    fs.unlinkSync(files[1])
+    expect((await extract(files[2])).status).toBe(200)
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(exists.mock.calls).toEqual([[files[0]], [files[1]]])
+    expect(removeFile.mock.calls).toEqual([[files[1]]])
+
+    // Never trust a previous listing if the directory cannot be read.
+    exists.mockClear()
+    open.mockImplementationOnce(() => {
+      throw new Error('cannot list directory')
+    })
+    fs.unlinkSync(files[3])
+    expect((await extract(files[2])).status).toBe(200)
+    expect(exists).toHaveBeenCalledTimes(9)
+    expect(removeFile.mock.calls).toEqual([[files[1]], [files[3]]])
+
+    // A bounded prefix in a large directory may miss every tracked file.
+    // In that case subsequent edits should just check each path.
+    const other = join(tmpDir, 'unrelated')
+    fs.mkdirSync(other)
+    for (let i = 0; i < 40; i++) await Bun.write(join(other, String(i)), '')
+    const listing = fs.opendirSync(other)
+    using read = spyOn(listing, 'readSync')
+    open.mockReturnValueOnce(listing)
+    open.mockClear()
+    exists.mockClear()
+    expect((await extract(files[2])).status).toBe(200)
+    expect(read).toHaveBeenCalledTimes(16)
+    fs.unlinkSync(files[4])
+    expect((await extract(files[2])).status).toBe(200)
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(exists).toHaveBeenCalledTimes(16)
+    expect(removeFile.mock.calls.at(-1)).toEqual([files[4]])
+    coordinator.close()
+  })
+
   it('forgets the files deleted since when a file is extracted again', async () => {
     // Given: three extracted files, two of which are deleted later
     using removeFile = spyOn(wasm, 'removeFile').mockImplementation(
@@ -3100,7 +3171,13 @@ describe('coordinator versioned per-file CSS', () => {
     getCssSpy.mockImplementation((fileNum: number | null) =>
       fileNum === null ? 'base' : `${fileCss}-${fileNum}`,
     )
-    codeExtractSpy.mockImplementation(() => result())
+    const readCss = mock(() => '.a{color:red}')
+    codeExtractSpy.mockImplementation(() => ({
+      ...result(),
+      get css() {
+        return readCss()
+      },
+    }))
     const { coordinator, extract, css } = await start()
 
     const code = await extract('v1')
@@ -3110,6 +3187,7 @@ describe('coordinator versioned per-file CSS', () => {
       `import "./../../df/devup-ui/devup-ui.css?fileNum=5&v=${version}";\nimport "./../../df/devup-ui/devup-ui.css?fileNum=7";`,
     )
     expect(baseCssWrites()).toBe(0)
+    expect(readCss).not.toHaveBeenCalled()
     // The extracted stylesheet is written once, from the same content
     expect(getCssSpy.mock.calls.filter(([n]) => n === 5)).toHaveLength(1)
 
@@ -3192,10 +3270,24 @@ describe('coordinator versioned per-file CSS', () => {
     collapsed.coordinator.close()
     resetCoordinator()
 
-    codeExtractSpy.mockImplementation(() => result({ cssFile: 'devup-ui.css' }))
+    const readCss = mock(() => '.a{color:red}')
+    codeExtractSpy.mockImplementation(() => ({
+      ...result({ cssFile: 'devup-ui.css' }),
+      get css() {
+        return readCss()
+      },
+    }))
     const single = await start({ singleCss: true })
     expect(await single.extract('a')).not.toContain('?fileNum')
+    expect(readCss).not.toHaveBeenCalled()
     single.coordinator.close()
+    resetCoordinator()
+
+    // Even a file owning its bucket may have an unnumbered stylesheet.
+    const unnumbered = await start()
+    await unnumbered.extract('a')
+    expect(readCss).toHaveBeenCalledTimes(1)
+    unnumbered.coordinator.close()
   })
 
   it('leaves a file without a numbered stylesheet unversioned', async () => {
@@ -3290,6 +3382,26 @@ describe('coordinator structure', () => {
     writeFileSpy.mock.calls.filter(([file]) => finalPath(file) === path).length
   const rel = (path: string) =>
     relative(process.cwd(), path).replaceAll('\\', '/')
+
+  it('checks paths once during a replan and still checks a moved source', async () => {
+    const root = makeRoot()
+    try {
+      const file = rel(join(root, 'a.tsx'))
+      const { coordinator, extract } = await start(root, {})
+      await extract(file, 'first')
+      using exists = spyOn(fs, 'existsSync')
+      await extract(file, 'second')
+      expect(
+        exists.mock.calls.filter(([p]) => p === import.meta.path),
+      ).toHaveLength(1)
+      const moved = join(root, 'absent.tsx')
+      await extract(file, 'third', moved)
+      expect(exists).toHaveBeenCalledWith(moved)
+      coordinator.close()
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
+  })
 
   it('plans again before a file whose imports changed extracts, and runs the loaders it moved again', async () => {
     const root = makeRoot()

@@ -9,15 +9,30 @@ type Range<
   Acc extends number[] = [],
 > = Acc['length'] extends N ? Acc[number] : Range<N, [...Acc, Acc['length']]>
 
-/** The cascade layer orders the build places a style in: 1 to 254, written as a number or as its digits. Any other value is ignored by the build. */
-export type StyleOrder = Exclude<Range<255>, 0>
+// Building a tuple all the way to 255 also builds every shorter tuple.
+// Combine digits instead, so the longest tuple has ten elements.
+type Digit = Range<10>
+type NonZeroDigit = Exclude<Digit, 0>
+type Decimal<S extends string> = S extends `${infer N extends number}`
+  ? N
+  : never
 
-export type CamelCase<S extends string> =
-  S extends Lowercase<S>
-    ? S extends `${infer F}-${infer RF}${infer R}`
-      ? `${F}${Uppercase<RF>}${CamelCase<R>}`
-      : S
-    : CamelCase<Lowercase<S>>
+/** The cascade layer orders the build places a style in: 1 to 254, written as a number or as its digits. Any other value is ignored by the build. */
+export type StyleOrder =
+  | NonZeroDigit
+  | Decimal<
+      | `${NonZeroDigit}${Digit}`
+      | `1${Digit}${Digit}`
+      | `2${Range<5>}${Digit}`
+      | `25${Range<5>}`
+    >
+
+type LowercaseToCamelCase<S extends string> =
+  S extends `${infer F}-${infer RF}${infer R}`
+    ? `${F}${Uppercase<RF>}${LowercaseToCamelCase<R>}`
+    : S
+
+export type CamelCase<S extends string> = LowercaseToCamelCase<Lowercase<S>>
 
 type PascalCase<S extends string> = Capitalize<CamelCase<S>>
 
@@ -39,10 +54,14 @@ export type ExtractSelector<T> = T extends `::${infer R}`
     ? R
     : never
 
+// Each selector in a group has the same value type. Compute the union of
+// names once instead of remapping its members for every property lookup.
+type SelectorKey<S extends string> =
+  `_${CamelCase<S>}` | `_group${PascalCase<S>}`
+
 export type AdvancedSelectorProps = {
   [
-    K in ExtractSelector<Exclude<AdvancedSelector, SimpleSelector>> as
-      `_${CamelCase<K>}` | `_group${PascalCase<K>}`
+    K in SelectorKey<ExtractSelector<Exclude<AdvancedSelector, SimpleSelector>>>
   ]?: SimpleSelectorProps &
     AdvancedSelectorProps & {
       params: string[]
@@ -52,8 +71,7 @@ export type AdvancedSelectorProps = {
 
 export type MultipleSelectorProps = {
   [
-    K in ExtractSelector<Extract<AdvancedSelector, SimpleSelector>> as
-      `_${CamelCase<K>}` | `_group${PascalCase<K>}`
+    K in SelectorKey<ExtractSelector<Extract<AdvancedSelector, SimpleSelector>>>
   ]?: SelectorProps<DevupProps> & {
     params?: string[]
   }
@@ -61,8 +79,7 @@ export type MultipleSelectorProps = {
 
 export type SimpleSelectorProps = {
   [
-    K in ExtractSelector<Exclude<SimpleSelector, AdvancedSelector>> as
-      `_${CamelCase<K>}` | `_group${PascalCase<K>}`
+    K in SelectorKey<ExtractSelector<Exclude<SimpleSelector, AdvancedSelector>>>
   ]?: SelectorProps<DevupProps>
 }
 

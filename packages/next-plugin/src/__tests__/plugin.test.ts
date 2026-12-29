@@ -19,7 +19,10 @@ import {
 
 import * as coordinatorModule from '../coordinator'
 import * as coordinatorPortModule from '../coordinator-port'
-import cssLoader, { resetInit as resetCssInit } from '../css-loader'
+import cssLoader, {
+  resetInit as resetCssInit,
+  setWasmForTesting as setCssWasmForTesting,
+} from '../css-loader'
 import * as mdxModule from '../mdx'
 import {
   DevupUI,
@@ -225,6 +228,7 @@ beforeEach(() => {
     'readJsxImportSource',
   ).mockReturnValue(undefined)
   setWasmForTesting(wasm)
+  setCssWasmForTesting(wasm)
   setWebpackPluginForTesting(webpackPluginModule)
 
   originalEnv = process.env
@@ -238,6 +242,7 @@ afterEach(() => {
   coordinatorModule.resetCoordinator()
   resetTurboSetupCacheForTesting()
   setWasmForTesting(undefined)
+  setCssWasmForTesting(undefined)
   setWebpackPluginForTesting(undefined)
   for (const key of Object.keys(originalEnv)) {
     if (!Object.hasOwn(originalEnvValues, key)) delete originalEnv[key]

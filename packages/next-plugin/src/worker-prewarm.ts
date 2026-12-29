@@ -19,8 +19,11 @@ export function rewriteCssImports(
   fileNum?: number | null,
   version?: string,
 ): string {
-  return code.replace(/devup-ui-(\d+)\.css/g, (_, num: string) =>
-    version !== undefined && Number(num) === fileNum
+  const pattern = /devup-ui-(\d+)\.css/g
+  if (version === undefined)
+    return code.replace(pattern, 'devup-ui.css?fileNum=$1')
+  return code.replace(pattern, (_, num: string) =>
+    Number(num) === fileNum
       ? `devup-ui.css?fileNum=${num}&v=${version}`
       : `devup-ui.css?fileNum=${num}`,
   )

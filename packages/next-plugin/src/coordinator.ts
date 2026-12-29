@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto'
-import { existsSync, statSync, writeFile, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  opendirSync,
+  statSync,
+  writeFile,
+  writeFileSync,
+} from 'node:fs'
 import {
   createServer,
   type IncomingMessage,
@@ -161,17 +167,23 @@ interface ExtractOutputSnapshot extends Omit<PrewarmedOutput, 'source'> {
 /**
  * Copy every WASM-backed getter once, then release its Rust allocation. The
  * engine serializes `css` only when it is read, so a caller that never uses it
- * passes `withCss = false`.
+ * passes `withCss = false`. For versioned imports only an unnumbered
+ * stylesheet can still need this change signal to refresh the base CSS.
  */
 export function takeExtractOutput(
   output: ReturnType<DevupWasm['codeExtract']>,
-  withCss = true,
+  withCss: boolean | 'unversioned' = true,
 ): ExtractOutputSnapshot {
   try {
+    const cssFile = output.cssFile
+    const readCss =
+      withCss === 'unversioned'
+        ? cssFile && getFileNumByFilename(cssFile) === null
+        : withCss
     return {
       code: output.code,
-      css: withCss ? output.css : undefined,
-      cssFile: output.cssFile,
+      css: readCss ? output.css : undefined,
+      cssFile,
       map: output.map,
       updatedBaseStyle: output.updatedBaseStyle,
       dependencies: output.dependencies,
@@ -326,7 +338,10 @@ function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = []
     req.on('data', (chunk: Buffer) => chunks.push(chunk))
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')))
+    req.on('end', () => {
+      const body = chunks.length === 1 ? chunks[0]! : Buffer.concat(chunks)
+      resolve(body.toString('utf-8'))
+    })
     req.on('error', reject)
   })
 }
@@ -931,6 +946,48 @@ export function startCoordinator(
   }
 }
 
+/**
+ * Check siblings together on each edit. Only regular files count as hits:
+ * links, aliases, unreadable directories and unlisted names still need
+ * existsSync. Bound the scan even for a few imports in a huge directory.
+ */
+function regularSiblings(
+  sources: Map<string, string>,
+  sparse: Set<string>,
+): Map<string, Set<string>> {
+  const files = new Map<string, Set<string>>()
+  const threshold = 8
+  if (sources.size < threshold) return files
+  const counts = new Map<string, number>()
+  for (const path of sources.values()) {
+    const dir = dirname(path)
+    counts.set(dir, (counts.get(dir) ?? 0) + 1)
+  }
+  for (const [dir, count] of counts) {
+    if (count < threshold || sparse.has(dir)) continue
+    try {
+      const entries = opendirSync(dir)
+      const names = new Set<string>()
+      try {
+        for (let i = 0; i < count * 2; i++) {
+          const entry = entries.readSync()
+          if (!entry) break
+          if (entry.isFile()) names.add(entry.name)
+        }
+      } finally {
+        entries.closeSync()
+      }
+      files.set(dir, names)
+      // The first hit below clears this hint. If there is none, fall back
+      // to individual checks until another source joins the graph.
+      sparse.add(dir)
+    } catch {
+      // A directory can disappear or be searchable but not listable.
+    }
+  }
+  return files
+}
+
 /** The requests of a coordinator whose app is set up. */
 function createRequestHandler(options: CoordinatorOptions): RequestHandler {
   const {
@@ -970,23 +1027,32 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
   // one-shot build Turbopack can request the same module for multiple
   // targets, and setup already pruned deleted files from the restored sheet.
   const watch = options.watch !== false
-  const removeDeletedSources = async () => {
+  const sparse = new Set<string>()
+  const removeDeletedSources = (droppedByPlan: boolean) => {
     let removed = false
+    const regular = regularSiblings(extractedSources, sparse)
     for (const [filename, resourcePath] of extractedSources) {
+      const dir = dirname(resourcePath)
+      if (regular.get(dir)?.has(basename(resourcePath))) {
+        sparse.delete(dir)
+        continue
+      }
       if (existsSync(resourcePath)) continue
       extractedSources.delete(filename)
       // Its styles leave the sheet, so the same source must extract again.
       transformCache.delete(filename)
-      if (removeFile(filename)) removed = true
+      if (!droppedByPlan && removeFile(filename)) removed = true
     }
-    if (!removed) return
-    await Promise.all([
+    return removed
+  }
+  const refreshStyles = (writes: Promise<void>[]) => {
+    writes.push(
       safeWrite(
         join(cssDir, 'devup-ui.css'),
         `${getCss(null, false)}\n/* ${Date.now()} */`,
       ),
       persist([exportSheet(), exportClassMap(), exportFileMap()]),
-    ])
+    )
   }
 
   const structure =
@@ -1004,11 +1070,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
     state.bucketToMembers = buildBucketToMembers(canonicalMap)
     const writes: Promise<void>[] = []
     // The plan dropped the styles of the files deleted since
-    for (const [filename, resourcePath] of extractedSources)
-      if (!existsSync(resourcePath)) {
-        extractedSources.delete(filename)
-        transformCache.delete(filename)
-      }
+    removeDeletedSources(true)
     for (const filename of affected) {
       transformCache.delete(filename)
       // Its loader depends on the stamp: Turbopack runs it again
@@ -1020,13 +1082,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
           ),
         )
     }
-    writes.push(
-      safeWrite(
-        join(cssDir, 'devup-ui.css'),
-        `${getCss(null, false)}\n/* ${Date.now()} */`,
-      ),
-      persist([exportSheet(), exportClassMap(), exportFileMap()]),
-    )
+    refreshStyles(writes)
     return writes
   }
   const stopWatching =
@@ -1160,8 +1216,15 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         const affected = structure?.check(filename, code)
         const replanWrites = affected ? replanned(affected, filename) : []
         structure?.extracted(filename)
-        const repeated = watch && extractedSources.has(filename)
-        if (watch) extractedSources.set(filename, resourcePath)
+        let checkForDeletes = false
+        if (watch) {
+          const previous = extractedSources.get(filename)
+          // Replanning just checked all the previous paths in this same turn.
+          // A changed resource path has not been checked yet.
+          if (previous === undefined) sparse.clear()
+          else checkForDeletes = !affected || previous !== resourcePath
+          extractedSources.set(filename, resourcePath)
+        }
 
         let relCssDir = relative(dirname(resourcePath), cssDir).replaceAll(
           '\\',
@@ -1181,6 +1244,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
             ? prewarmed
             : cachedExtract(state, filename, code, relCssDir)
         const cacheHit = cached !== undefined
+        const versionBucket = versionCss && ownsBucket(state, filename)
         let result: ExtractOutputSnapshot
         if (cached) {
           result = cached
@@ -1198,6 +1262,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
               true,
               importAliases,
             ),
+            versionBucket ? 'unversioned' : !singleCss,
           )
           transformCache.set(filename, {
             code,
@@ -1214,9 +1279,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
           ? getFileNumByFilename(result.cssFile)
           : null
         const fileCss =
-          versionCss && fileNum != null && ownsBucket(state, filename)
-            ? getCss(fileNum, true)
-            : undefined
+          versionBucket && fileNum != null ? getCss(fileNum, true) : undefined
         const version = fileCss === undefined ? undefined : cssVersion(fileCss)
         // Turbopack keeps what a module of this version was served under its
         // name; if that was other content, it must read the module again.
@@ -1242,7 +1305,8 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         let sheetSnapshotBytes: number | undefined
         let sheetSnapshotMs: number | undefined
         const promises: Promise<void>[] = replanWrites
-        if (repeated) promises.push(removeDeletedSources())
+        if (checkForDeletes && removeDeletedSources(false))
+          refreshStyles(promises)
 
         // Rewriting devup-ui.css re-runs the CSS loader of every stylesheet
         let baseWritten = false

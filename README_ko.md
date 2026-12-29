@@ -113,7 +113,7 @@ Turbopack:
 | **devup-ui (direct APIs, single CSS)** | 1.1.2  | **3.51s** | 3.51s - 3.67s | 572,832 bytes | 1,360,831 bytes | 325 bytes |
 | **devup-ui (static `.css.ts`)**        | 1.0.44 | **3.51s** | 3.42s - 3.72s | 572,929 bytes | 1,361,069 bytes | 376 bytes |
 
-Turbopack 측정 범위는 서로 겹치므로 direct API 중앙값은 이 fixture에서 Tailwind보다 0.05s(1.4%) 빠르며 사실상 동률입니다. cold 샘플 3개는 Tailwind `3.62s, 3.56s, 3.54s`, direct Devup UI `3.67s, 3.51s, 3.51s`, static `.css.ts` `3.72s, 3.51s, 3.42s`입니다. fixture는 앱 구조만 비슷하고 스타일이 픽셀 단위로 같지는 않습니다. Tailwind는 첫 문단과 버튼에 더 많은 스타일을 주고, Devup UI는 타입이 있는 컴포넌트/스타일 props를 사용합니다. 규칙 단위 마이크로벤치마크가 아니라 빌드 파이프라인 결과로 보세요. 모든 `.css.ts`는 full Boa evaluator로 처리하며, 첫 모듈에 약 20ms, 이후 모듈마다 1ms 미만이 더 듭니다. CI는 Devup UI 행을 체크인된 기준값과 비교해 측정된 노이즈를 넘는 회귀에서 실패합니다(규칙은 `benchmark-gate.js`).
+Turbopack 측정 범위는 서로 겹칩니다. 단일 CSS 파일을 쓰는 직접 API의 빌드 시간 중앙값은 이 앱에서 Tailwind보다 0.05초(1.4%) 짧습니다. cold 샘플 3개는 Tailwind `3.62s, 3.56s, 3.54s`, direct Devup UI `3.67s, 3.51s, 3.51s`, static `.css.ts` `3.72s, 3.51s, 3.42s`입니다. 두 앱은 첫 문단의 배경색을 같은 인라인 스타일로 지정하고 버튼에는 별도 스타일을 지정하지 않습니다. 버튼 위의 영역에는 각각 Tailwind 유틸리티 클래스와 Devup UI의 타입이 있는 스타일 속성을 사용합니다. 측정값은 앱 전체의 빌드 시간입니다. 모든 `.css.ts`는 full Boa evaluator로 처리하며, 첫 모듈에 약 20ms, 이후 모듈마다 1ms 미만이 더 듭니다. CI는 Devup UI 행을 체크인된 기준값과 비교해 측정된 노이즈를 넘는 회귀에서 실패합니다(규칙은 `benchmark-gate.js`).
 <!-- benchmark:end -->
 
 ## 작동 원리

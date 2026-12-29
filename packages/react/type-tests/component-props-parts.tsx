@@ -31,7 +31,6 @@ import type {
   DevupPropsWithTheme,
 } from '@devup-ui/react/types/props'
 import type { DevupCustomShorthands } from '@devup-ui/react/types/shorthand'
-import type { Merge } from '@devup-ui/react/types/utils'
 
 import type {
   IdenticalProps,
@@ -77,7 +76,8 @@ type PreviousDefaultProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
 } & PreviousComponentProps<T>
 
 /** The polymorphic props, as they were written before */
-type PreviousPolymorphicProps<T extends React.ElementType> = Merge<
+type PreviousMerge<T, U> = Omit<T, Extract<keyof T, keyof U>> & U
+type PreviousPolymorphicProps<T extends React.ElementType> = PreviousMerge<
   DevupComponentBaseProps<T>,
   PreviousComponentProps<T>
 > & { as: T }
