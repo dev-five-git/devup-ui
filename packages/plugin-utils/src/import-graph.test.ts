@@ -1062,6 +1062,13 @@ describe('buildStaticImportGraph sharing', () => {
       join(srcDir, 'main.ts'),
     ])
     expect(listSourceFiles('')).toEqual([])
+    let reported = false
+    const absent = listSourceFiles(join(srcDir, 'absent'), () => {
+      reported = true
+      return false
+    })
+    expect(absent).toEqual([])
+    expect(reported).toBe(false)
   })
 
   it('orders overlapping roots by source path and keeps explicit hidden roots', () => {

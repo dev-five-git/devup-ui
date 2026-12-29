@@ -696,14 +696,15 @@ function collectSourceFiles(
   function visit(dir: string): void {
     if (visited?.has(dir)) return
     visited?.add(dir)
-    if (!existsSync(dir)) return
+    // A handler distinguishes initially absent roots from later read errors.
+    if (onReadError && !existsSync(dir)) return
     let entries: Dirent[]
     try {
       entries = readdirSync(dir, { withFileTypes: true })
       // Only the error callback can observe the traversal order.
       if (onReadError) entries.sort((a, b) => compareCodePoints(a.name, b.name))
     } catch (error) {
-      if (onReadError?.(error)) return
+      if (onReadError ? onReadError(error) : !existsSync(dir)) return
       throw error
     }
     for (const entry of entries) {
