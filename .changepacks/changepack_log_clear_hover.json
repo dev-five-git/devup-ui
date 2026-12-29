@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Show a square behind the X that clears an Input, a Search or the search of a Dropdown while it is under the mouse or pressed. The cursor is that of text all over the search of a Dropdown and over the icon of an Input, and a press on that icon goes to the field.",
-  "date": "2026-12-29T00:26:34.882Z"
-}
