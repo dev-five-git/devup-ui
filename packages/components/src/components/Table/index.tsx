@@ -388,12 +388,18 @@ function TableOf<T>(
                             <IconPackage size={24} />
                           ))}
                       </Box>
-                      <Box fontWeight="600" styleOrder={1} wordBreak="keep-all">
+                      <Box
+                        fontWeight="600"
+                        overflowWrap="anywhere"
+                        styleOrder={1}
+                        wordBreak="keep-all"
+                      >
                         {notice.title}
                       </Box>
                       {notice.description !== undefined && (
                         <Box
                           color="var(--caption, light-dark(#595963, #D4D4D9))"
+                          overflowWrap="anywhere"
                           styleOrder={1}
                           wordBreak="keep-all"
                         >
