@@ -131,6 +131,21 @@ describe('Input', () => {
     )
   })
 
+  it('keeps the focus in the field while its clear button is pressed', () => {
+    const { container, getByRole } = render(<Input defaultValue="Text" />)
+    const button = getByRole('button', { name: 'Clear' })
+    expect(fireEvent.mouseDown(button)).toBe(false)
+    fireEvent.click(button)
+    expect(container.querySelector('input')).toHaveFocus()
+  })
+
+  it('leaves a press on its icon to the field under it', () => {
+    const { container } = render(<Input icon={<IconSearch />} />)
+    expect(container.querySelector('[aria-hidden="true"]')!.className).toMatch(
+      /(?:^| )pointer-events-0-none-/,
+    )
+  })
+
   it('should pass className prop to icon component', () => {
     const { container } = render(
       <Input

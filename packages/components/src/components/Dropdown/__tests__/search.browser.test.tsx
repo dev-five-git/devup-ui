@@ -76,6 +76,13 @@ describe('Dropdown with a search', () => {
     expect(popup.style.getPropertyValue('--dropdownText')).toBe('15px')
   })
 
+  it('has the cursor of text over what is typed in', () => {
+    open()
+    // Of its own: the reset has a pointer over all that has `aria-controls`
+    expect(search()).toHaveAttribute('aria-controls')
+    expect(search().className).toMatch(/(?:^| )cursor-0-text-/)
+  })
+
   it('opens at the option chosen, with the focus where it is typed', () => {
     open()
     expect(search()).toHaveFocus()
