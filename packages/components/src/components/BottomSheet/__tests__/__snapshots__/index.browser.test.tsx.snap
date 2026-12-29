@@ -13,7 +13,7 @@ exports[`BottomSheet renders something to read 1`] = `
       </button>
     </div>
     <div class="background-0-transparent-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-track-255 forced-color-adjust-0-none-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-thumb-255 border-radius-0-2px-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-thumb-255 background-0-var_lp_--borderBold_cm_light-dark_lp__h_93939B_cm__h_75757F_rp__rp_-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-thumb-255 width-0-4px-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-255 scrollbar-width-0-thin-_at_supports_s_not_s_selector_lp__c__c_-webkit-scrollbar_rp_-255 scrollbar-color-0-var_lp_--borderBold_cm_light-dark_lp__h_93939B_cm__h_75757F_rp__rp__s_transparent-_at_supports_s_not_s_selector_lp__c__c_-webkit-scrollbar_rp_-255 display-0-flex--0 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 flex-direction-0-column--1 font-size-0-14px--1 gap-0-16px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0--4px--1 min-height-0-0--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-left-0-23px--1 padding-right-0-calc_lp_23px_s_-_s_1px_s__st__s_var_lp_--scrollbar_cm_0_rp__rp_--1 padding-bottom-0-4px--1 padding-top-0-4px--1 margin-top-0-12px--1">
-      <div id="id" class="word-break-0-keep-all--1 color-0-inherit--1">
+      <div id="id" class="word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1 color-0-inherit--1">
         Body
       </div>
     </div>
@@ -34,7 +34,7 @@ exports[`BottomSheet renders a button 1`] = `
       </button>
     </div>
     <div class="background-0-transparent-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-track-255 forced-color-adjust-0-none-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-thumb-255 border-radius-0-2px-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-thumb-255 background-0-var_lp_--borderBold_cm_light-dark_lp__h_93939B_cm__h_75757F_rp__rp_-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-thumb-255 width-0-4px-_at_media_lp_hover_c_hover_rp_and_s__lp_pointer_c_fine_rp__s__a__c__c_-webkit-scrollbar-255 scrollbar-width-0-thin-_at_supports_s_not_s_selector_lp__c__c_-webkit-scrollbar_rp_-255 scrollbar-color-0-var_lp_--borderBold_cm_light-dark_lp__h_93939B_cm__h_75757F_rp__rp__s_transparent-_at_supports_s_not_s_selector_lp__c__c_-webkit-scrollbar_rp_-255 display-0-flex--0 outline-0-2px_s_solid_s_var_lp_--primaryFocus_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__rp_-_a__c_focus-visible-1 outline-offset-0--2px-_a__c_focus-visible-1 flex-direction-0-column--1 font-size-0-14px--1 gap-0-16px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0--4px--1 min-height-0-0--1 overflow-wrap-0-anywhere--1 overflow-y-0-auto--1 overscroll-behavior-0-contain--1 padding-left-0-23px--1 padding-right-0-calc_lp_23px_s_-_s_1px_s__st__s_var_lp_--scrollbar_cm_0_rp__rp_--1 padding-bottom-0-4px--1 padding-top-0-4px--1 margin-top-0-12px--1">
-      <div id="id" class="word-break-0-keep-all--1 color-0-inherit--1">
+      <div id="id" class="word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1 color-0-inherit--1">
         Body
       </div>
     </div>
@@ -69,7 +69,7 @@ exports[`BottomSheet renders things to pick from 1`] = `
         <span class="background-0-var_lp_--sheetHandle_cm_var_lp_--border_cm_light-dark_lp__h_D4D4D9_cm__h_595963_rp__rp__rp_--1 border-radius-0-100px--1 display-0-block--1 height-0-4px--1 width-0-32px--1">
         </span>
       </button>
-      <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-size-0-16px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-24px--1 overflow-wrap-0-anywhere--1 padding-0-39px_s_23px_s_0--1 user-select-0-none--1 -webkit-user-select-0-none--1 word-break-0-keep-all--1">
+      <div id="id" class=" color-0-var_lp_--title_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-size-0-16px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-24px--1 overflow-wrap-0-anywhere--1 padding-0-39px_s_23px_s_0--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 user-select-0-none--1 -webkit-user-select-0-none--1 word-break-0-keep-all--1">
         Items per page
       </div>
     </div>

@@ -179,6 +179,7 @@ export function UploaderZone({
         flex="1"
         minW="0"
         overflowWrap="anywhere"
+        selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
         styleOrder={1}
         wordBreak="keep-all"
       >

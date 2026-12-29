@@ -4,7 +4,7 @@ exports[`Menu renders nothing current 1`] = `
 "<div>
   <nav aria-label="Main" class=" background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1B1B21_rp__rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm_light-dark_lp__h_E6E6E9_cm__h_43434C_rp__rp_--1 border-radius-0-12px--1 box-sizing-0-border-box--1 display-0-flex--1 flex-direction-0-column--1 gap-0-16px--1 padding-0-7px--1 width-0-100_pc_--1">
     <div class=" display-0-flex--1 flex-direction-0-column--1">
-      <div id="id" class=" color-0-var_lp_--caption_cm_light-dark_lp__h_595963_cm__h_D4D4D9_rp__rp_--1 font-size-0-12px--1 font-weight-0-600--1 letter-spacing-0--_d_01em--1 line-height-0-16px--1 overflow-wrap-0-anywhere--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-8px--1 padding-top-0-8px--1 word-break-0-keep-all--1">
+      <div id="id" class=" color-0-var_lp_--caption_cm_light-dark_lp__h_595963_cm__h_D4D4D9_rp__rp_--1 font-size-0-12px--1 font-weight-0-600--1 letter-spacing-0--_d_01em--1 line-height-0-16px--1 overflow-wrap-0-anywhere--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-8px--1 padding-top-0-8px--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
         Shop
       </div>
       <ul aria-labelledby="id" class="display-0-flex--1 flex-direction-0-column--1 list-style-0-none--1 margin-0-0--1 padding-0-0--1">
@@ -15,7 +15,7 @@ exports[`Menu renders nothing current 1`] = `
                 <svg data-testid="icon">
                 </svg>
               </span>
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Messages
               </span>
             </span>
@@ -31,7 +31,7 @@ exports[`Menu renders nothing current 1`] = `
                 <svg data-testid="icon">
                 </svg>
               </span>
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Orders
               </span>
             </span>
@@ -47,14 +47,14 @@ exports[`Menu renders nothing current 1`] = `
               <ul aria-labelledby="id" id="id" class="list-style-0-none--1 margin-0-0--1 padding-0-0--1 padding-left-0-32px--1">
                 <li>
                   <a href="/orders/new" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       New orders
                     </span>
                   </a>
                 </li>
                 <li>
                   <a href="/orders/returns" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       Returns
                     </span>
                   </a>
@@ -66,7 +66,7 @@ exports[`Menu renders nothing current 1`] = `
         <li>
           <button aria-controls="id" aria-expanded="false" class="devup-page-font background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1" id="id" type="button">
             <span class="align-items-0-center--1 display-0-flex--1 flex-0-1--1 gap-0-12px--1 min-width-0-0--1">
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Products
               </span>
             </span>
@@ -82,7 +82,7 @@ exports[`Menu renders nothing current 1`] = `
               <ul aria-labelledby="id" id="id" class="list-style-0-none--1 margin-0-0--1 padding-0-0--1 padding-left-0-12px--1">
                 <li>
                   <a href="/stock" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       Stock
                     </span>
                   </a>
@@ -98,7 +98,7 @@ exports[`Menu renders nothing current 1`] = `
         <li>
           <a href="/settings" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
             <span class="align-items-0-center--1 display-0-flex--1 flex-0-1--1 gap-0-12px--1 min-width-0-0--1">
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Settings
               </span>
             </span>
@@ -114,7 +114,7 @@ exports[`Menu renders a current page 1`] = `
 "<div>
   <nav aria-label="Main" class=" background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1B1B21_rp__rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm_light-dark_lp__h_E6E6E9_cm__h_43434C_rp__rp_--1 border-radius-0-12px--1 box-sizing-0-border-box--1 display-0-flex--1 flex-direction-0-column--1 gap-0-16px--1 padding-0-7px--1 width-0-100_pc_--1">
     <div class=" display-0-flex--1 flex-direction-0-column--1">
-      <div id="id" class=" color-0-var_lp_--caption_cm_light-dark_lp__h_595963_cm__h_D4D4D9_rp__rp_--1 font-size-0-12px--1 font-weight-0-600--1 letter-spacing-0--_d_01em--1 line-height-0-16px--1 overflow-wrap-0-anywhere--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-8px--1 padding-top-0-8px--1 word-break-0-keep-all--1">
+      <div id="id" class=" color-0-var_lp_--caption_cm_light-dark_lp__h_595963_cm__h_D4D4D9_rp__rp_--1 font-size-0-12px--1 font-weight-0-600--1 letter-spacing-0--_d_01em--1 line-height-0-16px--1 overflow-wrap-0-anywhere--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-8px--1 padding-top-0-8px--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
         Shop
       </div>
       <ul aria-labelledby="id" class="display-0-flex--1 flex-direction-0-column--1 list-style-0-none--1 margin-0-0--1 padding-0-0--1">
@@ -125,7 +125,7 @@ exports[`Menu renders a current page 1`] = `
                 <svg data-testid="icon">
                 </svg>
               </span>
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Messages
               </span>
             </span>
@@ -141,7 +141,7 @@ exports[`Menu renders a current page 1`] = `
                 <svg data-testid="icon">
                 </svg>
               </span>
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Orders
               </span>
             </span>
@@ -157,14 +157,14 @@ exports[`Menu renders a current page 1`] = `
               <ul aria-labelledby="id" id="id" class="list-style-0-none--1 margin-0-0--1 padding-0-0--1 padding-left-0-32px--1">
                 <li>
                   <a href="/orders/new" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       New orders
                     </span>
                   </a>
                 </li>
                 <li>
                   <a href="/orders/returns" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       Returns
                     </span>
                   </a>
@@ -176,7 +176,7 @@ exports[`Menu renders a current page 1`] = `
         <li>
           <button aria-controls="id" aria-expanded="false" class="devup-page-font background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1" id="id" type="button">
             <span class="align-items-0-center--1 display-0-flex--1 flex-0-1--1 gap-0-12px--1 min-width-0-0--1">
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Products
               </span>
             </span>
@@ -192,7 +192,7 @@ exports[`Menu renders a current page 1`] = `
               <ul aria-labelledby="id" id="id" class="list-style-0-none--1 margin-0-0--1 padding-0-0--1 padding-left-0-12px--1">
                 <li>
                   <a href="/stock" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       Stock
                     </span>
                   </a>
@@ -208,7 +208,7 @@ exports[`Menu renders a current page 1`] = `
         <li>
           <a href="/settings" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
             <span class="align-items-0-center--1 display-0-flex--1 flex-0-1--1 gap-0-12px--1 min-width-0-0--1">
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Settings
               </span>
             </span>
@@ -224,7 +224,7 @@ exports[`Menu renders a current page under another 1`] = `
 "<div>
   <nav aria-label="Main" class=" background-0-var_lp_--containerBackground_cm_light-dark_lp__h_FFF_cm__h_1B1B21_rp__rp_--1 border-0-1px_s_solid_s_var_lp_--border_cm_light-dark_lp__h_E6E6E9_cm__h_43434C_rp__rp_--1 border-radius-0-12px--1 box-sizing-0-border-box--1 display-0-flex--1 flex-direction-0-column--1 gap-0-16px--1 padding-0-7px--1 width-0-100_pc_--1">
     <div class=" display-0-flex--1 flex-direction-0-column--1">
-      <div id="id" class=" color-0-var_lp_--caption_cm_light-dark_lp__h_595963_cm__h_D4D4D9_rp__rp_--1 font-size-0-12px--1 font-weight-0-600--1 letter-spacing-0--_d_01em--1 line-height-0-16px--1 overflow-wrap-0-anywhere--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-8px--1 padding-top-0-8px--1 word-break-0-keep-all--1">
+      <div id="id" class=" color-0-var_lp_--caption_cm_light-dark_lp__h_595963_cm__h_D4D4D9_rp__rp_--1 font-size-0-12px--1 font-weight-0-600--1 letter-spacing-0--_d_01em--1 line-height-0-16px--1 overflow-wrap-0-anywhere--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-8px--1 padding-top-0-8px--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
         Shop
       </div>
       <ul aria-labelledby="id" class="display-0-flex--1 flex-direction-0-column--1 list-style-0-none--1 margin-0-0--1 padding-0-0--1">
@@ -235,7 +235,7 @@ exports[`Menu renders a current page under another 1`] = `
                 <svg data-testid="icon">
                 </svg>
               </span>
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Messages
               </span>
             </span>
@@ -251,7 +251,7 @@ exports[`Menu renders a current page under another 1`] = `
                 <svg data-testid="icon">
                 </svg>
               </span>
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Orders
               </span>
             </span>
@@ -267,14 +267,14 @@ exports[`Menu renders a current page under another 1`] = `
               <ul aria-labelledby="id" id="id" class="list-style-0-none--1 margin-0-0--1 padding-0-0--1 padding-left-0-32px--1">
                 <li>
                   <a href="/orders/new" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       New orders
                     </span>
                   </a>
                 </li>
                 <li>
                   <a aria-current="page" href="/orders/returns" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1  background-0-var_lp_--primaryBackground_cm_var_lp_--primaryBg_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_634AF8_rp__s_6_pc__cm__h_FFF_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primary_cm__h_766EFF_rp__s_22_pc__cm_transparent_rp__rp__rp__rp_--1 color-0-var_lp_--primaryText_cm_var_lp_--primary_cm_light-dark_lp__h_5235DC_cm__h_9E95FF_rp__rp__rp_--1 font-weight-0-600--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       Returns
                     </span>
                   </a>
@@ -286,7 +286,7 @@ exports[`Menu renders a current page under another 1`] = `
         <li>
           <button aria-controls="id" aria-expanded="false" class="devup-page-font background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1" id="id" type="button">
             <span class="align-items-0-center--1 display-0-flex--1 flex-0-1--1 gap-0-12px--1 min-width-0-0--1">
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Products
               </span>
             </span>
@@ -302,7 +302,7 @@ exports[`Menu renders a current page under another 1`] = `
               <ul aria-labelledby="id" id="id" class="list-style-0-none--1 margin-0-0--1 padding-0-0--1 padding-left-0-12px--1">
                 <li>
                   <a href="/stock" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
-                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+                    <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                       Stock
                     </span>
                   </a>
@@ -318,7 +318,7 @@ exports[`Menu renders a current page under another 1`] = `
         <li>
           <a href="/settings" class=" background-0-var_lp_--menuPressed_cm_var_lp_--containerPush_cm_light-dark_lp__h_E6E6E9_cm__h_595963_rp__rp__rp_-_a__c_active-1 box-shadow-0-inset_s_0_s_0_s_0_s_1px_s_var_lp_--primaryLine_cm_var_lp_--primary_cm_light-dark_lp__h_634AF8_cm__h_7B6CFE_rp__rp__rp__cm_0_s_0_s_0_s_3px_s_var_lp_--primaryFocus_cm_light-dark_lp_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_634AF8_rp__rp__s_20_pc__cm_transparent_rp__cm_color-mix_lp_in_s_srgb_cm_var_lp_--primaryLine_cm_var_lp_--primary_cm__h_766EFF_rp__rp__s_40_pc__cm_transparent_rp__rp__rp_-_a__c_focus-visible-1 outline-0-2px_s_solid_s_transparent-_a__c_focus-visible-1 z-index-0-1-_a__c_focus-visible-1 align-items-0-center--1 border-0-none--1 border-radius-0-8px--1 box-sizing-0-border-box--1 cursor-0-pointer--1 display-0-flex--1 font-size-0-14px--1 gap-0-12px--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 min-height-0-40px--1 position-0-relative--1 padding-right-0-12px--1 padding-left-0-12px--1 padding-bottom-0-10px--1 padding-top-0-10px--1 text-align-0-left--1 text-decoration-0-none--1 width-0-100_pc_--1 background-0-var_lp_--menuItemHover_cm_var_lp_--containerHover_cm_light-dark_lp__h_F4F4F6_cm__h_43434C_rp__rp__rp_-_at_media_lp_hover_c_hover_rp__s__a__c_hover_c_not_lp__c_active_rp_-1 background-0-transparent--1 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1">
             <span class="align-items-0-center--1 display-0-flex--1 flex-0-1--1 gap-0-12px--1 min-width-0-0--1">
-              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+              <span class="min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
                 Settings
               </span>
             </span>

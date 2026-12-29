@@ -11,7 +11,7 @@ exports[`Snackbar renders success as status 1`] = `
         </path>
       </svg>
     </div>
-    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1 word-break-0-keep-all--1">
+    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 white-space-0-pre-line--1 word-break-0-keep-all--1">
       Message
     </div>
   </div>
@@ -31,7 +31,7 @@ exports[`Snackbar renders error as alert 1`] = `
         </line>
       </svg>
     </div>
-    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1 word-break-0-keep-all--1">
+    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 white-space-0-pre-line--1 word-break-0-keep-all--1">
       Message
     </div>
   </div>
@@ -51,7 +51,7 @@ exports[`Snackbar renders warning as status 1`] = `
         </path>
       </svg>
     </div>
-    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1 word-break-0-keep-all--1">
+    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 white-space-0-pre-line--1 word-break-0-keep-all--1">
       Message
     </div>
   </div>
@@ -69,7 +69,7 @@ exports[`Snackbar renders a button 1`] = `
         </path>
       </svg>
     </div>
-    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1 word-break-0-keep-all--1">
+    <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 white-space-0-pre-line--1 word-break-0-keep-all--1">
       Deleted
     </div>
     <button type="button" class="devup-page-font content-0-_dq__dq_-_a__c__c_before-1 inset-0--8px-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 outline-0-2px_s_solid_s_var_lp_--snackLink_cm__h_C3BBFF_rp_-_a__c_focus-visible-1 outline-offset-0-4px-_a__c_focus-visible-1 background-0-transparent--1 border-0-none--1 border-radius-0-2px--1 color-0-var_lp_--snackLink_cm__h_C3BBFF_rp_--1 cursor-0-pointer--1 flex-shrink-0-0--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 padding-0-0--1 position-0-relative--1 white-space-0-nowrap--1">
@@ -91,7 +91,7 @@ exports[`SnackbarProvider shows a snackbar in a place that was there before 1`] 
           </path>
         </svg>
       </div>
-      <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 white-space-0-pre-line--1 word-break-0-keep-all--1">
+      <div class=" flex-0-1--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 white-space-0-pre-line--1 word-break-0-keep-all--1">
         Saved
       </div>
     </div>

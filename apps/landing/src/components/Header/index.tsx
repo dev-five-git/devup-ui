@@ -40,7 +40,7 @@ export async function Header({ locale }: { locale: Locale }) {
   const top = (
     <Flex alignItems="center">
       <LanguageSwitcher />
-      <Flex alignItems="center" px="10px">
+      <Flex alignItems="center" px={['10px', null, null, '6px', '10px']}>
         <Link
           className={css({
             textDecoration: 'none',
@@ -53,17 +53,17 @@ export async function Header({ locale }: { locale: Locale }) {
           </HeaderIconWrap>
         </Link>
       </Flex>
-      <Flex alignItems="center" px="10px">
+      <Flex alignItems="center" px={['10px', null, null, '6px', '10px']}>
         <HeaderIconWrap>
           <Discord />
         </HeaderIconWrap>
       </Flex>
-      <Flex alignItems="center" px="10px">
+      <Flex alignItems="center" px={['10px', null, null, '6px', '10px']}>
         <HeaderIconWrap>
           <Kakao />
         </HeaderIconWrap>
       </Flex>
-      <Flex alignItems="center" px="10px">
+      <Flex alignItems="center" px={['10px', null, null, '6px', '10px']}>
         <ThemeButton
           colors={{ text: 'var(--title)' }}
           labels={{ dark: t('toDark'), light: t('toLight') }}
@@ -213,7 +213,14 @@ export async function Header({ locale }: { locale: Locale }) {
         </Flex>
         <HeaderSearchButton />
         {/* A field without a width is half as wide again in Safari */}
-        <Box display={['none', null, null, null, 'block']} w="207px">
+        <Box
+          display={
+            locale === 'ja'
+              ? ['none', null, null, null, null, 'block']
+              : ['none', null, null, null, 'block']
+          }
+          w="207px"
+        >
           <HeaderInputWrap>
             <HeaderInput readOnly />
           </HeaderInputWrap>

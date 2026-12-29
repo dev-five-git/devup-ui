@@ -88,6 +88,7 @@ export function UploaderItem({
           lineHeight="16px"
           overflowWrap="anywhere"
           role={error ? 'alert' : undefined}
+          selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
           styleOrder={1}
           wordBreak="keep-all"
         >

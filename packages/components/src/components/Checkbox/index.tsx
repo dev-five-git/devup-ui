@@ -333,6 +333,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 overflowWrap: 'anywhere',
                 // Not a gap, which would take no press
                 pl: '8px',
+                selectors: { '&:lang(ja)': { wordBreak: 'normal' } },
                 wordBreak: 'keep-all',
               }),
               pressArea,

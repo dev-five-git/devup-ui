@@ -686,6 +686,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
               onClick={close}
               overflowWrap="anywhere"
               p="8px"
+              selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
               styleOrder={1}
               textAlign="start"
               type="button"
@@ -866,7 +867,10 @@ export const SelectOption = forwardRef<HTMLDivElement, SelectOptionProps>(
         p="8px"
         role="option"
         // Where the list beside it is from
-        selectors={{ '&[aria-expanded=true]': { bg: litUp } }}
+        selectors={{
+          '&[aria-expanded=true]': { bg: litUp },
+          '&:lang(ja)': { wordBreak: 'normal' },
+        }}
         styleOrder={1}
         tabIndex={disabled ? undefined : -1}
         transition="background-color 0.1s ease-in-out"

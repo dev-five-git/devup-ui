@@ -228,11 +228,12 @@ const Dialog = forwardRef<
           letterSpacing="-0.02em"
           minH="0"
           overflowWrap="anywhere"
+          // Korean goes to the next line between words. Japanese has no spaces, and does between letters
+          selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
           styleOrder={1}
           textAlign={['center', null, null, null, 'left']}
           w="100%"
           whiteSpace="pre-line"
-          // Korean goes to the next line between words
           wordBreak="keep-all"
         >
           <Box

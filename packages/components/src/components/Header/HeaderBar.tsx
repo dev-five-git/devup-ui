@@ -136,9 +136,10 @@ function SubItem({ as, chosen, ...props }: BarItemProps) {
       pos="relative"
       px="8px"
       py="10px"
+      // Korean goes to the next line between words. Japanese has no spaces, and does between letters
+      selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
       styleOrder={1}
       textDecoration="none"
-      // Korean goes to the next line between words
       wordBreak="keep-all"
       {...props}
     />

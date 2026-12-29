@@ -21,6 +21,8 @@ import {
   restoreExampleColor,
 } from '@/utils/restore-example-color'
 
+import { japanese, JAPANESE_FONT } from './japanese'
+
 function escapeScriptClosingTag(script: string) {
   return script.replace(/<\/script/giu, '\\u003c/script')
 }
@@ -150,7 +152,11 @@ export async function SiteLayout({
   setRequestLocale(locale)
   const messages = await getMessages({ locale })
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      className={locale === 'ja' ? japanese : undefined}
+      lang={locale}
+      suppressHydrationWarning
+    >
       <head>
         {locale === 'en' && (
           <script data-preferred-locale-redirect="">
@@ -164,16 +170,20 @@ export async function SiteLayout({
         )}
         <script>{googleTagManagerScript}</script>
         {/* Prioritize the hero and body. CSS loads the remaining faces on demand. */}
-        {['ExtraBold', 'Medium'].map((font) => (
-          <link
-            key={font}
-            as="font"
-            crossOrigin="anonymous"
-            href={`/fonts/Pretendard-${font}.woff2`}
-            rel="preload"
-            type="font/woff2"
-          />
-        ))}
+        {locale === 'ja' ? (
+          <link href={JAPANESE_FONT} rel="stylesheet" />
+        ) : (
+          ['ExtraBold', 'Medium'].map((font) => (
+            <link
+              key={font}
+              as="font"
+              crossOrigin="anonymous"
+              href={`/fonts/Pretendard-${font}.woff2`}
+              rel="preload"
+              type="font/woff2"
+            />
+          ))
+        )}
         <ThemeScript auto />
         <script data-example-color="">{exampleColor}</script>
         <meta content="width=device-width, initial-scale=1.0" name="viewport" />

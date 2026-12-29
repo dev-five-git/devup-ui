@@ -284,11 +284,12 @@ const Sheet = forwardRef<
             lineHeight="24px"
             overflowWrap="anywhere"
             p="39px 23px 0"
+            // Korean goes to the next line between words. Japanese has no spaces, and does between letters
+            selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
             styleOrder={1}
             userSelect="none"
             // Safari on iOS knows only the prefixed name
             WebkitUserSelect="none"
-            // Korean goes to the next line between words
             wordBreak="keep-all"
           >
             {title}
@@ -327,6 +328,7 @@ const Sheet = forwardRef<
               title ? 'var(--caption, light-dark(#595963, #D4D4D9))' : 'inherit'
             }
             id={`${id}content`}
+            selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
             styleOrder={1}
             wordBreak="keep-all"
           >

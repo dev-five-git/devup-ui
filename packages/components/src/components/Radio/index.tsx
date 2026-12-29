@@ -364,6 +364,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
               color:
                 'var(--disabledColor, var(--inputPlaceholder, light-dark(#75757F, #93939B)))',
             },
+            '&:lang(ja)': { wordBreak: 'normal' },
           }}
           style={{ ...style, ...styles?.label }}
           styleOrder={1}
@@ -410,6 +411,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
               color:
                 'var(--disabledColor, var(--inputDisabledText, light-dark(#93939B, #595963)))',
             },
+            '&:lang(ja)': { wordBreak: 'normal' },
           }}
           style={{ ...style, ...styles?.label }}
           styleOrder={1}

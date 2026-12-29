@@ -1,5 +1,6 @@
 'use client'
 import { Text } from '@devup-ui/react'
+import { useLocale } from 'next-intl'
 
 import { usePathname } from '@/i18n/navigation'
 
@@ -9,6 +10,7 @@ interface MenuProps {
 }
 
 export function Menu({ children, keyword }: MenuProps) {
+  const locale = useLocale()
   const path = usePathname()
   const selected = path.startsWith(`/${keyword}`)
   return (
@@ -21,6 +23,10 @@ export function Menu({ children, keyword }: MenuProps) {
         opacity: '1',
       }}
       color={selected ? '$primary' : '$title'}
+      // The names are longer in Japanese
+      fontSize={
+        locale === 'ja' ? [null, null, null, '15px', '18px'] : undefined
+      }
       opacity={selected ? undefined : '0.6'}
       typography="buttonLsemiB"
       whiteSpace="nowrap"

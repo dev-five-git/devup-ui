@@ -332,6 +332,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
                   bottom:
                     'clamp(7px, calc(9px + var(--tooltipShift)), calc(100% - 21px))',
                 },
+              '&:lang(ja)': { wordBreak: 'normal' },
             }}
             styleOrder={1}
             styleVars={{
@@ -340,7 +341,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
               tooltipShift: `${shift}px`,
             }}
             w="max-content"
-            // Korean goes to the next line between words
+            // Korean goes to the next line between words. Japanese has no spaces, and does between letters
             wordBreak="keep-all"
             zIndex={10}
             {...props}
