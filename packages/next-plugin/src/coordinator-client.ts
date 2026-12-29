@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { Agent, request } from 'node:http'
+import { gunzipSync } from 'node:zlib'
 
 import {
   COORDINATOR_TOKEN_HEADER,
@@ -8,6 +9,11 @@ import {
   parsePortFile,
   unreachableCoordinatorError,
 } from './coordinator-port'
+import {
+  MAX_SNAPSHOT_BYTES,
+  sourceHash,
+  type WorkerOutput,
+} from './worker-prewarm'
 
 /**
  * How long a request may go without any response from the coordinator. The
@@ -26,7 +32,13 @@ const keepAliveAgent = new Agent({ keepAlive: true })
 interface CoordinatorTarget {
   port: number
   token: string
+  text: string
 }
+
+// Retain at most one project's snapshot even in a long-lived loader worker.
+let snapshot:
+  | { target: CoordinatorTarget; entries: Promise<Map<string, WorkerOutput>> }
+  | undefined
 
 /**
  * What each port file named when last read, so each app keeps its own. Only
@@ -55,15 +67,74 @@ function isValidPort(port: number): boolean {
  * The coordinator `portFile` names, or `undefined` while it names none:
  * missing, or not completely written yet.
  */
-function readPort(portFile: string): CoordinatorTarget | undefined {
+function readPort(
+  portFile: string,
+  fresh = false,
+): CoordinatorTarget | undefined {
   const cached = cachedPorts.get(portFile)
-  if (cached !== undefined) return cached
-  if (!existsSync(portFile)) return undefined
-  const { port, token } = parsePortFile(readFileSync(portFile, 'utf-8'))
+  if (!fresh && cached !== undefined) return cached
+  if (!fresh && !existsSync(portFile)) return undefined
+  const text = readFileSync(portFile, 'utf-8')
+  if (text === cached?.text) return cached
+  cachedPorts.delete(portFile)
+  const { port, token } = parsePortFile(text)
   if (!isValidPort(port) || token === undefined) return undefined
-  const target = { port, token }
+  const target = { port, token, text }
   cachedPorts.set(portFile, target)
   return target
+}
+
+// Concurrent modules share a single authenticated read per worker. This is
+// optional: a missing, failed or older endpoint falls back to POST /extract.
+function loadSnapshot(
+  portFile: string,
+  target: CoordinatorTarget,
+): Promise<Map<string, WorkerOutput>> {
+  return new Promise((done) => {
+    send(portFile, target, { path: '/prewarm', method: 'GET' }, (_, reply) => {
+      if (reply?.statusCode === 200) {
+        try {
+          // The coordinator may have restarted while this request was in flight.
+          if (readPort(portFile, true) === target) {
+            done(new Map<string, WorkerOutput>(JSON.parse(reply.body)))
+            return
+          }
+        } catch {
+          // A malformed response cannot be a cache hit.
+        }
+      }
+      done(new Map())
+    })
+  })
+}
+
+export async function prewarmedOutput(
+  portFile: string,
+  filename: string,
+  source: string,
+): Promise<WorkerOutput | undefined> {
+  // A hit skips the request that would detect a restart. Check the current
+  // port and token before using the snapshot, even if the port was reused.
+  let target: CoordinatorTarget | undefined
+  try {
+    target = readPort(portFile, true)
+  } catch {
+    cachedPorts.delete(portFile)
+  }
+  if (!target) return undefined
+  if (snapshot?.target !== target) {
+    snapshot = { target, entries: loadSnapshot(portFile, target) }
+  }
+  const output = (await snapshot.entries).get(filename)
+  if (
+    !output ||
+    typeof output.code !== 'string' ||
+    (output.dependencies !== undefined &&
+      (!Array.isArray(output.dependencies) ||
+        !output.dependencies.every((dep) => typeof dep === 'string')))
+  )
+    return undefined
+  return output.hash === sourceHash(source) ? output : undefined
 }
 
 function invalidPortFileError(portFile: string): Error {
@@ -145,24 +216,38 @@ function send(
               'Content-Type': 'application/json',
             },
       agent: keepAliveAgent,
-      timeout: responseTimeoutMs,
+      timeout:
+        call.path === '/prewarm'
+          ? Math.min(3000, responseTimeoutMs)
+          : responseTimeoutMs,
     },
     (res) => {
       const chunks: Buffer[] = []
       res.on('error', settle)
       res.on('data', (chunk: Buffer) => chunks.push(chunk))
-      res.on('end', () =>
+      res.on('end', () => {
+        let bytes = chunks.length === 1 ? chunks[0]! : Buffer.concat(chunks)
+        if (
+          call.path === '/prewarm' &&
+          res.headers['content-encoding'] === 'gzip'
+        ) {
+          try {
+            bytes = gunzipSync(bytes, { maxOutputLength: MAX_SNAPSHOT_BYTES })
+          } catch {
+            settle(new Error('Invalid coordinator snapshot'))
+            return
+          }
+        }
         settle(null, {
           statusCode: res.statusCode ?? 0,
-          body: Buffer.concat(chunks).toString('utf-8'),
-        }),
-      )
+          body: bytes.toString('utf-8'),
+        })
+      })
     },
   )
   req.on('timeout', () => req.destroy(noResponseError(portFile, port)))
   req.on('error', (error) => settle(error))
-  if (call.body !== undefined) req.write(call.body)
-  req.end()
+  req.end(call.body)
 }
 
 /**
@@ -246,6 +331,7 @@ export function callCoordinator(
 
 /** @internal Forget cached ports and restore the default timeout. */
 export function resetCoordinatorClient(): void {
+  snapshot = undefined
   cachedPorts.clear()
   responseTimeoutMs = DEFAULT_RESPONSE_TIMEOUT_MS
 }

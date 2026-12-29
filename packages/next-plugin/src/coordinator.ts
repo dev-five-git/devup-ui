@@ -7,6 +7,7 @@ import {
   type ServerResponse,
 } from 'node:http'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 import {
   type CompilerSession,
@@ -35,6 +36,7 @@ import {
   watchSources,
 } from './structure'
 import { type DevupWasm, withModuleResolver } from './wasm'
+import { rewriteCssImports, workerSnapshot } from './worker-prewarm'
 
 export interface CoordinatorOptions {
   /**
@@ -1041,8 +1043,32 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
       }
     })
 
+  let snapshot: Buffer | undefined
   const handle: RequestHandler = async (req, res) => {
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`)
+
+    // A completed production sheet already owns these modules and their CSS
+    // buckets. Other builds must report each extraction to the coordinator.
+    if (req.method === 'GET' && url.pathname === '/prewarm') {
+      snapshot ??= gzipSync(
+        !watch &&
+          !structure &&
+          !options.theme &&
+          !versionCss &&
+          options.sourceMap === false &&
+          baseFilesComplete(state)
+          ? workerSnapshot(prewarmedOutputs, singleCss)
+          : '[]',
+        { level: 1 },
+      )
+      res.writeHead(200, {
+        'Content-Type': 'application/json',
+        'Content-Encoding': 'gzip',
+        'Cache-Control': 'no-store',
+      })
+      res.end(snapshot)
+      return
+    }
 
     if (req.method === 'GET' && url.pathname === '/health') {
       res.writeHead(200, { 'Content-Type': 'text/plain' })
@@ -1201,16 +1227,10 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         // Instead of importing "devup-ui-79.css" (which doesn't exist as a resolvable module),
         // rewrite to "devup-ui.css?fileNum=79" — the placeholder file exists and the query
         // makes each import a unique module for Turbopack.
-        let transformedCode = result.code
-        if (!singleCss && transformedCode) {
-          transformedCode = transformedCode.replace(
-            /devup-ui-(\d+)\.css/g,
-            (_, num: string) =>
-              version !== undefined && Number(num) === fileNum
-                ? `devup-ui.css?fileNum=${num}&v=${version}`
-                : `devup-ui.css?fileNum=${num}`,
-          )
-        }
+        const transformedCode =
+          singleCss || !result.code
+            ? result.code
+            : rewriteCssImports(result.code, fileNum, version)
 
         const snapshotStartedAt = profileStart()
         let classMapSnapshotBytes: number | undefined
@@ -1321,7 +1341,7 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
 
         const snapshotDurationMs = elapsedMs(snapshotStartedAt)
         const writeStartedAt = profileStart()
-        await Promise.all(promises)
+        if (promises.length) await Promise.all(promises)
 
         res.writeHead(200, { 'Content-Type': 'application/json' })
         res.end(

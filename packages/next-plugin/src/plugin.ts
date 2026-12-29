@@ -1115,6 +1115,12 @@ export function DevupUI(
               coordinatorPortFile,
               themeFiles: loaderThemeFiles,
               stateKey,
+              // Only amortize a snapshot over a substantial production graph.
+              ...(!sourceMap &&
+              preparedGraph &&
+              preparedGraph.files.length - skippedFiles.length >= 64
+                ? { preload: true }
+                : {}),
             },
           },
         ],

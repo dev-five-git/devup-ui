@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-29T16:16:47.596Z",
+  "changes": {
+    "packages/plugin-utils/package.json": "Patch",
+    "packages/next-plugin/package.json": "Patch"
+  },
+  "note": "Reuse completed production extractions in Turbopack loader workers, reduce repeated alias lookups and preserve the paths reported to bundlers."
+}
