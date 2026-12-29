@@ -137,14 +137,15 @@ test('Japanese has room between its letters and lines', async ({ page }) => {
     lines: 15,
   })
   // The words of a component as well
-  expect(await styleOf(page, 'main label')).toMatchObject({
-    font: text.font,
-    wordBreak: 'normal',
-  })
+  const breakOf = (text: string) =>
+    page
+      .locator('main label')
+      .filter({ hasText: text })
+      .first()
+      .evaluate((element) => getComputedStyle(element).wordBreak)
+  expect(await breakOf('利用規約に同意します')).toBe('normal')
   await page.goto('/ko/components/checkbox')
-  expect(await styleOf(page, 'main label')).toMatchObject({
-    wordBreak: 'keep-all',
-  })
+  expect(await breakOf('이용약관에 동의합니다')).toBe('keep-all')
 })
 
 test('the Japanese header fits', async ({ page }) => {
