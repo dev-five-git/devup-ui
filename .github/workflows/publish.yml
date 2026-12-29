@@ -360,8 +360,8 @@ jobs:
           components: clippy, rustfmt
           cache-save-if: ${{ github.event_name == 'push' }}
 
-      - &install-wasm-pack
-        name: Install and verify latest stable wasm-pack
+      - &install-cargo-binstall
+        name: Install and verify cargo-binstall
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -381,7 +381,14 @@ jobs:
           mkdir -p "${CARGO_HOME:-$HOME/.cargo}/bin"
           tar -xzf "$RUNNER_TEMP/$asset" -C "${CARGO_HOME:-$HOME/.cargo}/bin" cargo-binstall
           echo "Installed $(jq -r .tag_name "$RUNNER_TEMP/cargo-binstall-release.json") of cargo-binstall"
-          export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+          echo "${CARGO_HOME:-$HOME/.cargo}/bin" >> "$GITHUB_PATH"
+      - &install-wasm-pack
+        name: Install and verify latest stable wasm-pack
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
           cargo binstall wasm-pack --no-confirm --force
           latest="$(curl -fsSL -A 'devup-ui CI (https://github.com/dev-five-git/devup-ui)' https://crates.io/api/v1/crates/wasm-pack | jq -er '.crate.max_stable_version | select(type == "string" and length > 0)')"
           installed="$(wasm-pack --version)"
@@ -397,6 +404,7 @@ jobs:
       # One bun cache for every job: they all install the same lockfile.
       - &restore-bun-cache
         name: Restore bun dependencies
+        id: restore-bun
         uses: actions/cache/restore@v6
         with:
           path: ~/.bun/install/cache
@@ -448,7 +456,7 @@ jobs:
           # Keep main's build as long as native-packs for release-only retries.
           retention-days: ${{ github.event_name == 'push' && 7 || 1 }}
       - name: Save bun dependencies
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.restore-bun.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.bun/install/cache
@@ -545,17 +553,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - *record-runner-image
       - *setup-rust
-      - *install-wasm-pack
+      - *install-cargo-binstall
       - name: Install cargo-tarpaulin
         env:
           GH_TOKEN: ${{ github.token }}
         run: cargo binstall cargo-tarpaulin --no-confirm --force
-      - *setup-bun
-      - *restore-bun-cache
+      # The coverage harness uses Node built-ins and the instrumented native addon.
       - *setup-node
-      - run: bun install --frozen-lockfile
       - name: Format the Rust sources for coverage
         run: |
           # rust coverage issue
@@ -692,6 +697,7 @@ jobs:
       # One Chromium cache for every job that installs only Chromium.
       - &restore-playwright-cache
         name: Restore Playwright Browsers
+        id: restore-playwright
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
@@ -730,7 +736,7 @@ jobs:
           path: playwright-report/
           retention-days: 1
       - name: Save Playwright Browsers
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.restore-playwright.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/ms-playwright
@@ -835,7 +841,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - *record-runner-image
       - *setup-rust
       - name: Measure the SemanticBuilder passes of the extractor
         run: cargo bench -p extractor --bench semantic_pass_benchmark -- --quick
@@ -1164,6 +1169,7 @@ jobs:
       - *setup-rust
       - *setup-bun
       - *restore-bun-cache
+      - *install-cargo-binstall
       - *install-wasm-pack
       - uses: actions/setup-node@v7
         with:
@@ -1176,6 +1182,7 @@ jobs:
         run: node e2e/release/build-packages.mjs
       - *record-playwright-revisions
       - name: Restore Playwright browsers
+        id: restore-playwright
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
@@ -1218,7 +1225,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Save Playwright browsers
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.restore-playwright.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/ms-playwright
