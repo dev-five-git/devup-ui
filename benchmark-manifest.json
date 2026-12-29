@@ -35,7 +35,8 @@
     {
       "name": "devup-ui-large-turbo",
       "group": "turbopack",
-      "control": "tailwind-large-turbo"
+      "control": "tailwind-large-turbo",
+      "gate": true
     },
     {
       "name": "devup-ui-large-turbo-wasm",

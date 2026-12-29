@@ -1128,6 +1128,7 @@ describe('DevupUINextPlugin', () => {
         prewarmedFiles: expect.any(Array),
         prewarmedOutputs: expect.any(Map),
         sourceMap: false,
+        watch: false,
         versionCss: false,
         persistInBackground: false,
       })
@@ -1871,6 +1872,7 @@ export const box = style({ color: 'red' })`
           prewarmedFiles: [],
           prewarmedOutputs: expect.any(Map),
           sourceMap: true,
+          watch: true,
           versionCss: true,
           persistInBackground: true,
           theme: {

@@ -82,6 +82,8 @@ export interface CoordinatorOptions {
   prewarmedOutputs?: Map<string, PrewarmedOutput>
   /** Generate transform source maps. Defaults to true for existing callers. */
   sourceMap?: boolean
+  /** Track source deletions between edits. Only one-shot builds opt out. */
+  watch?: boolean
   /**
    * Idle threshold (ms) for the base-css `/css` wait. Defaults to 2500.
    * FALLBACK ONLY — used when `expectedBaseFiles` is empty (no deterministic
@@ -962,9 +964,10 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
   // content than its version names (see `cssVersion`)
   const mismatchedVersions = new Set<string>()
 
-  // A deleted file is never extracted again, so its styles would stay in the
-  // sheet; its importers are, once they stop importing it. A repeated
-  // extraction (an edit, never the first build) forgets the files gone since.
+  // In watch mode a re-extracted importer can signal a deletion. In a
+  // one-shot build Turbopack can request the same module for multiple
+  // targets, and setup already pruned deleted files from the restored sheet.
+  const watch = options.watch !== false
   const removeDeletedSources = async () => {
     let removed = false
     for (const [filename, resourcePath] of extractedSources) {
@@ -1131,8 +1134,8 @@ function createRequestHandler(options: CoordinatorOptions): RequestHandler {
         const affected = structure?.check(filename, code)
         const replanWrites = affected ? replanned(affected, filename) : []
         structure?.extracted(filename)
-        const repeated = extractedSources.has(filename)
-        extractedSources.set(filename, resourcePath)
+        const repeated = watch && extractedSources.has(filename)
+        if (watch) extractedSources.set(filename, resourcePath)
 
         let relCssDir = relative(dirname(resourcePath), cssDir).replaceAll(
           '\\',

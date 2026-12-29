@@ -117,6 +117,22 @@ describe('collectUnchangedFiles', () => {
     expect(unchanged()).toEqual([])
   })
 
+  it('follows dynamic imports through re-export cycles and stops at consumers', () => {
+    project({
+      'src/app/page.tsx': page('../a', 'Box'),
+      'src/a.ts': "export * from './b'\n",
+      'src/b.ts': "export * from './c'\n",
+      'src/c.ts':
+        "export * from './b'\nimport clsx from 'clsx'\nexport const load = () => import('./ui')\n",
+      'src/ui.ts': "export { Box } from '@devup-ui/react'\n",
+      'src/consumer.ts': "export function load() { return import('./ui') }\n",
+      'src/plain.ts': "import { load } from './consumer'\nload()\n",
+      'src/x.ts': "export * from './y'\n",
+      'src/y.ts': "export * from './x'\n",
+    })
+    expect(unchanged()).toEqual(['src/plain.ts', 'src/x.ts', 'src/y.ts'])
+  })
+
   it('keeps the loader on files the extractor reads for their own text', () => {
     project({
       'src/css-prop.tsx':

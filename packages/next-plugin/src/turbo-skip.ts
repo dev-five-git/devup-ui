@@ -83,56 +83,29 @@ export function collectUnchangedFiles({
   const emotionJsx =
     '@emotion/react' in importAliases &&
     '@emotion/react/jsx-runtime' in importAliases
-  const sources = new Map<string, string | undefined>()
-  const source = (file: string) => {
-    if (!sources.has(file)) {
-      let code: string | undefined
-      try {
-        code = readSource(file)
-      } catch {
-        code = undefined
-      }
-      sources.set(file, code)
-    }
-    return sources.get(file)
-  }
-  const mentions = (code: string) =>
-    needles.some((needle) => code.includes(needle))
-  const imports = (file: string) => [
-    ...(graph.staticImports.get(file) ?? []),
-    ...(graph.dynamicImports.get(file) ?? []),
-  ]
-
-  // The project files that may hand Devup UI on: ones mentioning a package
-  // the build extracts, then whatever passes such a file on, to a fixed point.
   const passing = new Set<string>()
-  let grew = true
-  while (grew) {
-    grew = false
-    for (const file of graph.files) {
-      if (passing.has(file)) continue
-      const code = source(file)
-      if (
-        code === undefined ||
-        (PASSES_ON.test(code) &&
-          (mentions(code) || imports(file).some((dep) => passing.has(dep))))
-      ) {
-        passing.add(file)
-        grew = true
-      }
-    }
-  }
-
-  const unchanged: string[] = []
+  const reexports = new Set<string>()
+  const candidates = new Set<string>()
   for (const file of graph.files) {
-    const code = source(file)
+    let code: string
+    try {
+      code = readSource(file)
+    } catch {
+      // We cannot rule out a re-export from a missing source.
+      passing.add(file)
+      continue
+    }
+    const passesOn = PASSES_ON.test(code)
+    if (needles.some((needle) => code.includes(needle))) {
+      if (passesOn) passing.add(file)
+      continue
+    }
+    // A module can re-export a binding even if it needs the loader itself.
+    if (passesOn) reexports.add(file)
     if (
-      code === undefined ||
-      mentions(code) ||
       READ_TEXT.test(code) ||
       (emotionJsx && /\.[jt]sx$/.test(file)) ||
       /\.css\.[jt]s$/.test(file) ||
-      imports(file).some((dep) => passing.has(dep)) ||
       [...(graph.externalImports?.get(file) ?? [])].some(
         (specifier) => !isPlainPackage(specifier),
       ) ||
@@ -141,9 +114,33 @@ export function collectUnchangedFiles({
       )
     )
       continue
-    unchanged.push(relative(cwd, file).replaceAll('\\', '/'))
+    candidates.add(file)
   }
-  return unchanged.sort()
+
+  if (passing.size > 0) {
+    // The graph already indexes static importers. Add the reverse edges for
+    // dynamic imports only when there is a binding to follow.
+    const lazyImporters = new Map<string, string[]>()
+    for (const [file, targets] of graph.dynamicImports) {
+      for (const target of targets) {
+        const importers = lazyImporters.get(target)
+        if (importers) importers.push(file)
+        else lazyImporters.set(target, [file])
+      }
+    }
+    const visit = (file: string) => {
+      candidates.delete(file)
+      if (reexports.has(file)) passing.add(file)
+    }
+    // Set iteration visits each newly reached barrel once, even in cycles.
+    for (const file of passing) {
+      graph.staticImporters.get(file)?.forEach(visit)
+      lazyImporters.get(file)?.forEach(visit)
+    }
+  }
+  return Array.from(candidates, (file) =>
+    relative(cwd, file).replaceAll('\\', '/'),
+  ).sort()
 }
 
 function escapeRegExp(text: string): string {

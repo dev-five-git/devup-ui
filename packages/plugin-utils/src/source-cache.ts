@@ -12,6 +12,7 @@ export type SourceCache = Map<string, CachedSource>
 
 declare global {
   var __devupSourceCache: SourceCache | undefined
+  var __devupSourceStamps: Map<string, string> | undefined
 }
 
 /**
@@ -20,9 +21,15 @@ declare global {
  * and caught for it.
  */
 export function fileStamp(path: string): string | undefined {
+  const stamps = globalThis.__devupSourceStamps
+  const cached = stamps?.get(path)
+  if (cached !== undefined) return cached
   try {
     const stats = statSync(path, { bigint: true, throwIfNoEntry: false })
-    return stats && `${stats.mtimeNs}:${stats.ctimeNs}:${stats.size}`
+    if (!stats) return undefined
+    const stamp = `${stats.mtimeNs}:${stats.ctimeNs}:${stats.size}`
+    stamps?.set(path, stamp)
+    return stamp
   } catch {
     return undefined
   }
@@ -36,14 +43,25 @@ export function fileStamp(path: string): string | undefined {
  * runs: in watch mode each run starts from a fresh one, as without it. A run
  * inside another uses the outer cache. The plugins and their loaders load
  * separate copies of this module, so the active cache lives on `globalThis`.
+ *
+ * A synchronous production pass can take a snapshot of file stamps. It
+ * rechecks each path on first use, even if it reuses the source cache from
+ * an earlier pass. Watchers and callers that edit sources keep live reads.
  */
-export function withSourceCache<T>(run: () => T, cache: SourceCache): T {
+export function withSourceCache<T>(
+  run: () => T,
+  cache: SourceCache,
+  { snapshot = false }: { snapshot?: boolean } = {},
+): T {
   const outer = globalThis.__devupSourceCache
-  globalThis.__devupSourceCache = outer ?? cache
+  if (outer) return run()
+  globalThis.__devupSourceCache = cache
+  if (snapshot) globalThis.__devupSourceStamps = new Map()
   try {
     return run()
   } finally {
     globalThis.__devupSourceCache = outer
+    if (snapshot) globalThis.__devupSourceStamps = undefined
   }
 }
 

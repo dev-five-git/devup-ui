@@ -187,7 +187,7 @@ export function report(run, baseline, evaluation) {
       const expected = baseline.rows[target]
       const row = run.rows[target]
       const status = failures.length ? 'FAIL' : 'ok  '
-      if (!expected || !row)
+      if (!expected || !row || !run.rows[expected.control])
         return `${status} ${target}: ${failures.join('; ')}`
       const ratio = timeRatio(run, target, expected.control)
       return `${status} ${target}: ${row.median.toFixed(2)}s (${ratio.toFixed(3)}x ${expected.control}, baseline ${expected.ratio.toFixed(3)}x ±${(expected.timeTolerance * 100).toFixed(0)}%), ${row.bytes.toLocaleString()} bytes, css ${row.cssBytes.toLocaleString()} bytes${failures.length ? '\n       ' + failures.join('\n       ') : ''}`
