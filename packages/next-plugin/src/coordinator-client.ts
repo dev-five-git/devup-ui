@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { type BigIntStats, existsSync, readFileSync, statSync } from 'node:fs'
 import { Agent, request } from 'node:http'
 import { gunzipSync } from 'node:zlib'
 
@@ -32,7 +32,7 @@ const keepAliveAgent = new Agent({ keepAlive: true })
 interface CoordinatorTarget {
   port: number
   token: string
-  text: string
+  stamp?: BigIntStats
 }
 
 // Retain at most one project's snapshot even in a long-lived loader worker.
@@ -72,14 +72,29 @@ function readPort(
   fresh = false,
 ): CoordinatorTarget | undefined {
   const cached = cachedPorts.get(portFile)
-  if (!fresh && cached !== undefined) return cached
-  if (!fresh && !existsSync(portFile)) return undefined
-  const text = readFileSync(portFile, 'utf-8')
-  if (text === cached?.text) return cached
+  let stamp: BigIntStats | undefined
+  if (fresh) {
+    // A loader hit has no HTTP round trip to notice restarts. Observe
+    // replacements and in-place writes without reopening the port file.
+    stamp = statSync(portFile, { bigint: true })
+    const previous = cached?.stamp
+    if (
+      previous &&
+      previous.dev === stamp.dev &&
+      previous.ino === stamp.ino &&
+      previous.ctimeNs === stamp.ctimeNs &&
+      previous.mtimeNs === stamp.mtimeNs &&
+      previous.size === stamp.size
+    )
+      return cached
+  } else {
+    if (cached !== undefined) return cached
+    if (!existsSync(portFile)) return undefined
+  }
   cachedPorts.delete(portFile)
-  const { port, token } = parsePortFile(text)
+  const { port, token } = parsePortFile(readFileSync(portFile, 'utf-8'))
   if (!isValidPort(port) || token === undefined) return undefined
-  const target = { port, token, text }
+  const target = { port, token, stamp }
   cachedPorts.set(portFile, target)
   return target
 }
@@ -95,7 +110,8 @@ function loadSnapshot(
       if (reply?.statusCode === 200) {
         try {
           // The coordinator may have restarted while this request was in flight.
-          if (readPort(portFile, true) === target) {
+          const current = parsePortFile(readFileSync(portFile, 'utf-8'))
+          if (current.port === target.port && current.token === target.token) {
             done(new Map<string, WorkerOutput>(JSON.parse(reply.body)))
             return
           }
@@ -108,19 +124,33 @@ function loadSnapshot(
   })
 }
 
+// Simultaneous loader calls check the port once, after the callers have
+// queued. The next turn always checks again, even during a pending download.
+const checks = new Map<string, Promise<CoordinatorTarget | undefined>>()
+function currentTarget(
+  portFile: string,
+): Promise<CoordinatorTarget | undefined> {
+  const pending = checks.get(portFile)
+  if (pending) return pending
+  const check = Promise.resolve().then(() => {
+    checks.delete(portFile)
+    try {
+      return readPort(portFile, true)
+    } catch {
+      cachedPorts.delete(portFile)
+      return undefined
+    }
+  })
+  checks.set(portFile, check)
+  return check
+}
+
 export async function prewarmedOutput(
   portFile: string,
   filename: string,
   source: string,
 ): Promise<WorkerOutput | undefined> {
-  // A hit skips the request that would detect a restart. Check the current
-  // port and token before using the snapshot, even if the port was reused.
-  let target: CoordinatorTarget | undefined
-  try {
-    target = readPort(portFile, true)
-  } catch {
-    cachedPorts.delete(portFile)
-  }
+  const target = await currentTarget(portFile)
   if (!target) return undefined
   if (snapshot?.target !== target) {
     snapshot = { target, entries: loadSnapshot(portFile, target) }

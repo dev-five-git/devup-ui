@@ -1,3 +1,4 @@
+import * as fs from 'node:fs'
 import {
   existsSync,
   mkdtempSync,
@@ -144,6 +145,26 @@ it('shares one authenticated production request per worker and keeps dependency 
     expect(calls).toHaveBeenCalledTimes(2)
   } finally {
     calls.mockRestore()
+  }
+})
+
+it('checks worker hits without reopening an unchanged port file', async () => {
+  const { portFile } = await start()
+  const first = await load(portFile)
+  const read = spyOn(fs, 'readFileSync')
+  const stat = spyOn(fs, 'statSync')
+  try {
+    expect(await Promise.all([load(portFile), load(portFile)])).toEqual([
+      first,
+      first,
+    ])
+    expect(stat.mock.calls.filter(([file]) => file === portFile)).toHaveLength(
+      1,
+    )
+    expect(read.mock.calls.some(([file]) => file === portFile)).toBe(false)
+  } finally {
+    read.mockRestore()
+    stat.mockRestore()
   }
 })
 
