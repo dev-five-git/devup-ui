@@ -273,16 +273,20 @@ describe('documented examples emit the CSS they show', () => {
 /** `[names, targets]` of each two-column table row, splitting `a, b` names. */
 function tableRows(page: string): [string, string[]][] {
   const mdx = readFileSync(join(docsRoot, page), 'utf8')
-  return [...mdx.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].flatMap((row) => {
-    const cells = [...row[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map((cell) =>
-      [...cell[1].matchAll(/<code>([^<]+)<\/code>/g)].map((code) => code[1]),
-    )
-    if (cells.length !== 2 || cells[0].length !== 1 || cells[1].length === 0)
-      return []
-    return cells[0][0]
-      .split(',')
-      .map((name): [string, string[]] => [name.trim(), cells[1]])
-  })
+  return [...mdx.matchAll(/<TableRow>([\s\S]*?)<\/TableRow>/g)].flatMap(
+    (row) => {
+      const cells = [
+        ...row[1].matchAll(/<TableCell>([\s\S]*?)<\/TableCell>/g),
+      ].map((cell) =>
+        [...cell[1].matchAll(/<code>([^<]+)<\/code>/g)].map((code) => code[1]),
+      )
+      if (cells.length !== 2 || cells[0].length !== 1 || cells[1].length === 0)
+        return []
+      return cells[0][0]
+        .split(',')
+        .map((name): [string, string[]] => [name.trim(), cells[1]])
+    },
+  )
 }
 
 function properties(css: string): string[] {
