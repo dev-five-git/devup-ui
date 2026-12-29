@@ -1,0 +1,83 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Toggle`コンポーネントのpropsです。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'トグルの値（制御）',
+      type: '`boolean | null`',
+      default: '`null`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'トグルのデフォルト値（非制御）',
+      type: '`boolean | null`',
+      default: '`null`',
+    },
+    {
+      property: 'onChange',
+      description: 'トグルの値が変わったときに呼び出されるコールバック',
+      type: '`(value: boolean) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: 'トグルを無効にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'variant',
+      description: 'トグルの見た目のバリアント',
+      type: "`'default' | 'switch'`",
+      default: "`'default'`",
+    },
+    {
+      property: 'size',
+      description:
+        '28×16px、36×20px、50×28px。それぞれ12px、14px、16pxの文字に合います',
+      type: "`'sm' | 'md' | 'lg'`",
+      default: "`'md'`",
+    },
+    {
+      property: 'labels',
+      description: 'オフとオンを表すテキスト。それぞれ左側と右側に置かれます',
+      type: '`{ off?: React.ReactNode; on?: React.ReactNode }`',
+      default: '`undefined`',
+    },
+    {
+      property: 'className',
+      description: 'トグルのコンテナに追加するクラス名',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'style',
+      description: 'トグルのコンテナのインラインスタイル',
+      type: '`React.CSSProperties`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  toggle?: string<br>  container?: string<br>  label?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'styles',
+      description: '内部要素に適用するカスタムインラインスタイル',
+      type: '```{<br>  toggle?: React.CSSProperties<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'トグルのカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  bg?: string<br>  hoverBg?: string<br>  primaryHoverBg?: string<br>  disabledBg?: string<br>  switchHoverOutline?: string<br>  switchShadow?: string<br>  text?: string<br>  caption?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

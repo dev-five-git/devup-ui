@@ -1,0 +1,86 @@
+export const metadata = {
+  title: 'Text',
+  alternates: {
+    canonical: '/ja/docs/api/text',
+    languages: {
+      en: '/docs/api/text',
+      ja: '/ja/docs/api/text',
+      ko: '/ko/docs/api/text',
+      'x-default': '/docs/api/text',
+    },
+  },
+}
+
+# Text
+
+`Text`コンポーネントは、`span`のようにテキストを作成するために使えるレイアウトの基本要素です。
+
+スタイルが適用された`span`にすぎません。
+
+## 使い方
+
+{/* conformance */}
+
+```tsx
+import { Text } from '@devup-ui/react'
+
+function App() {
+  return (
+    <Text color="red" fontSize="24px">
+      This is Text component.
+    </Text>
+  )
+}
+```
+
+上で定義したTextコンポーネントは、次のようにレンダリングされます。
+
+```tsx
+function App() {
+  return <span className="a b">This is Text component.</span>
+}
+```
+
+```css
+.a {
+  color: red;
+}
+.b {
+  font-size: 24px;
+}
+```
+
+### 別の要素としてレンダリングする
+
+`as` propを使うと、要素の種類を変更できます。
+
+{/* conformance */}
+
+```tsx
+import { Text } from '@devup-ui/react'
+
+function App() {
+  return (
+    <Text as="p" color="red" fontSize="24px">
+      This is Text component.
+    </Text>
+  )
+}
+```
+
+上で定義したTextコンポーネントは、次のようにレンダリングされます。
+
+```tsx
+function App() {
+  return <p className="a b">This is Text component.</p>
+}
+```
+
+```css
+.a {
+  color: red;
+}
+.b {
+  font-size: 24px;
+}
+```

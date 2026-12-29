@@ -1,0 +1,145 @@
+export const metadata = {
+  title: 'Shadow',
+  alternates: {
+    canonical: '/ja/docs/devup/shadow',
+    languages: {
+      en: '/docs/devup/shadow',
+      ja: '/ja/docs/devup/shadow',
+      ko: '/ko/docs/devup/shadow',
+      'x-default': '/docs/devup/shadow',
+    },
+  },
+}
+
+# Shadow
+
+Devup UIは、`box-shadow`の値に使えるレスポンシブなshadowトークンに対応しています。タイポグラフィやlengthと同様に、shadowトークンも`devup.json`でレスポンシブ配列として定義できます。
+
+## Shadowトークンの定義
+
+`devup.json`にshadowトークンを定義します。
+
+```json
+{
+  "theme": {
+    "shadow": {
+      "default": {
+        "sm": "0 1px 2px rgba(0,0,0,0.05)",
+        "card": [
+          "0 1px 2px rgba(0,0,0,0.1)",
+          null,
+          null,
+          "0 4px 8px rgba(0,0,0,0.1)"
+        ],
+        "modal": [
+          "0 4px 12px rgba(0,0,0,0.15)",
+          null,
+          null,
+          "0 8px 24px rgba(0,0,0,0.15)"
+        ]
+      }
+    }
+  }
+}
+```
+
+配列の各インデックスは、1つのブレークポイントに対応します。`null`を使うと、そのブレークポイントをスキップして前の値をそのまま引き継ぎます。
+
+## 使い方
+
+`boxShadow`に接頭辞`$`を付けてshadowトークンを使います。
+
+{/* conformance: theme */}
+
+```tsx
+<>
+  <Box boxShadow="$card" />
+  <Box boxShadow="$sm" />
+  <Box boxShadow="$modal" />
+</>
+```
+
+`"$token"`と`{"$token"}`はどちらも、レスポンシブなトークンをブレークポイントごとの複数のクラスに展開します。テーマは各トークンをブレークポイントごとのCSS変数として定義し（カラーはhexに変換されます）、すべてのクラスがこの変数を読み取ります。
+
+```css
+@layer t {
+  :root {
+    --card: 0 1px 2px #0000001a;
+    --modal: 0 4px 12px #00000026;
+    --sm: 0 1px 2px #0000000d;
+  }
+  @media (min-width: 992px) {
+    :root {
+      --card: 0 4px 8px #0000001a;
+      --modal: 0 8px 24px #00000026;
+    }
+  }
+}
+.a {
+  box-shadow: var(--card);
+}
+.c {
+  box-shadow: var(--sm);
+}
+.d {
+  box-shadow: var(--modal);
+}
+@media (min-width: 992px) {
+  .b {
+    box-shadow: var(--card);
+  }
+  .e {
+    box-shadow: var(--modal);
+  }
+}
+```
+
+## レスポンシブ配列での動作
+
+`$token`がレスポンシブ配列の中にある場合は、展開**されません**。配列自体がブレークポイントを定義するためです。
+
+```tsx
+{
+  /* "$card" stays as a single class at breakpoint index 3 */
+}
+;<Box boxShadow={['none', null, null, '$card']} />
+```
+
+インデックス3のクラスも、引き続き`var(--card)`を読み取ります。テーマがブレークポイントとテーマバリアントごとに`--card`を再定義するため、該当するメディアクエリが適用される場所では、常にトークンの現在の値が表示されます。
+
+重要な違いは次のとおりです。
+
+| 構文                                        | 動作                                     | クラス数 |
+| ------------------------------------------- | ---------------------------------------- | -------- |
+| `boxShadow="$card"`                         | 定義されたすべてのブレークポイントに展開 | 複数     |
+| `boxShadow={"$card"}`                       | 定義されたすべてのブレークポイントに展開 | 複数     |
+| `boxShadow={["$card"]}`                     | インデックス0に`var(--card)`             | 1        |
+| `boxShadow={["none", null, null, "$card"]}` | インデックス0に`none`、3に`var(--card)`  | 2        |
+
+## テーマバリアント
+
+shadowトークンは、カラーと同様にテーマバリアントに対応しています。
+
+```json
+{
+  "theme": {
+    "shadow": {
+      "default": {
+        "card": "0 2px 4px rgba(0,0,0,0.1)"
+      },
+      "dark": {
+        "card": "0 2px 4px rgba(0,0,0,0.4)"
+      }
+    }
+  }
+}
+```
+
+## 型安全性
+
+shadowトークンは完全に型安全です。`$`を入力すると、TypeScriptが使用できるトークンを自動補完します。
+
+```tsx
+// 自動補完の候補: $sm、$card、$modalなど
+<Box boxShadow="$" />
+```

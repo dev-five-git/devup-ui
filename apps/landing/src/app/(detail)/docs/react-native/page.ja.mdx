@@ -1,0 +1,98 @@
+export const metadata = {
+  title: 'React Native',
+  alternates: {
+    canonical: '/ja/docs/react-native',
+    languages: {
+      en: '/docs/react-native',
+      ja: '/ja/docs/react-native',
+      ko: '/ko/docs/react-native',
+      'x-default': '/docs/react-native',
+    },
+  },
+}
+
+# React Native
+
+> **実験的な機能です。** React Nativeのサポートは開発中であり（[#411](https://github.com/dev-five-git/devup-ui/issues/411)）、`@devup-ui/metro-plugin`のAPIは変わる可能性があります。
+
+Devup UIは、React NativeとExpoのバンドラーであるMetroで、React Native向けにコンパイルされます。`Box`、`Text`、`css`、`styled`などは、これまでどおり`@devup-ui/react`からインポートします。ビルド時に、各要素はReact Nativeコンポーネントになり、スタイルpropsは、ファイルごとに1つの`StyleSheet.create`へ巻き上げられたスタイルオブジェクトになります。実行時にCSSを解析することはありません。
+
+## 設定
+
+```bash
+npm install @devup-ui/react @devup-ui/metro-plugin
+```
+
+```js
+// metro.config.js (Expo)
+const { getDefaultConfig } = require('expo/metro-config')
+const { withDevupUI } = require('@devup-ui/metro-plugin')
+
+module.exports = withDevupUI(getDefaultConfig(__dirname))
+```
+
+```js
+// metro.config.js (React Native CLI)
+const { getDefaultConfig } = require('@react-native/metro-config')
+const { withDevupUI } = require('@devup-ui/metro-plugin')
+
+module.exports = withDevupUI(getDefaultConfig(__dirname))
+```
+
+```tsx
+import { Box, Flex, Text } from '@devup-ui/react'
+
+export function Card() {
+  return (
+    <Flex bg="$card" borderRadius="12px" gap={2} p={[4, null, 6]}>
+      <Text color="$text" typography="title">
+        Hello
+      </Text>
+      <Box bg="red" h="8px" w="8px" />
+    </Flex>
+  )
+}
+```
+
+Metroは、設定を読み取るときに`df/theme.d.ts`と`df/native.d.ts`を生成します。これらのファイルにより、エディターでテーマトークンが自動補完され、各コンポーネントは、自身がレンダリングするReact Nativeコンポーネントのprops（`onPress`、`onChangeText`、`testID`など）を受け取ります。
+
+## 要素
+
+| 要素                              | React Native                     |
+| --------------------------------- | -------------------------------- |
+| `Box`, `Flex`, `VStack`, `Center` | `View`                           |
+| `Text`                            | `Text`                           |
+| `Image`                           | `Image`（`src`は`source`になる） |
+| `Input`                           | `TextInput`                      |
+| `Button`                          | `Pressable`                      |
+
+## Webとの違い
+
+同じコンポーネントのコードをどちら向けにもビルドできますが、React NativeにはCSSがないため、一部の動作が異なります。
+
+|                                            | Web                                         | React Native                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 出力                                       | スタイルシートのアトミックCSSクラス         | ファイルごとに1つの`StyleSheet.create`内のスタイルオブジェクト                                                                                                                                                                                                                                                                                     |
+| ランタイム                                 | なし                                        | 静的なスタイルにはありません。小さなランタイム（gzipで約1.3 kB）が、テーマ、ウィンドウ、動きを減らす設定、入力要素のフォーカスを読み取りますが、これらを使うスタイルにのみ使われます。`runtime: false`に設定すると、そうしたスタイルは代わりにビルドエラーになります。                                                                             |
+| 数値                                       | `p={4}`は`16px`                             | `p={4}`は`16`: 密度非依存ピクセルで、Webと同じ倍率を使います                                                                                                                                                                                                                                                                                       |
+| 単位                                       | すべてのCSS単位                             | ピクセル、`rem`と`em`（それぞれ16ピクセル）、パーセント値、`auto`。`vw`、`vh`、`vmin`、`vmax`は、ウィンドウサイズに対する1回の乗算になり、ウィンドウサイズが変わると、これらを使うコンポーネントだけが再レンダリングされます。                                                                                                                     |
+| テーマ                                     | `data-theme`で切り替わるCSS変数             | ランタイムが現在のテーマのスタイルオブジェクトを選びます。`setTheme`、`useTheme`、`getTheme`が動作し、システムの外観モードに応じて`light`または`dark`が選ばれます。                                                                                                                                                                                |
+| ブレークポイント                           | メディアクエリ                              | devup.jsonの`breakpoints`を基準にしたウィンドウの幅。ウィンドウが別のブレークポイントに移ったときにだけ、コンポーネントが再レンダリングされます。                                                                                                                                                                                                  |
+| `_active`、`_hover`、`_focus`、`_disabled` | CSS疑似クラス                               | `Pressable`が、押下、ホバー、フォーカスの有無をスタイル関数に伝えます。`Button`は`Pressable`であり、こうしたスタイルを持つ`Box`は`Pressable`になります。`Input`の`_focus`はランタイムを通じて動作します。`_disabled`は`disabled` propを読み取ります。ホバーとフォーカスは、Webのようにポインターやキーボードフォーカスがある環境でのみ発生します。 |
+| その他のセレクター                         | `_before`、`_focusVisible`、`selectors`など | ビルドエラー: React Nativeにはセレクターがありません                                                                                                                                                                                                                                                                                               |
+| `_ios`、`_android`、`_web`                 | —                                           | 該当するプラットフォームでのみ適用                                                                                                                                                                                                                                                                                                                 |
+| `_portrait`、`_landscape`                  | メディアクエリ                              | ウィンドウの向き                                                                                                                                                                                                                                                                                                                                   |
+| `_motionReduce`、`_motionSafe`             | `prefers-reduced-motion`メディアクエリ      | システムがアプリに動きを減らすよう求めているかどうか（`AccessibilityInfo`）                                                                                                                                                                                                                                                                        |
+| `className={css(...)}`                     | クラス                                      | ビルドがこれを要素のスタイルに変換します                                                                                                                                                                                                                                                                                                           |
+| `keyframes`、`animation*`、`transition*`   | CSSアニメーション                           | [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/): アニメーションする要素は、Reanimatedのanimatedコンポーネントをレンダリングします。Reanimatedがインストールされていない場合はビルドエラーになります。                                                                                                               |
+| `globalCss`、`Grid`                        | 対応                                        | ビルドエラー                                                                                                                                                                                                                                                                                                                                       |
+| styled-componentsとEmotion                 | `styled-components`、`@emotion/styled`など  | `styled-components/native`と`@emotion/native`も同じ方法でコンパイルされます。数値は、これらのパッケージの解釈と同じくピクセルです。                                                                                                                                                                                                                |
+| サポートしていないプロパティ               | —                                           | React Nativeに該当するスタイルがないプロパティ（`gridTemplateColumns`、`float`など）はビルドエラーになります                                                                                                                                                                                                                                       |
+
+ビルドエラーは、Webと同じく、スタイルのあるファイル、行、列を示します。
+
+## Expo Web
+
+Webでは、Expoが[react-native-web](https://necolas.github.io/react-native-web/)を介して、Metroでアプリをバンドルし、同じネイティブ出力がそこでCSSに変換されます。Expoアプリではないサイトでは、引き続き[Vite、Next.js、Webpack、Rsbuild、またはBunのプラグイン](/docs/installation)を使います。これらのプラグインは、代わりにアトミックCSSを出力します。
+
+各オプションと機能の詳細については、[`@devup-ui/metro-plugin` README](https://github.com/dev-five-git/devup-ui/tree/main/packages/metro-plugin)を参照してください。

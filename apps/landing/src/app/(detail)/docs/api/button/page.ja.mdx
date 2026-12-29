@@ -1,0 +1,71 @@
+export const metadata = {
+  title: 'Button',
+  alternates: {
+    canonical: '/ja/docs/api/button',
+    languages: {
+      en: '/docs/api/button',
+      ja: '/ja/docs/api/button',
+      ko: '/ko/docs/api/button',
+      'x-default': '/docs/api/button',
+    },
+  },
+}
+
+# Button
+
+`Button`コンポーネントは、操作を実行するために使えるシンプルなボタンコンポーネントです。
+
+## 使い方
+
+```tsx
+import { Button } from '@devup-ui/react'
+
+function App() {
+  return (
+    <Button bg="red" h={25} onClick={() => alert('clicked!!')} w={25}>
+      click me
+    </Button>
+  )
+}
+```
+
+ビルドプラグインを設定すると、Buttonコンポーネントはネイティブの`button`に変換されます。Reactのイベントハンドラーは文字列の属性ではなく、関数式のまま維持されます。以下は、空のテーマとデフォルトの接頭辞を使って単独で実行したときに抽出されたコードとCSSです。生成される名前は、抽出の状態と接頭辞によって変わります。
+
+```text
+import "@devup-ui/react/devup-ui.css";
+function App() {
+	return <button onClick={() => alert("clicked!!")} className="a b c">
+      click me
+    </button>;
+}
+```
+
+```text
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.a{background:red}.b{height:100px}.c{width:100px}
+```
+
+スタイルプロパティに単位なしの数値を渡すと、自動的に4倍されます。つまり、1は4px、2は8pxのようになります。
+
+ただし、次のプロパティは例外で、**4倍されません**。
+
+- `opacity`
+- `flex`
+- `z-index`
+- `line-clamp`
+- `font-weight`
+- `line-height`
+- `scale`
+- `aspect-ratio`
+- `flex-grow`
+- `flex-shrink`
+- `order`
+- `grid-column`, `grid-column-start`, `grid-column-end`
+- `grid-row`, `grid-row-start`, `grid-row-end`
+- `animation-iteration-count`
+- `tab-size`, `-moz-tab-size`, `-webkit-line-clamp`
+- `grid-area`
+- `column-count`, `columns`, `orphans`, `widows`, `zoom`
+- `border-image`, `border-image-outset`, `border-image-slice`, `border-image-width`
+- `mask-border`, `mask-border-outset`, `mask-border-slice`, `mask-border-width`
+- `initial-letter`, `max-lines`, `shape-image-threshold`
+- `fill-opacity`, `flood-opacity`, `stop-opacity`, `stroke-opacity`, `stroke-width`, `stroke-dashoffset`, `stroke-miterlimit`

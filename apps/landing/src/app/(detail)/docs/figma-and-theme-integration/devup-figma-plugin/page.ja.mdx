@@ -1,0 +1,40 @@
+export const metadata = {
+  title: 'Devup Figmaプラグイン',
+  alternates: {
+    canonical: '/ja/docs/figma-and-theme-integration/devup-figma-plugin',
+    languages: {
+      en: '/docs/figma-and-theme-integration/devup-figma-plugin',
+      ja: '/ja/docs/figma-and-theme-integration/devup-figma-plugin',
+      ko: '/ko/docs/figma-and-theme-integration/devup-figma-plugin',
+      'x-default': '/docs/figma-and-theme-integration/devup-figma-plugin',
+    },
+  },
+}
+
+# Devup Figmaプラグイン
+
+Devup UIは、デザインと開発のワークフローをスムーズにつなぐ、強力なFigmaプラグインを提供しています。このプラグインは、FigmaのレイヤーをDevup UIのコードスニペットに変換し、デザイントークンをエクスポートします。
+
+### **Figma Communityからインストール**
+
+1. Figmaを開きます。
+2. **Plugins** → **Browse all plugins**に移動します。
+3. 「Devup UI」を検索します。
+4. Devup UIプラグインで**Open in Figma**をクリックするか、[Figma Communityのページ](https://www.figma.com/community/plugin/1412341601954480694)に直接移動します。
+
+## 主な機能
+
+### **レイヤーをコンポーネントに変換**
+
+FigmaのレイヤーをDevup UIのコンポーネントに変換します。
+
+```tsx
+// Figmaのレイヤーから生成されたコード
+<Box bg="$primary" borderRadius="8px" color="$text" p="16px">
+  Button Text
+</Box>
+```
+
+### **デザイントークンのエクスポート**
+
+Figmaのデザイントークンを`devup.json`としてエクスポートします。

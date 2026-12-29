@@ -1,0 +1,144 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`PeriodPicker`のpropsはdivのHTML属性を拡張し、これらの属性とrefは外側のボックスに渡されます。`id`は`Label`との関連付けに使います。カレンダーは、ウィンドウの幅が528px以上なら2か月分、それより狭ければ1か月分を表示します。マウスを使わないデバイスでは、入力欄をタップするとシートが開きます。マウスを使うデバイスでは、欄をクリックするか入力するとカレンダーも一緒に開き、Escを押すと閉じます。入力した日付はすぐに適用され、カレンダーで選んだ日付は確認操作をしてはじめて適用されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        '期間（制御コンポーネント）。`start`と`end`は`2024-11-12`の形式で、期間がない場合はどちらも空文字列です',
+      type: '`{ start: string; end: string }`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '最初の期間（非制御コンポーネント）',
+      type: '`{ start: string; end: string }`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '期間を入力し終えるか、確認操作をすると呼び出されます。空にすると、2つの空文字列を引数に呼び出されます',
+      type: '`(value: Period) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: '選択できる最初の日付',
+      type: '`string`',
+      default: "`'1900-01-01'`",
+    },
+    {
+      property: 'max',
+      description: '選択できる最後の日付',
+      type: '`string`',
+      default: "`'2100-12-31'`",
+    },
+    {
+      property: 'maxDays',
+      description: '期間の最大日数。開始日と終了日も数えます',
+      type: '`number`',
+      default: '`Infinity`',
+    },
+    {
+      property: 'isDateDisabled',
+      description:
+        '開始日や終了日として選択できない日付かどうかを返す関数。期間の途中に含まれるのは問題ありません',
+      type: '`(day: string) => boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'locale',
+      description: '曜日と月の名前の言語',
+      type: '`string`',
+      default: "`'en'`",
+    },
+    {
+      property: 'separator',
+      description:
+        '年、月、日の間に使う記号。どの記号を使っても、値は`2024-11-21`形式です。指定しない場合、マウスのないデバイスの入力欄には`locale`の表記を使います',
+      type: "`'-' | '.' | '/'`",
+      default: "`'-'`",
+    },
+    {
+      property: 'weekStart',
+      description: '週の始まりの曜日。0は日曜日、1は月曜日です',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'placeholder',
+      description: 'マウスを使わないデバイスで、期間がないときに表示される文言',
+      type: '`string`',
+      default: "`'Select a period'`",
+    },
+    {
+      property: 'startName',
+      description: 'フォームで送信するときの開始日の名前',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'endName',
+      description: 'フォームで送信するときの終了日の名前',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'フォームの送信前に期間の指定を必須とするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: '無効かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: 'エラー状態かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        'エラーメッセージ。選択できない期間を入力すると、代わりに`labels`の文言が表示されます',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description:
+        'ピクセル数、または`100%`のようなCSSの幅。配置先の幅より広がることはありません',
+      type: '`number | string`',
+      default: '`300`',
+    },
+    {
+      property: 'labels',
+      description: 'ボタンとエラーに使う文言、スクリーンリーダー用の名前',
+      type: '```{<br>  start?: string<br>  end?: string<br>  year?: string<br>  month?: string<br>  day?: string<br>  open?: string<br>  calendar?: string<br>  previousMonth?: string<br>  nextMonth?: string<br>  reset?: string<br>  today?: string<br>  cancel?: string<br>  confirm?: string<br>  next?: string<br>  previous?: string<br>  done?: string<br>  back?: string<br>  close?: string<br>  missing?: string<br>  outOfRange?: (min: string, max: string) => string<br>  unavailable?: string<br>  order?: string<br>  tooLong?: (days: number) => string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  field?: string<br>  calendar?: string<br>  day?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  active?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  inputIcon?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+テーマの`secondary`は開いている年や月の背景で、その上に`primaryText`の文字が載るため、薄い色にする必要があります（ダークモードでは暗い色）。別の色を使うには、`colors.active`で渡します。

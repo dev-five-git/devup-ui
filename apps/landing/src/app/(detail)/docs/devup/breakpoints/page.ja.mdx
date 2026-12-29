@@ -1,0 +1,281 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/mdx/components/Table'
+
+export const metadata = {
+  title: 'ブレークポイント',
+  alternates: {
+    canonical: '/ja/docs/devup/breakpoints',
+    languages: {
+      en: '/docs/devup/breakpoints',
+      ja: '/ja/docs/devup/breakpoints',
+      ko: '/ko/docs/devup/breakpoints',
+      'x-default': '/docs/devup/breakpoints',
+    },
+  },
+}
+
+# ブレークポイント
+
+Devup UIは、6つのブレークポイントで構成されるモバイルファーストのレスポンシブデザインシステムを採用しています。配列を使うと、ビューポートの幅に応じて異なるスタイルを適用できます。
+
+## ブレークポイントの範囲
+
+<Table>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>インデックス</TableHeaderCell>
+      <TableHeaderCell>ブレークポイント</TableHeaderCell>
+      <TableHeaderCell>範囲</TableHeaderCell>
+      <TableHeaderCell>デバイス</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>0</TableCell>
+      <TableCell>
+        <code>xs</code>
+      </TableCell>
+      <TableCell>0px - 479px</TableCell>
+      <TableCell>モバイル（縦向き）</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>1</TableCell>
+      <TableCell>
+        <code>sm</code>
+      </TableCell>
+      <TableCell>480px - 767px</TableCell>
+      <TableCell>モバイル（横向き）</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>2</TableCell>
+      <TableCell>
+        <code>md</code>
+      </TableCell>
+      <TableCell>768px - 991px</TableCell>
+      <TableCell>タブレット</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>3</TableCell>
+      <TableCell>
+        <code>lg</code>
+      </TableCell>
+      <TableCell>992px - 1279px</TableCell>
+      <TableCell>小型デスクトップ</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>4</TableCell>
+      <TableCell>
+        <code>xl</code>
+      </TableCell>
+      <TableCell>1280px - 1599px</TableCell>
+      <TableCell>デスクトップ</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>5</TableCell>
+      <TableCell>
+        <code>2xl</code>
+      </TableCell>
+      <TableCell>1600px+</TableCell>
+      <TableCell>大型デスクトップ</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+
+## 基本的な使い方
+
+すべてのスタイルpropに配列を渡せます。各インデックスは1つのブレークポイントに対応します。
+
+```tsx
+<Box bg={['red', 'blue', 'green', 'yellow', 'purple', 'orange']} />
+```
+
+結果は次のとおりです。
+
+- **0-479px**: 赤の背景
+- **480-767px**: 青の背景
+- **768-991px**: 緑の背景
+- **992-1279px**: 黄色の背景
+- **1280-1599px**: 紫の背景
+- **1600px+**: オレンジの背景
+
+## `null`でブレークポイントをスキップする
+
+`null`を使うと、そのブレークポイントをスキップして前の値を維持します。
+
+{/* conformance */}
+
+```tsx
+<Box bg={['red', null, 'green', null, 'purple']} />
+```
+
+結果は次のとおりです。
+
+- **0-767px**: 赤（インデックス0、以降のnullは前の値を継承）
+- **768-1279px**: 緑（インデックス2、以降のnullは前の値を継承）
+- **1280px+**: 紫
+
+値が定義されたブレークポイントごとに個別のクラスが生成され、スキップしたブレークポイントには何も出力されません。
+
+```css
+.a {
+  background: red;
+}
+@media (min-width: 768px) {
+  .b {
+    background: green;
+  }
+}
+@media (min-width: 1280px) {
+  .c {
+    background: purple;
+  }
+}
+```
+
+## より短い配列
+
+要素が6個より少ない配列は、その長さの分のブレークポイントにのみスタイルを適用します。
+
+```tsx
+// モバイルとデスクトップのみ定義
+const example = <Box fontSize={['14px', null, null, null, '18px']} />
+
+// 省略形: モバイルとタブレットのみ定義
+const example2 = <Box p={[2, 4]} />
+```
+
+## レスポンシブレイアウトの例
+
+```tsx
+<Flex direction={['column', null, 'row']} gap={[2, null, 4]}>
+  <Box p={[2, null, 4]} w={['100%', null, '50%']}>
+    Left content
+  </Box>
+  <Box p={[2, null, 4]} w={['100%', null, '50%']}>
+    Right content
+  </Box>
+</Flex>
+```
+
+- **モバイル（0-767px）**: 縦に積み重なり、全幅を占め、パディングと間隔が小さくなります。
+- **タブレット以上（768px+）**: 横に並び、それぞれ50%の幅を占め、パディングと間隔が大きくなります。
+
+## レスポンシブタイポグラフィ
+
+タイポグラフィと組み合わせて、レスポンシブなテキストを作成できます。
+
+```tsx
+<Text
+  fontSize={['24px', null, null, null, '48px']}
+  lineHeight={[1.3, null, null, null, 1.2]}
+>
+  Responsive Heading
+</Text>
+```
+
+または、`devup.json`で定義したレスポンシブタイポグラフィを使えます。
+
+```json
+{
+  "theme": {
+    "typography": {
+      "h1": [
+        { "fontSize": "32px", "fontWeight": 800 },
+        null,
+        null,
+        null,
+        { "fontSize": "48px", "fontWeight": 800 }
+      ]
+    }
+  }
+}
+```
+
+```tsx
+<Text typography="h1">Responsive Heading</Text>
+```
+
+## 疑似セレクターとの併用
+
+レスポンシブ配列は、疑似セレクターと組み合わせて使えます。
+
+{/* conformance */}
+
+```tsx
+// Different hover colors per breakpoint
+const example = <Box _hover={{ bg: ['blue', null, 'purple'] }} />
+
+// Alternative syntax
+const example2 = <Box _hover={[{ bg: 'blue' }, null, { bg: 'purple' }]} />
+```
+
+どちらの形式でも、同じクラスが生成されます。
+
+```css
+.a:hover {
+  background: blue;
+}
+@media (min-width: 768px) {
+  .b:hover {
+    background: purple;
+  }
+}
+```
+
+## よく使うパターン
+
+### 要素の表示/非表示
+
+```tsx
+// モバイルでは非表示、デスクトップでは表示
+const example = (
+  <Box display={['none', null, null, null, 'block']}>Desktop only content</Box>
+)
+
+// モバイルでは表示、デスクトップでは非表示
+const example2 = (
+  <Box display={['block', null, null, null, 'none']}>Mobile only content</Box>
+)
+```
+
+### レスポンシブグリッド
+
+```tsx
+<Grid
+  gap={[2, null, 4]}
+  templateColumns={['1fr', null, 'repeat(2, 1fr)', null, 'repeat(4, 1fr)']}
+>
+  <Box>Item 1</Box>
+  <Box>Item 2</Box>
+  <Box>Item 3</Box>
+  <Box>Item 4</Box>
+</Grid>
+```
+
+- **モバイル**: 1列
+- **タブレット**: 2列
+- **デスクトップ**: 4列
+
+### レスポンシブな間隔
+
+```tsx
+<Box m={[2, null, 4]} p={[2, null, 4, null, 6]}>
+  Content with responsive padding and margin
+</Box>
+```
+
+なお、数値は4倍されます。そのため、`p={[2, null, 4]}`は、モバイルでは`padding: 8px`、タブレット以上では`padding: 16px`になります。
+
+## 推奨事項
+
+1. **モバイルファースト**: インデックス0のモバイル用スタイルから書き始めます。
+2. **nullを適切に活用する**: 変更が不要なブレークポイントはスキップします。
+3. **シンプルに保つ**: すべてのpropに6個の値が必要なわけではありません。
+4. **十分にテストする**: 開発中に、すべてのブレークポイントを確認します。
+5. **パフォーマンスを考慮する**: レスポンシブな値はより多くのCSSを生成するため、慎重に使います。

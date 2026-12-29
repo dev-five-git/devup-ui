@@ -1,0 +1,36 @@
+export const metadata = {
+  title: 'Image',
+  alternates: {
+    canonical: '/ja/docs/api/image',
+    languages: {
+      en: '/docs/api/image',
+      ja: '/ja/docs/api/image',
+      ko: '/ko/docs/api/image',
+      'x-default': '/docs/api/image',
+    },
+  },
+}
+
+# Image
+
+`Image`コンポーネントは、画像のレンダリングに使えるレイアウトの基本要素です。
+
+スタイルが適用された`img`にすぎません。
+
+## 使い方
+
+```tsx
+import { Image } from '@devup-ui/react'
+
+function App() {
+  return <Image src="https://via.placeholder.com/150" />
+}
+```
+
+上で定義したImageコンポーネントは、次のようにレンダリングされます。
+
+```tsx
+function App() {
+  return <img src="https://via.placeholder.com/150" />
+}
+```

@@ -1,0 +1,171 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Table`はdivのHTML属性を受け取り、属性とrefは表を囲むボックスに渡されます。`aria-label`、`aria-labelledby`、`aria-describedby`は表に渡されます。`columns`のように関数を含むpropsはサーバーコンポーネントから渡せないため、クライアントコンポーネントで使ってください。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'columns',
+      description:
+        '列ごとの名前と内容。最初の列がその行の名前になります。`cell`がない場合は、行のうち`key`に対応する値を使います。`label`は`header`がテキストでないときに使う名前です。`compare`を渡すと表が自動で並べ替え、`sortable`だけを渡すと、サーバーで並べ替える場合のように使う側で並べ替えます',
+      type: "```{<br>  key: string<br>  header: ReactNode<br>  label?: string<br>  cell?: (row) => ReactNode<br>  note?: (row) => ReactNode<br>  align?: 'start' | 'end'<br>  width?: number<br>  compare?: (a, b) => number<br>  sortable?: boolean<br>  filter?: {<br>    options: { value: string, label?: string, disabled?: boolean }[]<br>    value: string[]<br>    onChange: (value: string[]) => void<br>  }<br>}[]```",
+      default: '-',
+    },
+    {
+      property: 'rows',
+      description: '表に入れる行',
+      type: '`T[]`',
+      default: '-',
+    },
+    {
+      property: 'rowKey',
+      description: '行を識別する値',
+      type: '`(row) => string`',
+      default: '-',
+    },
+    {
+      property: 'rowHref',
+      description:
+        '行をクリックしたときの移動先のURL。最初の列がリンクになり、行のどこをクリックしてもかまいません',
+      type: '`(row) => string | undefined`',
+      default: '`undefined`',
+    },
+    {
+      property: 'linkAs',
+      description: 'リンクを描画するコンポーネント。ルーターの`Link`など',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        'クリックした行の`href`を引数に呼び出されます。新しいタブで開くときは呼び出されません。`event.preventDefault()`を呼び出すと、ブラウザは移動しません',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'actions',
+      description: '行の末尾に置くもの。メニューを開くアイコンボタンなど',
+      type: '`(row) => ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'size',
+      description: '行の高さ。48pxまたは40px',
+      type: "`'md' | 'sm'`",
+      default: "`'md'`",
+    },
+    {
+      property: 'sort',
+      description: '並べ替えの基準になる列（制御する場合）。`null`は元の順序',
+      type: "`{ key: string, direction: 'asc' | 'desc' } | null`",
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultSort',
+      description: '最初に並べ替えの基準にする列',
+      type: "`{ key: string, direction: 'asc' | 'desc' } | null`",
+      default: '`null`',
+    },
+    {
+      property: 'onSort',
+      description:
+        '見出しセルをクリックすると呼び出されます。降順、昇順、`null`の順です',
+      type: '`(sort) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'selectable',
+      description:
+        '行ごとにチェックボックスを置くかどうか。下の3つのいずれかを渡した場合も表示されます',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'selected',
+      description:
+        '選択した行のキー（制御する場合）。別のページにあって今は表にない行のキーも、そのまま残します',
+      type: '`string[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultSelected',
+      description: '最初に選択しておく行のキー',
+      type: '`string[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'onSelect',
+      description: '選択した行が変わると、キーのリストを引数に呼び出されます',
+      type: '`(selected: string[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'isRowSelectable',
+      description: '選択できる行かどうか',
+      type: '`(row) => boolean`',
+      default: '`() => true`',
+    },
+    {
+      property: 'footer',
+      description: '一番下の合計行。列の`key`ごとに入れる内容',
+      type: '`Record<string, ReactNode>`',
+      default: '`undefined`',
+    },
+    {
+      property: 'loading',
+      description:
+        '読み込み中。行がなければグレーのプレースホルダーを表示し、行があれば薄く表示してクリックできないようにします',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'empty',
+      description: '行がないときの案内',
+      type: '```{<br>  title: ReactNode<br>  description?: ReactNode<br>  icon?: ReactNode<br>}```',
+      default: "`{ title: 'Nothing to show' }`",
+    },
+    {
+      property: 'error',
+      description:
+        '読み込めなかったときに、行の代わりに表示する案内。`onRetry`を渡すとボタンが表示されます',
+      type: '```{<br>  title: ReactNode<br>  description?: ReactNode<br>  icon?: ReactNode<br>  onRetry?: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'height',
+      description:
+        '表の最大の高さ。超えると見出し行はそのままで、行だけがスクロールします',
+      type: '`number | string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'narrow',
+      description:
+        '配置先が640pxより狭いときの見た目。行ごとにカードに変えるか、表を横にスクロールして見ます',
+      type: "`'cards' | 'scroll'`",
+      default: "`'cards'`",
+    },
+    {
+      property: 'labels',
+      description:
+        '表に使う文言。`select`はチェックボックスの名前として最初の列の内容の前に付き、`selected`はカードの上に表示する選択件数です',
+      type: '```{<br>  select?: string<br>  selectAll?: string<br>  selected?: (count) => string<br>  actions?: string<br>  done?: string<br>  filtered?: (count) => string<br>  loading?: string<br>  retry?: string<br>}```',
+      default: '-',
+    },
+    {
+      property: 'classNames',
+      description: '各部分に付けるクラス名',
+      type: '```{<br>  table?: string<br>  head?: string<br>  row?: string<br>  cell?: string<br>  footer?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カラー変数',
+      type: '```{<br>  primary?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  headBackground?: string<br>  headHover?: string<br>  hover?: string<br>  selected?: string<br>  selectedHover?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

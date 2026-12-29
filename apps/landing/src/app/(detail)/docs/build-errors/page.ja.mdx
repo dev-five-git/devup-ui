@@ -1,0 +1,4126 @@
+export const metadata = {
+  title: 'ビルドエラー',
+  alternates: {
+    canonical: '/ja/docs/build-errors',
+    languages: {
+      en: '/docs/build-errors',
+      ja: '/ja/docs/build-errors',
+      ko: '/ko/docs/build-errors',
+      'x-default': '/docs/build-errors',
+    },
+  },
+}
+
+# ビルドエラー
+
+Devup UIは、スタイリングのランタイムを配信する代わりに、スタイルをCSSとしてビルドします。このリファレンスでは、確認済みの抽出器とプラグインのソースが出力する診断メッセージを、失敗する入力と受け入れられる修正例とともに分類してまとめます。より広いサポート範囲と合成のルールについては、[対応構文と制限事項](/docs/limitations)を参照してください。
+
+位置が表示されるスタイルの診断メッセージは、次のような形式です。
+
+```text
+<file>:<line>:<column>: <API> cannot use `<code>` at build time: <requirement>
+```
+
+プレースホルダーの内容はソースによって変わります。以下の要件の文言は言い換えたものではなく、実際に出力される文言です。診断メッセージは、`Cannot compose`、`Cannot place`、削除されたランタイムバインディング、不正な形式を報告することもあります。スタイルの診断メッセージは元のソースの位置を示します。内部のローダーや設定のメッセージは別にまとめています。
+
+各例は、それぞれ独立したコンパイラへの入力です。`width`、`rules`、`value`、`getStyles`のような名前は、コード内で宣言していない限り、ランタイムでのみ与えられる値を表します。既知の要素の宣言内にある動的な値はCSS変数にできますが、未知のルールキーや、内容が不明なスタイルオブジェクト全体はCSS変数にできません。
+
+複数の書き方に共通するメッセージの種類は、該当するAPIでそのまま再利用されます。掲載している修正前と修正後の例は、ソースごとのWASMビルドで検証しました。クラス名と生成される変数名は、安定した公開識別子ではありません。
+
+## スタイルprops
+
+### セレクターに渡す不明なスタイルオブジェクト
+
+**API:** スタイルprops。**メッセージ形式:**
+
+```text
+`<Box>` cannot use `<code>` at build time: its styles must be an object literal or a constant object, or be computed from constants
+```
+
+**発生条件:**
+
+{/* probe: selector-object before */}
+
+```tsx-error
+import { Box } from '@devup-ui/react';
+export const App = ({ rules }) => <Box _hover={rules} />;
+```
+
+**原因:** セレクターには既知のプロパティの集合が必要です。内容が不明なランタイムオブジェクトからは、ビルドが抽出すべき宣言を得られません。
+
+**解決方法:** オブジェクトの構造を明示的に記述してください。個々の値は動的なままでもCSS変数にできます。
+
+{/* probe: selector-object after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const App = ({ color }) => <Box _hover={{ color }} />
+```
+
+### 不正なセレクター名
+
+**API:** スタイルprops。**メッセージ形式:**
+
+```text
+`<Box>` cannot use `<code>` at build time: a selector key names a pseudo-class or pseudo-element, as `_hover` or `hover`, or is a selector, as `&:hover`, `& > p` or `.parent &`
+```
+
+**発生条件:**
+
+{/* probe: selector-name before */}
+
+```tsx-error
+import { Box } from '@devup-ui/react';
+export const App = () => <Box _notASelector={{ color: 'red' }} />;
+```
+
+**原因:** 未知の疑似セレクター名は、ビルドが出力できるCSSセレクターではありません。
+
+**解決方法:** サポートされている疑似セレクターか、&:hoverのように&を含む完全なセレクターを使用してください。
+
+{/* probe: selector-name after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const App = () => <Box _hover={{ color: 'red' }} />
+```
+
+### クラス文字列はセレクターのCSSテキストではない
+
+**API:** スタイルprops。**メッセージ形式:**
+
+```text
+`<Box>` cannot use `<code>` at build time: a selector takes styles, an object such as `{ color: 'red' }` or CSS text such as `color: red`
+```
+
+**発生条件:**
+
+{/* probe: selector-css-text before */}
+
+```tsx-error
+import { Box } from '@devup-ui/react';
+export const App = () => <Box _hover="external-class" />;
+```
+
+**原因:** セレクターが受け取るのは外部のクラス名ではなく、宣言です。
+
+**解決方法:** スタイルオブジェクトか、color: redのような有効なCSS宣言テキストを渡してください。
+
+{/* probe: selector-css-text after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const App = () => <Box _hover={{ color: 'red' }} />
+```
+
+## css / globalCss / keyframes
+
+### css()内のランタイム値
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+`css()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: static-css before */}
+
+```tsx-error
+import { css } from '@devup-ui/react';
+export const card = css({ width });
+```
+
+**原因:** このAPIはスタイルシートのルールを出力するため、ランタイムのCSS変数を設定する要素がありません。
+
+**解決方法:** リテラル、テーマトークン、定数、または定数からの決定的な計算を使用してください。ランタイムの値の場合は、宣言をスタイルpropに移してください。例: &lt;Box w=\{width\} /&gt;。
+
+{/* probe: static-css after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+export const card = css({ width: '20px' })
+```
+
+### 不明なグローバルルールオブジェクト
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+`globalCss()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: global-object before */}
+
+```tsx-error
+import { globalCss } from '@devup-ui/react';
+globalCss(rules);
+```
+
+**原因:** グローバルスタイルシートでは、セレクターとルールを結び付ける構造がわかっている必要があります。
+
+**解決方法:** リテラルオブジェクトか、ビルドが評価できる定数オブジェクトや計算を渡してください。
+
+{/* probe: global-object after */}
+
+```tsx
+import { globalCss } from '@devup-ui/react'
+globalCss({ body: { color: 'red' } })
+```
+
+### 不明なキーフレームのスプレッド
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+`keyframes()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: keyframes-spread before */}
+
+```tsx-error
+import { keyframes } from '@devup-ui/react';
+export const fade = keyframes({ ...frames });
+```
+
+**原因:** ビルドは、すべてのフレームの名前と宣言を把握する必要があります。
+
+**解決方法:** フレームを明示的に記述するか、定数オブジェクトから取得してください。
+
+{/* probe: keyframes-spread after */}
+
+```tsx
+import { keyframes } from '@devup-ui/react'
+export const fade = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
+```
+
+### コンパイルできない合成引数
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+Cannot compose `<styles>` at build time: each style must be a rule object, a class, or a condition choosing between them
+```
+
+**発生条件:**
+
+{/* probe: css-compose before */}
+
+```tsx-error
+import { css } from '@devup-ui/react';
+export const card = css(getStyles());
+```
+
+**原因:** ビルドは、不明な関数の結果のキーを特定できません。
+
+**解決方法:** 既知のルールオブジェクト、クラス、またはそれらの形式から選ぶ条件を合成してください。決定的で、ビルドが読み取れるヘルパーは使用できます。
+
+{/* probe: css-compose after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+export const card = css({ color: 'red' })
+```
+
+### セレクターやプロパティ名の中のランタイム補間
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+Cannot place `<expression>` at build time: an interpolation in a selector or a property name must be a literal or a constant
+```
+
+**発生条件:**
+
+{/* probe: template-selector before */}
+
+```tsx-error
+import { css } from '@devup-ui/react';
+export const card = css`& ${selector} { color: red; }`;
+```
+
+**原因:** ビルドは、動的な式をセレクターやプロパティ名の構文の中に置けません。
+
+**解決方法:** リテラルテキストか、ビルドが読み取れる定数を使用してください。styledのテンプレートにも同じことが当てはまります。
+
+{/* probe: template-selector after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+export const card = css`
+  & > p {
+    color: red;
+  }
+`
+```
+
+### ほかのコードが変更するスタイルオブジェクト
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+`css()` cannot use `<code>` at build time: its styles must be an object literal or a constant object, or be computed from constants
+`<binding>` is changed here, so the build cannot read it as a constant
+```
+
+**発生条件:**
+
+{/* probe: changed-object before */}
+
+```tsx-error
+import { css } from '@devup-ui/react';
+const rules = { color: 'red' };
+rules.color = color;
+export const card = css(rules);
+```
+
+**原因:** constのバインディングであっても、変更されるオブジェクトが固定のスタイルシート値になるわけではありません。エラーには、変更箇所を示す注記が含まれることがあります。
+
+**解決方法:** スタイルオブジェクトを変更しないでください。動的な値は要素に置くか、静的な値から新しい定数オブジェクトを作成してください。
+
+{/* probe: changed-object after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+const rules = { color: 'red' }
+export const card = css(rules)
+```
+
+### Globalのランタイムstylesオブジェクト
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+`<Global>` cannot use `<code>` at build time: its values must be literals, theme tokens or constants
+```
+
+**発生条件:**
+
+{/* probe: global-element-object before */}
+
+```tsx-error
+import { Global } from '@emotion/react';
+export const App = () => <Global styles={rules} />;
+```
+
+**原因:** Globalは、内容が不明なランタイムオブジェクトからセレクターや宣言を特定できません。
+
+**解決方法:** 既知のルールオブジェクトを記述するか、モジュールのトップレベルの定数から取得してください。
+
+{/* probe: global-element-object after */}
+
+```tsx
+import { Global } from '@emotion/react'
+export const App = () => <Global styles={{ body: { color: 'red' } }} />
+```
+
+### css()内の不正なセレクター
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+`css()` cannot use `<code>` at build time: a selector takes styles, an object such as `{ color: 'red' }` or CSS text such as `color: red`
+```
+
+**発生条件:**
+
+{/* probe: selector-css-api before */}
+
+```tsx-error
+import { css } from '@devup-ui/react';
+export const card = css({ _focus: 'red' });
+```
+
+**原因:** セレクターの値には、任意の文字列ではなく宣言が含まれている必要があります。
+
+**解決方法:** スタイルオブジェクトか、有効なCSS宣言テキストを使用してください。css、styled、globalCssの中でも、同じセレクターの検査が適用されます。
+
+{/* probe: selector-css-api after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+export const card = css({ _focus: { color: 'red' } })
+```
+
+### 不正なグローバルセレクター名
+
+**API:** css / globalCss / keyframes。**メッセージ形式:**
+
+```text
+`globalCss()` cannot use `<code>` at build time: a selector key names a pseudo-class or pseudo-element, as `_hover` or `hover`, or is a selector, as `&:hover`, `& > p` or `.parent &`
+```
+
+**発生条件:**
+
+{/* probe: selector-global-api before */}
+
+```tsx-error
+import { globalCss } from '@devup-ui/react';
+globalCss({ _nope: { color: 'red' } });
+```
+
+**原因:** 未知の疑似セレクター名は、有用なグローバルセレクターとして出力できません。
+
+**解決方法:** 有効なグローバルセレクターを使用するか、適切なルールオブジェクトの中でサポートされている疑似セレクターを使用してください。
+
+{/* probe: selector-global-api after */}
+
+```tsx
+import { globalCss } from '@devup-ui/react'
+globalCss({ body: { color: 'red' } })
+```
+
+## styled
+
+### 不正なstyledファクトリの形式
+
+**API:** styled。**メッセージ形式:**
+
+```text
+`styled()` cannot use `<code>` at build time: it renders a tag, a component or a value naming one, with rule objects or CSS text
+```
+
+**発生条件:**
+
+{/* probe: styled-factory before */}
+
+```tsx-error
+import { styled } from '@devup-ui/react';
+export const Card = styled(123)({ color: 'red' });
+```
+
+**原因:** styledファクトリは、どのタグやコンポーネントをレンダリングするのか、どの引数がルールなのかを把握する必要があります。
+
+**解決方法:** 最初にタグまたはコンポーネントを渡し、その後にルールオブジェクトかCSSテキストを渡してください。
+
+{/* probe: styled-factory after */}
+
+```tsx
+import { styled } from '@devup-ui/react'
+export const Card = styled('div')({ color: 'red' })
+```
+
+### ランタイムのルールオブジェクト全体
+
+**API:** styled。**メッセージ形式:**
+
+```text
+`styled()` cannot use `<code>` at build time: its styles must be an object literal or a constant object, or be computed from constants
+```
+
+**発生条件:**
+
+{/* probe: styled-object before */}
+
+```tsx-error
+import { styled } from '@devup-ui/react';
+export const Card = styled.div({ _hover: rules });
+```
+
+**原因:** ランタイムのルールオブジェクト全体は、既知のプロパティのランタイム値とは異なり、キーがわかりません。
+
+**解決方法:** ルールの構造は明示的に保ってください。ランタイムの値には、&lt;Box \_hover=\{\{ color \}\} /&gt;のようなスタイルpropを使用してください。
+
+{/* probe: styled-object after */}
+
+```tsx
+import { styled } from '@devup-ui/react'
+export const Card = styled.div({ _hover: { color: 'red' } })
+```
+
+### コンパイルできないstyledの合成
+
+**API:** styled。**メッセージ形式:**
+
+```text
+Cannot compose `<styles>` at build time: each style must be a rule object, a class, or a condition choosing between them
+```
+
+**発生条件:**
+
+{/* probe: styled-compose before */}
+
+```tsx-error
+import { styled } from '@devup-ui/react';
+export const Card = styled.div({ color: 'red' }, getStyles());
+```
+
+**原因:** 不明な関数の結果は、スタイルシートの宣言に分割できません。
+
+**解決方法:** 既知のオブジェクトやクラス、またはそれらから選ぶ条件を合成し、ランタイムでの違いはpropsで表現してください。
+
+{/* probe: styled-compose after */}
+
+```tsx
+import { styled } from '@devup-ui/react'
+export const Card = styled.div({ color: 'red' }, { padding: '4px' })
+```
+
+### サポートされていないshouldForwardPropの条件関数
+
+**API:** styled。**メッセージ形式:**
+
+```text
+`styled()` cannot use `<code>` at build time: `shouldForwardProp` must be a function of the prop name that compares it with strings, `[...].includes(prop)`, `prop.startsWith(...)` or `isPropValid(prop)`, joined by `!`, `&&` and `||`
+```
+
+**発生条件:**
+
+{/* probe: styled-forward before */}
+
+```tsx-error
+import { styled } from '@devup-ui/react';
+export const Card = styled.div.withConfig({ shouldForwardProp: name => check(name) })({ color: 'red' });
+```
+
+**原因:** ビルドがフィルターを評価するため、任意のランタイムの条件関数では、どのpropsを要素に渡すかを決定できません。
+
+**解決方法:** 文字列と比較するか、includes、startsWith、isPropValidを使用し、それらを!、&&、||で組み合わせてください。
+
+{/* probe: styled-forward after */}
+
+```tsx
+import { styled } from '@devup-ui/react'
+export const Card = styled.div.withConfig({
+  shouldForwardProp: (name) => name !== 'tone',
+})({ color: 'red' })
+```
+
+### 要素の引数を呼び出すshouldForwardProp
+
+**API:** styled。**メッセージ形式:**
+
+```text
+`styled()` cannot use `<code>` at build time: styled-components v6 passes `shouldForwardProp` the element it renders as its second argument, not v5's validator, so calling it fails at runtime. Fix: call `isPropValid(prop)` from `@emotion/is-prop-valid`, or compare the prop with strings
+```
+
+**発生条件:**
+
+```tsx-error
+import styled from 'styled-components';
+export const Card = styled.div.withConfig({ shouldForwardProp: (prop, valid) => valid(prop) })`color: red;`;
+```
+
+**原因:** styled-components v6は`shouldForwardProp(prop, elementToBeCreated)`を呼び出します。2番目の引数はレンダリングするタグまたはコンポーネントであるため、タグの場合にそれを呼び出すとエラーが発生します。
+
+**解決方法:** `@emotion/is-prop-valid`の`isPropValid`を呼び出すか、propを文字列と比較してください。
+
+```tsx
+import isPropValid from '@emotion/is-prop-valid'
+import styled from 'styled-components'
+export const Card = styled.div.withConfig({
+  shouldForwardProp: (prop) => isPropValid(prop),
+})`
+  color: red;
+`
+```
+
+### 読み取れないstyledの識別オプション
+
+**API:** styled。**メッセージ形式:**
+
+```text
+`styled()` cannot use `<code>` at build time: `target`, `componentId` and a `displayName` beside a `componentId` decide the classes the component renders; write them as literals
+`styled()` cannot use `<code>` at build time: styled-components throws on a `componentId` that is not a string; write it as a string
+`styled()` cannot use `<code>` at build time: styled-components throws on a truthy `displayName` that is not a string beside a `componentId`; write it as a string
+```
+
+**発生条件:**
+
+```tsx-error
+import styled from 'styled-components'
+export const Card = styled.div.withConfig({ componentId: makeId() })`
+  color: red;
+`
+```
+
+**原因:** Emotionの`target`とstyled-componentsの`componentId`（両方が設定されている場合は先頭に`displayName`が付く）は要素のクラスになるため、ビルドはそのテキストを把握する必要があります。Emotionが受け付けるリテラルは、クラスを追加しない`''`も含めてすべてコンパイルされます。styled-componentsは、文字列でない`componentId`と、それと並べて指定された、文字列でないtruthyな`displayName`に対してエラーをスローします。
+
+**解決方法:** オプションをリテラルで記述してください。`componentId`と`displayName`は文字列で記述します。
+
+```tsx
+import styled from 'styled-components'
+export const Card = styled.div.withConfig({ componentId: 'card' })`
+  color: red;
+`
+```
+
+### サポートされていないwithComponentの対象
+
+**API:** styled。**メッセージ形式:**
+
+```text
+`withComponent()` cannot use `<code>` at build time: it takes one tag name, as `'aside'`, or a component written as a name or `a.b`, as the styled component compiles to a plain function with no `withComponent` at runtime. Fix: pass the tag or component directly, or render the styled component with `as`
+`withComponent()` cannot use `<code>` at build time: it takes one tag or component, as options beside it would give the component classes and props the build cannot see. Fix: pass the tag or component alone, or create the component with `styled(tag, options)`
+```
+
+**発生条件:**
+
+```tsx-error
+import styled from '@emotion/styled'
+const Card = styled('div', { target: 'card' })`
+  color: red;
+`
+export const Link = Card.withComponent('a', { target: 'link' })
+```
+
+**原因:** ビルドは`withComponent`を、新しい対象に同じクラスをレンダリングするコンポーネントへコンパイルします。Devup UIまたはstyled-componentsの`styled`で作成したコンポーネントは、ランタイムでは`withComponent`を持たないため、対象はタグ名か、名前または`a.b`で記述したコンポーネントである必要があります。Emotionの`styled`で作成したコンポーネントは、ランタイムで任意の対象を1つ受け取ります。新しい`target`や`shouldForwardProp`のように対象と並べて渡したオプションは、ビルドから見えないクラスとpropsを変えることになります。
+
+**解決方法:** タグまたはコンポーネントだけを渡してください。ほかのオプションが必要な場合は、`styled(tag, options)`でコンポーネントを作成してください。
+
+```tsx
+import styled from '@emotion/styled'
+const Card = styled('div', { target: 'card' })`
+  color: red;
+`
+export const Link = styled('a', { target: 'link' })`
+  color: red;
+`
+```
+
+### styled()内の不正なセレクター
+
+**API:** styled。**メッセージ形式:**
+
+```text
+`styled()` cannot use `<code>` at build time: a selector key names a pseudo-class or pseudo-element, as `_hover` or `hover`, or is a selector, as `&:hover`, `& > p` or `.parent &`
+```
+
+**発生条件:**
+
+{/* probe: selector-styled-api before */}
+
+```tsx-error
+import { styled } from '@devup-ui/react';
+export const Card = styled.div({ selectors: { nope: { color: 'red' } } });
+```
+
+**原因:** コンパイラは、未知のショートハンドのセレクター名を出力できません。
+
+**解決方法:** サポートされている疑似セレクター名か、&を含む完全なセレクターを使用してください。
+
+{/* probe: selector-styled-api after */}
+
+```tsx
+import { styled } from '@devup-ui/react'
+export const Card = styled.div({ selectors: { '&:hover': { color: 'red' } } })
+```
+
+## Emotionのcss propとClassNames
+
+### サポートされていないcss propの値
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`css` on `<div>` cannot use `<code>` at build time: it must be a style object, CSS text, a class `css()` gives, or a function of the theme giving one, or an array or condition of them
+```
+
+**発生条件:**
+
+{/* probe: css-prop-value before */}
+
+```tsx-error
+import { css } from '@emotion/react';
+export const App = () => <div css={getStyles()} />;
+```
+
+**原因:** css propには、内容が不明なランタイムの計算ではなく、既知のルール構造、CSSテキスト、クラスが必要です。
+
+**解決方法:** スタイルオブジェクト、CSSテキスト、css()が返すクラス、それを返すテーマ関数、またはこれらの配列や条件を使用してください。
+
+{/* probe: css-prop-value after */}
+
+```tsx
+export const App = () => <div css={{ color: 'red' }} />
+```
+
+### バインディングの背後に隠れたローカルのスタイルオブジェクト
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`css` on `<div>` cannot use `<code>` at build time: a style object it composes must be written in it, or declared with `const` at the top level of the module, where the build reads it
+```
+
+**発生条件:**
+
+{/* probe: css-prop-local before */}
+
+```tsx-error
+import { css } from '@emotion/react';
+export function App() { let rules = { color: 'red' }; return <div css={rules} />; }
+```
+
+**原因:** ビルドは、関数内またはモジュールのトップレベルにある`const`のバインディングからスタイルオブジェクトを読み取ります。`let`のバインディングは再代入できるため、ビルドはその値をクラス文字列と区別できません。
+
+**解決方法:** オブジェクトをcssの中に直接記述するか、constで宣言してください。
+
+{/* probe: css-prop-local after */}
+
+```tsx
+const rules = { color: 'red' }
+export function App() {
+  return <div css={rules} />
+}
+```
+
+### 内部が不明なstyledコンポーネントを上書きするcss prop
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`css` on `<Card>` overrides styles `Card` sets, which the build orders only for a styled component rendering a tag with no attrs or props read, given no spread, `as` or `forwardedAs`: move these styles into `styled(Card)(...)`
+```
+
+**発生条件:**
+
+{/* probe: css-prop-override before */}
+
+```tsx-error
+import { css } from '@emotion/react';
+import styled from '@emotion/styled';
+const Card = styled.div.attrs({ title: 'card' })({ color: 'red' });
+export const App = () => <Card css={{ color: 'blue' }} />;
+```
+
+**原因:** 順序を特定できるのは、attrs、propsの読み取り、スプレッド、as、forwardedAsのない静的なstyledタグだけです。
+
+**解決方法:** 上書きするスタイルをstyled(Card)(...)に移してください。重複しないcss propには、この順序は必要ありません。
+
+{/* probe: css-prop-override after */}
+
+```tsx
+import '@emotion/react'
+
+import styled from '@emotion/styled'
+const Card = styled.div.attrs({ title: 'card' })({ color: 'red' })
+const BlueCard = styled(Card)({ color: 'blue' })
+export const App = () => <BlueCard />
+```
+
+### ほかのコードも読み取るスタイルの選択を読み取るcss prop
+
+**API:** Emotionのcss prop。**メッセージ形式:**
+
+```text
+`css` on `<div>` cannot use `<code>` at build time: it chooses among styles the build compiles only when `css` props alone read a `const` holding them: read it only as `css`, or write the choice in the prop
+```
+
+**発生条件:**
+
+```tsx-error
+import { css } from '@emotion/react';
+export function App({ on }) { const rules = on ? { color: 'red' } : { color: 'blue' }; console.log(rules); return <div css={rules} />; }
+```
+
+**原因:** `? :`、`&&`、`||`、`??`でスタイルオブジェクトの中から1つを選ぶ`const`は、宣言された位置でコンパイルされます。各オブジェクトはEmotionが付与するはずのクラスになり、選択は引き続きランタイムで実行されます。これが安全なのは、その値を読み取るのが`css` propsだけの場合に限られます。ほかのコードからは、オブジェクトではなくクラス名が見えるためです。`let`にも同じことが当てはまります。
+
+**解決方法:** バインディングを`css`としてのみ読み取るか、選択をpropの中に記述してください。
+
+```tsx
+export function App({ on }) {
+  const rules = on ? { color: 'red' } : { color: 'blue' }
+  return <div css={rules} />
+}
+```
+
+### スタイルを返す関数の結果を読み取るcss prop
+
+**API:** Emotionのcss prop。**メッセージ形式:**
+
+```text
+`css` on `<div>` cannot use `<code>` at build time: it holds what a call gives, and the function returns a style object, which the build does not run the call to read: write the styles in the prop or in a `const` it reads, or return a class `css()` gives
+```
+
+**発生条件:**
+
+```tsx-error
+import { css } from '@emotion/react';
+function make() { return { color: 'red' }; }
+export function App() { const rules = make(); return <div css={rules} />; }
+```
+
+**原因:** ビルドは呼び出しを実行しません。オブジェクトや配列のリテラルを返すモジュール内の関数はスタイルを返すため、`css` propはそれをクラスとして渡せません。パラメータやインポートのように、ビルドから内部が見えない呼び出しは、引き続きクラスとして渡されます。
+
+**解決方法:** スタイルをpropの中か、propが読み取る`const`に記述するか、関数が`css()`のクラスを返すようにしてください。
+
+```tsx
+import { css } from '@emotion/react'
+const make = () => css({ color: 'red' })
+export function App() {
+  const rules = make()
+  return <div css={rules} />
+}
+```
+
+### コンパイルできないClassNamesの子
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`<ClassNames>` cannot use `<code>` at build time: it takes only a child function of `{ css, cx, theme }` giving what it renders at once
+```
+
+**発生条件:**
+
+{/* probe: class-child before */}
+
+```tsx-error
+import { ClassNames } from '@emotion/react';
+export const App = () => <ClassNames>{render}</ClassNames>;
+```
+
+**原因:** ClassNamesは、結果を直接返す単一の子関数をコンパイルすることで取り除かれます。任意の子、属性、asyncコールバック、文のブロックは、この方法では取り除けません。
+
+**解決方法:** \{ css, cx, theme \}だけを受け取り、レンダリングする内容を直接返す子関数を1つ使用し、ClassNamesの属性は削除してください。
+
+{/* probe: class-child after */}
+
+```tsx
+import { ClassNames } from '@emotion/react'
+export const App = () => (
+  <ClassNames>
+    {({ css }) => <div className={css({ color: 'red' })} />}
+  </ClassNames>
+)
+```
+
+### 呼び出しの外に出るClassNamesのヘルパー
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`<ClassNames>` cannot use `<code>` at build time: the `css` and `cx` its child function takes can only be called, as the build compiles each call
+```
+
+**発生条件:**
+
+{/* probe: class-read before */}
+
+```tsx-error
+import { css, ClassNames } from '@emotion/react';
+export const App = () => <ClassNames>{({ css }) => <div ref={css} />}</ClassNames>;
+```
+
+**原因:** 子のヘルパーは、ビルドがその直接呼び出しをコンパイルする間だけ存在します。
+
+**解決方法:** ヘルパーを渡したり、保存したり、返したりせず、子の中でcss/cxを直接呼び出してください。
+
+{/* probe: class-read after */}
+
+```tsx
+import { ClassNames } from '@emotion/react'
+export const App = () => (
+  <ClassNames>
+    {({ css }) => <div className={css({ color: 'red' })} />}
+  </ClassNames>
+)
+```
+
+### 不明な呼び出しを合成するClassNames
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`<ClassNames>` cannot use `<code>` at build time: `css` and `cx` compose only style objects, CSS text, classes, calls of them, or arrays or conditions of these
+```
+
+**発生条件:**
+
+{/* probe: class-part before */}
+
+```tsx-error
+import { ClassNames } from '@emotion/react';
+export const App = () => <ClassNames>{({ cx }) => <div className={cx(getClass())} />}</ClassNames>;
+```
+
+**原因:** ClassNamesの合成を読み取る処理は、任意の呼び出しをクラスやスタイルオブジェクトに分類できません。
+
+**解決方法:** クラスを子の外で計算してそのバインディングを渡すか、既知のオブジェクト、テキスト、クラスとcss/cxの直接呼び出しを渡してください。
+
+{/* probe: class-part after */}
+
+```tsx
+import { ClassNames } from '@emotion/react'
+export const App = () => (
+  <ClassNames>{({ cx }) => <div className={cx(className)} />}</ClassNames>
+)
+```
+
+### データマップではないClassNamesのクラスマップ
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`<ClassNames>` cannot use `<code>` at build time: an object `cx` takes must give each class a condition, as `{ name: condition }`
+```
+
+**発生条件:**
+
+{/* probe: class-map before */}
+
+```tsx-error
+import { ClassNames } from '@emotion/react';
+export const App = ({ classes }) => <ClassNames>{({ cx }) => <div className={cx({ ...classes })} />}</ClassNames>;
+```
+
+**原因:** ClassNamesのクラスマップは、すべてのクラスとその条件を明示する必要があります。内容が不明なスプレッド、ゲッター、メソッドはその項目を隠します。
+
+**解決方法:** 通常の\{ name: condition \}の項目を使用してください。計算されたクラスキーは、明示的に記述すれば使用できます。
+
+{/* probe: class-map after */}
+
+```tsx
+import { ClassNames } from '@emotion/react'
+export const App = ({ active }) => (
+  <ClassNames>{({ cx }) => <div className={cx({ active })} />}</ClassNames>
+)
+```
+
+### 値でもミックスインでもないCSS補間
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`css` on `<div>` cannot use `<code>` at build time: an interpolation in CSS text must be a value, or a mixin standing where a declaration would
+```
+
+**発生条件:**
+
+{/* probe: mixin-placement before */}
+
+```tsx-error
+import { css } from '@emotion/react';
+export const App = ({ selector }) => <div css={`& ${selector} { color: red; }`} />;
+```
+
+**原因:** セレクターやプロパティの構文の中にある式は、宣言の値にも、分離可能なミックスインにもなりません。
+
+**解決方法:** セレクターとプロパティ名はリテラルか定数のままにし、動的な値はプロパティのコロンの後に置いてください。
+
+{/* probe: mixin-placement after */}
+
+```tsx
+export const App = () => (
+  <div
+    css={`
+      & > p {
+        color: red;
+      }
+    `}
+  />
+)
+```
+
+### ネストしたルール内のミックスイン
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`css` on `<div>` cannot use `<code>` at build time: a mixin must stand outside nested rules, where the parts it composes with can be split
+```
+
+**発生条件:**
+
+{/* probe: nested-mixin before */}
+
+```tsx-error
+import { css } from '@emotion/react';
+export const App = ({ rules }) => <div css={css`&:hover { ${rules}; }`} />;
+```
+
+**原因:** コンパイラがミックスインを合成の構成要素に分割するのは、ネストしたルールの外にある場合だけです。
+
+**解決方法:** ネストしたルールの構造を明示的に記述するか、既知のミックスインをトップレベルの宣言の位置に移してください。
+
+{/* probe: nested-mixin after */}
+
+```tsx
+export const App = ({ color }) => <div css={{ '&:hover': { color } }} />
+```
+
+### タグ付きテンプレートではなくcxの呼び出しを使用
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`cx()` cannot use `<code>` at build time: call it with class names, as in `cx('a', 'b')`
+```
+
+**発生条件:**
+
+{/* probe: cx-template before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+export const a = E.cx`a b`;
+```
+
+**原因:** cxは、タグ付きのCSSやクラスのテンプレートではなく、クラス名の引数を受け取ります。
+
+**解決方法:** 明示的なクラス文字列の引数でcxを呼び出してください。
+
+{/* probe: cx-template after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const a = E.cx('a', 'b')
+```
+
+### タグ付きテンプレートではなくmergeの呼び出しを使用
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`merge()` cannot use `<code>` at build time: call it with class names, as in `cx('a', 'b')`
+```
+
+**発生条件:**
+
+{/* probe: merge-template before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+export const a = E.merge`a b`;
+```
+
+**原因:** mergeは、タグ付きテンプレートではなく、クラス文字列を1つ受け取ります。
+
+**解決方法:** テンプレートの内容を、1つの通常の文字列引数として渡してください。
+
+{/* probe: merge-template after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const a = E.merge('a b')
+```
+
+### クラスマップのセッターから条件プロパティへの置き換え
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`cx()` cannot use `<code>` at build time: a class map entry must be written `name: condition`, not as a getter, setter or method
+```
+
+**発生条件:**
+
+{/* probe: map-setter before */}
+
+```tsx-error
+import {cx} from '@emotion/css';
+export const a = () => cx({set b(v){}});
+```
+
+**原因:** cxのクラスマップは、クラス名ごとの条件を記述するものです。アクセサとメソッドは条件の項目ではありません。
+
+**解決方法:** セッターの代わりに、b: onのように条件を明示的に記述してください。
+
+{/* probe: map-setter after */}
+
+```tsx
+import { cx } from '@emotion/css'
+export const a = (on) => cx({ b: on })
+```
+
+### 未解決のcx引数をスプレッドしないこと
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`cx()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: cx-spread before */}
+
+```tsx-error
+import {cx} from '@emotion/css';
+export const a = list => cx(...list);
+```
+
+**原因:** ビルドは、未解決のランタイムのスプレッドの項目を列挙できません。
+
+**解決方法:** 例のように2つのクラスに固定された形式であれば、各クラス引数を宣言して明示的に渡してください。任意のランタイムのリストは、ランタイムでクラス文字列に連結する必要があります。
+
+{/* probe: cx-spread after */}
+
+```tsx
+import { cx } from '@emotion/css'
+export const a = (first, second) => cx(first, second)
+```
+
+### merge呼び出し前のランタイムリストの連結
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`merge()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: merge-spread before */}
+
+```tsx-error
+import {merge} from '@emotion/css';
+export const a = list => merge(...list);
+```
+
+**原因:** ビルドは、未解決のランタイムのスプレッドの項目を列挙できません。
+
+**解決方法:** リストを1つのクラス文字列に連結してから、その文字列1つをmergeに渡してください。
+
+{/* probe: merge-spread after */}
+
+```tsx
+import { merge } from '@emotion/css'
+export const a = (list) => merge(list.join(' '))
+```
+
+### クラスがなくてもmergeに渡す引数は1つだけ
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`merge()` cannot use `<code>` at build time: it takes one class string
+```
+
+**発生条件:**
+
+{/* probe: merge-zero before */}
+
+```tsx-error
+import {merge} from '@emotion/css';
+export const a = merge();
+```
+
+**原因:** mergeは、クラス文字列の引数を1つ受け取る仕様です。
+
+**解決方法:** 意図的に空の結果を得る場合は、空文字列を渡してください。
+
+{/* probe: merge-zero after */}
+
+```tsx
+import { merge } from '@emotion/css'
+export const a = merge('')
+```
+
+### cssルールでのビルド時の値の使用
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`css()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: css-runtime-value before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+export const a = E.css({color:unknown});
+```
+
+**原因:** このコンパイル時APIには、動的なCSS変数を置くための、レンダリングされた要素がありません。
+
+**解決方法:** 未解決の値を、リテラル、テーマトークン、定数のいずれかに置き換えてください。
+
+{/* probe: css-runtime-value after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const a = E.css({ color: 'red' })
+```
+
+### キーフレームルールでのビルド時の値の使用
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`keyframes()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: keyframes-runtime-value before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+export const a = E.keyframes({from:{opacity:unknown}});
+```
+
+**原因:** このコンパイル時APIには、動的なCSS変数を置くための、レンダリングされた要素がありません。
+
+**解決方法:** キーフレームではリテラルのopacity値を使用してください。
+
+{/* probe: keyframes-runtime-value after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const a = E.keyframes({ from: { opacity: 0 } })
+```
+
+### 注入するグローバルルールでのビルド時の値の使用
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`globalCss()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: global-runtime-value before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+E.injectGlobal({body:{color:unknown}});
+```
+
+**原因:** このコンパイル時APIには、動的なCSS変数を置くための、レンダリングされた要素がありません。
+
+**解決方法:** グローバルのcolor値にはリテラルを使用してください。
+
+{/* probe: global-runtime-value after */}
+
+```tsx
+import * as E from '@emotion/css'
+E.injectGlobal({ body: { color: 'red' } })
+```
+
+### 変更されたルールオブジェクトをcssに渡さないこと
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+`css()` cannot use `<code>` at build time: its styles must be an object literal or a constant object, or be computed from constants
+`<binding>` is changed here, so the build cannot read it as a constant
+```
+
+**発生条件:**
+
+{/* probe: css-mutated-object before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+const rules = {color:'red'};
+rules.color = 'blue';
+export const a = E.css(rules);
+```
+
+**原因:** 実行中のコードが変更するルールオブジェクトは、ビルド時の定数ではありません。
+
+**解決方法:** cssを呼び出す前に、変更を加えずに最終的なルールオブジェクトを作成してください。
+
+{/* probe: css-mutated-object after */}
+
+```tsx
+import * as E from '@emotion/css'
+const rules = { color: 'blue' }
+export const a = E.css(rules)
+```
+
+### ランタイムスタイルのスプレッドではなく既知のルールオブジェクトの合成
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+Cannot compose `<styles>` at build time: each style must be a rule object, a class, or a condition choosing between them
+```
+
+**発生条件:**
+
+{/* probe: css-composition before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+export const a = styles => E.css(...styles);
+```
+
+**原因:** 合成する各スタイルは、ビルド時に読み取れるルールまたはクラスの形式である必要があります。
+
+**解決方法:** 既知の合成であれば、各ルールオブジェクトを明示的に記述してください。
+
+{/* probe: css-composition after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const a = E.css({ color: 'red' }, { padding: 8 })
+```
+
+### テンプレートのセレクター補間は定数のままにすること
+
+**API:** Emotionのcss propとClassNames。**メッセージ形式:**
+
+```text
+Cannot place `<expression>` at build time: an interpolation in a selector or a property name must be a literal or a constant
+```
+
+**発生条件:**
+
+{/* probe: css-selector-interpolation before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+export const a = E.css`.${unknown}{color:red}`;
+```
+
+**原因:** ランタイムのセレクター補間では、出力するCSSルールを決定できません。
+
+**解決方法:** セレクターをリテラルテキストで記述するか、ビルド時の定数を補間してください。
+
+{/* probe: css-selector-interpolation after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const a = E.css`.selected{color:red}`
+```
+
+## テーマの読み取り
+
+### styledでのテーマ全体または計算されたテーマの読み取り
+
+**API:** テーマの読み取り。**メッセージ形式:**
+
+```text
+`styled()` cannot use `<code>` at build time: a theme read must be a path of names or literal keys, such as `p => p.theme.colors.brand` or `({ theme }) => theme.space[2]`, which reads the CSS variable `ThemeProvider` declares; compute other values outside the style
+```
+
+**発生条件:**
+
+{/* probe: styled-theme-old before */}
+
+```tsx-error
+import styled from 'styled-components';
+export const Card = styled.div`color: ${props => props.theme};`;
+```
+
+**原因:** 互換テーマは、スタイル関数が使用できるランタイムのテーマオブジェクトではなく、CSS変数で表現されます。
+
+**解決方法:** props.theme.colors.brandやtheme.space[2]のように、プロパティ名またはリテラルキーからなるパスを読み取ってください。それ以外の値はスタイルの外で計算してください。
+
+{/* probe: styled-theme-old after */}
+
+```tsx
+import styled from 'styled-components'
+export const Card = styled.div`
+  color: ${(props) => props.theme.colors.brand};
+`
+```
+
+### ルールを直接返さないテーマ関数
+
+**API:** テーマの読み取り。**メッセージ形式:**
+
+```text
+`css` on `<div>` cannot use `<code>` at build time: a function of the theme must give its rules at once, as `theme => ({ ... })`
+```
+
+**発生条件:**
+
+{/* probe: theme-function before */}
+
+```tsx-error
+import { css } from '@emotion/react';
+export const App = () => <div css={theme => { const rules = { color: theme.color }; return rules; }} />;
+```
+
+**原因:** ビルドは関数の結果を書き換えるため、直接返される1つの式か、単一のreturn文が必要です。
+
+**解決方法:** theme =&gt; (\{ ... \})か、returnが1つだけの、asyncでない関数を使用してください。それ以外の計算は外に置いてください。
+
+{/* probe: theme-function after */}
+
+```tsx
+export const App = () => <div css={(theme) => ({ color: theme.color })} />
+```
+
+### 宣言の値以外でのテーマの読み取り
+
+**API:** テーマの読み取り。**メッセージ形式:**
+
+```text
+`css` on `<div>` cannot use `<code>` at build time: it may read the theme only as `theme.a.b` in a value, which becomes the CSS variable `var(--a-b)` the `ThemeProvider` sets
+```
+
+**発生条件:**
+
+{/* probe: theme-read before */}
+
+```tsx-error
+import { css } from '@emotion/react';
+export const App = () => <div css={theme => ({ color: theme.pick() })} />;
+```
+
+**原因:** ThemeProviderのCSS変数に対応するのは、宣言の値の中にある静的なパスだけです。
+
+**解決方法:** theme.a.bか、リテラルのインデックスまたはキーを読み取ってください。オブジェクト全体を読み取ったり、呼び出したり、ランタイムのキーを使ったり、テーマの値をセレクター名として使ったりしないでください。
+
+{/* probe: theme-read after */}
+
+```tsx
+export const App = () => (
+  <div css={(theme) => ({ color: theme.colors.brand })} />
+)
+```
+
+### CSS以外でのClassNamesのテーマの読み取り
+
+**API:** テーマの読み取り。**メッセージ形式:**
+
+```text
+`<ClassNames>` cannot use `<code>` at build time: it may read the theme only as `theme.a.b` in a value, which becomes the CSS variable `var(--a-b)` the `ThemeProvider` sets
+```
+
+**発生条件:**
+
+{/* probe: class-theme-read before */}
+
+```tsx-error
+import { ClassNames } from '@emotion/react';
+export const App = () => <ClassNames>{({ theme }) => <div title={theme.name} />}</ClassNames>;
+```
+
+**原因:** ClassNamesのthemeバインディングは、通常のHTML属性ではなく、スタイルの値として使用したときにのみCSS変数になります。
+
+**解決方法:** css()の中で静的なテーマのパスを使用するか、スタイルではないデータはClassNamesの外にある実際のランタイムバインディングから渡してください。
+
+{/* probe: class-theme-read after */}
+
+```tsx
+import { ClassNames } from '@emotion/react'
+export const App = () => (
+  <ClassNames>
+    {({ css, theme }) => <div className={css({ color: theme.colors.brand })} />}
+  </ClassNames>
+)
+```
+
+## インポートとバレル
+
+### バレル経由でインポートしたAPIをランタイム値として読み取る場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`<binding>` is read at runtime, where it does not exist: the build compiles it only where it is called or rendered
+```
+
+**発生条件:**
+
+{/* probe: runtime-barrel-api before */}
+
+```tsx-error
+import { css } from './ui';
+export const a = [css];
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export { css } from '@devup-ui/react';\n"
+}
+```
+
+**原因:** バレルをたどっても、ビルド時のAPIがランタイム値になるわけではありません。
+
+**解決方法:** 解決されたAPIを呼び出してください。バレルのインポート自体はサポートされています。
+
+{/* probe: runtime-barrel-api after */}
+
+```tsx
+import { css } from './ui'
+export const a = css({ color: 'red' })
+```
+
+### ルートのデフォルトインポートではなく名前空間を使用
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: the root module has no default export; use named or namespace imports
+```
+
+**発生条件:**
+
+{/* probe: default-import before */}
+
+```tsx-error
+import E from '@emotion/css';
+```
+
+**原因:** @emotion/cssのルートモジュールには、デフォルトエクスポートがありません。
+
+**解決方法:** 名前空間をインポートし、そのcssメンバーを直接呼び出してください。
+
+{/* probe: default-import after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const a = E.css({ color: 'red' })
+```
+
+### defaultという名前のエクスポートをインポートしないこと
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: the root module has no default export
+```
+
+**発生条件:**
+
+{/* probe: named-default before */}
+
+```tsx-error
+import {default as E} from '@emotion/css';
+```
+
+**原因:** ルートには、defaultという名前のエクスポートもありません。
+
+**解決方法:** 名前付きのcss APIをインポートし、そのコンパイル結果をエクスポートしてください。
+
+{/* probe: named-default after */}
+
+```tsx
+import { css } from '@emotion/css'
+export const a = css({ color: 'red' })
+```
+
+### Emotionのすべてのエクスポートをそのまま転送しないこと
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: a namespace containing styling functions cannot be re-exported
+```
+
+**発生条件:**
+
+{/* probe: star-reexport before */}
+
+```tsx-error
+export * from '@emotion/css';
+```
+
+**原因:** スタイリング関数はコンパイルの過程で取り除かれるため、ランタイムのエクスポートとして提供できません。
+
+**解決方法:** flushやcacheのようなランタイムのメンバーだけを、明示的に再エクスポートしてください。
+
+{/* probe: star-reexport after */}
+
+```tsx
+export { cache, flush } from '@emotion/css'
+```
+
+### css関数ではなくコンパイル済みのクラスをエクスポート
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: styling functions cannot be re-exported
+```
+
+**発生条件:**
+
+{/* probe: style-reexport before */}
+
+```tsx-error
+export {css} from '@emotion/css';
+```
+
+**原因:** スタイリング関数はコンパイルの過程で取り除かれるため、ランタイムのエクスポートとして提供できません。
+
+**解決方法:** cssをローカルでインポートして呼び出し、その結果のクラス文字列をエクスポートしてください。
+
+{/* probe: style-reexport after */}
+
+```tsx
+import { css } from '@emotion/css'
+export const red = css({ color: 'red' })
+```
+
+### requireのimport-equals名前空間をエクスポートしないこと
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: a namespace containing styling functions cannot be exported
+```
+
+**発生条件:**
+
+{/* probe: export-import-equals before */}
+
+```tsx-error
+export import E = require('@emotion/css');
+```
+
+**原因:** この名前空間に含まれるのは、汎用のランタイムオブジェクトではなく、ビルド時のスタイリング関数です。
+
+**解決方法:** 名前空間のエクスポートを、ランタイム専用のメンバーだけを明示したESの再エクスポートに置き換えてください。
+
+{/* probe: export-import-equals after */}
+
+```tsx
+export { cache, flush } from '@emotion/css'
+```
+
+### 名前空間のエイリアスはローカルに限定
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: namespace and styling function bindings cannot be exported
+```
+
+**発生条件:**
+
+{/* probe: export-namespace-alias before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+export const N = E;
+```
+
+**原因:** この名前空間に含まれるのは、汎用のランタイムオブジェクトではなく、ビルド時のスタイリング関数です。
+
+**解決方法:** 名前空間のエイリアスはローカルで宣言し、コンパイル済みのクラスだけをエクスポートしてください。
+
+{/* probe: export-namespace-alias after */}
+
+```tsx
+import * as E from '@emotion/css'
+const N = E
+export const red = N.css({ color: 'red' })
+```
+
+### インポートした名前空間のバインディングをエクスポートしないこと
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: a namespace may only be read through statically known members or const aliases
+```
+
+**発生条件:**
+
+{/* probe: export-namespace before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+export {E};
+```
+
+**原因:** この名前空間に含まれるのは、汎用のランタイムオブジェクトではなく、ビルド時のスタイリング関数です。
+
+**解決方法:** 静的なメンバーを呼び出し、そのコンパイル結果をエクスポートしてください。
+
+{/* probe: export-namespace after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const red = E.css({ color: 'red' })
+```
+
+### スタイリング関数はオプショナル呼び出しを使わずに呼び出すこと
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: styling functions must be called directly, not mutated, exported or passed as values
+```
+
+**発生条件:**
+
+{/* probe: optional-call before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+E.css?.({});
+```
+
+**原因:** オプショナル呼び出しは、ビルド時に処理できる直接呼び出しではありません。
+
+**解決方法:** オプショナル呼び出しを取り除き、APIを直接呼び出してください。
+
+{/* probe: optional-call after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const red = E.css({ color: 'red' })
+```
+
+### 名前空間のエイリアスにはconstを使用
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: namespace and styling aliases must be simple const bindings
+`@emotion/css()` cannot use `<code>` at build time: a namespace may only be read through statically known members or const aliases
+```
+
+**発生条件:**
+
+{/* probe: let-namespace before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+let N = E;
+```
+
+**原因:** ビルドがたどって取り除くのは、単純なconstによる名前空間のエイリアスかスタイリングのエイリアスだけです。
+
+**解決方法:** letをconstに変更し、既知のメンバーにアクセスしてください。
+
+{/* probe: let-namespace after */}
+
+```tsx
+import * as E from '@emotion/css'
+const N = E
+export const red = N.css({ color: 'red' })
+```
+
+### スタイリングのエイリアスにはconstを使用
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: namespace and styling aliases must be simple const bindings
+`@emotion/css()` cannot use `<code>` at build time: styling functions must be called directly, not mutated, exported or passed as values
+```
+
+**発生条件:**
+
+{/* probe: let-style before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+let c = E.css;
+```
+
+**原因:** ビルドがたどって取り除くのは、単純なconstによる名前空間のエイリアスかスタイリングのエイリアスだけです。
+
+**解決方法:** スタイリングのメンバーをconstでバインドし、直接呼び出してください。
+
+{/* probe: let-style after */}
+
+```tsx
+import * as E from '@emotion/css'
+const c = E.css
+export const red = c({ color: 'red' })
+```
+
+### restではなく名前による名前空間メンバーの指定
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: namespace rest destructuring can expose styling functions
+```
+
+**発生条件:**
+
+{/* probe: rest-destructure before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+const {...rest} = E;
+```
+
+**原因:** 名前空間のrestは、スタイリング関数をランタイムのコードに公開してしまう可能性があります。
+
+**解決方法:** 必要なランタイム専用のメンバーだけを、明示的に列挙してください。
+
+{/* probe: rest-destructure after */}
+
+```tsx
+import * as E from '@emotion/css'
+const { flush, cache } = E
+flush()
+console.info(cache)
+```
+
+### 分割代入のキーには定数文字列を使用
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: destructuring keys must be constant strings
+```
+
+**発生条件:**
+
+{/* probe: computed-destructure before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+const {[key]: c} = E;
+```
+
+**原因:** ノーマライザーは、分割代入のプロパティがどのAPIを指すのかを特定できる必要があります。
+
+**解決方法:** 分割代入より前に、文字列のキーをconstで宣言してください。
+
+{/* probe: computed-destructure after */}
+
+```tsx
+import * as E from '@emotion/css'
+const key = 'css'
+const { [key]: c } = E
+export const red = c({ color: 'red' })
+```
+
+### 分割代入したスタイリング関数にデフォルト値を指定しないこと
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: use a plain binding without defaults or nested patterns
+```
+
+**発生条件:**
+
+{/* probe: default-destructure before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+const {css = other} = E;
+```
+
+**原因:** フォールバックがあると、取り除かれたマクロのバインディングにランタイムでの意味が生じます。
+
+**解決方法:** デフォルト値のない単純なバインディングを使用し、直接呼び出してください。
+
+{/* probe: default-destructure after */}
+
+```tsx
+import * as E from '@emotion/css'
+const { css } = E
+export const red = css({ color: 'red' })
+```
+
+### 認識されるEmotionの名前空間メンバーのみ読み取り可能
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: use a supported styling API or a runtime-only Emotion export
+```
+
+**発生条件:**
+
+{/* probe: unknown-member before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+E.unknown({});
+```
+
+**原因:** ビルドは、css、cx、merge、keyframes、injectGlobalと、ランタイムのメンバーであるcache、flush、hydrate、sheet、getRegisteredStylesを認識します。
+
+**解決方法:** cssのような、サポートされているスタイリングのメンバーを使用してください。
+
+{/* probe: unknown-member after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const red = E.css({ color: 'red' })
+```
+
+### 名前空間のエイリアスは依存する順に初期化
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: an alias must be initialized before any read that can run first; declare it above the earliest code that can reach this read
+```
+
+**発生条件:**
+
+{/* probe: early-namespace before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+const N = A;
+const A = E;
+```
+
+**原因:** エイリアスを取り除くことで、一時的なデッドゾーンで起こりうる読み取りを隠してはなりません。
+
+**解決方法:** 元の名前空間のエイリアスを、そこから派生したエイリアスより先に宣言してください。
+
+{/* probe: early-namespace after */}
+
+```tsx
+import * as E from '@emotion/css'
+const A = E
+const N = A
+export const red = N.css({ color: 'red' })
+```
+
+### 静的にわかる名前空間APIのキーを使用
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: namespace member keys must be constant strings
+```
+
+**発生条件:**
+
+{/* probe: computed-member before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+E[key]({color:'red'});
+```
+
+**原因:** ランタイムのキーでは、どのスタイリングのインポートを生成すべきかを決定できません。
+
+**解決方法:** 読み取りより前に初期化されたconstの文字列キーを使用してください。
+
+{/* probe: computed-member after */}
+
+```tsx
+import * as E from '@emotion/css'
+const key = 'css'
+export const red = E[key]({ color: 'red' })
+```
+
+### 名前空間のスタイリングの読み取りにオプショナルチェーンを使わないこと
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: optional namespace reads cannot be compiled
+```
+
+**発生条件:**
+
+{/* probe: optional-member before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+E?.css({});
+```
+
+**原因:** 名前空間のスタイリングのオプショナルな読み取りは、無条件に生成されるインポートに変換できません。
+
+**解決方法:** 通常の静的なメンバー呼び出しを使用してください。
+
+{/* probe: optional-member after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const red = E.css({ color: 'red' })
+```
+
+### module.requireでスタイリングAPIを読み込まないこと
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: styling APIs read through require(), import-equals or dynamic import cannot be compiled; use `import * as ns from '@emotion/css'`
+```
+
+**発生条件:**
+
+{/* probe: module-require before */}
+
+```tsx-error
+const E = module.require('@emotion/css');
+E.cx('a');
+```
+
+**原因:** ランタイムのローダーは、ビルド時のスタイル抽出に必要な静的なESインポートを提供しません。
+
+**解決方法:** cxを呼び出す前に、静的な名前空間インポートを使用してください。
+
+{/* probe: module-require after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const a = E.cx('a')
+```
+
+### ランタイム専用で使う動的インポートは直接await
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`@emotion/css()` cannot use `<code>` at build time: a dynamic import hands out a runtime namespace; `await` it directly for runtime-only members, or use `import * as ns from '@emotion/css'`
+```
+
+**発生条件:**
+
+{/* probe: unawaited-runtime before */}
+
+```tsx-error
+const p = import('@emotion/css');
+```
+
+**原因:** インポートのPromiseを保存しておくと、スタイリングのメンバーの読み取りが見当たらなくても拒否されます。
+
+**解決方法:** インポートを直接awaitし、ランタイム専用のメンバーだけを読み取ってください。
+
+{/* probe: unawaited-runtime after */}
+
+```tsx
+const E = await import('@emotion/css')
+E.flush()
+```
+
+### パースできないソース
+
+**API:** ビルドがコンパイルするすべてのファイル。**メッセージ形式:**
+
+```text
+Cannot parse source: <parser message>. Fix: correct the syntax at this location
+```
+
+**発生条件:**
+
+{/* probe: parse-error before */}
+
+```tsx-error
+import * as E from '@emotion/css';
+E.__emotion_user(); const broken;
+```
+
+**原因:** ビルドは、パースに成功したファイルだけを読み取ります。構文エラーは、同じファイルのどのスタイル診断よりも先に、その位置とともに報告されます。
+
+**解決方法:** 報告された位置の構文を修正してから、続けてビルドが報告するスタイル診断を修正してください。
+
+本番環境向けの`next build`は、最初にプロジェクトのすべてのソースファイルを抽出します。これには、どのルートからもインポートされていないファイルも含まれます。この段階で抽出できなかったファイルがあっても、ビルドは失敗しません。プラグインはファイルとエラーを示す警告`[devup-ui] Turbopack prewarm of <file> failed: <message>. ...`（webpackでは`[devup-ui] webpack stylesheet warm-up of <file> failed: <message>. ...`）を出力し、そのファイルをスキップします。Next.jsがそのファイルをコンパイルする場合、ビルドは引き続き上記のエラーで失敗します。
+
+{/* probe: parse-error after */}
+
+```tsx
+import * as E from '@emotion/css'
+export const red = E.css({ color: 'red' })
+```
+
+### 名前空間を配列として分割代入する場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`Devup` cannot use `<code>` at build time: read its members by name, as `Devup.css`, `Devup['css']` or `const { css } = Devup`, or import them by name
+```
+
+**発生条件:**
+
+{/* probe: array-destructure before */}
+
+```tsx-error
+import * as Devup from '@devup-ui/react';
+const [a] = Devup;
+```
+
+**原因:** 名前空間の書き換えには、正確なメンバーアクセスか、混在のない単純なオブジェクトの分割代入が必要であり、この形式は書き換えられません。
+
+**解決方法:** 名前空間を配列として分割代入せず、必要なAPIを名前で読み取ってください。
+
+{/* probe: array-destructure after */}
+
+```tsx
+import * as Devup from '@devup-ui/react'
+export const a = Devup.css({ color: 'red' })
+```
+
+### 関数内で追跡対象のconst APIエイリアスに書き込む場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`c` cannot use `<code>` at build time: read its members by name, as `c.css`, `c['css']` or `const { css } = c`, or import them by name
+```
+
+**発生条件:**
+
+{/* probe: mutated-const-alias before */}
+
+```tsx-error
+import { css } from '@devup-ui/react';
+export function f() { const c = css; c = () => 1; return c({ color: "red" }); }
+```
+
+**原因:** 追跡対象のエイリアスは書き換えの過程で宣言が取り除かれるため、その後に再代入できません。
+
+**解決方法:** ローカルのランタイムエイリアスを作成せず、インポートしたcssを直接呼び出してください。
+
+{/* probe: mutated-const-alias after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+export function f() {
+  return css({ color: 'red' })
+}
+```
+
+### const名前空間エイリアスを通じてメンバーに書き込む場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`D` cannot use `<code>` at build time: read its members by name, as `D.css`, `D['css']` or `const { css } = D`, or import them by name
+```
+
+**発生条件:**
+
+{/* probe: namespace-alias-write before */}
+
+```tsx-error
+import * as Devup from '@devup-ui/react';
+const D = Devup;
+D.css = () => 1;
+```
+
+**原因:** const名前空間エイリアスは追跡対象であるため、メンバーに書き込むと、読み取れない名前空間と同じ診断が報告されます。
+
+**解決方法:** 名前空間のエイリアスは変更せず、正確なメンバーの読み取りだけを行ってください。
+
+{/* probe: namespace-alias-write after */}
+
+```tsx
+import * as Devup from '@devup-ui/react'
+const D = Devup
+export const a = D.css({ color: 'red' })
+```
+
+### 宣言の実行前にcssの結果を読み取る場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`css()` cannot use `<code>` at build time: it is read before `const k = css(…)` runs, so move that declaration above where it is first read
+```
+
+**発生条件:**
+
+{/* probe: early-css-result before */}
+
+```tsx-error
+import { css } from '@devup-ui/react';
+export const a = k;
+const k = css({ color: 'red' });
+```
+
+**原因:** トップレベルで即時に実行される読み取りが、constの初期化より前にあります。巻き上げられるのは、リテラルのスタイル定数を関数内で遅延して読み取る場合だけです。
+
+**解決方法:** 初期化を、最初に即時に読み取る位置より上に移してください。
+
+{/* probe: early-css-result after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+const k = css({ color: 'red' })
+export const a = k
+```
+
+### 宣言の実行前にkeyframesの結果を読み取る場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`keyframes()` cannot use `<code>` at build time: it is read before `const k = keyframes(…)` runs, so move that declaration above where it is first read
+```
+
+**発生条件:**
+
+{/* probe: early-keyframes-result before */}
+
+```tsx-error
+import { keyframes } from '@devup-ui/react';
+export const a = k;
+const k = keyframes({ from: { opacity: 0 } });
+```
+
+**原因:** トップレベルで即時に実行される読み取りが、constの初期化より前にあります。巻き上げられるのは、リテラルのスタイル定数を関数内で遅延して読み取る場合だけです。
+
+**解決方法:** 初期化を、最初に即時に読み取る位置より上に移してください。
+
+{/* probe: early-keyframes-result after */}
+
+```tsx
+import { keyframes } from '@devup-ui/react'
+const k = keyframes({ from: { opacity: 0 } })
+export const a = k
+```
+
+### Devup UIにつながるバレルの未解決のスター再エクスポート
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`Foo` cannot use `<code>` at build time: the build cannot follow its re-export of Devup UI (`./missing` cannot be read); import it from the package instead
+```
+
+**発生条件:**
+
+{/* probe: unreadable-star-barrel before */}
+
+```tsx-error
+import { Foo } from './ui';
+export const a = <Foo />;
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export * from './missing';\nexport { Box } from '@devup-ui/react';\n"
+}
+```
+
+**原因:** バレルはパッケージに言及していますが、見つからない再エクスポートはリゾルバが読み取れません。
+
+**解決方法:** 必要なビルド時のメンバーをパッケージから直接インポートするか、再エクスポートを解決できるようにしてください。
+
+{/* probe: unreadable-star-barrel after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const a = <Box bg="red" />
+```
+
+### 値として使われた箇所ごとに報告される未解決のデフォルト再エクスポート
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`Page` cannot use `<code>` at build time: the build cannot follow its re-export of Devup UI (`./missing` cannot be read); import it from the package instead
+`Page` cannot use `<code>` at build time: the build cannot follow its re-export of Devup UI (`./missing` cannot be read); import it from the package instead
+```
+
+**発生条件:**
+
+{/* probe: unreadable-default-barrel before */}
+
+```tsx-error
+import Page from './ui';
+export const a = [Page, Page];
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export { default } from './missing';\nexport { Box } from '@devup-ui/react';\n"
+}
+```
+
+**原因:** 内容が不明なデフォルトインポートを値として参照する箇所ごとに、それぞれのソース位置があります。
+
+**解決方法:** 内容が不明なデフォルトインポートを、既知のパッケージの名前付きインポートに置き換えてください。
+
+{/* probe: unreadable-default-barrel after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const a = <Box bg="red" />
+```
+
+### バレルの名前空間の未解決メンバー
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`UI.nothing` cannot use `<code>` at build time: the build cannot follow its re-export of Devup UI (`./missing` cannot be read); import it from the package instead
+```
+
+**発生条件:**
+
+{/* probe: unreadable-barrel-member before */}
+
+```tsx-error
+import * as UI from './ui';
+export const a = UI.nothing;
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export * from './missing';\nexport { Box } from '@devup-ui/react';\n"
+}
+```
+
+**原因:** 名前空間のメンバーが、読み取れないスター再エクスポートを経由しています。
+
+**解決方法:** 未解決のバレルのメンバーではなく、既知のパッケージのエクスポートを直接読み取ってください。
+
+{/* probe: unreadable-barrel-member after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const a = <Box bg="red" />
+```
+
+### 未解決のバレルのメンバーを分割代入する場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`{ nothing } = UI` cannot use `<code>` at build time: the build cannot follow its re-export of Devup UI (`./missing` cannot be read); import it from the package instead
+```
+
+**発生条件:**
+
+{/* probe: unreadable-barrel-destructure before */}
+
+```tsx-error
+import * as UI from './ui';
+const { nothing } = UI;
+export const a = nothing;
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export * from './missing';\nexport { Box } from '@devup-ui/react';\n"
+}
+```
+
+**原因:** 分割代入するには、コンパイルされる各メンバーを元のパッケージまで解決できる必要があります。
+
+**解決方法:** 既知のメンバーをパッケージからインポートするか、バレルのつながりを修正してください。
+
+{/* probe: unreadable-barrel-destructure after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const a = <Box bg="red" />
+```
+
+### Devup UIを再エクスポートするモジュールを名前空間として再エクスポートする場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`inner` cannot use `<code>` at build time: the build cannot follow its re-export of Devup UI (`./inner` is a namespace of modules re-exporting `@devup-ui/react`); import it from the package instead
+```
+
+**発生条件:**
+
+{/* probe: nested-barrel-namespace before */}
+
+```tsx-error
+import { inner } from './ui';
+export const a = <inner.Box />;
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export * as inner from './inner';\n",
+  "inner.ts": "export { Box } from '@devup-ui/react';\n"
+}
+```
+
+**原因:** 中身がパッケージを再エクスポートしているモジュールの名前空間は、単一の正確なパッケージの名前空間ではありません。
+
+**解決方法:** モジュールの名前空間を経由せず、コンポーネントをパッケージからインポートしてください。
+
+{/* probe: nested-barrel-namespace after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const a = <Box bg="red" />
+```
+
+### 外側の名前空間を通じてネストしたモジュールの名前空間を読み取る場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`UI.inner` cannot use `<code>` at build time: the build cannot follow its re-export of Devup UI (`./inner` is a namespace of modules re-exporting `@devup-ui/react`); import it from the package instead
+```
+
+**発生条件:**
+
+{/* probe: nested-barrel-member before */}
+
+```tsx-error
+import * as UI from './ui';
+export const a = UI.inner;
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export * as inner from './inner';\n",
+  "inner.ts": "export { Box } from '@devup-ui/react';\n"
+}
+```
+
+**原因:** 外側の名前空間のメンバーが、パッケージを再エクスポートするモジュールの名前空間を指しています。
+
+**解決方法:** 正確なパッケージのメンバーを直接インポートしてください。
+
+{/* probe: nested-barrel-member after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const a = <Box bg="red" />
+```
+
+### ネストしたモジュールの名前空間を分割代入する場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`{ inner } = UI` cannot use `<code>` at build time: the build cannot follow its re-export of Devup UI (`./inner` is a namespace of modules re-exporting `@devup-ui/react`); import it from the package instead
+```
+
+**発生条件:**
+
+{/* probe: nested-barrel-destructure before */}
+
+```tsx-error
+import * as UI from './ui';
+const { inner } = UI;
+export const a = inner;
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export * as inner from './inner';\n",
+  "inner.ts": "export { Box } from '@devup-ui/react';\n"
+}
+```
+
+**原因:** 分割代入したメンバーが、サポートされている正確なパッケージの参照元ではなく、モジュール群の名前空間です。
+
+**解決方法:** 正確なパッケージのコンポーネントを直接インポートしてください。
+
+{/* probe: nested-barrel-destructure after */}
+
+```tsx
+import { Box } from '@devup-ui/react'
+export const a = <Box bg="red" />
+```
+
+### コンパイルされるメンバーとローカルで宣言されたバレルのメンバーが混在する場合
+
+**API:** インポートとバレル。**メッセージ形式:**
+
+```text
+`UI` cannot use `<code>` at build time: read its members by name, as `UI.css`, `UI['css']` or `const { css } = UI`, or import them by name
+```
+
+**発生条件:**
+
+{/* probe: mixed-barrel-destructure before */}
+
+```tsx-error
+import * as UI from './ui';
+const { Box, own } = UI;
+export const a = <Box>{own}</Box>;
+```
+
+**補助モジュールのフィクスチャ:** 上記のインポートは、次の追加のソースモジュールから解決されます。before/afterキーがある場合は、それぞれ失敗するリゾルバの入力と修正後のリゾルバの入力を示します。
+
+```json
+{
+  "ui.ts": "export { Box } from '@devup-ui/react';\nexport const own = 1;\n"
+}
+```
+
+**原因:** コンパイルされるインポートと、残しておくバレルの値を両方含む分割代入の宣言は、全体をまとめて取り除けません。
+
+**解決方法:** ローカルやランタイムのメンバーは別の分割代入に分け、コンパイルされるメンバーは名前で読み取ってください。
+
+{/* probe: mixed-barrel-destructure after */}
+
+```tsx
+import * as UI from './ui'
+const { own } = UI
+export const a = <UI.Box>{own}</UI.Box>
+```
+
+## ランタイム専用のオプション
+
+エイリアスが適用されると、`StyleSheetManager`と`CacheProvider`は何も動作しません。そのため、これらが生成するはずのCSSやpropsを変えるオプションは、何も通知されずに破棄されるのではなく、位置が表示されるエラーになります。`target`、`nonce`、`key`、`prepend`のように、ランタイムでの挿入だけを制御するオプションは引き続き使用できます。
+
+### ランタイムで破棄されるStyleSheetManagerのオプション
+
+**API:** styled-components。**メッセージ形式:**
+
+```text
+`stylisPlugins` of `StyleSheetManager` from `styled-components` runs stylis plugins over the CSS at runtime, which Devup UI does not compile, so the plugins would never reach the stylesheet. Fix: write the CSS the plugins would produce into the styles, or set `importAliases: { 'styled-components': false }` and build with styled-components
+```
+
+`shouldForwardProp`（`filters at runtime the props every styled component passes on`）と`namespace`（`prefixes every selector at runtime`）も同じ形式で報告され、managerにJSXのスプレッドを使用した場合（`takes spread props, so whether they set ... cannot be known at build time`）も同様です。
+
+**発生条件:**
+
+{/* probe: style-sheet-manager before */}
+
+```tsx-error
+import { StyleSheetManager } from 'styled-components';
+export const App = ({ children }) => (
+  <StyleSheetManager stylisPlugins={[rtlPlugin]} shouldForwardProp={isPropValid}>{children}</StyleSheetManager>
+);
+```
+
+**原因:** Devup UIはすべてのルールをビルド時に書き出し、stylisの処理段階がないため、managerのプラグインとpropのフィルターは、何の効果もないまま、通知もなく無視されることになります。
+
+**解決方法:** プラグインが生成するはずのCSSを直接記述し（例: RTLプラグインの代わりに論理プロパティを使用）、各styledコンポーネントには`.withConfig()`で個別の`shouldForwardProp`を指定してください。
+
+{/* probe: style-sheet-manager after */}
+
+```tsx
+import { styled } from 'styled-components'
+export const Card = styled.div.withConfig({
+  shouldForwardProp: (name) => name !== 'tone',
+})({ marginInlineStart: 8 })
+```
+
+### createCache stylisPlugins
+
+**API:** Emotion。**メッセージ形式:**
+
+```text
+`stylisPlugins` of `createCache()` from `@emotion/cache` runs stylis plugins over the CSS at runtime, which Devup UI does not compile, so the plugins would never reach the stylesheet. Fix: write the CSS the plugins would produce into the styles, or set `importAliases: { '@emotion/react': false, '@emotion/styled': false }` and build with Emotion
+```
+
+`@emotion/react`または`@emotion/styled`にエイリアスが適用されている間に報告されます。これらの`CacheProvider`がcacheを受け取るためです。
+
+**発生条件:**
+
+{/* probe: create-cache before */}
+
+```tsx-error
+import createCache from '@emotion/cache';
+import { CacheProvider } from '@emotion/react';
+const cache = createCache({ key: 'rtl', stylisPlugins: [rtlPlugin] });
+export const App = ({ children }) => <CacheProvider value={cache}>{children}</CacheProvider>;
+```
+
+**原因:** `CacheProvider`は何も動作しないため、プラグインは実行されません。
+
+**解決方法:** プラグインが生成するはずのCSSを直接記述してください。`stylisPlugins`のないcacheは使用できます。
+
+{/* probe: create-cache after */}
+
+```tsx
+import createCache from '@emotion/cache'
+import { CacheProvider } from '@emotion/react'
+const cache = createCache({ key: 'app' })
+export const App = ({ children }) => (
+  <CacheProvider value={cache}>{children}</CacheProvider>
+)
+```
+
+### 読み取れないcreateCacheのオプション
+
+**API:** Emotion。**メッセージ形式:**
+
+```text
+<what>, so whether the options of `createCache()` set `stylisPlugins`, which Devup UI does not compile, cannot be known at build time. Fix: `import createCache from '@emotion/cache'` and call it with an object literal of options, or set `importAliases: { '@emotion/react': false, '@emotion/styled': false }` and build with Emotion
+```
+
+`<what>`は次のいずれかです。
+
+- `` `createCache()` from `@emotion/cache` takes options that are not an object literal ``
+- `` `createCache()` from `@emotion/cache` takes spread options ``
+- `` `createCache()` from `@emotion/cache` takes an option of a computed key ``
+- `` `createCache` from `@emotion/cache` is used other than by calling it ``
+- `` `@emotion/cache` is loaded other than by an import of its default export ``（名前空間インポートまたは名前付きインポート、`require()`、`import()`、再エクスポート）
+
+**発生条件:**
+
+{/* probe: create-cache-options before */}
+
+```tsx-error
+import createCache from '@emotion/cache';
+export const cache = createCache(options);
+```
+
+**原因:** どのオプションも`stylisPlugins`ではないと判断するには、ビルドがオプションのすべてのキーを確認できる必要があります。
+
+**解決方法:** オプションをオブジェクトリテラルとして渡してください。
+
+{/* probe: create-cache-options after */}
+
+```tsx
+import createCache from '@emotion/cache'
+export const cache = createCache({ key: 'app' })
+```
+
+## vanilla-extract
+
+### recipesの値のインポート
+
+**API:** vanilla-extract。**メッセージ形式:**
+
+```text
+`@vanilla-extract/recipes` generates CSS that Devup UI does not compile, so with the `@vanilla-extract/css` alias its rules would never reach the stylesheet. Fix: write the styles with `css()`, or set `importAliases: { '@vanilla-extract/css': false }` and build with the vanilla-extract plugin
+```
+
+**発生条件:**
+
+{/* probe: recipes before */}
+
+```tsx-error
+import { recipe } from '@vanilla-extract/recipes';
+export const button = recipe({ base: { color: 'red' }, variants: { size: { small: { padding: 4 }, large: { padding: 8 } } } });
+```
+
+**原因:** companionブランチでは、vanillaのCSSエイリアスが有効になっている間、型ではないrecipesのインポートはスタイルシートの実行前に拒否されます。用意されたメッセージには、元のfilename:line:columnが含まれます。これは、対象範囲のスナップショットで何も報告せずに通過させていた動作を置き換えるものです。
+
+**解決方法:** companionが生成していたスタイルをcss()に置き換えてください。この例が扱うのは選択された1つのバリアントだけで、recipeのランタイムの動作は扱いません。
+
+{/* probe: recipes after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+export const button = css({ color: 'red', padding: '4px' })
+```
+
+### sprinklesの値のインポート
+
+**API:** vanilla-extract。**メッセージ形式:**
+
+```text
+`@vanilla-extract/sprinkles` generates CSS that Devup UI does not compile, so with the `@vanilla-extract/css` alias its rules would never reach the stylesheet. Fix: write the styles with `css()`, or set `importAliases: { '@vanilla-extract/css': false }` and build with the vanilla-extract plugin
+```
+
+**発生条件:**
+
+{/* probe: sprinkles before */}
+
+```tsx-error
+import { defineProperties, createSprinkles } from '@vanilla-extract/sprinkles';
+const properties = defineProperties({ properties: { color: ['red', 'blue'] } });
+export const sprinkles = createSprinkles(properties);
+export const red = sprinkles({ color: 'red' });
+```
+
+**原因:** companionブランチでは、vanillaのCSSエイリアスが有効になっている間、型ではないsprinklesのインポートはスタイルシートの実行前に拒否されます。用意されたメッセージには、元のfilename:line:columnが含まれます。これは、対象範囲のスナップショットで何も報告せずに通過させていた動作を置き換えるものです。
+
+**解決方法:** 選択されたスタイルをcss()に置き換えてください。sprinklesのランタイムAPI全体を置き換える方法ではありません。
+
+{/* probe: sprinkles after */}
+
+```tsx
+import { css } from '@devup-ui/react'
+export const red = css({ color: 'red' })
+```
+
+## StyleX
+
+静的な名前空間には、ビルド時にわかる宣言が必要です。動的な名前空間はパラメータをそのままCSS変数として公開するため、派生する値は事前に計算してから該当の名前空間に渡してください。`props()`と`attrs()`は、抽出されたクラスを合成します。ヘルパーは、サポートされているコンテキストの中でのみ解釈されます。
+
+### create(): 配列引数の形式
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: it takes one object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-create-argument-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.create([]);
+  return result;
+}
+```
+
+**原因:** 対象範囲の抽出器がこのAPIを変換するのは、引数リストが正確にオブジェクトリテラルの形式である場合だけです。ランタイムの入力は、抽出された宣言や名前空間マップにはなりません。
+
+**解決方法:** ランタイムの値や引数のスプレッドではなく、必要な数の引数でオブジェクトリテラルを直接渡してください。
+
+{/* probe: stylex-create-argument-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({ base: { color: 'red' } })
+  return result
+}
+```
+
+### defineVars(): 配列引数の形式
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.defineVars()` cannot use `<code>` at build time: it takes one object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-defineVars-argument-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.defineVars([]);
+  return result;
+}
+```
+
+**原因:** 対象範囲の抽出器がこのAPIを変換するのは、引数リストが正確にオブジェクトリテラルの形式である場合だけです。ランタイムの入力は、抽出された宣言や名前空間マップにはなりません。
+
+**解決方法:** ランタイムの値や引数のスプレッドではなく、必要な数の引数でオブジェクトリテラルを直接渡してください。
+
+{/* probe: stylex-defineVars-argument-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.defineVars({ color: 'red' })
+  return result
+}
+```
+
+### defineConsts(): 配列引数の形式
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.defineConsts()` cannot use `<code>` at build time: it takes one object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-defineConsts-argument-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.defineConsts([]);
+  return result;
+}
+```
+
+**原因:** 対象範囲の抽出器がこのAPIを変換するのは、引数リストが正確にオブジェクトリテラルの形式である場合だけです。ランタイムの入力は、抽出された宣言や名前空間マップにはなりません。
+
+**解決方法:** ランタイムの値や引数のスプレッドではなく、必要な数の引数でオブジェクトリテラルを直接渡してください。
+
+{/* probe: stylex-defineConsts-argument-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.defineConsts({ color: 'red' })
+  return result
+}
+```
+
+### createThemeContract(): 配列引数の形式
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.createThemeContract()` cannot use `<code>` at build time: it takes one object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-createThemeContract-argument-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.createThemeContract([]);
+  return result;
+}
+```
+
+**原因:** 対象範囲の抽出器がこのAPIを変換するのは、引数リストが正確にオブジェクトリテラルの形式である場合だけです。ランタイムの入力は、抽出された宣言や名前空間マップにはなりません。
+
+**解決方法:** ランタイムの値や引数のスプレッドではなく、必要な数の引数でオブジェクトリテラルを直接渡してください。
+
+{/* probe: stylex-createThemeContract-argument-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.createThemeContract({ color: null })
+  return result
+}
+```
+
+### positionTry(): 配列引数の形式
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.positionTry()` cannot use `<code>` at build time: it takes one object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-positionTry-argument-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.positionTry([]);
+  return result;
+}
+```
+
+**原因:** 対象範囲の抽出器がこのAPIを変換するのは、引数リストが正確にオブジェクトリテラルの形式である場合だけです。ランタイムの入力は、抽出された宣言や名前空間マップにはなりません。
+
+**解決方法:** ランタイムの値や引数のスプレッドではなく、必要な数の引数でオブジェクトリテラルを直接渡してください。
+
+{/* probe: stylex-positionTry-argument-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.positionTry({ top: 0 })
+  return result
+}
+```
+
+### viewTransitionClass(): 配列引数の形式
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.viewTransitionClass()` cannot use `<code>` at build time: it takes one object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-viewTransitionClass-argument-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.viewTransitionClass([]);
+  return result;
+}
+```
+
+**原因:** 対象範囲の抽出器がこのAPIを変換するのは、引数リストが正確にオブジェクトリテラルの形式である場合だけです。ランタイムの入力は、抽出された宣言や名前空間マップにはなりません。
+
+**解決方法:** ランタイムの値や引数のスプレッドではなく、必要な数の引数でオブジェクトリテラルを直接渡してください。
+
+{/* probe: stylex-viewTransitionClass-argument-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.viewTransitionClass({ old: { opacity: 0 } })
+  return result
+}
+```
+
+### keyframes(): 配列引数の形式
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.keyframes()` cannot use `<code>` at build time: it takes one object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-keyframes-argument-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.keyframes([]);
+  return result;
+}
+```
+
+**原因:** 対象範囲の抽出器がこのAPIを変換するのは、引数リストが正確にオブジェクトリテラルの形式である場合だけです。ランタイムの入力は、抽出された宣言や名前空間マップにはなりません。
+
+**解決方法:** ランタイムの値や引数のスプレッドではなく、必要な数の引数でオブジェクトリテラルを直接渡してください。
+
+{/* probe: stylex-keyframes-argument-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
+  return result
+}
+```
+
+### createTheme(): スプレッド引数の形式
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.createTheme()` cannot use `<code>` at build time: it takes a `defineVars()` group, of this file or imported, and an object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-createTheme-argument-spread-argument before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+const vars = stylex.defineVars({ color: 'red' });
+export function example(args) {
+  const result = stylex.createTheme(...args);
+  return result;
+}
+```
+
+**原因:** createThemeには、ビジターが把握しているdefineVars/createThemeContractのグループにバインドされた識別子と、それに続くオーバーライドのオブジェクトリテラルが必要です。任意のオブジェクトやランタイムの参照は、登録されたコントラクトではありません。
+
+**解決方法:** 最初にコントラクトを定義して1つの識別子にバインドし、その識別子を1つのオーバーライドオブジェクトとともに渡してください。
+
+{/* probe: stylex-createTheme-argument-spread-argument after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+const vars = stylex.defineVars({ color: 'red' })
+export function example() {
+  const result = stylex.createTheme(vars, { color: 'blue' })
+  return result
+}
+```
+
+### 配列の分割代入ではcreate()の名前空間をバインド不可
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot be destructured at build time: assign it to one variable, as `const styles = stylex.create({ ... })`
+```
+
+**発生条件:**
+
+{/* probe: stylex-create-destructure-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export const [base] = stylex.create({ base: { color: 'red' } });
+```
+
+**原因:** 抽出器は、名前空間マップを1つの変数バインディングに関連付けます。createの結果を分割代入すると、そのマップがprops/attrsやincludeで使えるように登録されません。
+
+**解決方法:** 宣言を分割代入する代わりに、create()をstylesに代入し、styles.baseを読み取ってください。
+
+{/* probe: stylex-create-destructure-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export const styles = stylex.create({ base: { color: 'red' } })
+```
+
+### create(): スカラーの名前空間
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: a namespace is an object of styles or an arrow function returning one
+```
+
+**発生条件:**
+
+{/* probe: stylex-namespace-scalar before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.create({ base: 'red' });
+  return result;
+}
+```
+
+**原因:** create()の各項目は、個々のCSS値ではなく名前空間です。サポートされている名前空間の形式は、スタイルオブジェクト、オブジェクトを返すアロー関数、null（空の名前空間）です。
+
+**解決方法:** CSS宣言を名前空間オブジェクトの中に入れるか、サポートされている動的なアロー関数を使用してください。
+
+{/* probe: stylex-namespace-scalar after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({ base: { color: 'red' } })
+  return result
+}
+```
+
+### 動的なアロー関数: スカラーを返す場合
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: a dynamic style is an arrow function with plain parameters returning an object literal
+```
+
+**発生条件:**
+
+{/* probe: stylex-dynamic-scalar-return before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.create({ base: (color) => color });
+  return result;
+}
+```
+
+**原因:** 動的な名前空間の抽出では、単純な識別子のパラメータと、本体がオブジェクトリテラルであるアロー式を読み取ります。関数本体や分割代入のパターンは実行しません。
+
+**解決方法:** (value) =&gt; (\{ color: value \})のように、単純な識別子のパラメータと式の本体を使用してください。
+
+{/* probe: stylex-dynamic-scalar-return after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({ base: (color) => ({ color }) })
+  return result
+}
+```
+
+### 動的な名前空間の値: ランタイム値
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: a dynamic style's value is one of its parameters or a static value; compute it before passing it
+```
+
+**発生条件:**
+
+{/* probe: stylex-dynamic-value-runtime before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(value) {
+  const result = stylex.create({ base: (width) => ({ width: value }) });
+  return result;
+}
+```
+
+**原因:** 動的な名前空間の値は、パラメータの1つを直接指すか、静的な値である必要があります。そのアロー関数内の算術演算、メンバーの読み取り、条件、ヘルパーの呼び出しは、動的なCSS式として評価されません。
+
+**解決方法:** 必要な値は呼び出し側で計算し、スタイルプロパティが直接参照する単純なパラメータとして渡してください。
+
+{/* probe: stylex-dynamic-value-runtime after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({ base: (width) => ({ width }) })
+  return result
+}
+```
+
+### 静的なスタイル値: 識別子
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: stylex-static-value-identifier before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(value) {
+  const result = stylex.create({ base: { color: value } });
+  return result;
+}
+```
+
+**原因:** 静的な名前空間には、ランタイムでのCSS変数の割り当てがありません。リーフ値はビルド時に解決できる必要があります。該当するのは、リテラル、評価器が畳み込める定数や計算、登録されたkeyframe名、defineVars/defineConstsのメンバーの参照です。
+
+**解決方法:** リテラルか解決可能な定数を使用してください。実際にランタイムで決まる入力の場合は、動的な名前空間のパラメータを使用してください。
+
+{/* probe: stylex-static-value-identifier after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({ base: { color: 'red' } })
+  return result
+}
+```
+
+### 条件キー: 通常のキー
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: a condition is `default`, a pseudo-class, a pseudo-element or an `@media`, `@supports` or `@container` rule
+```
+
+**発生条件:**
+
+{/* probe: stylex-condition-ordinary before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.create({ base: { color: { 'hover': 'red' } } });
+  return result;
+}
+```
+
+**原因:** 値の位置にあるオブジェクトは、任意のネストした値ではなく条件として解釈されます。そのキーは、default、コロンで始まる疑似クラスや疑似要素、@media/@supports/@containerルールのいずれかである必要があります。
+
+**解決方法:** 不正な条件を、defaultか、サポートされている疑似セレクターまたはアットルールの条件に置き換えてください。
+
+{/* probe: stylex-condition-ordinary after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({
+    base: { color: { default: 'red', ':hover': 'blue' } },
+  })
+  return result
+}
+```
+
+### 疑似セレクター: 疑似要素への配列の使用
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: a pseudo-class or pseudo-element key takes an object of styles
+```
+
+**発生条件:**
+
+{/* probe: stylex-pseudo-element-array before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.create({ base: { '::before': [] } });
+  return result;
+}
+```
+
+**原因:** 名前空間のトップレベルでコロンから始まるキーは疑似セレクターを表し、その値はCSS宣言のオブジェクトである必要があります。スカラー値は、代わりにプロパティレベルの条件の下に置く必要があります。
+
+**解決方法:** \{ ":hover": \{ color: "red" \} \}または\{ color: \{ ":hover": "red" \} \}の形式を使用してください。
+
+{/* probe: stylex-pseudo-element-array after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({ base: { '::before': { color: 'red' } } })
+  return result
+}
+```
+
+### create(): 名前空間マップのスプレッド
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-create-spread-namespace-map before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(extra) {
+  const result = stylex.create({ ...extra });
+  return result;
+}
+```
+
+**原因:** ビルドには各キーが必要なため、このStyleXのオブジェクト階層は、未解決のオブジェクトのスプレッドを受け付けません。名前空間レベルでの唯一の例外は、同じファイルで先に定義したcreateの名前空間を指す、認識可能な...include(styles.base)の参照です。
+
+**解決方法:** 項目を明示的に記述してください。名前空間を合成するには、同じファイルで先に定義した名前空間を指定してinclude()をスプレッドしてください。
+
+{/* probe: stylex-create-spread-namespace-map after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({ base: { color: 'red' } })
+  return result
+}
+```
+
+### create(): 名前空間マップの計算されたキー
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.create()` cannot use `<code>` at build time: its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-create-key-namespace-map before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(key) {
+  const result = stylex.create({ [key]: {} });
+  return result;
+}
+```
+
+**原因:** オブジェクトキーを読み取る処理が受け付けるのは、静的な識別子とリテラルキーです。ランタイムの入力から計算したキーには、静的に抽出できるCSSプロパティ、名前空間、条件、変数の名前がありません。
+
+**解決方法:** 明示的なリテラルキー（または評価器が実際に解決できる定数式）を使用してください。
+
+{/* probe: stylex-create-key-namespace-map after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({ base: { color: 'red' } })
+  return result
+}
+```
+
+### defineVars(): オブジェクトのスプレッド
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.defineVars()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-defineVars-spread before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(extra) {
+  const result = stylex.defineVars({ ...extra });
+  return result;
+}
+```
+
+**原因:** ビルドには各キーが必要なため、このStyleXのオブジェクト階層は、未解決のオブジェクトのスプレッドを受け付けません。名前空間レベルでの唯一の例外は、同じファイルで先に定義したcreateの名前空間を指す、認識可能な...include(styles.base)の参照です。
+
+**解決方法:** 項目を明示的に記述してください。名前空間を合成するには、同じファイルで先に定義した名前空間を指定してinclude()をスプレッドしてください。
+
+{/* probe: stylex-defineVars-spread after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.defineVars({ color: 'red' })
+  return result
+}
+```
+
+### defineVars(): 計算されたキー
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.defineVars()` cannot use `<code>` at build time: its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-defineVars-key before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(key) {
+  const result = stylex.defineVars({ [key]: 'red' });
+  return result;
+}
+```
+
+**原因:** オブジェクトキーを読み取る処理が受け付けるのは、静的な識別子とリテラルキーです。ランタイムの入力から計算したキーには、静的に抽出できるCSSプロパティ、名前空間、条件、変数の名前がありません。
+
+**解決方法:** 明示的なリテラルキー（または評価器が実際に解決できる定数式）を使用してください。
+
+{/* probe: stylex-defineVars-key after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.defineVars({ color: 'red' })
+  return result
+}
+```
+
+### defineConsts(): オブジェクトのスプレッド
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.defineConsts()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-defineConsts-spread before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(extra) {
+  const result = stylex.defineConsts({ ...extra });
+  return result;
+}
+```
+
+**原因:** ビルドには各キーが必要なため、このStyleXのオブジェクト階層は、未解決のオブジェクトのスプレッドを受け付けません。名前空間レベルでの唯一の例外は、同じファイルで先に定義したcreateの名前空間を指す、認識可能な...include(styles.base)の参照です。
+
+**解決方法:** 項目を明示的に記述してください。名前空間を合成するには、同じファイルで先に定義した名前空間を指定してinclude()をスプレッドしてください。
+
+{/* probe: stylex-defineConsts-spread after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.defineConsts({ color: 'red' })
+  return result
+}
+```
+
+### defineConsts(): 計算されたキー
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.defineConsts()` cannot use `<code>` at build time: its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-defineConsts-key before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(key) {
+  const result = stylex.defineConsts({ [key]: 'red' });
+  return result;
+}
+```
+
+**原因:** オブジェクトキーを読み取る処理が受け付けるのは、静的な識別子とリテラルキーです。ランタイムの入力から計算したキーには、静的に抽出できるCSSプロパティ、名前空間、条件、変数の名前がありません。
+
+**解決方法:** 明示的なリテラルキー（または評価器が実際に解決できる定数式）を使用してください。
+
+{/* probe: stylex-defineConsts-key after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.defineConsts({ color: 'red' })
+  return result
+}
+```
+
+### createThemeContract(): オブジェクトのスプレッド
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.createThemeContract()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-createThemeContract-spread before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(extra) {
+  const result = stylex.createThemeContract({ ...extra });
+  return result;
+}
+```
+
+**原因:** ビルドには各キーが必要なため、このStyleXのオブジェクト階層は、未解決のオブジェクトのスプレッドを受け付けません。名前空間レベルでの唯一の例外は、同じファイルで先に定義したcreateの名前空間を指す、認識可能な...include(styles.base)の参照です。
+
+**解決方法:** 項目を明示的に記述してください。名前空間を合成するには、同じファイルで先に定義した名前空間を指定してinclude()をスプレッドしてください。
+
+{/* probe: stylex-createThemeContract-spread after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.createThemeContract({ color: 'red' })
+  return result
+}
+```
+
+### createThemeContract(): 計算されたキー
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.createThemeContract()` cannot use `<code>` at build time: its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-createThemeContract-key before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(key) {
+  const result = stylex.createThemeContract({ [key]: 'red' });
+  return result;
+}
+```
+
+**原因:** オブジェクトキーを読み取る処理が受け付けるのは、静的な識別子とリテラルキーです。ランタイムの入力から計算したキーには、静的に抽出できるCSSプロパティ、名前空間、条件、変数の名前がありません。
+
+**解決方法:** 明示的なリテラルキー（または評価器が実際に解決できる定数式）を使用してください。
+
+{/* probe: stylex-createThemeContract-key after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.createThemeContract({ color: 'red' })
+  return result
+}
+```
+
+### positionTry(): オブジェクトのスプレッド
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.positionTry()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-positionTry-spread before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(extra) {
+  const result = stylex.positionTry({ ...extra });
+  return result;
+}
+```
+
+**原因:** ビルドには各キーが必要なため、このStyleXのオブジェクト階層は、未解決のオブジェクトのスプレッドを受け付けません。名前空間レベルでの唯一の例外は、同じファイルで先に定義したcreateの名前空間を指す、認識可能な...include(styles.base)の参照です。
+
+**解決方法:** 項目を明示的に記述してください。名前空間を合成するには、同じファイルで先に定義した名前空間を指定してinclude()をスプレッドしてください。
+
+{/* probe: stylex-positionTry-spread after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.positionTry({ color: 'red' })
+  return result
+}
+```
+
+### positionTry(): 計算されたキー
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.positionTry()` cannot use `<code>` at build time: its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-positionTry-key before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(key) {
+  const result = stylex.positionTry({ [key]: 'red' });
+  return result;
+}
+```
+
+**原因:** オブジェクトキーを読み取る処理が受け付けるのは、静的な識別子とリテラルキーです。ランタイムの入力から計算したキーには、静的に抽出できるCSSプロパティ、名前空間、条件、変数の名前がありません。
+
+**解決方法:** 明示的なリテラルキー（または評価器が実際に解決できる定数式）を使用してください。
+
+{/* probe: stylex-positionTry-key after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.positionTry({ color: 'red' })
+  return result
+}
+```
+
+### viewTransitionClass(): オブジェクトのスプレッド
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.viewTransitionClass()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-viewTransitionClass-spread before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(extra) {
+  const result = stylex.viewTransitionClass({ ...extra });
+  return result;
+}
+```
+
+**原因:** ビルドには各キーが必要なため、このStyleXのオブジェクト階層は、未解決のオブジェクトのスプレッドを受け付けません。名前空間レベルでの唯一の例外は、同じファイルで先に定義したcreateの名前空間を指す、認識可能な...include(styles.base)の参照です。
+
+**解決方法:** 項目を明示的に記述してください。名前空間を合成するには、同じファイルで先に定義した名前空間を指定してinclude()をスプレッドしてください。
+
+{/* probe: stylex-viewTransitionClass-spread after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.viewTransitionClass({ old: { opacity: 0 } })
+  return result
+}
+```
+
+### viewTransitionClass(): 計算されたキー
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.viewTransitionClass()` cannot use `<code>` at build time: its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-viewTransitionClass-key before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(key) {
+  const result = stylex.viewTransitionClass({ [key]: 'red' });
+  return result;
+}
+```
+
+**原因:** オブジェクトキーを読み取る処理が受け付けるのは、静的な識別子とリテラルキーです。ランタイムの入力から計算したキーには、静的に抽出できるCSSプロパティ、名前空間、条件、変数の名前がありません。
+
+**解決方法:** 明示的なリテラルキー（または評価器が実際に解決できる定数式）を使用してください。
+
+{/* probe: stylex-viewTransitionClass-key after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.viewTransitionClass({ old: { opacity: 0 } })
+  return result
+}
+```
+
+### createTheme(): オーバーライドオブジェクトのスプレッド
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.createTheme()` cannot use `<code>` at build time: write every entry out, as its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-createTheme-spread before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+const vars = stylex.defineVars({ color: 'red' });
+export function example(extra) {
+  const result = stylex.createTheme(vars, { ...extra });
+  return result;
+}
+```
+
+**原因:** ビルドには各キーが必要なため、このStyleXのオブジェクト階層は、未解決のオブジェクトのスプレッドを受け付けません。名前空間レベルでの唯一の例外は、同じファイルで先に定義したcreateの名前空間を指す、認識可能な...include(styles.base)の参照です。
+
+**解決方法:** 項目を明示的に記述してください。名前空間を合成するには、同じファイルで先に定義した名前空間を指定してinclude()をスプレッドしてください。
+
+{/* probe: stylex-createTheme-spread after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+const vars = stylex.defineVars({ color: 'red' })
+export function example() {
+  const result = stylex.createTheme(vars, { color: 'blue' })
+  return result
+}
+```
+
+### createTheme(): 計算されたオーバーライドキー
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.createTheme()` cannot use `<code>` at build time: its keys must be known
+```
+
+**発生条件:**
+
+{/* probe: stylex-createTheme-key before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+const vars = stylex.defineVars({ color: 'red' });
+export function example(key) {
+  const result = stylex.createTheme(vars, { [key]: 'blue' });
+  return result;
+}
+```
+
+**原因:** オブジェクトキーを読み取る処理が受け付けるのは、静的な識別子とリテラルキーです。ランタイムの入力から計算したキーには、静的に抽出できるCSSプロパティ、名前空間、条件、変数の名前がありません。
+
+**解決方法:** 明示的なリテラルキー（または評価器が実際に解決できる定数式）を使用してください。
+
+{/* probe: stylex-createTheme-key after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+const vars = stylex.defineVars({ color: 'red' })
+export function example() {
+  const result = stylex.createTheme(vars, { color: 'blue' })
+  return result
+}
+```
+
+### include(): 不正な形式の単独参照
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.include()` cannot use `<code>` at build time: it takes a namespace such as `styles.base`
+```
+
+**発生条件:**
+
+{/* probe: stylex-include-malformed-bare before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+const styles = stylex.create({ base: { color: 'red' } });
+export function example() {
+  const result = stylex.create({ derived: { ...stylex.include(styles) } });
+  return result;
+}
+```
+
+**原因:** 認識されるincludeのスプレッドは、styles.baseのように識別子の静的なメンバーを1つ読み取ります。単独の識別子、ネストしたメンバーのパス、計算されたメンバー、引数の欠落は、この形式に当てはまりません。
+
+**解決方法:** 同じファイルでcreate()のマップを宣言し、静的な名前空間の中でstylex.include(styles.base)をスプレッドしてください。
+
+{/* probe: stylex-include-malformed-bare after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+const styles = stylex.create({ base: { color: 'red' } })
+export function example() {
+  const result = stylex.create({ derived: { ...stylex.include(styles.base) } })
+  return result
+}
+```
+
+### include(): 先に定義されていない名前空間
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.include()` cannot use `<code>` at build time: it takes a namespace `stylex.create()` defines earlier in this file
+```
+
+**発生条件:**
+
+{/* probe: stylex-include-same-call before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+const styles = stylex.create({ base: { color: 'red' } });
+export const more = stylex.create({ derived: { ...stylex.include(styles.missing) } });
+```
+
+**原因:** styles.baseという構文だけでは不十分です。参照しているバインディングとメンバーが、このファイルでそれより前にあるcreate()によって登録されている必要があります。不明な参照、インポートした参照、パラメータ、存在しない名前空間への参照は、ここでは合成できません。自身が定義している名前空間をincludeする`create()`は、初期化される前の`const`を読み取ることになり、その内容で報告されます。
+
+**解決方法:** このファイルのより前の位置で名前空間を定義し、そのバインディングに実際に存在するメンバーを参照してください。
+
+{/* probe: stylex-include-same-call after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+const styles = stylex.create({ base: { color: 'red' } })
+export function example() {
+  const result = stylex.create({ derived: { ...stylex.include(styles.base) } })
+  return result
+}
+```
+
+### defineVars(): ランタイムの変数値
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.defineVars()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: stylex-defineVars-value-runtime before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(value) {
+  const result = stylex.defineVars({ color: value });
+  return result;
+}
+```
+
+**原因:** defineVars/createThemeの変数値は、リテラルのリーフか、ネストしたdefault/@media/@supports/@containerの条件オブジェクトで、types.\*()で囲むこともできます。Nullは何も割り当てません。ランタイムのリーフ、配列、疑似セレクターの条件は変数値にできません。
+
+**解決方法:** リテラルの変数値を使用するか、リーフが静的な、サポートされているdefault/アットルールの条件オブジェクトを使用してください。
+
+{/* probe: stylex-defineVars-value-runtime after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.defineVars({ color: 'red' })
+  return result
+}
+```
+
+### createTheme(): ランタイムの変数値
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.createTheme()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: stylex-createTheme-value-runtime before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+const vars = stylex.defineVars({ color: 'red' });
+export function example(value) {
+  const result = stylex.createTheme(vars, { color: value });
+  return result;
+}
+```
+
+**原因:** defineVars/createThemeの変数値は、リテラルのリーフか、ネストしたdefault/@media/@supports/@containerの条件オブジェクトで、types.\*()で囲むこともできます。Nullは何も割り当てません。ランタイムのリーフ、配列、疑似セレクターの条件は変数値にできません。
+
+**解決方法:** リテラルの変数値を使用するか、リーフが静的な、サポートされているdefault/アットルールの条件オブジェクトを使用してください。
+
+{/* probe: stylex-createTheme-value-runtime after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+const vars = stylex.defineVars({ color: 'red' })
+export function example() {
+  const result = stylex.createTheme(vars, { color: 'blue' })
+  return result
+}
+```
+
+### オーバーライドできるのはテーマコントラクトにあるキーのみ
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.createTheme()` cannot use `<code>` at build time: `vars` has no such variable
+```
+
+**発生条件:**
+
+{/* probe: stylex-createTheme-unknown-key before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+const vars = stylex.defineVars({ color: 'red' });
+export function example() {
+  const result = stylex.createTheme(vars, { missing: 'blue' });
+  return result;
+}
+```
+
+**原因:** createThemeは、オーバーライドのキーを、コントラクトが登録したカスタムプロパティに対応付けます。コントラクトにないキーには、割り当てるCSS変数がありません。
+
+**解決方法:** コントラクトにあるキーを使用するか、意図したキーを先にコントラクトの宣言に追加してください。
+
+{/* probe: stylex-createTheme-unknown-key after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+const vars = stylex.defineVars({ color: 'red' })
+export function example() {
+  const result = stylex.createTheme(vars, { color: 'blue' })
+  return result
+}
+```
+
+### defineConsts(): null値はリテラルではない
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.defineConsts()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: stylex-defineConsts-value-null before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.defineConsts({ color: null });
+  return result;
+}
+```
+
+**原因:** defineConstsは、リテラルを読み取る処理を直接使用します。条件オブジェクトを読み取ることも、StyleXのヘルパー呼び出しを展開することもなく、nullはこの処理が出力するリテラル値ではありません。
+
+**解決方法:** 値をredのようなリテラルに置き換えてください。
+
+{/* probe: stylex-defineConsts-value-null after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.defineConsts({ color: 'red' })
+  return result
+}
+```
+
+### positionTry(): nullの宣言値
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.positionTry()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: stylex-positionTry-value-null before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.positionTry({ color: null });
+  return result;
+}
+```
+
+**原因:** 名前が付くこの宣言ブロックのAPIは、リテラルのCSS値だけを受け付け、ランタイムのリーフ、null、配列、値の位置にある条件オブジェクトは受け付けません。宣言を読み取る処理は、動的な変数を使わずに、プロパティ名と数値の単位を正規化します。
+
+**解決方法:** 宣言に静的なリテラルのCSS値を指定してください。
+
+{/* probe: stylex-positionTry-value-null after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.positionTry({ color: 'red' })
+  return result
+}
+```
+
+### positionTry(): サポートされるAPIコンテキスト外でのtypesの使用
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.positionTry()` cannot use `<code>` at build time: its values must be literals; `firstThatWorks()`, `include()` and `types` are read only inside `stylex.create()` and `stylex.defineVars()`
+```
+
+**発生条件:**
+
+{/* probe: stylex-positionTry-helper-types before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.positionTry({ color: stylex.types.color('red') });
+  return result;
+}
+```
+
+**原因:** 宣言を読み取る処理は、本物のStyleXヘルパーの呼び出しを認識しますが、ここでは読み取りません。専用のエラーメッセージは、値がリテラルである必要があり、ヘルパーはcreate()/defineVars()でのみ読み取られることを説明します。その中でも、ヘルパーごとにサポートされる下位のコンテキストが決まっています。
+
+**解決方法:** ここではヘルパーをリテラルに置き換えてください。firstThatWorksは静的なcreateのプロパティで、includeは静的な名前空間のスプレッドとして、typesはサポートされる値のラッパーとして使用してください。
+
+{/* probe: stylex-positionTry-helper-types after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.positionTry({ color: 'red' })
+  return result
+}
+```
+
+### viewTransitionClass(): nullの宣言値
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.viewTransitionClass()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: stylex-viewTransitionClass-value-null before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.viewTransitionClass({ old: { color: null } });
+  return result;
+}
+```
+
+**原因:** 名前が付くこの宣言ブロックのAPIは、リテラルのCSS値だけを受け付け、ランタイムのリーフ、null、配列、値の位置にある条件オブジェクトは受け付けません。宣言を読み取る処理は、動的な変数を使わずに、プロパティ名と数値の単位を正規化します。
+
+**解決方法:** 宣言に静的なリテラルのCSS値を指定してください。
+
+{/* probe: stylex-viewTransitionClass-value-null after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.viewTransitionClass({ old: { opacity: 0 } })
+  return result
+}
+```
+
+### viewTransitionClass(): サポートされるAPIコンテキスト外でのtypesの使用
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.viewTransitionClass()` cannot use `<code>` at build time: its values must be literals; `firstThatWorks()`, `include()` and `types` are read only inside `stylex.create()` and `stylex.defineVars()`
+```
+
+**発生条件:**
+
+{/* probe: stylex-viewTransitionClass-helper-types before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.viewTransitionClass({ old: { color: stylex.types.color('red') } });
+  return result;
+}
+```
+
+**原因:** 宣言を読み取る処理は、本物のStyleXヘルパーの呼び出しを認識しますが、ここでは読み取りません。専用のエラーメッセージは、値がリテラルである必要があり、ヘルパーはcreate()/defineVars()でのみ読み取られることを説明します。その中でも、ヘルパーごとにサポートされる下位のコンテキストが決まっています。
+
+**解決方法:** ここではヘルパーをリテラルに置き換えてください。firstThatWorksは静的なcreateのプロパティで、includeは静的な名前空間のスプレッドとして、typesはサポートされる値のラッパーとして使用してください。
+
+{/* probe: stylex-viewTransitionClass-helper-types after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.viewTransitionClass({ old: { opacity: 0 } })
+  return result
+}
+```
+
+### firstThatWorks(): nullのフォールバック値
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.firstThatWorks()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: stylex-firstThatWorks-value-null before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example() {
+  const result = stylex.create({ base: { color: stylex.firstThatWorks('red', null) } });
+  return result;
+}
+```
+
+**原因:** firstThatWorksは静的なcreate()のプロパティの中で読み取られ、各フォールバック引数はそれぞれ単独で静的なリーフに解決できる必要があります。スプレッド、null、条件オブジェクトは、1つのフォールバックのリーフではありません。
+
+**解決方法:** 静的なフォールバック値を1つずつ渡してください。必要であれば、条件オブジェクトはフォールバックのヘルパーの外側に置いてください。
+
+{/* probe: stylex-firstThatWorks-value-null after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.create({
+    base: { color: stylex.firstThatWorks('red', 'blue') },
+  })
+  return result
+}
+```
+
+### keyframes(): フレームのスプレッド
+
+**API:** StyleX。**メッセージ形式:**
+
+```text
+`stylex.keyframes()` cannot use `<code>` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+**発生条件:**
+
+{/* probe: stylex-keyframes-frame-spread before */}
+
+```tsx-error
+import * as stylex from '@stylexjs/stylex';
+export function example(extra) {
+  const result = stylex.keyframes({ ...extra });
+  return result;
+}
+```
+
+**原因:** keyframesには、ランタイムの値や条件付きのクラスを付ける要素がありません。フレームのキーと宣言は、固定された静的なCSS宣言の集合に解決できる必要があり、読み取れないキーやスプレッド、ランタイムの分岐は、keyframesの値の要件に関するエラーとして報告されます。
+
+**解決方法:** リテラルか畳み込み可能な値を使って、フレームとCSS宣言を明示的に記述してください。ランタイムで選択する部分は、keyframesの定義の外に移してください。
+
+{/* probe: stylex-keyframes-frame-spread after */}
+
+```tsx
+import * as stylex from '@stylexjs/stylex'
+export function example() {
+  const result = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
+  return result
+}
+```
+
+## プラグインと設定
+
+以下のメッセージは、抽出器ではなくビルドプラグインが出力します。プラグインは、上記のすべての抽出器の診断も、該当するファイルのエラーとして伝えます。ネイティブのファイルシステムエラーや転送の失敗は、プラットフォームと根本のエラーによって異なります。
+
+### devup.jsonを読み込めない場合
+
+**メッセージ形式:**
+
+```text
+<file> is not valid JSON: <parser message>. Fix its syntax; Devup UI does not load the theme until it parses.
+<file> must hold a JSON object such as { "theme": {} }, not <null | an array | a string | ...>.
+devup.json `extends` form a cycle: <file> -> <file> -> <file>. Remove the `extends` entry that points back to an earlier file.
+```
+
+**原因:** テーマは、`devup.json`とその`extends`に列挙されたすべてのファイルから読み込まれます。代わりに空のテーマでビルドすると、宣言されていないテーマ変数を読み取るクラスが配信されてしまいます。
+
+**解決方法:** メッセージが示すファイルを修正してください。`extends`に列挙されたファイルが存在しないことはエラーではなく、何も追加されないだけです。
+
+### ビルドが出力できないテーマトークン
+
+**メッセージ形式:**
+
+```text
+theme.colors.<variant>: color token '<name>' is not a valid token name: start with a letter, a digit or '_', then use letters, digits, '-', '_' and '.'
+theme.colors.<variant>: color tokens '<a>' and '<b>' both become the CSS variable --<variable>: rename one
+theme: color token '<name>' and shadow token '<name>' both become the CSS variable --<variable>: rename one
+```
+
+`length`と`shadow`のトークンも同じように、`theme.length.<variant>: length token ...`と`theme.shadow.<variant>: shadow token ...`の形式で報告されます。
+
+**原因:** トークンはCSS変数になるため（`gray.100`は`--gray-100`）、許可された文字以外を含む名前は、ブラウザが破棄するCSSを生成します。また、同じ変数になる2つのトークン（`a-b`と`a.b`、またはどちらも`card`という名前のカラートークンと`shadow`トークン）は、1つの変数を2回設定することになります。
+
+**解決方法:** どちらかのトークンの名前を変更してください。命名規則は[カラー](/docs/devup/colors)を参照してください。
+
+### 本番ビルドと開発サーバー
+
+`devup.json`またはテーマにエラーがあると、本番ビルド（`vite build`、`watch`なしのwebpackビルド、`rsbuild build`、`next build`、`Bun.build`）は上記のメッセージとともに失敗します。開発サーバーは動作し続けるため、サーバーがファイルを監視している間に修正できます。Viteはエラーを出力してエラーオーバーレイに表示し、webpack、Rsbuild、webpackを使用するNext.jsは、テーマが再び読み込まれるまで、これをコンパイルエラー（`[devup-ui] <message>`）として報告します。それまでテーマは空です。
+
+プロジェクトルートに`devup.json`がなく、`devupFile`も設定していないものの、作業ディレクトリにこのファイルがある場合、プラグインはそのファイルを読み込み、警告を1回出力します。
+
+```text
+[devup-ui] Found devup.json relative to the working directory (<cwd file>), not the project root (<root>). ...
+```
+
+`devup.json`をプロジェクトルートに移すか、`devupFile`を設定してください。詳しくは[devup.json](/docs/devup/devup-json)を参照してください。
+
+### Next.jsコーディネーターの失敗
+
+Turbopackを使用する場合、Next.jsプラグインは、ビルドのために自ら起動したコーディネータープロセスでファイルをコンパイルし、ローダーが各ファイルをそこへ送ります。コーディネーターを個別に設定する必要はありません。以下のメッセージは、コーディネーターが動作していないか、応答していないか、処理を完了できなかったことを意味します。
+
+```text
+Coordinator port file not found: <port file>. The devup-ui coordinator for this build is not running (or exited). ...
+Coordinator unreachable at 127.0.0.1:<port> (<owner>, port file <port file>): <cause>. ...
+```
+
+コーディネーターが終了したか、別の`next dev`または`next build`に置き換えられた場合です。開発サーバーまたはビルドを再起動し、1つの`distDir`で`next dev`と`next build`を同時に実行しないでください。同時に実行する必要がある場合は、それぞれに別の`distDir`を指定してください。
+
+```text
+Coordinator CSS error: <status>: [devup-ui] coordinator: <bucket or base sheet> is incomplete (<reason>); refusing to serve partial CSS. Files not extracted: <files>.
+```
+
+本番ビルドが、最後まで抽出されなかったファイルを待っていたため、該当するルールが欠けたスタイルシートを配信する代わりに失敗します。これは、プラグインが想定したファイルとNext.jsがコンパイルしたファイルが異なることを意味するため、ファイルの一覧を添えて報告してください。
+
+`Coordinator error`と`Coordinator response missing code`は、コーディネーターがファイルに対して、結果もエラーメッセージもない応答を返したことを意味します。ビルドを再起動し、解消しない場合は報告してください。
+
+### ビルドプラグインの欠落
+
+`Cannot run on the runtime`は、抽出器のビルド診断ではなく、プレースホルダーの例外です。コンパイル時のコンポーネントやヘルパーが、変換されないまま実行されたことを意味します。適切なDevup UIのビルドプラグインを設定し、該当するファイルが抽出の対象に含まれていることを確認してください。スタイリングのランタイムを追加する方法で解決しないでください。
+
+### 取り除かれたバインディングのランタイムでの読み取りをESLintで検出
+
+`devup/no-runtime-read`ルールは、サポートされている呼び出しやレンダリングの外で読み取られたコンパイル時のバインディングを、ビルド前に報告します。リントのメッセージはピリオドで終わりますが、抽出器のメッセージはそうではありません。どちらの場合も、同じ直接呼び出しで修正します。
+
+```text
+`<binding>` is read at runtime, where it does not exist: the build compiles it only where it is called or rendered.
+```
+
+```tsx-error
+import { css } from '@devup-ui/react'
+consume(css)
+```
+
+```tsx
+import { css } from '@devup-ui/react'
+const card = css({ color: 'red' })
+```
+
+そのほかのESLintの診断、エイリアス保持の警告、StyleXのショートハンドの警告は、抽出器のビルドエラーではありません。ビルドが認識しないTailwindのクラスはそのまま保持され、新しい種類のビルドエラーにはなりません。
+
+## 検証の出典
+
+このページの失敗例と解決例は、それぞれ併用するモジュールとともに、`main`の`e9e5801cc`時点の抽出器でコンパイルしました。すべての失敗例は表示されているメッセージを報告し、すべての解決例はコンパイルできます。プラグインのメッセージは、同じコミットのプラグインのソースと照合して確認しました。

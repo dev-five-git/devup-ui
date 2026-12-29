@@ -212,7 +212,7 @@ export async function SiteLayout({
                 {children}
               </Box>
             </Box>
-            <Footer />
+            <Footer locale={locale} />
           </ReactLenis>
         </NextIntlClientProvider>
       </body>

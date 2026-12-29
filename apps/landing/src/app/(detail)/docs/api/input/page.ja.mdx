@@ -1,0 +1,44 @@
+export const metadata = {
+  title: 'Input',
+  alternates: {
+    canonical: '/ja/docs/api/input',
+    languages: {
+      en: '/docs/api/input',
+      ja: '/ja/docs/api/input',
+      ko: '/ko/docs/api/input',
+      'x-default': '/docs/api/input',
+    },
+  },
+}
+
+# Input
+
+`input`コンポーネントは、ユーザーの入力を受け取るために使えるレイアウトの基本要素です。
+
+スタイルが適用された`input`にすぎません。
+
+## 使い方
+
+{/* conformance */}
+
+```tsx
+import { Input } from '@devup-ui/react'
+
+function App() {
+  return <Input border="3px solid black" />
+}
+```
+
+上で定義したInputコンポーネントは、次のようにレンダリングされます。
+
+```tsx
+function App() {
+  return <input className="a" />
+}
+```
+
+```css
+.a {
+  border: 3px solid black;
+}
+```

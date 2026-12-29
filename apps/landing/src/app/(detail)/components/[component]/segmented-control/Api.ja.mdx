@@ -1,0 +1,66 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`SegmentedControl`のpropsはdivのHTML属性を拡張し、これらの属性とrefはオプションを囲むボックスに渡されます。名前は`aria-label`で、画面に見出しがある場合は`aria-labelledby`で付けてください。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: '選択できるオプション',
+      type: '```{<br>  value: string | number | boolean<br>  label: ReactNode<br>  disabled?: boolean<br>}[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: '選択されているオプションの値（制御）',
+      type: '`string | number | boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '最初に選択されているオプションの値（非制御）',
+      type: '`string | number | boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description: 'ユーザーが選んだオプションの値を引数に呼び出されます',
+      type: '`(value) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: '全体を選択できないようにするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'fit',
+      description:
+        '各オプションをそれぞれのテキストの幅に合わせるかどうか。有効にしない場合は、すべて最も広いオプションの幅になります',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: 'ラジオボタンが共有する名前。省略すると自動で生成します',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description:
+        '選択されているオプションの背景と、各オプションに適用するカスタムクラス名',
+      type: '```{<br>  thumb?: string<br>  option?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  background?: string<br>  text?: string<br>  hoverBackground?: string<br>  selectedBackground?: string<br>  selectedBorder?: string<br>  selectedText?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

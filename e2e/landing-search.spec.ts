@@ -8,7 +8,7 @@ import {
 } from '../apps/landing/src/utils/search-pages'
 
 test('pages are named and described in words', async ({ request }) => {
-  for (const file of ['/search.json', '/search.ko.json']) {
+  for (const file of ['/search.json', '/search.ja.json', '/search.ko.json']) {
     const entries = (await (await request.get(file)).json()) as SearchPage[]
     expect(entries.length, file).toBeGreaterThan(50)
     expect(
@@ -24,25 +24,29 @@ test('pages are named and described in words', async ({ request }) => {
   }
 })
 
-test('a component is found by what it is called in Korean', async ({
-  request,
-}) => {
-  const names = JSON.parse(
-    readFileSync('apps/landing/src/i18n/component-names.ko.json', 'utf8'),
-  ) as Record<string, string[]>
-  const pages = (await (
-    await request.get('/search.ko.json')
-  ).json()) as SearchPage[]
-  const components = pages
-    .map(({ url }) => /^\/components\/(.+)$/u.exec(url)?.[1])
-    .filter((component) => component !== undefined)
-  expect(Object.keys(names).sort()).toEqual(components.sort())
-  for (const [component, words] of Object.entries(names))
-    for (const word of words)
-      expect(searchPages(pages, word)[0]?.url, word).toBe(
-        `/components/${component}`,
-      )
-})
+for (const locale of ['ja', 'ko'])
+  test(`a component is found by what it is called in ${locale}`, async ({
+    request,
+  }) => {
+    const names = JSON.parse(
+      readFileSync(
+        `apps/landing/src/i18n/component-names.${locale}.json`,
+        'utf8',
+      ),
+    ) as Record<string, string[]>
+    const pages = (await (
+      await request.get(`/search.${locale}.json`)
+    ).json()) as SearchPage[]
+    const components = pages
+      .map(({ url }) => /^\/components\/(.+)$/u.exec(url)?.[1])
+      .filter((component) => component !== undefined)
+    expect(Object.keys(names).sort()).toEqual(components.sort())
+    for (const [component, words] of Object.entries(names))
+      for (const word of words)
+        expect(searchPages(pages, word)[0]?.url, word).toBe(
+          `/components/${component}`,
+        )
+  })
 
 test('a result tells its kind, and has its ring inside', async ({ page }) => {
   for (const [path, kinds] of [

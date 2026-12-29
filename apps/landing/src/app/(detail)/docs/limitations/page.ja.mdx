@@ -1,0 +1,126 @@
+export const metadata = {
+  title: '対応構文と制限事項',
+  alternates: {
+    canonical: '/ja/docs/limitations',
+    languages: {
+      en: '/docs/limitations',
+      ja: '/ja/docs/limitations',
+      ko: '/ko/docs/limitations',
+      'x-default': '/docs/limitations',
+    },
+  },
+}
+
+# 対応構文と制限事項
+
+Devup UIはビルド時にスタイルをコンパイルし、スタイリング用のランタイムを配信しません。ビルドが把握できるものはすべてコンパイルされます。把握できないものは、要素のCSS変数として保持されるか、ファイル・行・列、該当するコード、そして代わりに必要なものを示すビルドエラーとして報告されます。何かが黙って抜け落ちることはなく、出力はどのビルドでも同じです。
+
+このページでは、何がコンパイルされ、何が書いたまま維持され、どこに制限があるのかを説明します。
+
+## ビルド時に対応する構文
+
+| パターン                                                            | 結果                                                                   |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| リテラル、テーマトークン、定数を使うスタイルprops                   | 静的なクラス                                                           |
+| ランタイムの値（props、state）を使うスタイルprops                   | `style`で設定したCSS変数を読み取るクラス                               |
+| レスポンシブ配列、`_hover`などのセレクター、およびその組み合わせ    | ブレークポイントとセレクターごとのクラス                               |
+| 条件式（`a ? b : c`、`a && b`、`a \|\| b`、`a ?? b`）               | 分岐ごとに1つのクラス、実行時に選択                                    |
+| `const`で宣言した定数（ファイル内のもの、またはインポートしたもの） | オブジェクト、配列、enum、計算された定数を含め、書いたとおりに読み取り |
+| `css()`、`globalCss()`、`keyframes()`                               | 静的なCSS。値はビルド時に分かっている必要あり                          |
+| あらゆる書き方の`styled()`、`.attrs()`、`as`、`withComponent`       | 静的なクラスを付けてタグをレンダリングするコンポーネント               |
+| styled-components / Emotionのテーマの読み取り（`p.theme.a.b`）      | `ThemeProvider`が設定する`var(--a-b)`                                  |
+| Emotionの`css` prop、`<ClassNames>`、`jsx`、JSXランタイムのプラグマ | `className`と`style`にコンパイル                                       |
+| コンポーネントセレクター（`${Child} { ... }`、`[Child]`）           | 選択されたコンポーネントに付く短いマーカークラス                       |
+| vanilla-extractの`style`、`globalStyle`、`keyframes`                | 静的なCSS                                                              |
+| StyleXの`create`、`props`、`attrs`、`defineVars`、`createTheme`     | キー単位でマージされた静的なCSS                                        |
+| `className`内のTailwind v4のクラス                                  | 静的なクラス。不明なクラスは書いたまま維持                             |
+
+## スタイルの上書きルール
+
+ビルドが把握できるスタイルを合成すると、元のライブラリの実行時の動作と同じように、同じプロパティ、セレクター、ブレークポイント、レイヤーについて、後の部分が前の部分を置き換えます。このルールは次のものに適用されます。
+
+- `css(a, b)`、およびファイルが`css()`にバインドしたクラスを使うEmotionの`cx(a, b)`
+- ファイルが定義したstyledコンポーネントを拡張する`styled(Base)`、および`.attrs()`
+- vanilla-extract `style([a, b])`, StyleX `props(a, b)`
+- 後ろに明示的なpropsが続くJSXスプレッド、および`className`と併用したEmotionの`css` prop
+
+レスポンシブな値は必ずレスポンシブでない値の後に書き出されるため、クラスがスタイルシートのどこに置かれても、ブレークポイントの値が基本の値を上書きします。
+
+### カスケードが決める場合
+
+一部の合成は実行時にしか起こらないため、ビルドではマージできません。この場合の結果は、コードで各部分を書いた順序ではなく、CSSの詳細度とスタイルシートの順序に従います。
+
+- propsで渡された`className`、外部のクラス（CSS Modules、デザインシステム）、または実行時に作られたクラス文字列が、Devup UIのクラスと結合される場合
+- ビルドが読み取れない`styled()`のベース（`let`、関数の結果、別のパッケージのコンポーネント）。このベースはラップされたまま残ります。
+- 不明なスプレッドprops（書いたまま渡されます）
+- ビルドがキー単位で読み取れないStyleXの引数（別のモジュールの名前空間、`include()`）
+
+どちらが適用されるかが重要な場合は、バリエーションをprop、バリアント（`cond ? a : b`）、またはファイルが定義した`styled()`の拡張として渡し、ビルドが両方を把握できるようにしてください。
+
+## ブラウザサポート
+
+生成されるCSSは[Baseline 2024](https://web.dev/baseline)を対象としています。カラーテーマには`light-dark()`、カスケードレイヤーには`@layer`、グループセレクターには`:is()`を使います。これらの機能がない古いブラウザはサポートしていません。
+
+## 自作コンポーネントの`css` prop
+
+Emotionの`css` propは`className`と`style`にコンパイルされます。このpropを受け取る自作コンポーネントには、代わりにこの2つのpropsが渡されるため、レンダリングする要素に両方とも渡す必要があります。
+
+```tsx
+function Card({ className, style, children }) {
+  return (
+    <div className={className} style={style}>
+      {children}
+    </div>
+  )
+}
+
+const example = <Card css={{ color: 'red', padding: width }} />
+```
+
+`width`のような動的な値は`style`で設定されるCSS変数になるため、`style`を破棄するコンポーネントではその値が失われます。
+
+## ランタイム専用のAPI
+
+| API                                                               | 動作                                                                                                                                |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `ServerStyleSheet`、`StyleSheetManager`、`CacheProvider`          | 使用できますが、何もしません。Devup UIがビルド時に実際のスタイルシートを書き出します。`CacheProvider`は`value`を無視します          |
+| stylisプラグイン（`stylisPlugins`）                               | `StyleSheetManager`や`createCache()`に渡すとビルドエラーになります。ビルド時にstylisの処理段階はありません                          |
+| `StyleSheetManager`の`shouldForwardProp`、`namespace`             | ビルドエラーになります。コンポーネントごとに`.withConfig({ shouldForwardProp })`を使い、スコープは自分で記述してください            |
+| ビルドが名前を把握できないpropsに対する`shouldForwardProp`        | ビルド時にのみ評価されます。スプレッドや呼び出し側が渡したpropは、拒否される場合でも要素に渡されます                                |
+| `@emotion/css`の`cache`、`flush`、`hydrate`、`sheet`              | `@emotion/css`にそのまま残ります。実行時に挿入されたスタイルに対して動作します                                                      |
+| `@emotion/css/create-instance`                                    | `@emotion/css`にエイリアスが設定されている間はビルドエラーになります。`css`、`cx`などは`@emotion/css`からインポートしてください     |
+| `@emotion/react`の`ThemeContext`、`withEmotionCache`、`* as`      | `@emotion/react`にエイリアスが設定されている間はビルドエラーになります。Devup UIがコンパイルするものを名前でインポートしてください  |
+| `ThemeProvider`                                                   | 変更する変数を`display: contents`の`<div>`に宣言します。最も外側のプロバイダーは`:root`にも宣言します                               |
+| `jest-styled-components`、`@emotion/jest`、React Nativeターゲット | サポートしていません                                                                                                                |
+| vanilla-extractの`recipes`、`sprinkles`                           | エイリアスが設定されている間は、どの方法で読み込んでも（インポート、再エクスポート、`require()`、`import()`）ビルドエラーになります |
+| vanilla-extractの`dynamic`                                        | `@vanilla-extract/css`にエイリアスが設定されている間はビルドエラーになります。スタイルpropを使ってください                          |
+
+## 既知の制限事項
+
+- エクスポートされたstyledコンポーネントは、自身のファイルのどのセレクターもそのコンポーネントを指していない場合でも、コンパイル時に短いマーカークラス（`a--b`）を1つ持ちます。このコンポーネントをインポートするモジュールは、それを選択（`${Child} { ... }`）したり拡張したりする可能性があります。各ファイルは、どのファイルが自身をインポートするのかを知らないままビルドされるため、このクラスは最初から要素に付いている必要があります。Viteまたはwebpackのプラグイン（Turbopackを使わないNext.jsを含む）による1回限りの本番ビルドでは、すべてのモジュールがコンパイルされた後に、このクラスを再び取り除きます。ビルド開始時のスキャンは、読み取った各ファイルが何を選択しているかを報告し、各変換は、そのモジュールが何を選択しているかを報告します。どちらの一覧にもなく、どのモジュールも自ら書いていないマーカーは、出力チャンクから取り除かれます。あるモジュールがコンポーネントを選択しているのに、スキャンがそのモジュールを読み取れなかった場合（仮想モジュール、MDXのように別のツールが先にコンパイルするファイル、`require.context`、`import.meta.glob`、または引数をスキャンが読み取れない計算された`import()`で読み込まれるファイル、関数の`entry`からしか到達できないファイルのように、スキャン対象のルートディレクトリとエントリーの外にあるファイル）、ビルドはすべてのマーカーを残し、該当する各モジュールとその理由を示す警告を出力します。開発サーバー、watchビルド、Turbopack、およびRsbuildとBunのプラグインは、すべてのマーカーを残します。ファイル内だけで使う（エクスポートしない）styledコンポーネントは、そのファイルのセレクターが指している場合にのみマーカーを持ちます。そのため、そのファイルでレンダリングまたは拡張されるだけの非公開コンポーネントにマーカーは付きません。
+- 別のモジュールで定義されたクラス、`keyframes`の名前、styledコンポーネントは、ビルド時の値として読み取られません。その名前は、該当するファイルがビルドされて初めて分かるためです。使うファイルで宣言するか、スタイルpropから読み取ってください。
+- `css()`、`globalCss()`、`keyframes()`にはCSS変数を設定する要素がないため、ここでのランタイムの値はビルドエラーになります。スタイルpropに移してください。
+- styled-componentsやEmotionのスタイル関数は、テーマを`theme.a.b`（または`theme.a[2]`）の形でしか読み取れません。呼び出し、テーマ全体の読み取り、ランタイムのキーはビルドエラーになります。
+- CSS変数には設定先の要素が必要なため、`theme`を受け取った`ThemeProvider`は、子を`<div style="display: contents">`で囲んでレンダリングします（`theme`がない場合は、この要素をレンダリングしません）。レイアウトには影響しませんが、要素であることに変わりはないため、特定の子しか許可されない場所（`<table>`、`<tr>`、`<select>`、`<ul>`の中）では有効ではなく、`>`、`+`、`:first-child`のようなセレクターでは親と子の間に入ります。プロバイダーは、こうした構造の外側に置いてください。
+- テーマのキーはCSS変数名の一部になるため（`theme.a.b`は`--a-b`）、`ThemeProvider`は、変数名にできないキー（例: `'brand color'`）、同じ変数になる2つのパス（`{ a: { b } }`と`'a-b'`）、自身を含むテーマに対して例外をスローします。`null`と`undefined`の値は何も宣言しません。
+- `<ClassNames>`の中では、`cx(getClass())`はビルドエラーになります。結果を先に変数に入れると、クラスとして結合されます。
+- `withComponent`は、タグ名、または名前か`a.b`の形で書いたコンポーネントを受け取ります。Devup UIやstyled-componentsの`styled`で作ったコンポーネントでは、`withComponent(make())`のように実行時にしか分からない対象はビルドエラーになります。こうしたコンポーネントは、`withComponent`を持たない通常の関数にコンパイルされるためです。対象を直接渡すか、`as`でレンダリングしてください。Emotionの`styled`で作ったコンポーネントは実行時にも`withComponent`を受け付けるため、対象が1つであればどのようなものでも動作します。対象と一緒に渡したオプションはビルドエラーになります。
+- `.mdx`ファイルは、元のMDXのままではなく、MDXプラグインがJavaScriptにコンパイルした後に抽出されます。Vite（`@mdx-js/rollup`）、webpackとRsbuild（`@mdx-js/loader`、`@rsbuild/plugin-mdx`）のプラグイン、そしてwebpackを使うNext.js（`@next/mdx`）は、MDXの処理を後の段階で実行します。Viteは`post`トランスフォームで、webpackとRsbuildは`post`ローダーで実行します。Turbopackを使うNext.js（`@next/mdx`）は、コンパイル済みのドキュメントを抽出します。`@next/mdx`が出力の名前を`.tsx`に変え、Turbopackがそのファイルにソースのルールを再び適用するため、`withMDX`と`DevupUI`のどちらがもう一方をラップしていても動作します。Turbopackの本番ビルドは、ドキュメントがコンパイルされる前に抽出することができません。そのため、スタイルシートは、MDXのルート（route）ファイル（`pageExtensions`に`mdx`がある場合）と、それらのファイルやコンパイル済みのソースが相対パスでインポートするドキュメントを待ちます。パスエイリアスだけでインポートされたドキュメントは待ちません。BunプラグインはまだMDXを抽出しません。ビルド前にクラス名を予約するスキャンは、JavaScriptとTypeScriptのモジュールしか読み取らないため、ドキュメント自体のクラスは、ドキュメントがコンパイルされるときに名前が決まります。Devup UIのスタイルが必要なコンポーネントは`.tsx`モジュールに置き、ドキュメントから使ってください。
+- Turbopackを使うと、Next.jsは解決済みの設定を`.next/required-server-files.{js,json}`とstandaloneの`server.js`にコピーするため、Devup UIの2つのローダールール（約500バイトで、アプリの規模にかかわらず同じであり、ローカルパスを含みません）がサーバー出力に一緒に含まれます。現時点では、これを安全に取り除くことはできません。Next.jsは、プラグインが登録できるどのフックよりも先に設定をコピーし、そのコピーからバンドラーの設定を除く唯一のオプションは、サーバーがデプロイIDを読み取る方法も変えてしまうためです（[vercel/next.js#102045](https://github.com/vercel/next.js/discussions/102045)）。webpackビルドは、ここに何も追加しません。
+- プラグインは、作業ディレクトリの`tsconfig.json`（または`jsconfig.json`）から`jsxImportSource`を読み取ります。`importAliases: { '@emotion/react/jsx-runtime': false }`で無効にできます。
+- 最も外側の`ThemeProvider`は、自身の`<div>`より前にレンダリングされる`<style>`要素の中で、テーマを`:root`にも宣言します。そのため、`html`、`body`、`:root`に対する`createGlobalStyle`と`<Global>`のルールもテーマを読み取ります。入れ子になったプロバイダーは、自身のサブツリーだけを変更します。最も外側のプロバイダーが複数並んでいる場合は、すべてが`:root`に書き込み、ドキュメント内で最後のものが適用されます。`<style>`要素は、プロバイダーを含む要素の`textContent`にも含まれます。
+- Bunプラグインは、`Bun.build`の場合と同じくランタイムでも、ESモジュールかCommonJSかを問わず、`.ts`、`.mts`、`.cts`、`.tsx`、`.jsx`、`.mjs`、`.js`、`.cjs`ファイルをコンパイルします。`require()`と`import`は、CommonJSモジュールのエクスポートを維持します。`node_modules`の中では、`@devup-ui`パッケージと`include`オプションに列挙したパッケージの`.js`と`.cjs`ファイルだけをコンパイルします。Bunのランタイムプラグインは、マッチしたすべてのファイルのソースを返す必要があり、BunはそのソースをESモジュールとして実行します。そのため、ランタイムではプラグインがCommonJSモジュールを自ら実行し、その`module.exports`をエクスポートするESモジュールをBunに渡します。
+- ランタイムでしか計算できないコード（その他のグローバルオブジェクト、`Date`、`Math.random`、`new`、クラス、非同期コード）は、ビルドでは実行されません。要素ではCSS変数のまま維持され、それ以外の場所ではビルドエラーになります。
+
+## ビルドエラー
+
+すべてのビルドエラーは、位置と、ビルドに必要なものを示します。
+
+```
+src/App.tsx:6:18: `css()` cannot use `width` at build time: its values must be literals, theme tokens or constants, or be computed from them
+src/Card.tsx:3:36: `css` on `<div>` cannot use `getStyles()` at build time: it must be a style object, CSS text, a class `css()` gives, or a function of the theme giving one, or an array or condition of them
+```
+
+問題が複数あるファイルでは、ソースの順にすべてまとめて報告されます。
+
+API別にまとめたビルドエラーは[ビルドエラー](/docs/build-errors)を参照してください。

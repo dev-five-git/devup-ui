@@ -1,0 +1,116 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Menu`のpropsはnavのHTML属性を拡張します。1つのページに複数のナビゲーションがあることが多いため、`aria-label`で名前を指定してください。幅は配置先いっぱいに広がります。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'groups',
+      description: '項目のグループ。タイトルはあってもなくてもかまいません',
+      type: '`MenuGroup[]`',
+      default: '-',
+    },
+    {
+      property: 'current',
+      description: 'ユーザーが見ているページの`href`',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'linkAs',
+      description:
+        'リンクを描画する要素またはコンポーネント。ルーターの`Link`など',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        'クリックしたリンクの`href`を引数に呼び出されます。新しいタブで開くときは呼び出されません。`event.preventDefault()`を呼び出すと、ブラウザは移動しません',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  group?: string<br>  title?: string<br>  item?: string<br>  badge?: string<br>  subItem?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  badge?: string<br>  hover?: string<br>  pressed?: string<br>  text?: string<br>  caption?: string<br>  icon?: string<br>  border?: string<br>  background?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+現在のページは`primaryBg`の背景に`primaryText`の文字で、そのページを含む名前は文字だけが変わります。ホバー時と押下時の背景は、`colors.hover`と`colors.pressed`で変更します。
+
+###### MenuGroup
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'title',
+      description: 'グループのタイトル',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description:
+        'グループの項目。`href`を持つページ、または下位の`items`が展開する名前です',
+      type: '`MenuItem[]`',
+      default: '-',
+    },
+  ]}
+/>
+
+###### MenuItem
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: '項目の名前',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'icon',
+      description:
+        '名前の前の16pxアイコン。`currentColor`で描くと、状態に応じた色になります',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'href',
+      description: '項目の移動先のURL',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'badge',
+      description:
+        '`href`を持つ項目の末尾の数値。100以上は`99+`になり、0の場合は表示されません',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description: '`href`の代わりに、項目の下に展開するページ',
+      type: '`{ label: ReactNode, href: string }[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultOpen',
+      description:
+        '最初から展開しておくかどうか。現在のページを含む項目は常に展開されます',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>

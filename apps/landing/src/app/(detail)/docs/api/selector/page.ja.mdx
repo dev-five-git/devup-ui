@@ -1,0 +1,399 @@
+import {
+  PairTable,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/mdx/components/Table'
+
+export const metadata = {
+  title: 'セレクター',
+  alternates: {
+    canonical: '/ja/docs/api/selector',
+    languages: {
+      en: '/docs/api/selector',
+      ja: '/ja/docs/api/selector',
+      ko: '/ko/docs/api/selector',
+      'x-default': '/docs/api/selector',
+    },
+  },
+}
+
+# セレクター
+
+疑似クラス列に定義されているプロパティは、セレクター列の名前に対応しており、コンポーネントのpropsとしてそのまま使えます。
+
+<br />
+
+<PairTable>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>セレクター</TableHeaderCell>
+      <TableHeaderCell>疑似クラス</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>
+        <code>_active</code>
+      </TableCell>
+      <TableCell>
+        <code>:active</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_checked</code>
+      </TableCell>
+      <TableCell>
+        <code>:checked</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_default</code>
+      </TableCell>
+      <TableCell>
+        <code>:default</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_disabled</code>
+      </TableCell>
+      <TableCell>
+        <code>:disabled</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_empty</code>
+      </TableCell>
+      <TableCell>
+        <code>:empty</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_enabled</code>
+      </TableCell>
+      <TableCell>
+        <code>:enabled</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_first</code>
+      </TableCell>
+      <TableCell>
+        <code>:first</code>（<code>@page</code>の疑似クラスです。
+        最初の子には一致しません。<code>_firstChild</code>
+        を使うと、最初の子を選択できます）
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_firstChild</code>
+      </TableCell>
+      <TableCell>
+        <code>:first-child</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_firstOfType</code>
+      </TableCell>
+      <TableCell>
+        <code>:first-of-type</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_focus</code>
+      </TableCell>
+      <TableCell>
+        <code>:focus</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_focusVisible</code>
+      </TableCell>
+      <TableCell>
+        <code>:focus-visible</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_focusWithin</code>
+      </TableCell>
+      <TableCell>
+        <code>:focus-within</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_hover</code>
+      </TableCell>
+      <TableCell>
+        <code>:hover</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_invalid</code>
+      </TableCell>
+      <TableCell>
+        <code>:invalid</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_lastChild</code>
+      </TableCell>
+      <TableCell>
+        <code>:last-child</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_lastOfType</code>
+      </TableCell>
+      <TableCell>
+        <code>:last-of-type</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_link</code>
+      </TableCell>
+      <TableCell>
+        <code>:link</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_onlyChild</code>
+      </TableCell>
+      <TableCell>
+        <code>:only-child</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_optional</code>
+      </TableCell>
+      <TableCell>
+        <code>:optional</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_readOnly</code>
+      </TableCell>
+      <TableCell>
+        <code>:read-only</code>
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</PairTable>
+
+その他の疑似クラスや疑似要素も同じように動作します。たとえば、`_nthChild`は`:nth-child`、`_placeholder`は`::placeholder`に対応します。`_notASelector`のように何も選択しない名前は、何にも一致しないCSSを生成する代わりに、ビルドエラーになります。
+
+引数を取る疑似クラスには、`params`で引数を渡します。グループ形式でも同様です。
+
+```tsx
+const example = (
+  <Box
+    _groupNthChild={{ params: ['odd'], color: 'red' }}
+    _nthChild={{ params: ['2n'], bg: 'gray' }}
+  />
+)
+// :is([role=group],[data-group]):nth-child(odd) .a{color:red}
+// .b:nth-child(2n){background:gray}
+```
+
+セレクターはスタイルを受け取ります。オブジェクト、または`_hover="color: red"`のようなCSSテキストを使えます。クラス名など、それ以外の文字列はビルドエラーになります。
+
+## `selectors`
+
+`selectors`は、あらゆるセレクターを受け取ります。`&`を含むキーでは、その位置に要素が入ります。`&`を含まないキーは、要素を基準に解釈されます。
+
+- `hover`や`focusVisible`のような疑似クラス名は、要素の該当する疑似クラスになります。`div`のように何も選択しない名前はビルドエラーです
+- `:`、`::`、`[`で始まるキーは、`':hover'`や`'[aria-busy]'`のように、要素自体に適用されます
+- それ以外のセレクターは、`'.child'`、`'> p'`、`'div p'`のように、子孫要素を選択します
+
+```tsx
+const example = (
+  <Box
+    selectors={{
+      '&:hover, .parent &': { color: 'red' },
+      '[aria-busy]': { opacity: 0.5 },
+      '> p': { m: 0 },
+    }}
+  />
+)
+// .a:hover{color:red}
+// .parent .b{color:red}
+// .c[aria-busy]{opacity:.5}
+// .d > p{margin:0}
+```
+
+`styled`と`css`のテンプレート内にネストしたルールは、styled-componentsやEmotionと同じように動作します。`.child { }`と`> p { }`は子孫要素を選択し、`:hover { }`と`::before { }`はコンポーネント自体に適用されます。セレクターリストの中にネストしたルールは、リスト内の各セレクターの下に適用されます。
+
+## スタイルオブジェクトのネストしたセレクター
+
+スタイルオブジェクトも、Emotionやstyled-componentsと同じように動作します。`css()`、`globalCss()`、`styled.div({ ... })`、`styled(Component)({ ... })`、`css` prop、Emotionとstyled-componentsのimportでは、値がオブジェクトで、どのスタイルプロパティにも該当しないキーは、ネストしたセレクターになります。`selectors`のキーと同じように解釈されますが、疑似クラスを選択しない名前は、ビルドエラーではなく子孫要素のセレクターになります。
+
+- `span`のような要素名や、`'h1, h2'`のようなセレクターリストは子孫要素を選択し、リスト内のセレクターごとにルールが1つずつ生成されます
+- `hover`、`before`、`print`のような疑似クラス、疑似要素、メディアショートハンドの名前は、`selectors`の場合と同様に、該当するセレクターになります
+- `:`、`::`、`[`で始まるキーは要素自体に適用され、`&`は要素が入る位置を示します
+
+```tsx
+const title = css({
+  color: 'red',
+  span: { color: 'blue' },
+  'h1, h2': { m: 0 },
+  hover: { color: 'green' },
+  '&.active': { fontWeight: 'bold' },
+})
+// .a{color:red}
+// .b span{color:blue}
+// .c h1{margin:0}
+// .d h2{margin:0}
+// .e:hover{color:green}
+// .f.active{font-weight:bold}
+
+globalCss({ body: { color: 'black', a: { color: 'blue' } } })
+// body{color:black}
+// body a{color:blue}
+```
+
+スタイルプロパティであるキーは、値がオブジェクトであっても元の意味を保ちます。`p`はDevup UIの`padding`のショートハンドなので、`p: { ... }`は段落を選択しません。段落を選択するには、`'& p'`と記述します。綴りを間違えた`colr: 'red'`のように、値が文字列のキーは宣言として維持されます。JSXのpropsはスタイルオブジェクトではありません。`<Box span={...} />`は従来どおり`span`を要素に渡すため、ここでセレクターをネストするには、`selectors`または`css` propを使います。
+
+## メディアショートハンド
+
+次のpropsは、スタイルを固定のメディアクエリで囲みます。レスポンシブ配列を受け取り、セレクターや他のアットルールとは、どちらの方向にもネストできます。
+
+<br />
+
+<PairTable>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>セレクター</TableHeaderCell>
+      <TableHeaderCell>メディアクエリ</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>
+        <code>_print</code>
+      </TableCell>
+      <TableCell>
+        <code>print</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_screen</code>
+      </TableCell>
+      <TableCell>
+        <code>screen</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_all</code>
+      </TableCell>
+      <TableCell>
+        <code>all</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_portrait</code>
+      </TableCell>
+      <TableCell>
+        <code>(orientation:portrait)</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_landscape</code>
+      </TableCell>
+      <TableCell>
+        <code>(orientation:landscape)</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_motionReduce</code>
+      </TableCell>
+      <TableCell>
+        <code>(prefers-reduced-motion:reduce)</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_motionSafe</code>
+      </TableCell>
+      <TableCell>
+        <code>(prefers-reduced-motion:no-preference)</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_contrastMore</code>
+      </TableCell>
+      <TableCell>
+        <code>(prefers-contrast:more)</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_contrastLess</code>
+      </TableCell>
+      <TableCell>
+        <code>(prefers-contrast:less)</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_forcedColors</code>
+      </TableCell>
+      <TableCell>
+        <code>(forced-colors:active)</code>
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</PairTable>
+
+```tsx
+const example = (
+  <Box
+    _motionReduce={{ transition: 'none' }}
+    _motionSafe={{ _hover: { transform: 'scale(1.05)' } }}
+    transition={['opacity .2s', null, 'all .3s']}
+  />
+)
+```
+
+## At-Rule
+
+`_media`、`_supports`、`_container`は、クエリをキー、スタイルを値とするレコードを受け取ります。Emotionのように、クエリをキー自体に記述することもできます。`globalCss`は、セレクターのマップ全体を囲むアットルールに対応しています。
+
+```tsx
+const example = (
+  <Box
+    _media={{ '(min-width: 500px)': { p: 2 } }}
+    selectors={{ '@media print': { display: 'none' } }}
+  />
+)
+
+globalCss({
+  _motionReduce: { '*, *::before, *::after': { transition: 'none' } },
+})
+```
+
+条件は常にブレークポイントの値より優先されます。アットルールのスタイルは、すべてのレスポンシブルールの後に配置されます。アットルール同士は条件に応じて並べられます。まず幅のクエリがモバイルファースト（`min-width`の昇順、次に`max-width`の降順）で並び、その後にメディアタイプ、その他の特性のクエリが続き、`prefers-*`のようなユーザーの環境設定は最後に来ます。

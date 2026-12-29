@@ -1,0 +1,317 @@
+export const metadata = {
+  title: 'インストール',
+  alternates: {
+    canonical: '/ja/docs/installation',
+    languages: {
+      en: '/docs/installation',
+      ja: '/ja/docs/installation',
+      ko: '/ko/docs/installation',
+      'x-default': '/docs/installation',
+    },
+  },
+}
+
+# インストール
+
+## @devup-ui/reactのインストール
+
+プロジェクトのディレクトリで、npmを使ってパッケージをインストールします。
+
+```bash
+npm install @devup-ui/react
+```
+
+### Next.jsでDevup UIを使う
+
+Next.jsを使う場合は、Next.jsプラグインをインストールします。
+
+```bash
+npm install @devup-ui/next-plugin
+```
+
+プラグインをインストールしたら、Next.jsプロジェクトに次のように適用します。
+
+```js
+// next.config.js
+
+import { DevupUI } from '@devup-ui/next-plugin'
+
+export default DevupUI({})
+```
+
+### ViteでDevup UIを使う
+
+Viteを使う場合は、Viteプラグインをインストールします。
+
+```bash
+npm install @devup-ui/vite-plugin
+```
+
+プラグインをインストールしたら、Viteプロジェクトに次のように適用します。
+
+```ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react(), DevupUI()],
+})
+```
+
+Devup UIでUIライブラリを開発する場合は、ライブラリモードを使えます。
+
+```ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    DevupUI({
+      // CSSを抽出しません
+      extractCss: false,
+    }),
+  ],
+})
+```
+
+ライブラリモードで公開したコードには、Devup UIのコンポーネントがそのまま残り、このコードはライブラリを使うアプリケーションでコンパイルされます。`node_modules`内のパッケージは、`include`に含めない限りコンパイルされません。そのため、アプリケーション側でライブラリを`include`に追加する必要があります。追加しないと、コンポーネントはコンパイルされないまま残ります。
+
+```ts
+DevupUI({
+  include: ['your-ui-library'],
+})
+```
+
+#### Viteベースのフレームワーク
+
+Viteベースのフレームワークでは、フレームワークのプラグインと並べて同じプラグインを追加します。クライアントコードだけでなく、サーバーでレンダリングするページもコンパイルします。
+
+```ts
+// React Router（フレームワークモード）: vite.config.ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+import { reactRouter } from '@react-router/dev/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [DevupUI(), reactRouter()],
+})
+```
+
+```ts
+// TanStack Start: vite.config.ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [DevupUI(), tanstackStart(), react()],
+})
+```
+
+```js
+// Reactを使うAstro: astro.config.mjs
+import react from '@astrojs/react'
+import { DevupUI } from '@devup-ui/vite-plugin'
+import { defineConfig } from 'astro/config'
+
+export default defineConfig({
+  integrations: [react()],
+  vite: { plugins: [DevupUI()] },
+})
+```
+
+Astroでは、Reactコンポーネント（`.tsx`）でDevup UIを使います。サーバーでレンダリングされるコンポーネントと、ハイドレーションされるアイランドの両方がコンパイルされます。`.astro`ファイルはコンパイルされません。
+
+### RsbuildでDevup UIを使う
+
+Rsbuildを使う場合は、Rsbuildプラグインをインストールします。
+
+```bash
+npm install @devup-ui/rsbuild-plugin
+```
+
+プラグインをインストールしたら、Rsbuildプロジェクトに次のように適用します。
+
+```js
+// rsbuild.config.mjs
+
+import { DevupUIRsbuildPlugin } from '@devup-ui/rsbuild-plugin'
+import { defineConfig } from '@rsbuild/core'
+import { pluginReact } from '@rsbuild/plugin-react'
+
+export default defineConfig({
+  plugins: [pluginReact(), DevupUIRsbuildPlugin()],
+})
+```
+
+### WebpackでDevup UIを使う
+
+Webpackを直接使う場合は、Webpackプラグインをインストールします。
+
+```bash
+npm install @devup-ui/webpack-plugin
+```
+
+Webpackの設定にプラグインを追加します。
+
+```js
+// webpack.config.js
+
+import { DevupUIWebpackPlugin } from '@devup-ui/webpack-plugin'
+
+export default {
+  plugins: [new DevupUIWebpackPlugin()],
+}
+```
+
+### RspackでDevup UIを使う
+
+RsbuildなしでRspackを使う場合は、Rspackプラグインをインストールします。
+
+```bash
+npm install @devup-ui/rspack-plugin
+```
+
+Rspackの設定にプラグインを追加します。オプションはWebpackプラグインと同じです。開発サーバーでは`watch`を有効にします。
+
+```js
+// rspack.config.mjs
+
+import { DevupUIRspackPlugin } from '@devup-ui/rspack-plugin'
+
+export default {
+  module: {
+    rules: [
+      // Devup UIが生成したCSSのimportは、Rspackが標準機能でバンドルします
+      { test: /\.css$/, type: 'css/auto' },
+    ],
+  },
+  plugins: [
+    new DevupUIRspackPlugin({
+      watch: process.env.NODE_ENV === 'development',
+    }),
+  ],
+}
+```
+
+### Rollup、Rolldown、tsdownでDevup UIを使う
+
+Rollup、Rolldown、tsdownには、1つのプラグインで対応しています。
+
+```bash
+npm install @devup-ui/rollup-plugin
+```
+
+このプラグインの変換は最初に実行されるため、RollupでTypeScriptとJSXをコンパイルするプラグインより先に、元のソースを読み取ります。Rolldownとtsdownは、別途プラグインを追加しなくてもTypeScriptとJSXをコンパイルします。
+
+```js
+// rollup.config.mjs
+import { DevupUI } from '@devup-ui/rollup-plugin'
+
+export default {
+  input: 'src/main.tsx',
+  output: { dir: 'dist', format: 'es' },
+  plugins: [DevupUI() /* node-resolve, commonjs, swc ... */],
+}
+```
+
+```js
+// rolldown.config.mjs
+import { DevupUI } from '@devup-ui/rollup-plugin'
+import { defineConfig } from 'rolldown'
+
+export default defineConfig({
+  input: 'src/main.tsx',
+  plugins: [DevupUI()],
+})
+```
+
+RollupとRolldownには独自のCSSパイプラインがないため、プラグインがスタイルシートをアセットとして出力します。テーマと共有スタイルは`devup-ui.css`に、チャンクごとのスタイルはチャンクごとに1つのスタイルシート（`main.css`など）に格納されます。HTMLでこれらのスタイルシートをリンクします。`singleCss: true`を設定すると、すべてのスタイルが`devup-ui.css`に入るため、チャンクを遅延読み込みするアプリケーションでは、この方法が最も簡単です。
+
+tsdownでコンポーネントライブラリをビルドするときは、Viteと同じくライブラリモードを使います。コンポーネントはコンパイルされないまま公開され、アプリケーションが`include`でコンパイルします。
+
+```ts
+// tsdown.config.ts
+import { DevupUI } from '@devup-ui/rollup-plugin'
+import { defineConfig } from 'tsdown'
+
+export default defineConfig({
+  entry: ['src/index.tsx'],
+  plugins: [DevupUI({ extractCss: false })],
+})
+```
+
+### BunでDevup UIを使う
+
+Bunをバンドラーとして使う場合は、Devup UIとあわせてBunプラグインをインストールします。
+
+```bash
+bun add @devup-ui/react @devup-ui/bun-plugin
+```
+
+`Bun.build`にプラグインを渡します。
+
+```ts
+// build.ts
+
+import { DevupUI } from '@devup-ui/bun-plugin/register'
+
+await Bun.build({
+  entrypoints: ['./src/index.tsx'],
+  outdir: './dist',
+  plugins: [DevupUI()],
+})
+```
+
+`Bun.build`は、`plugins`のリストにあるプラグインだけを実行します。`@devup-ui/bun-plugin`をimportすると、ランタイムプラグインが登録されます。このプラグインは、`bun test`のようにBunがランタイムで読み込むファイルはコンパイルしますが、`Bun.build`がバンドルするファイルはコンパイルしません。テストでは、preloadで登録します。
+
+```toml
+# bunfig.toml
+[test]
+preload = ["@devup-ui/bun-plugin"]
+```
+
+## ライセンスバナー
+
+Devup UIが出力するすべてのスタイルシートは、`/*! devup-ui v… | Apache License 2.0 | https://devup-ui.com */`というコメントで始まり、圧縮ツールもこのコメントを残します。デフォルトで有効です。すべてのビルドプラグインは`licenseBanner`オプションを受け取り、`licenseBanner: false`を設定すると、すべてのスタイルシートからバナーを取り除きます。ルールが1つもないスタイルシートは、バナーのない空のファイルとして出力します。
+
+```ts
+// next.config.ts
+export default DevupUI(nextConfig, { licenseBanner: false })
+
+// vite.config.ts
+DevupUI({ licenseBanner: false })
+
+// rsbuild.config.ts
+DevupUIRsbuildPlugin({ licenseBanner: false })
+
+// webpack.config.js
+new DevupUIWebpackPlugin({ licenseBanner: false })
+
+// rspack.config.mjs
+new DevupUIRspackPlugin({ licenseBanner: false })
+
+// rollup.config.mjs, rolldown.config.mjs, tsdown.config.ts
+DevupUI({ licenseBanner: false })
+
+// build.ts (Bun)
+DevupUI({ licenseBanner: false })
+```
+
+## プロジェクトの例
+
+- [Next.jsの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/next)
+- [Viteの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/vite)
+- [Viteベースのライブラリの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/vite-lib)
+- [React Routerの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/react-router)
+- [TanStack Startの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/tanstack-start)
+- [Astroの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/astro)
+- [Rsbuildの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/rsbuild)
+- [Rspackの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/rspack)
+- [Rollupの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/rollup)
+- [Rolldownの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/rolldown)
+- [tsdownベースのライブラリの例](https://github.com/dev-five-git/devup-ui/tree/main/apps/tsdown-lib)

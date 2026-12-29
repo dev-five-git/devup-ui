@@ -1,0 +1,91 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Tab`は4つのパーツで構成されます。各パーツは、対応する要素のHTML属性とrefも受け取ります。
+
+###### Tab
+
+選択された値を管理するルートです。`id`を渡すと、タブとパネルのidに使われます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: '選択されているタブの値（制御）',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description:
+        '最初に選択するタブの値。省略すると、無効になっていない最初のタブが選択されます',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onValueChange',
+      description: 'ユーザーがタブを選択すると、その値を引数に呼び出されます',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'activation',
+      description:
+        '矢印キーでフォーカスしたタブをすぐに選択するか、EnterとSpaceを待つか',
+      type: "`'automatic' | 'manual'`",
+      default: "`'automatic'`",
+    },
+  ]}
+/>
+
+###### TabList
+
+タブが並ぶ行です。`aria-label`または`aria-labelledby`で名前を指定してください。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'colors',
+      description: 'タブのカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  text?: string<br>  disabledText?: string<br>  focus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### TabTrigger
+
+1つのタブで、`button`要素です。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'タブと、タブが表示するパネルを結び付ける値',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'disabled',
+      description: 'タブを選択できないようにするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### TabPanel
+
+タブのコンテンツです。タブが選択されている間だけ表示されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: 'このパネルを表示するタブの値',
+      type: '`string`',
+      default: '-',
+    },
+  ]}
+/>

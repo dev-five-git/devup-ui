@@ -1,0 +1,211 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+Selectコンポーネントは、複数のパーツで構成される複合コンポーネントです。
+
+###### Select
+
+selectにコンテキストを提供するルートコンポーネントです。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'children',
+      description: 'selectの内容（Trigger、Container、Options）',
+      type: '`React.ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: 'selectの値（制御）',
+      type: '`string | string[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'selectのデフォルト値（非制御）',
+      type: '`string | string[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description: '選択した値が変わったときに呼び出されるコールバック',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'open',
+      description: 'selectのドロップダウンが開いているかどうか（制御）',
+      type: '`boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultOpen',
+      description: 'selectのドロップダウンをデフォルトで開くかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'onOpenChange',
+      description: '開閉状態が変わったときに呼び出されるコールバック',
+      type: '`(open: boolean) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'type',
+      description: 'selectの選択モード',
+      type: "`'default' | 'radio' | 'checkbox'`",
+      default: "`'default'`",
+    },
+    {
+      property: 'typography',
+      description: 'テーマのタイポグラフィスタイルのキー',
+      type: '`DevupThemeTypographyKeys`',
+      default: '`undefined`',
+    },
+    {
+      property: 'options',
+      description:
+        '複合コンポーネントを使わずにオプションを定義するショートハンド',
+      type: '```{ label?: string; disabled?: boolean; value: string; showCheck?: boolean; icon?: ReactNode; danger?: boolean; onClick?: (value, e) => void }[]```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'selectのカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  title?: string<br>  selectDisabled?: string<br>  primaryBg?: string<br>  selectBoxBg?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### SelectTrigger
+
+ドロップダウンを開閉するボタンです。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'children',
+      description: 'トリガーの内容',
+      type: '`React.ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'asChild',
+      description: 'Buttonの代わりに子要素としてレンダリングするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### SelectContainer
+
+オプションを格納するドロップダウンのコンテナです。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'children',
+      description: 'コンテナの内容（Options）',
+      type: '`React.ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'showConfirmButton',
+      description: '確認ボタンを表示するかどうか（typeがcheckboxの場合のみ）',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'confirmButtonText',
+      description: '確認ボタンのテキスト',
+      type: '`string`',
+      default: "`'완료'`",
+    },
+    {
+      property: 'onConfirm',
+      description:
+        '確認ボタンをクリックしたときだけ呼び出されます。リストをほかの方法で閉じた場合は呼び出されません',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'backLabel',
+      description:
+        'サブメニューから元のリストに戻るボタンの、スクリーンリーダーが読み上げる名前',
+      type: '`string`',
+      default: "`'Back'`",
+    },
+    {
+      property: 'x',
+      description: 'ドロップダウンの位置の水平オフセット',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'y',
+      description: 'ドロップダウンの位置の垂直オフセット',
+      type: '`number`',
+      default: '`0`',
+    },
+  ]}
+/>
+
+###### SelectOption
+
+selectのドロップダウン内の個々のオプションです。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'children',
+      description: 'オプションの内容',
+      type: '`React.ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: 'オプションの値',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: 'オプションを無効にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'showCheck',
+      description: '選択時にチェックアイコンを表示するかどうか',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'icon',
+      description: 'テキストの前に表示する16pxのアイコン',
+      type: '`React.ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'danger',
+      description:
+        '削除のような元に戻せない操作を行うオプションかどうか。赤色で表示されます',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'onClick',
+      description: 'オプションのカスタムクリックハンドラー',
+      type: '`(value: string | undefined, e?: React.MouseEvent) => void`',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### SelectDivider
+
+オプションの間を視覚的に区切る区切り線です。

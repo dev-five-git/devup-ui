@@ -1,0 +1,303 @@
+export const metadata = {
+  title: '機能',
+  alternates: {
+    canonical: '/ja/docs/features',
+    languages: {
+      en: '/docs/features',
+      ja: '/ja/docs/features',
+      ko: '/ko/docs/features',
+      'x-default': '/docs/features',
+    },
+  },
+}
+
+# 機能
+
+Devup UIは、styled-componentsやEmotionでおなじみのCSS-in-JSのパターンをビルド時にコンパイルするため、ランタイムのオーバーヘッドが一切ありません。
+
+## 対応構文の範囲
+
+ビルドが把握できるものは、すべて静的なCSSにコンパイルされます。要素に渡されたランタイムの値はCSS変数になり、それ以外はファイル、行、コードを示すビルドエラーになります。全体の一覧は[対応構文と制限事項](/docs/limitations)を参照してください。
+
+## 仕組み
+
+Devup UIはビルド時にコンポーネントを変換します。クラス名は、CSSの出力を最小限に抑えるため、簡潔なbase-37エンコーディングで生成されます。
+
+```tsx
+// 記述するコード:
+const example = <Box bg="red" p={4} />
+
+// Devup UIが生成するコード:
+const generated = <div className="a b" />
+
+// CSSの出力:
+// .a { background-color: red; }
+// .b { padding: 16px; }  /* 4 * 4 = 16px */
+```
+
+> 注: 数値は4倍されてピクセルに変換されます。`p={4}`は`padding: 16px`になります。
+
+クラス名の順序: `a`、`b`、... `z`、`_`、`aa`、`ab`、... `az`、`a0`、... `a9`、`a_`、`ba`、...
+
+## レスポンシブデザイン
+
+配列構文でレスポンシブを全面的にサポートします。各インデックスは1つのブレークポイントに対応します。
+
+```tsx
+// 記述するコード:
+const example = <Box bg={['red', 'blue', 'green']} />
+
+// Devup UIが生成するコード:
+const generated = <div className="a b c" />
+
+// 各ブレークポイントのメディアクエリを含むCSSの出力
+```
+
+## 動的な値
+
+変数は自動的にCSSカスタムプロパティに変換されます。
+
+```tsx
+// 記述するコード:
+const example = <Box bg={colorVariable} />
+
+// Devup UIが生成するコード:
+const generated = <div className="a" style={{ '--a': colorVariable }} />
+
+// CSSの出力:
+// .a { background-color: var(--a); }
+```
+
+別のモジュールからインポートした値も、そのモジュールが`const`で宣言していれば静的なまま保たれます。文字列や数値のリテラル、オブジェクトリテラルのメンバー（`as const`を含む）、別の定数のエイリアス、再エクスポート、デフォルトエクスポートがこれに当たります。
+
+```tsx
+// tokens.ts
+export const PRIMARY = 'red'
+export const colors = { brand: '#123456' } as const
+```
+
+```tsx
+// App.tsx
+import { colors, PRIMARY } from './tokens'
+const example = <Box bg={colors.brand} color={PRIMARY} />
+
+// Devup UIが生成するコード:
+const generated = <div className="a b" />
+```
+
+ファイルの最上位で宣言した`const`も同様で、こうした定数に対するテンプレートや算術演算は1つの値に畳み込まれます（`` `${SIZE * 2}px` ``）。
+
+インポートはバンドラーと同じ方法で解決されます。相対パス、`tsconfig`の`paths`、パッケージ（`exports`、`module`、`main`）に従い、モジュールが変わると、それを読み取るファイルが再ビルドされます。CommonJSモジュールも、エクスポートを一度だけ代入していれば（`exports.PRIMARY = 'red'`、`module.exports = { ... }`）同じように扱われます。変わりうる値や計算される値、つまり`let`、2回代入されたプロパティ、関数呼び出しは、CSS変数のまま残ります。
+
+## 条件式
+
+三項演算子と論理式は静的に解析されます。
+
+```tsx
+// 記述するコード:
+const example = <Box bg={isActive ? 'blue' : dynamicColor} />
+
+// Devup UIが生成するコード:
+const generated = (
+  <div className={isActive ? 'a' : 'b'} style={{ '--b': dynamicColor }} />
+)
+```
+
+## 複合的な式
+
+レスポンシブ配列と条件式を組み合わせても、Devup UIがすべて処理します。
+
+```tsx
+// 記述するコード:
+const example = <Box bg={['red', 'blue', isActive ? 'green' : dynamicColor]} />
+
+// Devup UIが生成するコード:
+const generated = (
+  <div
+    className={`a b ${isActive ? 'c' : 'd'}`}
+    style={{ '--d': dynamicColor }}
+  />
+)
+```
+
+## 疑似セレクター
+
+疑似セレクターには、`_hover`、`_focus`、`_active`、`_disabled`などのように、先頭にアンダースコアを付けます。
+
+```tsx
+// 記述するコード:
+const example = (
+  <Box
+    _active={{ bg: 'red' }}
+    _focus={{ bg: 'green' }}
+    _hover={{ bg: 'blue' }}
+    bg="white"
+  />
+)
+
+// Devup UIが生成するコード:
+const generated = <div className="a b c d" />
+
+// CSSの出力:
+// .a { background-color: white; }
+// .b:hover { background-color: blue; }
+// .c:focus { background-color: green; }
+// .d:active { background-color: red; }
+```
+
+## レスポンシブ + 疑似セレクター
+
+レスポンシブ配列と疑似セレクターを組み合わせると、強力なレスポンシブインタラクションを実装できます。
+
+```tsx
+// 記述するコード:
+const example = <Box _hover={{ bg: ['red', 'blue'] }} />
+
+// 同じ意味の構文:
+const example2 = <Box _hover={[{ bg: 'red' }, { bg: 'blue' }]} />
+```
+
+## 型安全なテーマ
+
+`devup.json`にテーマを定義すると、TypeScriptの完全なサポートが得られます。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#0070f3",
+        "text": "#000"
+      },
+      "dark": {
+        "primary": "#3291ff",
+        "text": "#fff"
+      }
+    },
+    "typography": {
+      "heading": {
+        "fontFamily": "Pretendard",
+        "fontSize": "24px",
+        "fontWeight": 700,
+        "lineHeight": 1.3
+      }
+    }
+  }
+}
+```
+
+```tsx
+// 自動補完が効く型安全なテーマトークン
+const textExample = <Text color="$primary" />
+const boxExample = <Box typography="heading" />
+```
+
+テーマの切り替えはCSS変数で行われるため、JavaScriptを実行する必要はまったくありません。
+
+## styled() API
+
+styled-componentsとEmotionのユーザーになじみのあるAPIです。
+
+```tsx
+import { styled } from '@devup-ui/react'
+
+const Card = styled('div', {
+  bg: 'white',
+  p: 4, // 4 * 4 = 16px
+  borderRadius: '8px',
+  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+  _hover: {
+    boxShadow: '0 10px 15px rgba(0, 0, 0, 0.1)',
+  },
+})
+
+const Button = styled('button', {
+  bg: 'blue',
+  color: 'white',
+  px: 4, // 4 * 4 = 16px
+  py: 2, // 2 * 4 = 8px
+  borderRadius: '4px',
+  cursor: 'pointer',
+  _hover: { bg: 'darkblue' },
+  _active: { bg: 'navy' },
+})
+```
+
+`styled()`は、どのようなベースでもレンダリングします。タグ（`styled.div`、`styled('div')`）、Devup UIコンポーネント（`styled(Box)`）、コンポーネントやコンポーネントを指すメンバー（`styled(Link)`、`styled(motion.div)`）、その他の任意の値（`styled(forwardRef(...))`、`styled(tag)`）を使用でき、ベースはコンポーネントが宣言された位置で一度だけ読み取られます。レンダリングできないベース（`null`、数値、真偽値、`undefined`）と、ビルドがコンパイルできない`styled`はビルドエラーになります。
+
+## css() API
+
+再利用できるスタイルオブジェクトを作成します。
+
+```tsx
+import { css } from '@devup-ui/react'
+
+const cardStyles = css({
+  bg: 'white',
+  p: 4, // 4 * 4 = 16px
+  borderRadius: '8px',
+})
+
+const example = <Box className={cardStyles} />
+```
+
+`css()`、`globalCss()`、`keyframes()`にはCSS変数を設定する要素がないため、その値はビルド時に分かっている必要があります。つまり、リテラル、テーマトークン、定数のいずれかでなければなりません。定数はオブジェクト、配列、TypeScriptのenumでもよく、ファイル内で宣言したものでもインポートしたものでもかまいません。`css(baseStyles)`、`{ ...baseStyles, color: 'red' }`、`_hover: hoverStyles`、`space[2]`、`Size.M`、`<Box {...baseStyles} _hover={hoverStyles} />`は、いずれもその場に直接書いたものとして読み取られ、JavaScriptと同じように、後のプロパティが前のプロパティを置き換えます。これらに対する`Math`の呼び出し（`Math.max(SIZE, 20)`、`Math.round(x)`、`Math.PI`）も、算術演算と同じように畳み込まれます。
+
+ビルドはコードの実行も行いますが、結果が確実なコードに限ります。このファイルが宣言したもの（`const`、関数、enum）が、リテラルと定数から、結果が正確な組み込み機能を使って計算する場合です。組み込み機能とは、`String`、`Number`、`JSON`、`Object`、`Array`、`'a'.toUpperCase()`や`[1, 2].map(double)`のような文字列・配列のメソッド、そして`Math`の正確な関数（`abs`、`ceil`、`floor`、`round`、`trunc`、`sign`、`max`、`min`、`sqrt`、`fround`、`imul`、`clz32`）と定数を指します。`const double = (n) => n * 2; css({ w: double(SIZE) })`は静的なクラスになります。インポートは、そのモジュールが宣言した値（リテラル、またはリテラルからなるオブジェクトや配列）としてのみ読み取られ、別のモジュールのコードは実行されません。そのため、インポートした`darken`を使う`darken(0.1, PRIMARY)`は計算されません。これより不確実なものは実行されません。その他のグローバルオブジェクト（`window`、`Date`、`Intl`、`IntersectionObserver`など）、`Math.random`と近似値を返す`Math`の関数（`sin`、`pow`、`exp`など）、`**`、基数を指定した`toString`、ロケールやUnicodeに関わるメソッド（`toLocaleString`、`localeCompare`、`normalize`）、`this`、`new`、クラス、正規表現、`try`、ゲッター、`async`コードとジェネレーター、JSX、実行時に決まるメソッド（`obj[key]()`）、モジュールレベルのバインディングに書き込む関数がこれに当たります。要素や`styled()`コンポーネントは、ほかのランタイムの値と同じように、こうした値をCSS変数として保持します。一方、`css()`、`globalCss()`、`keyframes()`にはそれを置く要素がないため、該当する値を示すビルドエラーになります。値をスタイルpropに移すか、定数にしてください。こうしたコードでしか計算できないスタイルオブジェクト全体（`makeStyles`が`window`を読み取ったり、インポートした関数を呼び出したりする場合の`css(makeStyles())`や`styled.div(makeStyles())`）も、ビルドエラーになります。`makeStyles`がリテラルと定数だけから計算する場合は、ビルドがそれを実行し、どちらも静的なクラスにコンパイルされます。
+
+オブジェクト、配列、enumの定数が書いたとおりに読み取られるのは、ビルドから見えるどのコードもそれを変更しない間だけです。ここでビルドが見るコードとは、その定数を使うファイル、宣言したモジュール、再エクスポートするモジュールのことで、CommonJSモジュールも含みます。メンバーへの代入、`delete`、`++`、`push`や`sort`のようなメソッド、`Object.assign`、`for...of`ループや`forEach`/`map`のコールバック内での配列要素の変更、`this`を使う自身のメソッドの呼び出し、ビルドが把握していない関数（または変更されるオブジェクト）への受け渡しがあると、その定数は実行時にしか分からない値になります。この場合、要素はそのメンバーをCSS変数として読み取ります。`css()`、`styled()`、スプレッドがそれを丸ごと受け取ると（直接でも、名前空間インポートやそれを保持するオブジェクトを介してでも）、変更または受け渡しの位置を示すビルドエラーになります。読み取るだけなら何も変わりません。保持している文字列や数値を渡すこと（`darken(colors.primary)`）、どこからも変更されない`const`、`export default`、`module.exports`に保持すること、`Object.freeze`、プリミティブ値に対する`Object.keys`や`Array.from`、そして要素のpropsがこれに当たります。Reactコンポーネントはpropsを変更してはならないため、`<ThemeProvider theme={theme}>`はこれを読み取るだけです。ただし、`ref={obj}`はReactが値を代入する例外です。ビルドから見えないモジュールは、インポートしたオブジェクトを依然として変更できます。そのため、スタイルが読み取るオブジェクトは実行時に変更せず、変わる値にはテーマトークンやpropsを使ってください。
+
+`css()`や`styled()`が合成するバインディングも、同じように読み取られます。`const base = makeStyles()`の場合、`css(base)`、`css(...parts)`、`styled.div(base)`はモジュールが計算したルールを適用し、バインディングが保持するクラス（`const base = css({ ... })`、スタイルシートからインポートしたクラス）は、引き続きクラスとして合成されます。要素もこうしたオブジェクトを受け取れます（`<Box {...cardStyles} />`、`<Box _hover={hoverStyles} />`）。`styled`オブジェクト内のスプレッド、セレクター、計算されたキーも同様です。要素が実行時に持つ値はCSS変数のまま残ります。ソースマップは、その場で計算された値ではなく、書いたコードを指します。
+
+ビルドが判定できる条件では、該当する分岐が選ばれます（`const DARK = true; css({ color: DARK ? 'white' : 'black' })`）。`globalCss()`、`keyframes()`、`<Global>`には切り替えるクラスがないため、実行時にしか分からない条件はビルドエラーになります。一方、`css()`とスタイルpropsはクラスを切り替えます。
+
+実行時にしか分からない値（prop、state、引数）は、その値を示すビルドエラーになります。オブジェクトが必要な場所にある、ビルドが読み取れないスタイルも同様です。不明なオブジェクトのスプレッド、オブジェクト以外の値を受け取った`_hover`のようなセレクター、計算されたキーがこれに当たります。ランタイムの値にはスタイルpropを使ってください（`<Box as={Component} w={width} />`）。スタイルpropには`await`や`new`を含むどのような式でも書くことができ、書いたとおりに実行されます。不明なオブジェクトのJSXスプレッド（`<Box {...props} />`）は、引き続き実行時にそのpropsを渡します。
+
+ビルドエラーは該当するコードを指し、問題が複数あるファイルでは、ソースの順にすべてまとめて報告されます。
+
+```
+src/App.tsx:6:18: `css()` cannot use `width` at build time: its values must be literals, theme tokens or constants, or be computed from them
+src/App.tsx:9:27: `globalCss()` cannot use `color` at build time: its values must be literals, theme tokens or constants, or be computed from them
+```
+
+## globalCss() API
+
+ビルド時に抽出されるグローバルスタイルを定義します。
+
+```tsx
+import { globalCss } from '@devup-ui/react'
+
+globalCss({
+  body: { margin: 0, fontFamily: 'Pretendard' },
+  '*': { boxSizing: 'border-box' },
+})
+```
+
+テーマトークンは、ほかのスタイルとまったく同じように動作します（`body: { color: '$text' }`）。`imports`はURLまたは`{ url, query }`オブジェクトを受け取り、`@import`ルールとして出力します。`'@layer name'`キーは、その中のルールを該当するカスケードレイヤーに入れます。レイヤーは入れ子にできます（`'@layer base': { '@layer reset': { ... } }`は`base.reset`です）。`'@keyframes name'`キーは、アニメーションから参照できるように、書いたとおりの名前でkeyframesを宣言します。
+
+```tsx
+globalCss({
+  imports: ['reset.css', { url: 'print.css', query: 'print' }],
+  '@layer utilities': { '.hidden': { display: 'none' } },
+  '@keyframes fade-in': { from: { opacity: 0 }, to: { opacity: 1 } },
+})
+```
+
+## keyframes() API
+
+CSSアニメーションを定義します。
+
+```tsx
+import { keyframes } from '@devup-ui/react'
+
+const spin = keyframes({
+  from: { transform: 'rotate(0deg)' },
+  to: { transform: 'rotate(360deg)' },
+})
+
+const example = <Box animation={`${spin} 1s linear infinite`} />
+```
+
+`keyframes()`や`css()`の結果を保持する`const`はビルドが把握している値なので、ほかのスタイル関数からも読み取れます（`css({ animationName: spin })`、`` globalCss`body { animation: ${spin} 1s; }` ``、`css({ selectors: { ['.' + card + ':hover &']: { m: 1 } } })`）。パッケージ全体をインポートした場合も同じです（`import * as Devup from '@devup-ui/react'`と`Devup.keyframes(...)`、`Devup.styled.div(...)`、`<Devup.Box />`）。別のモジュールからインポートした名前は、この方法では読み取られません。別のファイルが生成するクラスは、そのファイルがビルドされて初めて分かるためです。アニメーションを使うファイルで宣言するか、スタイルpropから読み取ってください。
+
+ビルドはコンパイルしたインポートを取り除くため、そのバインディングは、呼び出される位置またはレンダリングされる位置にしか存在しません。最上位のエイリアス（`const myCss = css`、`const Row = Flex`）は、元のものと同じようにコンパイルされてから取り除かれます。それ以外の読み取り（エクスポート、配列への格納、スタイルのない`styled('div')`、関数内のエイリアス）は、実行時に例外をスローするコードを残す代わりに、ビルドエラーになります。

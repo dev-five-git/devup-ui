@@ -228,7 +228,7 @@ test('every example is described in Korean on the Korean pages', async ({
 }) => {
   const root = resolve('apps/landing/src/app/(detail)/components/[component]')
   const demos = globSync('*/demo/*.tsx', { cwd: root }).filter(
-    (demo) => !demo.endsWith('.ko.tsx'),
+    (demo) => !/\.(?:ja|ko)\.tsx$/u.test(demo),
   )
   const titles = new Map<string, string[]>()
   const missing = demos.filter((demo) => {
@@ -255,7 +255,7 @@ test('every example is described in Korean on the Korean pages', async ({
   await expect(page.locator('main')).not.toContainText('지우기 버튼')
 })
 
-test('a Korean example is its English one in other words', () => {
+test('a translated example is its English one in other words', () => {
   const root = resolve('apps/landing/src/app/(detail)/components/[component]')
   const elementsOf = (file: string) =>
     [
@@ -263,11 +263,11 @@ test('a Korean example is its English one in other words', () => {
         .replace(/\/\*\*[\s\S]*?\*\//u, '')
         .matchAll(/<([A-Z][A-Za-z]*)[\s/>]/gu),
     ].map(([, name]) => name)
-  const examples = globSync('*/demo/*.ko.tsx', { cwd: root })
+  const examples = globSync('*/demo/*.{ja,ko}.tsx', { cwd: root })
   expect(examples.length).toBeGreaterThan(0)
 
   const different = examples.filter((example) => {
-    const english = example.replace(/\.ko\.tsx$/u, '.tsx')
+    const english = example.replace(/\.(?:ja|ko)\.tsx$/u, '.tsx')
     return (
       !existsSync(resolve(root, english)) ||
       elementsOf(example).join() !== elementsOf(english).join()

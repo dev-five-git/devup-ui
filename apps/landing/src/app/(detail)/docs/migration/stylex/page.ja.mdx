@@ -1,0 +1,275 @@
+export const metadata = {
+  title: '移行',
+  alternates: {
+    canonical: '/ja/docs/migration/stylex',
+    languages: {
+      en: '/docs/migration/stylex',
+      ja: '/ja/docs/migration/stylex',
+      ko: '/ko/docs/migration/stylex',
+      'x-default': '/docs/migration/stylex',
+    },
+  },
+}
+
+# StyleX
+
+`@stylexjs/stylex`にエイリアスの設定は必要ありません。デフォルトインポート、名前空間インポート、名前付きインポートのいずれの場合も、抽出器がパッケージを直接認識します。
+
+## スタイルとprops
+
+`create()`は名前空間をクラス名に対応付けるオブジェクトになり、`props()`はスプレッドする属性になります。
+
+```tsx
+import stylex from '@stylexjs/stylex'
+
+const styles = stylex.create({
+  base: { display: 'inline-block' },
+})
+const colors = stylex.create({ red: { color: 'red' }, blue: { color: 'blue' } })
+
+const el = <div {...stylex.props(styles.base, colors[color])} />
+```
+
+```tsx
+const styles = { base: 'a' }
+const colors = { red: 'b', blue: 'c' }
+
+const el = <div {...{ className: `a ${colors[color] || ''}` }} />
+```
+
+`colors[color]`のような計算されたキーによるアクセスは、`create()`呼び出しが変換されたオブジェクトを基準に解決されるため、生成されたすべてのアトミッククラスに引き続きアクセスできます。`stylex.attrs()`も同じように動作しますが、`className`の代わりに`class`を出力します。
+
+数値には、StyleXが付けるものと同じ単位が付きます。`fontSize: 16`は`16px`、`transitionDuration: 300`は`300ms`になり、`lineHeight`のような単位のないプロパティは書いたまま維持されます。動的スタイルに渡した数値にも、実行時に同じ単位が付きます。
+
+受け付ける引数の形式は次のとおりです。
+
+```tsx
+stylex.props(styles.base) // メンバーアクセス
+stylex.props(styles['base']) // リテラルのキー
+stylex.props(colors[color]) // ランタイムのキー
+stylex.props([styles.a, styles.b]) // StyleXArray、入れ子可能
+stylex.props(on && styles.active) // 条件付き
+stylex.props(styles?.base) // optional chaining
+```
+
+## ショートハンドと`styleResolution`
+
+StyleXのbabelプラグインは、`styleResolution`オプションで、ショートハンドと、それに含まれる個別のプロパティ（ロングハンド）のどちらを適用するかを決めます。Devup UIのプラグインにも同じオプションを渡してください。
+
+```ts
+// vite.config.ts（すべてのプラグインが同じオプションを受け取ります）
+DevupUI({ stylex: { styleResolution: 'application-order' } })
+```
+
+| `styleResolution`                        | 適用される側                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------- |
+| `'property-specificity'`（デフォルト値） | 適用順に関係なく、ロングハンドがショートハンドより優先される                 |
+| `'application-order'`                    | ショートハンドかどうかに関係なく、最後に適用されたプロパティ                 |
+| `'legacy-expand-shorthands'`             | ショートハンドは残らない: ビルド時に各ショートハンドをロングハンドに分割する |
+
+どのポリシーでも、1つの`props()`または`attrs()`呼び出しの中では、同じプロパティと条件について、後のスタイルが前のスタイルを置き換えます。`stylex.props(colors.red, colors.blue)`はblueのクラスだけを残します。
+
+```tsx
+const styles = stylex.create({
+  top: { paddingTop: '1px' },
+  pad: { padding: '2px' },
+})
+
+const el = <div {...stylex.props(styles.top, styles.pad)} />
+```
+
+- `'property-specificity'`は両方のクラスを残し、スタイルシートで`padding-top`を`padding`の後に書き出すため、`padding-top: 1px`が適用されます。
+- `'application-order'`は、StyleXと同じく、`padding`に含まれるロングハンドに対する`null`のリセットを追加するため、後の`padding`が`padding-top`を取り除きます。順序が逆の場合は両方とも残り、`padding-top`が適用されます。
+- `'legacy-expand-shorthands'`は、`padding: '1px 2px'`を`padding-top`、`padding-inline-end`、`padding-bottom`、`padding-inline-start`に変換します。これらは、ほかのロングハンドと同じくキーごとにマージされます。
+
+デフォルト値以外の2つのポリシーは、エイリアス（`marginStart`は`margin-inline-start`、`blockSize`は`height`）を含むStyleX自身のショートハンドの表を読み取り、静的な`create()`の名前空間にのみ適用されます。ここではショートハンドが`firstThatWorks()`のフォールバックを受け取ることはできず、`application-order`はStyleXと同じく`all`を拒否します。どちらも、該当するキーを示すビルドエラーになります。動的な（アロー関数の）名前空間は、ショートハンドを書いたまま維持し、`float`/`clear`も、`inline-start`のような論理方向の値を書いたまま維持します。これらに対するStyleXのポリフィルが、独自のランタイム変数に依存しているためです。不明な`styleResolution`は、プラグインの作成時に設定エラーになります。Devup UI自身のAPI（`css()`、`styled`、`Box`のprops）は、このオプションを無視します。こちらでは、ロングハンドの後に書いたショートハンドが適用されます。
+
+## 変数とテーマ
+
+```tsx
+const colors = stylex.defineVars({ primary: 'blue', secondary: 'grey' })
+const dark = stylex.createTheme(colors, { primary: 'navy' })
+const styles = stylex.create({ box: { color: colors.primary } })
+
+const el = <div {...stylex.props(dark, styles.box)} />
+```
+
+```css
+:root {
+  --a: blue;
+  --b: grey;
+}
+.c {
+  --a: navy;
+}
+.d {
+  color: var(--a);
+}
+```
+
+```tsx
+const colors = { primary: 'var(--a)', secondary: 'var(--b)' }
+const dark = 'c'
+const styles = { box: 'd' }
+const el = <div {...{ className: 'c d' }} />
+```
+
+`createThemeContract()`は`:root`ブロックを出力せずに同じ参照を作り、`defineConsts()`は、その値を読み取る`create()`呼び出しに値をインライン化します。
+
+変数やテーマの値は、必要に応じて`types.*()`ラッパーを付けて、at-ruleごとに変えられます。各条件の組み合わせは、無条件の値の後に1つのブロックとして置かれ、入れ子の条件は、それが絞り込む条件の後に来るため、より具体的な値が適用されます。
+
+```tsx
+const DARK = '@media (prefers-color-scheme: dark)'
+
+const colors = stylex.defineVars({
+  text: { default: 'black', [DARK]: 'white' },
+  accent: stylex.types.color({ default: 'blue', [DARK]: 'lightblue' }),
+})
+const dracula = stylex.createTheme(colors, {
+  text: { default: 'purple', [DARK]: 'pink' },
+})
+```
+
+```css
+@property --b {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: blue;
+}
+:root {
+  --a: black;
+  --b: blue;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --a: white;
+    --b: lightblue;
+  }
+}
+.c {
+  --a: purple;
+}
+@media (prefers-color-scheme: dark) {
+  .c {
+    --a: pink;
+  }
+}
+```
+
+条件は`default`、`@media`、`@supports`、`@container`のキーで、`null`はその条件で変数を未設定のままにします。静的でない値は、その値を示すビルドエラーになります。変数は、スタイルが適用される要素ではなく`:root`やテーマクラスに設定されるため、疑似クラスのキーは静的でないものとして扱われます。
+
+`types.*()`ラッパーは、`default`を初期値として変数を`@property`で登録するため、変数はその型でアニメーションし、補間されます。`default`のない型付きの変数、小数を渡した`types.integer()`、不明な`types.*`ヘルパーはビルドエラーになります。`'--global'`のように、すでにカスタムプロパティ名であるキーはその名前を維持し、`colors['--global']`で読み取れます。
+
+StyleXが求めるとおり、変数は通常`.stylex.ts`ファイルに置き、使う場所でインポートします。インポートはバンドラーと同じ方法で解決され、インポートする側のファイルは、定義する側のファイルが生成するものと同じカスタムプロパティ、テーマクラス、定数を読み取ります。
+
+```tsx
+// tokens.stylex.ts
+export const colors = stylex.defineVars({ primary: 'blue' })
+export const spacing = stylex.defineConsts({ gap: '8px' })
+```
+
+```tsx
+// Button.tsx
+import { colors, spacing } from './tokens.stylex'
+
+const dark = stylex.createTheme(colors, { primary: 'navy' })
+const styles = stylex.create({
+  box: { color: colors.primary, marginTop: spacing.gap },
+})
+```
+
+`create()`内の値のうち、このファイル自身の関数が、定数と、結果が正確な組み込み機能を使って計算するもの（`double(SIZE)`など）は、ビルド時に計算されます。別のモジュールのコードは実行されず、結果が確実でないコード（`Date`、`Math.random`、`Math.sin`、ロケールのメソッド、`new`、`this`など）も実行されません。propやstateのように実行時にしか分からない値は、その値を示すビルドエラーになります。`create()`、`defineVars()`、`defineConsts()`、`createTheme()`、`keyframes()`、`positionTry()`、`viewTransitionClass()`が読み取れないもの（スプレッド、定数でない計算されたキー、オブジェクトでない引数）も同様です。計算された条件キーは、`defineConsts()`のクエリを指す`[constants.wide]`のように、定数を読み取れます。ランタイムの値は動的スタイル（`(color) => ({ color })`）で渡してください。動的スタイルは、代わりにCSS変数になります。動的スタイルは、`(size) => ({ width: { default: 100, ':hover': size } })`のように条件ごとに引数を設定することもでき、各条件は独自の変数を使います。
+
+`stylex.props()`は、親が渡す`style` prop、スプレッド、別のモジュールの名前空間のように、別の場所でコンパイルされたスタイルを受け取り、実行時にクラス名を結合します。このファイルの名前空間はビルド時に解決されます。
+
+## at-rule
+
+```tsx
+const fallback = stylex.positionTry({ top: '0', insetBlockEnd: 'auto' })
+const transition = stylex.viewTransitionClass({
+  old: { animationDuration: '300ms' },
+  new: { animationDuration: '150ms' },
+})
+const styles = stylex.create({
+  popover: { positionTryFallbacks: fallback, anchorName: '--trigger' },
+  card: { viewTransitionClass: transition },
+})
+```
+
+```css
+@position-try --a {
+  top: 0;
+  inset-block-end: auto;
+}
+::view-transition-old(*.b) {
+  animation-duration: 300ms;
+}
+::view-transition-new(*.b) {
+  animation-duration: 150ms;
+}
+```
+
+これらのバインディングは`create()`の中で自身の名前として読み取られ、アンカー、タイムライン、`@position-try`ルールの名前を指定するプロパティのダッシュ付き識別子（`anchorName: '--trigger'`）は、`var(--trigger)`にならず名前のまま維持されます。`viewTransitionClass()`は`group`、`imagePair`、`old`、`new`のグループを受け取り、それ以外のキーはビルドエラーになります。
+
+## 値のヘルパー
+
+`firstThatWorks()`はフォールバックをCSSの順序で出力し、`types.*()`は`create()`の中で内側の値に展開されます（`defineVars()`では`@property`の登録も行います）。値には、通常のリテラル、条件オブジェクト（`{ default, ':hover', '@media ...' }`）、または呼び出し箇所でバインドされるCSS変数になるアロー関数を使えます。
+
+`include()`は、現在のStyleX APIには含まれていません。StyleXはこれを非推奨とし、現在の`@stylexjs/stylex`のリリースではもうエクスポートされていません。代わりに、複数の名前空間を`props()`に渡して合成します。この型を引き続き提供しているのは`@devup-ui/react/compat/stylex`の宣言だけです。Devup UIは、`create()`内のレガシーな`...stylex.include(base.root)`スプレッドを、Devup UIの拡張機能として引き続きコンパイルするため、以前のStyleX向けに書いたコードも引き続きビルドできます。引数は、同じファイルで先に`create()`呼び出しが定義した名前空間でなければならず、それ以外の値はビルドエラーになります。スプレッドは、書かれた位置で、取り込んだ名前空間のキーをマージします。`include()`の後に書いたキーは取り込んだキーを上書きするため、`{ ...stylex.include(base.root), color: 'blue' }`は`color`についてblueのクラスだけを残し、後の`include()`も同じく前のキーを上書きします。これは、名前空間を`props()`に渡す場合も含めて、ビルド時に解決されます。動的な（アロー関数の）名前空間にはマージするキーがないため、そのクラスは名前空間自身のクラスの前に追加されるだけです。両方の名前空間を`props()`に渡すと（`stylex.props(base.root, styles.fancy)`）、StyleXとDevup UIで同じように合成されます。
+
+## 関係条件とマーカー
+
+`when.ancestor()`、`when.descendant()`、`when.anySibling()`、`when.siblingBefore()`、`when.siblingAfter()`は、周囲にあるマーカー付きの要素の状態に応じて、要素のスタイルを指定します。これらはビルド時に、StyleXが書き出すものと同じ`:where(...)`の条件キーにコンパイルされるため、StyleXのコードは実行されません。
+
+```tsx
+// markers.stylex.ts
+export const cardMarker = stylex.defineMarker()
+```
+
+```tsx
+import { cardMarker } from './markers.stylex'
+
+const styles = stylex.create({
+  title: {
+    color: {
+      default: 'black',
+      [stylex.when.ancestor(':hover')]: 'blue',
+      [stylex.when.siblingBefore(':focus', cardMarker)]: 'red',
+    },
+  },
+})
+
+const el = (
+  <div {...stylex.props(stylex.defaultMarker())}>
+    <h2 {...stylex.props(styles.title)} />
+  </div>
+)
+```
+
+```css
+.a {
+  color: black;
+}
+.b.b:where(.x-default-marker:hover *) {
+  color: blue;
+}
+.c.c:where(.d:focus ~ *) {
+  color: red;
+}
+```
+
+| 条件                       | セレクター                       |
+| -------------------------- | -------------------------------- |
+| `when.ancestor(p, m)`      | `:where(.m p *)`                 |
+| `when.descendant(p, m)`    | `:where(:has(.m p))`             |
+| `when.anySibling(p, m)`    | `:where(.m p ~ *, :has(~ .m p))` |
+| `when.siblingBefore(p, m)` | `:where(.m p ~ *)`               |
+| `when.siblingAfter(p, m)`  | `:where(:has(~ .m p))`           |
+
+`p`は、文字列で書いた疑似クラスまたは属性セレクター（`':hover'`、`'[data-open]'`）です。疑似要素や、`:`または`[`で始まらない値は、StyleXのメッセージを含むビルドエラーになります。マーカー`m`のデフォルト値は、`x-default-marker`クラスである`stylex.defaultMarker()`です。`stylex.defineMarker()`は、ファイルとエクスポートの名前に基づいて独自のマーカーに名前を付けるため、これをインポートするモジュールも同じクラスを読み取ります。StyleXと同じく名前付きエクスポートにバインドする必要があり、それ以外の場合はビルドエラーになります。また、StyleXがマーカーに名前を付けるのは`.stylex`ファイルの中だけですが、Devup UIはどのファイルでも名前を付けます。要素にマーカーを付けるには、マーカーを`props()`または`attrs()`に渡してください。
+
+クラスは、StyleXと同じく2回書き出されるため、条件は疑似クラスの詳細度を維持します。条件は、StyleXの順序（`ancestor`、`descendant`、`anySibling`、`siblingBefore`、`siblingAfter`）で、疑似クラスより前に並べられます。at-ruleの中では、Devup UIは、StyleXのようにat-ruleごとにクラスをもう一度繰り返すことはしません。代わりに、StyleXのすべての条件と同じく、at-ruleを、それが絞り込むルールの後に書き出します。
+
+## サポートしていないAPI
+
+Devup UIは、`create`、`props`、`attrs`、`keyframes`、`defineVars`、`createTheme`、`createThemeContract`、`defineConsts`、`positionTry`、`viewTransitionClass`、`firstThatWorks`、`types`、`when`、`defineMarker`、`defaultMarker`と、上で説明したレガシーな`include`をコンパイルします。`@stylexjs/stylex`のそれ以外のエクスポート（`env`など）は、実行時に例外をスローするStyleXの呼び出しとして残ることになるため、インポートしたりパッケージから読み取ったりすると、その名前を示すビルドエラーになります。

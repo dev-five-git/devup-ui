@@ -1,0 +1,115 @@
+export const metadata = {
+  title: 'Figmaプラグイン',
+  alternates: {
+    canonical: '/ja/docs/devup/figma-plugin',
+    languages: {
+      en: '/docs/devup/figma-plugin',
+      ja: '/ja/docs/devup/figma-plugin',
+      ko: '/ko/docs/devup/figma-plugin',
+      'x-default': '/docs/devup/figma-plugin',
+    },
+  },
+}
+
+# Figmaプラグイン
+
+Devup UIは、デザインと開発のギャップを埋めるFigmaプラグインを提供しています。FigmaのレイヤーをDevup UIのコードに直接変換し、デザイントークンを`devup.json`としてエクスポートできます。
+
+## インストール
+
+1. Figmaを開きます。
+2. **Plugins** > **Browse plugins in Community**に移動します。
+3. 「Devup UI」を検索します。
+4. **Install**をクリックします。
+
+または、[Figma Communityのページ](https://www.figma.com/community/plugin/1412341601954480694/devup-ui)から直接インストールできます。
+
+## 主な機能
+
+### レイヤーからコードへの変換
+
+Figmaで任意のレイヤーを選択し、Devup UIのコンポーネントコードに変換できます。
+
+1. レイヤー（フレーム、長方形、テキストなど）を選択します。
+2. Devup UIプラグインを実行します。
+3. 「Convert to Code」をクリックします。
+4. 生成されたコードをコピーします。
+
+**出力例:**
+
+```tsx
+<Box
+  bg="#ffffff"
+  borderRadius="8px"
+  boxShadow="0 4px 6px rgba(0, 0, 0, 0.1)"
+  p={4}
+  w="320px"
+>
+  <Text color="#000000" fontSize="24px" fontWeight={700}>
+    Card Title
+  </Text>
+</Box>
+```
+
+### デザイントークンのエクスポート
+
+Figmaのスタイルを、`devup.json`設定ファイルとしてエクスポートできます。
+
+1. Figmaでカラースタイルとテキストスタイルを定義します。
+2. Devup UIプラグインを実行します。
+3. 「Export Tokens」をクリックします。
+4. 生成された`devup.json`ファイルをダウンロードします。
+
+**対応するトークンの種類:**
+
+- **カラー**: 塗りのカラー、線のカラー
+- **タイポグラフィ**: フォント、サイズ、太さ、行の高さを含むテキストスタイル
+
+### 自動検出
+
+プラグインは、次のプロパティを自動的に検出します。
+
+- レイアウトのプロパティ（パディング、間隔、配置）
+- 角丸とシャドウ
+- タイポグラフィの設定
+- 自動的に最適化されるカラー値
+
+## 使い方のヒント
+
+### Figmaスタイルの整理
+
+より良い結果を得るには、Figmaスタイルに一貫した名前を使ってください。
+
+**カラー:**
+
+- `primary`
+- `secondary`
+- `text`
+- `background`
+
+**タイポグラフィ:**
+
+- `heading/h1`
+- `heading/h2`
+- `body`
+- `caption`
+
+### テーマ別バリアントの使用
+
+テーマごとに、Figmaのカラースタイルのコレクションを作成します。
+
+- **ライトテーマ**: デフォルトのカラー
+- **ダークテーマ**: ダークモードのカラー
+
+プラグインは、これらを`devup.json`の個別のテーマバリアントとしてエクスポートします。
+
+## 推奨事項
+
+1. **Figmaスタイルを使う**: 個々のカラーを直接指定する代わりにFigmaスタイルを使い、一貫したデザイントークンをエクスポートします。
+2. **レイヤーにわかりやすい名前を付ける**: コードが読みやすくなるように、レイヤーの役割がわかる名前を使います。
+3. **Auto Layoutを使う**: レイアウトをより正確にコードへ変換できるように、Auto Layoutを活用します。
+4. **デザインの構造をシンプルに保つ**: ネスト構造が複雑なデザインは、手動での最適化が必要になる場合があります。
+
+## サポート
+
+問題が発生した場合や新機能を提案したい場合は、[GitHubリポジトリ](https://github.com/dev-five-git/devup-ui)にアクセスしてください。

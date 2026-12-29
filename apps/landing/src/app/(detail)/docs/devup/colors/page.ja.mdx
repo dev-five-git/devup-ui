@@ -1,0 +1,225 @@
+export const metadata = {
+  title: 'カラー',
+  alternates: {
+    canonical: '/ja/docs/devup/colors',
+    languages: {
+      en: '/docs/devup/colors',
+      ja: '/ja/docs/devup/colors',
+      ko: '/ko/docs/devup/colors',
+      'x-default': '/docs/devup/colors',
+    },
+  },
+}
+
+# カラー
+
+Devup UIでは、直接指定した値とテーマトークンを使って、カラーを柔軟に管理できます。
+
+## カラー値の直接指定
+
+すべてのコンポーネントに、カラー値を直接渡せます。
+
+{/* conformance */}
+
+```tsx
+// Hex colors
+const example1 = <Box bg="#FF0000" />
+const example2 = <Box bg="#F00" />
+
+// RGB/RGBA
+const example3 = <Box bg="rgb(255, 0, 0)" />
+const example4 = <Box bg="rgba(255, 0, 0, 0.5)" />
+
+// HSL
+const example5 = <Box bg="hsl(0, 100%, 50%)" />
+
+// Named colors
+const example6 = <Box bg="red" />
+const example7 = <Box bg="tomato" />
+```
+
+> Devup UIは、ビルド時にカラー値を自動的に最適化します。`#FF0000`、`#F00`、`rgb(255, 0, 0)`はすべて`#F00`になって1つのクラスを共有し、`rgba(255, 0, 0, 0.5)`は`#FF000080`になります。
+
+```css
+.a {
+  background: #f00;
+}
+.b {
+  background: #ff000080;
+}
+.c {
+  background: hsl(0, 100%, 50%);
+}
+.d {
+  background: red;
+}
+.e {
+  background: tomato;
+}
+```
+
+## テーマカラー
+
+規模の大きいプロジェクトでは、一貫性とテーマ対応のために、`devup.json`でカラーを定義してください。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#0070f3",
+        "secondary": "#7928ca",
+        "success": "#0070f3",
+        "warning": "#f5a623",
+        "error": "#e00",
+        "text": "#000",
+        "textSecondary": "#666",
+        "background": "#fff",
+        "border": "#eaeaea"
+      },
+      "dark": {
+        "primary": "#3291ff",
+        "secondary": "#8a63d2",
+        "success": "#3291ff",
+        "warning": "#f7b955",
+        "error": "#f33",
+        "text": "#fff",
+        "textSecondary": "#888",
+        "background": "#000",
+        "border": "#333"
+      }
+    }
+  }
+}
+```
+
+テーマカラーは、接頭辞`$`を付けて使います。
+
+{/* conformance: theme */}
+
+```tsx
+const boxExample1 = <Box bg="$primary" />
+const textExample = <Text color="$text" />
+const boxExample2 = <Box borderColor="$border" />
+```
+
+各トークンはCSS変数を読み取るため、テーマを切り替えても新しいクラスは必要ありません。
+
+```css
+.a {
+  background: var(--primary);
+}
+.b {
+  color: var(--text);
+}
+.c {
+  border-color: var(--border);
+}
+```
+
+## 複数のテーマバリアント
+
+`default`と`dark`以外にも、複数のテーマバリアントを定義できます。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#0070f3"
+      },
+      "dark": {
+        "primary": "#3291ff"
+      },
+      "blue": {
+        "primary": "#0052cc"
+      },
+      "green": {
+        "primary": "#00875a"
+      }
+    }
+  }
+}
+```
+
+デフォルトのテーマは`default`です（ない場合は`light`、それもない場合は最初のバリアント）。他のテーマは、テーマAPIで有効にできます。バリアントには、変更したいカラーだけを列挙します。残りのカラーはデフォルトのテーマの値をそのまま維持し、1つのバリアントでのみ定義されたカラーは、そのバリアントでのみ定義されます。
+
+各バリアントは、ページのネイティブのカラースキーム（フォームコントロール、スクロールバー、デフォルトのテキストカラー）も設定します。`dark`は暗く、それ以外のバリアントはすべて明るくレンダリングされます。他のバリアントのカラースキームは`colorScheme`で指定します。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": { "primary": "#0070f3" },
+      "midnight": { "primary": "#3291ff" }
+    },
+    "colorScheme": { "midnight": "dark" }
+  }
+}
+```
+
+トークン名は、文字、数字、または`_`で始まり、その後に文字、数字、`-`、`_`、`.`を使えます（`primary`、`text-primary`、`gray.100`）。ドットはCSS変数ではハイフンに変わるため、`gray.100`は`var(--gray-100)`になります。使用できない文字を含む名前や、1つのバリアント内で同じ変数になる2つのトークン（`a-b`と`a.b`）がある場合は、ブラウザが無視するCSSを出力する代わりに、ビルドがそれを報告します。カラー、`length`、`shadow`のトークンは、CSS変数の1つの名前空間を共有するため、カラーの`card`とシャドウの`card`（どちらも`--card`）もビルドエラーになります。どちらかの名前を変更してください。
+
+## 意味に基づくカラー名
+
+カラーは、見た目ではなく用途に応じて構成してください。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#0070f3",
+        "primaryHover": "#0060df",
+        "primaryActive": "#0050c0",
+
+        "text": "#000",
+        "textMuted": "#666",
+        "textInverse": "#fff",
+
+        "background": "#fff",
+        "backgroundSubtle": "#fafafa",
+        "backgroundMuted": "#f5f5f5",
+
+        "border": "#eaeaea",
+        "borderFocus": "#0070f3",
+
+        "success": "#0070f3",
+        "warning": "#f5a623",
+        "error": "#e00",
+        "info": "#0070f3"
+      }
+    }
+  }
+}
+```
+
+## 透明度のあるカラーの使用
+
+透明なバリエーションが必要な場合は、RGBAを使うか、別のトークンを定義してください。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#0070f3",
+        "primaryAlpha10": "rgba(0, 112, 243, 0.1)",
+        "primaryAlpha20": "rgba(0, 112, 243, 0.2)",
+        "overlay": "rgba(0, 0, 0, 0.5)"
+      }
+    }
+  }
+}
+```
+
+## 型安全性
+
+テーマカラーは完全に型安全です。TypeScriptが、使用できるカラートークンを自動補完します。
+
+```tsx
+// 自動補完の候補: $primary、$secondary、$textなど
+<Box bg="$" />
+```
+
+無効なカラートークンはTypeScriptのエラーとして表示されるため、コードベース全体で一貫性を保てます。

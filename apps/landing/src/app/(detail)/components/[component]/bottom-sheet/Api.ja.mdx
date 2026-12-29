@@ -1,0 +1,86 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`BottomSheet`のpropsはdialogのHTML属性を拡張し、これらの属性とrefは`dialog`要素に渡されます。開いている間は背後の画面を操作したりスクロールしたりできず、閉じるとフォーカスは元の位置に戻ります。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: 'シートを表示するかどうか',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'onClose',
+      description:
+        '外側、Esc、キャンセルのテキスト、ハンドルのいずれかを押すか、ハンドルを下にドラッグすると呼び出されます',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'title',
+      description: 'シートの名前。省略する場合は`aria-label`を指定してください',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'children',
+      description: 'シートの本文。シートの説明になります',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'options',
+      description: '1つを選ぶリスト',
+      type: '```{<br>  value: string<br>  label: ReactNode<br>  disabled?: boolean<br>}[]```',
+      default: '`undefined`',
+    },
+    {
+      property: 'value',
+      description: '現在選択されている項目の値',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onSelect',
+      description: 'ユーザーが選んだ項目の値を引数に呼び出されます',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'action',
+      description: '下部のボタン',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'cancelLabel',
+      description: 'その前に置かれる、シートを閉じるボタンのテキスト',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'handleLabel',
+      description:
+        'ハンドルのスクリーンリーダー用の名前。ハンドルはシートを閉じるボタンです',
+      type: '`string`',
+      default: '`Close`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  handle?: string<br>  title?: string<br>  content?: string<br>  option?: string<br>  action?: string<br>  cancel?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  background?: string<br>  handle?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  primaryText?: string<br>  border?: string<br>  caption?: string<br>  optionBackground?: string<br>  selectedBackground?: string<br>  backdrop?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+テーマの`secondary`は選択時と押下時の背景で、その上に`primaryText`の文字が載るため、薄い色にする必要があります（ダークモードでは暗い色）。別の色を使うには、`colors.selectedBackground`で渡します。

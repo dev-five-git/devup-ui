@@ -1,0 +1,239 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/mdx/components/Table'
+
+export const metadata = {
+  title: 'グループセレクター',
+  alternates: {
+    canonical: '/ja/docs/api/group-selector',
+    languages: {
+      en: '/docs/api/group-selector',
+      ja: '/ja/docs/api/group-selector',
+      ko: '/ko/docs/api/group-selector',
+      'x-default': '/docs/api/group-selector',
+    },
+  },
+}
+
+# グループセレクター
+
+グループセレクターを使うと、親要素へのインタラクションに子要素を反応させられます。インタラクティブなカードやリスト項目など、複数の要素で構成されるコンポーネントを作るときに便利です。
+
+## 基本的な使い方
+
+親要素に`data-group`属性を追加し、子要素で`_groupHover`、`_groupFocus`、`_groupActive`を使います。
+
+```tsx
+<Box bg="$background" borderRadius="8px" data-group p={4}>
+  <Text _groupHover={{ color: '$primary' }}>
+    This text changes color when parent is hovered
+  </Text>
+  <Box _groupHover={{ bg: '$primaryAlpha10' }} p={2}>
+    This box changes background on parent hover
+  </Box>
+</Box>
+```
+
+> **`role="group"`からの移行**: 以前のバージョンでは、グループの親を示すために`role="group"`を使っていました。現在は両方の形式に対応していますが、`role="group"`は、スタイリング用のフックではなく、実際に意味を持つグループ（例: `<fieldset>`の代替）にのみ使うべきARIAのセマンティクスを持っています。今後は`data-group`を使うことをおすすめします。`role="group"`の形式はv2で削除されます。[CHANGELOG](https://github.com/dev-five-git/devup-ui/blob/main/CHANGELOG.md)を参照してください。
+
+## 使用できるグループセレクター
+
+<Table>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>セレクター</TableHeaderCell>
+      <TableHeaderCell>適用条件</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>
+        <code>_groupHover</code>
+      </TableCell>
+      <TableCell>
+        <code>data-group</code>を持つ親にホバーしたとき
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_groupFocus</code>
+      </TableCell>
+      <TableCell>
+        <code>data-group</code>を持つ親がフォーカスを受け取ったとき
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_groupActive</code>
+      </TableCell>
+      <TableCell>
+        <code>data-group</code>を持つ親がアクティブ（押されている）状態のとき
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>_groupFocusWithin</code>
+      </TableCell>
+      <TableCell>
+        グループ内のいずれかの要素がフォーカスを受け取ったとき
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+
+上の表はよく使うセレクターだけを挙げたもので、すべてを網羅した一覧ではありません。[セレクター](/docs/api/selector)ページにあるすべての疑似クラスpropには、グループ形式があります。`_group`の後に同じ名前をPascalCaseで続けた形で、`_groupChecked`、`_groupDisabled`、`_groupFocusVisible`などがあります。疑似クラスは`data-group`を持つ親に適用され、スタイルはその中の要素に適用されます。グループpropsは、`selectors`の中のキーとしても使えます（`groupHover`）。
+
+## インタラクティブなカードの例
+
+```tsx
+<Box
+  _hover={{ boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}
+  bg="white"
+  borderRadius="8px"
+  boxShadow="0 1px 3px rgba(0,0,0,0.1)"
+  cursor="pointer"
+  data-group
+  p={4}
+>
+  <Box
+    bg="$backgroundMuted"
+    borderRadius="4px"
+    h="200px"
+    overflow="hidden"
+    w="100%"
+  >
+    <Image
+      _groupHover={{ transform: 'scale(1.05)' }}
+      src="/image.jpg"
+      transition="transform 0.2s"
+    />
+  </Box>
+
+  <Text _groupHover={{ color: '$primary' }} fontWeight={600} mt={3}>
+    Card Title
+  </Text>
+
+  <Text color="$textMuted" fontSize="14px">
+    Card description goes here
+  </Text>
+
+  <Box
+    _groupHover={{ opacity: 1 }}
+    mt={3}
+    opacity={0}
+    transition="opacity 0.2s"
+  >
+    <Button>View Details</Button>
+  </Box>
+</Box>
+```
+
+## リスト項目の例
+
+```tsx
+<Box as="ul" listStyle="none" m={0} p={0}>
+  {items.map((item) => (
+    <Box
+      key={item.id}
+      _hover={{ bg: '$backgroundMuted' }}
+      as="li"
+      borderBottom="1px solid $border"
+      data-group
+      p={3}
+    >
+      <Flex align="center" justify="space-between">
+        <Text _groupHover={{ color: '$primary' }}>{item.title}</Text>
+        <Box _groupHover={{ opacity: 1 }} opacity={0}>
+          <Button size="sm">Edit</Button>
+        </Box>
+      </Flex>
+    </Box>
+  ))}
+</Box>
+```
+
+## ナビゲーションメニューの例
+
+```tsx
+<Box as="nav">
+  <Box _hover={{ bg: '$backgroundMuted' }} borderRadius="4px" data-group p={2}>
+    <Flex align="center" gap={2}>
+      <Box
+        _groupHover={{ bg: '$primary' }}
+        bg="$textMuted"
+        borderRadius="50%"
+        h="8px"
+        w="8px"
+      />
+      <Text _groupHover={{ color: '$primary' }}>Menu Item</Text>
+      <Box _groupHover={{ opacity: 1 }} ml="auto" opacity={0}>
+        →
+      </Box>
+    </Flex>
+  </Box>
+</Box>
+```
+
+## レスポンシブスタイルとの併用
+
+グループセレクターは、レスポンシブ配列と組み合わせて使えます。
+
+```tsx
+<Box data-group p={[2, null, 4]}>
+  <Text
+    _groupHover={{
+      color: ['$primary', null, '$secondary'],
+      fontSize: ['16px', null, '18px'],
+    }}
+  >
+    Responsive group hover
+  </Text>
+</Box>
+```
+
+## ネストしたグループ
+
+グループがネストしている場合、セレクターは`data-group`を持つ最も近い親を基準に適用されます。
+
+```tsx
+<Box bg="white" data-group p={4}>
+  <Text _groupHover={{ color: 'blue' }}>Responds to outer group</Text>
+
+  <Box bg="$backgroundMuted" data-group mt={2} p={2}>
+    <Text _groupHover={{ color: 'red' }}>Responds to inner group</Text>
+  </Box>
+</Box>
+```
+
+## CSS出力
+
+{/* conformance */}
+
+```tsx
+<Box data-group>
+  <Box _groupHover={{ bg: 'red' }} />
+</Box>
+```
+
+次のCSSが生成されます。
+
+```css
+:is([role='group'], [data-group]):hover .a {
+  background: red;
+}
+```
+
+`:is()`ラッパーは、新しい`data-group`属性と従来の`role="group"`属性の両方に、1つのルールで一致します。そのため、移行期間中も既存のマークアップが引き続き動作します。
+
+## ベストプラクティス
+
+1. **スタイリング用のフックには`data-group`を使う**: `role="group"`は、実際にARIAグループを構成する要素にのみ使います。アクセシビリティ上の意味を持たない視覚的なグループ化には、data属性を使います。
+2. **インタラクションを見つけやすくする**: 重要なコンテンツをグループのホバーの裏に隠さないようにします。
+3. **タッチデバイスを考慮する**: グループのホバーはタッチ環境では機能しないため、代わりのインタラクションを用意します。
+4. **トランジションを使う**: 状態が滑らかに変わるように、`transition` propを追加します。
+5. **アクセシビリティ**: インタラクティブな要素をキーボードで操作できるようにします。

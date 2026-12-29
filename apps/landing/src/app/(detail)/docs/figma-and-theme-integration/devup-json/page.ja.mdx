@@ -1,0 +1,220 @@
+export const metadata = {
+  title: 'devup.jsonの設定',
+  alternates: {
+    canonical: '/ja/docs/figma-and-theme-integration/devup-json',
+    languages: {
+      en: '/docs/figma-and-theme-integration/devup-json',
+      ja: '/ja/docs/figma-and-theme-integration/devup-json',
+      ko: '/ko/docs/figma-and-theme-integration/devup-json',
+      'x-default': '/docs/figma-and-theme-integration/devup-json',
+    },
+  },
+}
+
+# devup.jsonの設定
+
+`devup.json`ファイルはDevup UIの中核となる設定ファイルで、カスタムテーマ、カラー、タイポグラフィなど、さまざまなデザイントークンを定義できます。
+
+## 基本構造
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#5A44FF"
+      }
+    },
+    "typography": {
+      "h1": {
+        "fontSize": "32px"
+      }
+    }
+  }
+}
+```
+
+## カラーの設定
+
+`theme.colors`は、バリアント名（`default`、`light`、`dark`、または独自に決めた名前）をトークンマップに対応付けます。フラットな`colors.primary`の値はテーマのスキーマに合わないため、`colors.default.primary`のように、バリアントの下に配置する必要があります。
+
+### **基本的なカラー設定**
+
+テーマごとにカラーを定義します。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "light": {
+        "primary": "#5A44FF",
+        "secondary": "#85A5F2",
+        "text": "#2F2F2F",
+        "background": "#FFF"
+      },
+      "dark": {
+        "primary": "#9086FF",
+        "secondary": "#2A4586",
+        "text": "#EDEDED",
+        "background": "#131313"
+      }
+    }
+  }
+}
+```
+
+### **意味に基づくカラー名**
+
+用途を表す、意味に基づく名前を使います。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "light": {
+        "primary": "#5A44FF",
+        "primaryHover": "#4D38AE",
+        "text": "#2F2F2F",
+        "textSecondary": "#787878",
+        "background": "#FFF",
+        "surface": "#F8F8F8",
+        "success": "#4CAF50",
+        "warning": "#FF9800",
+        "error": "#F44336"
+      }
+    }
+  }
+}
+```
+
+### **カラーのバリエーション**
+
+不透明度を適用したカラーのバリエーションを作成します。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "light": {
+        "primary": "#5A44FF",
+        "primary50": "#5A44FF80",
+        "primary20": "#5A44FF33",
+        "black50": "#00000080"
+      }
+    }
+  }
+}
+```
+
+## タイポグラフィの設定
+
+### **タイポグラフィのプロパティ**
+
+各タイポグラフィの定義には、次のプロパティを含めることができます。
+
+- **fontFamily**: フォントファミリー名
+- **fontWeight**: 数値の太さ（100-900）または文字列
+- **fontSize**: 単位を含むサイズ（`16px`、`1rem`）
+- **lineHeight**: 数値の比率、または単位を含む文字列
+- **letterSpacing**: 単位を含む文字間隔（`-0.03em`）
+
+### **タイポグラフィの構成**
+
+静的な値はオブジェクト、レスポンシブなブレークポイントは配列を使って、タイポグラフィのスタイルを定義します。
+
+#### **静的タイポグラフィ**
+
+```json
+{
+  "theme": {
+    "typography": {
+      "caption": {
+        "fontFamily": "Pretendard",
+        "fontWeight": 500,
+        "fontSize": "14px",
+        "lineHeight": 1.4
+      }
+    }
+  }
+}
+```
+
+#### **レスポンシブタイポグラフィ**
+
+配列を使って、ブレークポイントごとにスタイルを定義します。
+
+```json
+{
+  "theme": {
+    "typography": {
+      "heading": [
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 700,
+          "fontSize": "20px",
+          "lineHeight": 1.3
+        },
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 700,
+          "fontSize": "28px",
+          "lineHeight": 1.3
+        },
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 700,
+          "fontSize": "32px",
+          "lineHeight": 1.2
+        }
+      ]
+    }
+  }
+}
+```
+
+## コンポーネントでの使用
+
+### **カラーの使用**
+
+接頭辞`$`を付けてカラーにアクセスします。
+
+```tsx
+<Box bg="$primary" color="$text">
+  Content
+</Box>
+```
+
+選択したバリアントで定義されているトークンだけを使ってください。基本構造の例では`$primary`だけを定義しているため、`$text`を使うには、先に該当するバリアントに`text`を追加する必要があります。
+
+### 生成されるテーマの型
+
+ビルドプラグインは、`distDir`の中に`theme.d.ts`を生成します。デフォルトの`distDir`は`df`なので、デフォルトの宣言ファイルのパスは`df/theme.d.ts`です。型の自動補完を有効にするには、生成された宣言ファイルを`tsconfig.json`に含めます。
+
+```json
+{
+  "include": ["src", "df/*.d.ts"]
+}
+```
+
+`distDir`はビルドプラグインのオプションであり、`devup.json`のフィールドではありません。たとえば、Viteの設定で生成先のディレクトリを変更できます。
+
+```ts
+import DevupUI from '@devup-ui/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [DevupUI({ distDir: 'generated/devup' })],
+})
+```
+
+この設定は`generated/devup/theme.d.ts`を生成するため、`df/*.d.ts`の代わりに`generated/devup/*.d.ts`を含める必要があります。テーマを変更した後は、ビルドプラグインを実行して宣言ファイルを再生成してください。
+
+### **タイポグラフィの使用**
+
+`typography` propでタイポグラフィのスタイルを適用します。
+
+```tsx
+<>
+  <Text typography="h1">Heading 1</Text>
+</>
+```

@@ -1,0 +1,89 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+Stepperコンポーネントは、複数のパーツで構成される複合コンポーネントです。
+
+###### Stepper
+
+stepperにコンテキストを提供するルートコンポーネントです。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'children',
+      description: 'stepperの内容（Container、Buttons、Input）',
+      type: '`React.ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'value',
+      description: 'stepperの値（制御）',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'stepperのデフォルト値（非制御）',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'onValueChange',
+      description: 'stepperの値が変わったときに呼び出されるコールバック',
+      type: '`(value: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: '許容される最小値',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'max',
+      description: '許容される最大値',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'type',
+      description: '値をinputで編集できるようにするか、テキストで表示するか',
+      type: "`'input' | 'text'`",
+      default: "`'input'`",
+    },
+    {
+      property: 'disabled',
+      description: '全体を使えないようにするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### StepperContainer
+
+stepperの要素を1つにまとめる入力欄です。幅は128pxで、`min`や`max`が長い数値の場合はその分だけ広がります。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'colors',
+      description: 'stepperのカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### StepperDecreaseButton
+
+stepperの値を1減らすボタンです。値がminに達すると自動的に無効になります。
+
+###### StepperIncreaseButton
+
+stepperの値を1増やすボタンです。値がmaxに達すると自動的に無効になります。
+
+###### StepperInput
+
+現在の値を表示します。typeが'input'の場合、ユーザーは値を直接編集できます。

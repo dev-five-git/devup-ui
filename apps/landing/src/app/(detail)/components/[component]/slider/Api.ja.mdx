@@ -1,0 +1,77 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Slider`のpropsはinputのHTML属性を拡張し、これらの属性とrefはバーの`input`要素に渡されます。`Label`または`aria-label`で名前を指定してください。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'min',
+      description: '最小値',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'max',
+      description: '最大値',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'step',
+      description: '値の間隔',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'value',
+      description: '値（制御コンポーネント）',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '最初の値（非制御コンポーネント）',
+      type: '`number`',
+      default: '`min`',
+    },
+    {
+      property: 'onChange',
+      description:
+        'つまみを動かしている間のすべての値と、入力した値を引数に呼び出されます',
+      type: '`(value: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showInput',
+      description: 'バーの後ろに値の入力欄を表示するかどうか',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'showRange',
+      description: 'バーの両端に最小値と最大値を表示するかどうか',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'inputLabel',
+      description: '入力欄のスクリーンリーダー用の名前',
+      type: '`string`',
+      default: '`Value`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  container?: string<br>  input?: string<br>  min?: string<br>  max?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  primary50?: string<br>  text?: string<br>  caption?: string<br>  track?: string<br>  border?: string<br>  handle?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  disabledPrimary?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
