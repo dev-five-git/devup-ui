@@ -23,6 +23,7 @@ export function Menu({ children, keyword }: MenuProps) {
       color={selected ? '$primary' : '$title'}
       opacity={selected ? undefined : '0.6'}
       typography="buttonLsemiB"
+      whiteSpace="nowrap"
     >
       {children}
     </Text>

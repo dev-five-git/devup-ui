@@ -11,6 +11,7 @@ import { Discord } from './Discord'
 import { Github } from './Github'
 import { HeaderInput } from './HeaderInput'
 import { HeaderInputWrap } from './HeaderInputWrap'
+import { HeaderSearchButton } from './HeaderSearchButton'
 import { HeaderWrap } from './HeaderWrap'
 import { Kakao } from './Kakao'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -118,9 +119,13 @@ export async function Header({ locale }: { locale: Locale }) {
         aria-label={t('primaryNavigation')}
         as="nav"
         display={['none', null, null, 'flex']}
-        gap={[null, null, '4px', '10px']}
+        gap={[null, null, null, '4px', '10px']}
       >
-        <Flex alignItems="center" px={[null, null, '0', '8px', '24px']}>
+        <Flex
+          alignItems="center"
+          flexShrink={0}
+          px={[null, null, null, '6px', '12px']}
+        >
           <Link
             className={css({
               textDecoration: 'none',
@@ -130,7 +135,11 @@ export async function Header({ locale }: { locale: Locale }) {
             <Menu keyword="docs">{t('docs')}</Menu>
           </Link>
         </Flex>
-        <Flex alignItems="center" px={[null, null, '0', '8px', '24px']}>
+        <Flex
+          alignItems="center"
+          flexShrink={0}
+          px={[null, null, null, '6px', '12px']}
+        >
           <Link
             className={css({
               textDecoration: 'none',
@@ -140,7 +149,11 @@ export async function Header({ locale }: { locale: Locale }) {
             <Menu keyword="components">{t('components')}</Menu>
           </Link>
         </Flex>
-        <Flex alignItems="center" px={[null, null, '0', '8px', '24px']}>
+        <Flex
+          alignItems="center"
+          flexShrink={0}
+          px={[null, null, null, '6px', '12px']}
+        >
           <Link
             className={css({
               textDecoration: 'none',
@@ -150,7 +163,11 @@ export async function Header({ locale }: { locale: Locale }) {
             <Menu keyword="showcase">{t('showcase')}</Menu>
           </Link>
         </Flex>
-        <Flex alignItems="center" px={[null, null, '0', '8px', '24px']}>
+        <Flex
+          alignItems="center"
+          flexShrink={0}
+          px={[null, null, null, '6px', '12px']}
+        >
           <Link
             className={css({
               textDecoration: 'none',
@@ -160,7 +177,11 @@ export async function Header({ locale }: { locale: Locale }) {
             <Menu keyword="team">{t('team')}</Menu>
           </Link>
         </Flex>
-        <Flex alignItems="center" px={[null, null, '0', '8px', '24px']}>
+        <Flex
+          alignItems="center"
+          flexShrink={0}
+          px={[null, null, null, '6px', '12px']}
+        >
           <a
             className={css({
               textDecoration: 'none',
@@ -190,9 +211,13 @@ export async function Header({ locale }: { locale: Locale }) {
             />
           </a>
         </Flex>
-        <HeaderInputWrap>
-          <HeaderInput readOnly />
-        </HeaderInputWrap>
+        <HeaderSearchButton />
+        {/* A field without a width is half as wide again in Safari */}
+        <Box display={['none', null, null, null, 'block']} w="207px">
+          <HeaderInputWrap>
+            <HeaderInput readOnly />
+          </HeaderInputWrap>
+        </Box>
         {top}
       </Flex>
       <Flex

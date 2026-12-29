@@ -59,6 +59,101 @@ test.describe('Landing Page - Header & Navigation', () => {
     })
   })
 
+  test.describe('Menu', () => {
+    for (const { locale, prefix, search } of [
+      { locale: 'en-US', prefix: '', search: 'Search documentation' },
+      { locale: 'ko-KR', prefix: '/ko', search: '문서 검색' },
+    ]) {
+      test.describe(locale, () => {
+        test.use({ locale })
+
+        test('fits on one line', async ({ page }) => {
+          for (const width of [992, 1024, 1279, 1280, 1440]) {
+            await page.setViewportSize({ width, height: 900 })
+            await page.goto(`${prefix}/docs/overview`)
+            await page.evaluate(() => document.fonts.ready)
+            // As narrow as with a scroll bar that takes room
+            await page.locator('body').evaluate((body) => {
+              body.style.width = `${innerWidth - 15}px`
+            })
+            const { lines, over, touches } = await page
+              .locator('header nav')
+              .evaluate((nav) => {
+                const inner = nav.parentElement!.getBoundingClientRect()
+                const { left, right } = nav.getBoundingClientRect()
+                const logo = [...nav.parentElement!.querySelectorAll('a')].find(
+                  (link) => link.getBoundingClientRect().width,
+                )!
+                return {
+                  lines: [...nav.querySelectorAll('a > span')].map(
+                    (name) => name.getClientRects().length,
+                  ),
+                  over: Math.max(0, right - inner.right),
+                  touches: logo.getBoundingClientRect().right > left,
+                }
+              })
+            const label = `${width}`
+            expect(new Set(lines), label).toEqual(new Set([1]))
+            expect(over, label).toBe(0)
+            expect(touches, label).toBe(false)
+
+            const button = page.getByRole('button', {
+              name: search,
+              exact: true,
+            })
+            const field = page.locator('header nav input')
+            if (width < 1280) {
+              await expect(button).toBeVisible()
+              await expect(field).toBeHidden()
+              const box = await button.boundingBox()
+              expect(box && [box.width, box.height]).toEqual([40, 40])
+            } else {
+              await expect(button).toBeHidden()
+              await expect(field).toBeVisible()
+            }
+          }
+        })
+
+        test('search gives the focus back to what opened it', async ({
+          page,
+        }) => {
+          for (const width of [1024, 1280]) {
+            await page.setViewportSize({ width, height: 900 })
+            await page.goto(`${prefix}/docs/overview`)
+            await page.waitForLoadState('networkidle')
+            const opener =
+              width < 1280
+                ? page.getByRole('button', { name: search, exact: true })
+                : page.locator('header nav input')
+            // The ring of the field is on its box
+            const box = width < 1280 ? opener : opener.locator('..')
+            const field = page.locator('input:not([readonly])')
+            await expect(box).toHaveCSS('cursor', 'pointer')
+
+            await opener.focus()
+            await page.keyboard.press('Enter')
+            await expect(field).toBeFocused()
+            await page.keyboard.press('Escape')
+            await expect(field).toHaveCount(0)
+            await expect(opener).toBeFocused()
+            await expect(box).toHaveCSS('outline-style', 'solid')
+            await expect(box).toHaveCSS('outline-width', '2px')
+            await expect(box).toHaveCSS('outline-offset', '2px')
+
+            await page.evaluate(() => scrollTo(0, 300))
+            await expect.poll(() => page.evaluate(() => scrollY)).toBe(300)
+            await opener.click()
+            await expect(field).toBeFocused()
+            await page.mouse.click(10, 890)
+            await expect(field).toHaveCount(0)
+            await expect(opener).toBeFocused()
+            expect(await page.evaluate(() => scrollY)).toBe(300)
+          }
+        })
+      })
+    }
+  })
+
   test.describe('Logo', () => {
     test('logo links to home page', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 })
