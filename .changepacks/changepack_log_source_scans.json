@@ -1,0 +1,8 @@
+{
+  "changes": {
+    "packages/plugin-utils/package.json": "Patch",
+    "packages/eslint-plugin/package.json": "Patch"
+  },
+  "note": "Avoid redundant directory reads and file checks across overlapping sources. Collect pages and layouts in one pass and expand shared static imports once per route. Update typescript-eslint to 8.79 without raising the supported peer version floor.",
+  "date": "2026-12-28T23:34:28.801Z"
+}
