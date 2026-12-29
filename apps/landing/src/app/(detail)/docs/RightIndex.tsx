@@ -3,7 +3,7 @@ import { Box, css, Flex, Text, VStack } from '@devup-ui/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
-import { Link, usePathname } from '@/i18n/navigation'
+import { usePathname } from '@/i18n/navigation'
 
 function IndexMenu({
   children,
@@ -113,7 +113,7 @@ export function RightIndex() {
         ))}
       </VStack>
       <Box bg="$border" h="1px" />
-      <Link
+      <a
         className={css({
           textDecoration: 'none',
           _hover: {
@@ -123,6 +123,7 @@ export function RightIndex() {
         })}
         data-group
         href={editUrl}
+        rel="noopener noreferrer"
         target="_blank"
       >
         <Flex gap="4px">
@@ -157,7 +158,7 @@ export function RightIndex() {
             />
           </svg>
         </Flex>
-      </Link>
+      </a>
     </VStack>
   )
 }
