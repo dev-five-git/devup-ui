@@ -16,6 +16,7 @@ import {
   join,
   relative,
   resolve,
+  sep,
 } from 'node:path'
 
 import { PackageManifestShapeError } from './package-manifest'
@@ -1615,6 +1616,14 @@ function findBucketRoot(
 }
 
 function toPosixRelative(from: string, to: string): string {
+  // Graph paths are already resolved. Only strip a complete directory prefix.
+  // Siblings, mixed roots and unnormalized paths still use node:path.
+  if (to[from.length] === sep && to.startsWith(from) && isAbsolute(from)) {
+    const child = to.slice(from.length + 1)
+    if (!/(^|[\\/])\.{0,2}([\\/]|$)/.test(child)) {
+      return child.replaceAll('\\', '/')
+    }
+  }
   return relative(from, to).replaceAll('\\', '/')
 }
 

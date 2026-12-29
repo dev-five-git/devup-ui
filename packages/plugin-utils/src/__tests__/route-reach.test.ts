@@ -70,3 +70,30 @@ it('keeps an unreachable threshold local and counts a fractional one across page
   expect(buckets(1)).toEqual({})
   expect(buckets(2)).toEqual({ 'shared.ts': '@global' })
 })
+
+it('normalizes imports outside the root and across dot segments', () => {
+  // Given a supplied graph with sibling paths sharing a prefix and a parent step.
+  using project = fixture()
+  project.write('src/index.ts', 'export {}')
+  const cwd = join(project.root, 'src')
+  const graph = buildStaticImportGraph(cwd)
+  graph.staticImports.set(
+    join(cwd, 'index.ts'),
+    new Set([
+      join(project.root, 'src-old', 'outside.ts'),
+      join(cwd, 'lib') + '/../../shared.ts',
+      join(cwd, 'lib') + '/./client.ts',
+      join(cwd, '.hidden', 'inner.ts'),
+    ]),
+  )
+  // When
+  const reach = computeFileReach({ cwd, srcDir: cwd, graph })
+  // Then
+  expect(reach).toEqual({
+    'index.ts': [0],
+    '../src-old/outside.ts': [0],
+    '../shared.ts': [0],
+    'lib/client.ts': [0],
+    '.hidden/inner.ts': [0],
+  })
+})
