@@ -53,12 +53,19 @@ For a component, add page.ko.tsx, index.ko.mdx and Api.ko.mdx beside its English
 files in src/app/(detail)/components/[component]/<name>. Use the English renderer at
 src/app/(detail)/components/[component]/page.tsx as the composition reference;
 replace its computed MDX imports with imports from the translated files. Reuse
-getDemos and MdxCard, and import shared code through @/ paths. Do not copy demos.
+getDemos and MdxCard, and import shared code through @/ paths.
 Each example is described by the comment over it. Put its translation beside it, as
 demo/1_Default.ko.md for demo/1_Default.tsx: the title in bold, and the text in the
 next line. Say when it is used or what it changes first, and name the prop after that.
 An example without one is described in English, which the e2e tests do not
 let pass for Korean. When a comment changes, change its translation with it.
+An example with words in it has a Korean one as well, demo/1_Default.ko.tsx, which the
+Korean page shows and whose code is what "코드 보기" shows. It is the English file without
+its comment, in other words: the same elements in the same order, which the e2e tests
+check, with `labels` and `locale` where a component has words of its own on the screen.
+Values that are compared or shown, such as those of Select, are translated where they
+are used too. Without such a file the Korean page shows the English example, which is
+right for one that has no words. When an example changes, change its Korean one with it.
 The page is served at /ko/components/<name> inside the components layout.
 
 For home, showcase and components overview, add page.ko.tsx beside page.tsx

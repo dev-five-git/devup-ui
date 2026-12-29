@@ -1,0 +1,80 @@
+'use client'
+
+import { Menu } from '@devup-ui/components'
+import { Box } from '@devup-ui/react'
+import { useState } from 'react'
+
+function Icon({ path }: { path: string }) {
+  return (
+    <svg fill="none" height="16" viewBox="0 0 24 24" width="16">
+      <path
+        d={path}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2.25"
+      />
+    </svg>
+  )
+}
+
+const GROUPS = [
+  {
+    title: '가게',
+    items: [
+      {
+        badge: 3,
+        href: '/messages',
+        icon: <Icon path="M4 5.5h16v11h-9l-4 3v-3H4z" />,
+        label: '메시지',
+      },
+      {
+        icon: <Icon path="M5 8h14l-1 11.5H6zM9 10.5V7a3 3 0 0 1 6 0v3.5" />,
+        items: [
+          { href: '/orders/new', label: '새 주문' },
+          { href: '/orders/shipped', label: '보낸 주문' },
+          { href: '/orders/returns', label: '반품' },
+        ],
+        label: '주문',
+      },
+      {
+        icon: <Icon path="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" />,
+        items: [
+          { href: '/products/stock', label: '재고' },
+          { href: '/products/prices', label: '가격' },
+        ],
+        label: '상품',
+      },
+    ],
+  },
+  {
+    title: '계정',
+    items: [
+      {
+        href: '/profile',
+        icon: (
+          <Icon path="M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M5 19.5a7 7 0 0 1 14 0" />
+        ),
+        label: '내 정보',
+      },
+    ],
+  },
+]
+
+export default function Default() {
+  const [current, setCurrent] = useState('/orders/new')
+
+  return (
+    <Box maxW="260px">
+      <Menu
+        aria-label="가게"
+        current={current}
+        groups={GROUPS}
+        onNavigate={(href, event) => {
+          event.preventDefault()
+          setCurrent(href)
+        }}
+      />
+    </Box>
+  )
+}
