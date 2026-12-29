@@ -2,7 +2,7 @@
 
 exports[`Label renders a label 1`] = `
 "<div>
-  <label for="name" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 ">
+  <label for="name" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 overflow-wrap-0-break-word--1 word-break-0-keep-all--1  ">
     Name
   </label>
 </div>"
@@ -10,8 +10,8 @@ exports[`Label renders a label 1`] = `
 
 exports[`Label renders a label with help 1`] = `
 "<div>
-  <div class=" display-0-flex--0 align-items-0-center--1 gap-0-4px--1 width-0-fit-content--1">
-    <label for="name" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 ">
+  <div class=" display-0-flex--0 align-items-0-center--1 gap-0-4px--1 max-width-0-100_pc_--1 width-0-fit-content--1">
+    <label for="name" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-size-0-14px--1 font-weight-0-600--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 overflow-wrap-0-break-word--1 word-break-0-keep-all--1 min-width-0-0--1 ">
       Name
     </label>
     <span class=" display-0-inline-flex--1 position-0-relative--1 width-0-fit-content--1">

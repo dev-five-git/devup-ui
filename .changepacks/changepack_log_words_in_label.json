@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Break Korean between words, and not inside of them, in Label and the options of Select. A word that is longer than its room still breaks. An option of Select that takes more than one line is as tall as its text and 8px over and under it.",
+  "date": "2026-12-29T04:52:38.676Z"
+}
