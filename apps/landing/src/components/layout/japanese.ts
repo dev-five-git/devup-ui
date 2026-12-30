@@ -10,6 +10,8 @@ export const JAPANESE_FONT =
  */
 export const japanese = css({
   lineBreak: 'strict',
+  // No letter or two alone in the last line
+  textWrap: 'pretty',
   selectors: {
     '&, & :not(code, pre, .typo-code, :is(code, pre, .typo-code) *)': {
       fontFamily: "'Pretendard JP Variable', Pretendard, sans-serif",

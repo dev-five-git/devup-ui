@@ -77,19 +77,21 @@ test('the languages are chosen with the keyboard', async ({ page }) => {
   await expect(page).toHaveURL(/\/ja\/docs\/overview$/u)
 })
 
-test('the list is in line with its button, over the menu of a phone', async ({
+test('the list is in line with its button, over the menu of small screens', async ({
   page,
 }) => {
   for (const locale of LOCALES)
     for (const [width, side, apart] of [
       [360, 'left', 44],
+      [768, 'left', 44],
+      [991, 'left', 44],
       [992, 'right', 36],
       [1280, 'right', 44],
     ] as const) {
       const at = `${locale} at ${width}`
       await page.setViewportSize({ width, height: 900 })
       await page.goto(
-        `${prefixOf(locale)}/docs/overview${width < 768 ? '?menu=1' : ''}`,
+        `${prefixOf(locale)}/docs/overview${width < 992 ? '?menu=1' : ''}`,
       )
       await openLanguages(page, locale)
       const button = (await languageButton(page, locale).boundingBox())!
@@ -155,5 +157,33 @@ test('the names of the languages take parts of a font, and as the list opens', a
       .toBe(parts)
     expect([...fonts].filter((font) => !font.startsWith(folder))).toEqual([])
     fonts.clear()
+  }
+})
+
+test('the menu of a tablet has the icons in place of the logo', async ({
+  page,
+}) => {
+  for (const width of [768, 991]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/ko/docs/overview')
+    const logo = page.locator('header a[href="/ko"]').locator('visible=true')
+    const theme = page
+      .locator('header')
+      .getByRole('button', { name: /^(다크|라이트) 모드로 바꾸기$/u })
+      .locator('visible=true')
+    await expect(logo).toHaveCount(1)
+    await expect(languageButton(page, 'ko')).toHaveCount(0)
+
+    await expect(async () => {
+      await page.getByRole('button', { name: '메뉴 버튼' }).click()
+      await expect(page).toHaveURL(/\?menu=1$/u, { timeout: 1000 })
+    }).toPass()
+    await expect(languageButton(page, 'ko')).toBeVisible()
+    await expect(theme).toBeVisible()
+    await expect(logo).toHaveCount(0)
+
+    await chooseLanguage(page, 'ko', 'ja')
+    await expect(page).toHaveURL(/\/ja\/docs\/overview\?menu=1$/u)
+    await expect(languageButton(page, 'ja')).toBeVisible()
   }
 })
