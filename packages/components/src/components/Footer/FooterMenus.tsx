@@ -86,6 +86,7 @@ export function FooterMenus({
             letterSpacing="-0.02em"
             lineHeight="20px"
             mb="12px"
+            selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
             styleOrder={1}
           >
             {title}
@@ -108,6 +109,7 @@ export function FooterMenus({
               pb="8px"
               pt="0"
               px="0"
+              selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
               styleOrder={1}
             >
               {items.map(({ label: name, href }) => (

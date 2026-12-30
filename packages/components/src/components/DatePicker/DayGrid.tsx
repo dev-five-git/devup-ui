@@ -89,6 +89,7 @@ export function DayGrid({
             letterSpacing="-0.01em"
             lineHeight="24px"
             role="columnheader"
+            selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
             styleOrder={1}
           >
             {words.weekday(weekday(day))}
@@ -174,6 +175,7 @@ export function DayGrid({
                 p="0"
                 pos="relative"
                 role="gridcell"
+                selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                 styleOrder={1}
                 tabIndex={day === cursor ? 0 : -1}
                 // Paler than a day of another month, which can be picked

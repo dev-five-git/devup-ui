@@ -143,6 +143,7 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
             gridArea="range"
             letterSpacing="-0.02em"
             lineHeight="20px"
+            selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
             styleOrder={1}
           >
             {/* Breaks at spaces alone, and not after the dash or between Korean letters */}
@@ -188,6 +189,7 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
               id={`${id}label`}
               letterSpacing="-0.02em"
               lineHeight="20px"
+              selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
               styleOrder={1}
               whiteSpace="nowrap"
             >
@@ -250,6 +252,7 @@ export const PaginationBar = forwardRef<HTMLDivElement, PaginationBarProps>(
               onClick={() => setSheetOpen(true)}
               px="11px"
               py="0"
+              selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
               styleOrder={1}
               type="button"
             >

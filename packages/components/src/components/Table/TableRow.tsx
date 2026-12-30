@@ -471,6 +471,7 @@ export function TableRow<T>({
                   letterSpacing="-0.01em"
                   lineHeight="16px"
                   overflow="hidden"
+                  selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                   styleOrder={1}
                   textOverflow="ellipsis"
                   whiteSpace="nowrap"

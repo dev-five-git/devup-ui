@@ -354,6 +354,7 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
         px="11px"
         py="9px"
         role="tab"
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         styleOrder={1}
         tabIndex={selected ? 0 : -1}
         type="button"

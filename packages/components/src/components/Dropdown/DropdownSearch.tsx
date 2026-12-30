@@ -77,6 +77,7 @@ export function DropdownSearch({
         p="0"
         placeholder={labels.search}
         role="combobox"
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         spellCheck={false}
         styleOrder={1}
         // Tab goes on from the field while the list goes

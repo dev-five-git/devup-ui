@@ -119,6 +119,7 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
             letterSpacing="-0.02em"
             lineHeight="20px"
             mb="8px"
+            selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
             styleOrder={1}
           >
             {label && (

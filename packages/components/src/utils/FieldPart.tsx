@@ -58,6 +58,7 @@ export function FieldPart({
       outline="none"
       p="0"
       placeholder={placeholder}
+      selectors={{ '&:lang(ja)::placeholder': { letterSpacing: '0' } }}
       styleOrder={1}
       textAlign="center"
       type="text"

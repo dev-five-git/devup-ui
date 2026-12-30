@@ -135,6 +135,7 @@ export function TableHead<T>({
         letterSpacing="-0.01em"
         lineHeight="16px"
         role="row"
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         styleOrder={1}
       >
         {select && (
@@ -177,6 +178,7 @@ export function TableHead<T>({
                   lineHeight="20px"
                   minW="0"
                   py="14px"
+                  selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                   styleOrder={1}
                   textAlign="start"
                 >
@@ -192,6 +194,7 @@ export function TableHead<T>({
                     fontWeight="400"
                     letterSpacing="-0.02em"
                     lineHeight="20px"
+                    selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                     styleOrder={1}
                   >
                     {labels.selected(select.count)}

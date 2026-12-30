@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "Where the language of a page is Japanese (`lang=\"ja\"`), the components no longer take space from between letters (`letter-spacing` was `-0.02em`, and `-0.01em` for small text). Kanji and kana fill their whole square, and looked as if they touched. A text gets up to 2% wider, so a site in Japanese can see one that just fit go on in another line. A `letterSpacing` or `typography` that a site gives a component is still the one that counts where it was, and other languages stay as they are.",
+  "date": "2026-12-30T01:00:00.000000Z"
+}

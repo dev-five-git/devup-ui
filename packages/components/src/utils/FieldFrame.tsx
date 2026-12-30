@@ -90,6 +90,7 @@ export function FieldFrame({
       pl="9px"
       pos="relative"
       pr="11px"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       transition="border-color 0.15s, box-shadow 0.15s"
     >

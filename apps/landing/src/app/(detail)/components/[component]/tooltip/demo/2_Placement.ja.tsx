@@ -19,7 +19,7 @@ const PLACEMENTS = [
 export default function Placement() {
   return (
     <Center py="40px">
-      <Grid gap="16px" gridTemplateColumns="repeat(3, 1fr)">
+      <Grid gap="16px 8px" gridTemplateColumns="repeat(3, 1fr)">
         {PLACEMENTS.map((placement) => (
           <Center key={placement}>
             <Tooltip content="ツールチップ" placement={placement}>

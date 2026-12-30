@@ -77,6 +77,7 @@ export function FooterBar({
               listStyle="none"
               m="0"
               p="0"
+              selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
               styleOrder={1}
             >
               {policies.map(({ label, href, strong }) => (
@@ -103,6 +104,7 @@ export function FooterBar({
               fontWeight="400"
               letterSpacing="-0.01em"
               lineHeight="16px"
+              selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
               styleOrder={1}
             >
               {copyright}

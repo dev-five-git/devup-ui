@@ -111,6 +111,7 @@ export function MonthGrid({
             onClick={() => available && onPick(value)}
             p="0"
             role="option"
+            selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
             styleOrder={1}
             tabIndex={chosen ? 0 : -1}
             type="button"

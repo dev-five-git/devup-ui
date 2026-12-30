@@ -128,6 +128,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
       fontSize="12px"
       letterSpacing="-0.01em"
       lineHeight="16px"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
     >
       {text}
@@ -364,6 +365,7 @@ function ValueField({
       }}
       px="11px"
       py="0"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       styleVars={{ sliderDigits: digits }}
       textAlign="center"

@@ -17,6 +17,7 @@ function BoldWidth({ text }: { text: string }) {
       data-text={text}
       display="inline-grid"
       justifyItems="center"
+      selectors={{ '&:lang(ja)::after': { letterSpacing: '0' } }}
       styleOrder={1}
       whiteSpace="pre"
     >

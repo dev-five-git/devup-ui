@@ -139,6 +139,7 @@ export function FooterPopup({
           }}
           px="11px"
           py="0"
+          selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
           styleOrder={1}
           type="button"
           whiteSpace="nowrap"
@@ -215,6 +216,7 @@ export function PopupItem({ as, chosen = false, ...props }: PopupItemProps) {
       overflowWrap="anywhere"
       px="8px"
       py="10px"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       textAlign="left"
       textDecoration="none"

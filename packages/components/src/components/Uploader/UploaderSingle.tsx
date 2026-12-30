@@ -215,6 +215,7 @@ export function UploaderSingle({
           letterSpacing="-0.02em"
           lineHeight="20px"
           maxW="100%"
+          selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
           styleOrder={1}
         >
           <Name
@@ -237,7 +238,9 @@ export function UploaderSingle({
             lineHeight="16px"
             overflowWrap="anywhere"
             role={error ? 'alert' : undefined}
-            selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
+            selectors={{
+              '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' },
+            }}
             styleOrder={1}
             wordBreak="keep-all"
           >
@@ -331,6 +334,7 @@ export function UploaderSingle({
             lineHeight="20px"
             onClick={onRemove}
             p="0"
+            selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
             styleOrder={1}
             type="button"
             w="32px"

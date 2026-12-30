@@ -10,13 +10,13 @@ const MEMBERS = [
     role: '管理者',
   },
   {
-    email: 'suzuki@example.jp',
+    email: 'ken@example.jp',
     id: 'kenta',
     name: '鈴木 健太',
     role: '編集者',
   },
   {
-    email: 'takahashi@example.jp',
+    email: 'yui@example.jp',
     id: 'yui',
     name: '高橋 結衣',
     role: '編集者',

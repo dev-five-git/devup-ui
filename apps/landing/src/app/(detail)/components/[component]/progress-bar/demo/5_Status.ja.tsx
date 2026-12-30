@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 
 const LABELS = {
   error: '接続が切れました',
-  progress: 'ファイルをアップロードしています',
+  progress: 'ファイルをアップロード中',
   success: 'ファイルのアップロードが完了しました',
 }
 

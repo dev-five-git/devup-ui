@@ -314,7 +314,9 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         overflowWrap="anywhere"
         p="10px 8px"
         role="option"
-        selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
+        selectors={{
+          '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' },
+        }}
         styleOrder={1}
         userSelect="none"
         // A press that lasts selects text on iOS, and is then dropped
@@ -525,6 +527,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                   borderColor:
                     'var(--borderBold, light-dark(#93939B, #75757F))',
                 },
+              '&:lang(ja)': { letterSpacing: '0' },
             }}
             styleOrder={1}
             textAlign="left"
@@ -749,6 +752,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                         letterSpacing="-0.02em"
                         lineHeight="20px"
                         p="24px 11px 23px"
+                        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                         styleOrder={1}
                         textAlign="center"
                       >

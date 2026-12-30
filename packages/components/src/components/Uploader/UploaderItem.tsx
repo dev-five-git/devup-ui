@@ -66,6 +66,7 @@ export function UploaderItem({
         fontSize={image ? '12px' : '14px'}
         letterSpacing={image ? '-0.01em' : '-0.02em'}
         lineHeight={image ? '16px' : '20px'}
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         styleOrder={1}
       >
         <Name
@@ -88,7 +89,9 @@ export function UploaderItem({
           lineHeight="16px"
           overflowWrap="anywhere"
           role={error ? 'alert' : undefined}
-          selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
+          selectors={{
+            '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' },
+          }}
           styleOrder={1}
           wordBreak="keep-all"
         >

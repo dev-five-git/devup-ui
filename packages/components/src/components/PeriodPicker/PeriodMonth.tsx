@@ -88,6 +88,7 @@ export function PeriodMonth({
             letterSpacing="-0.01em"
             lineHeight="24px"
             role="columnheader"
+            selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
             styleOrder={1}
           >
             {words.weekday(weekday(day))}
@@ -114,6 +115,7 @@ export function PeriodMonth({
                   letterSpacing="-0.02em"
                   lineHeight={touch ? '40px' : '32px'}
                   role="gridcell"
+                  selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                   styleOrder={1}
                 >
                   <span aria-hidden>{date}</span>
@@ -216,6 +218,7 @@ export function PeriodMonth({
                 p="0"
                 pos="relative"
                 role="gridcell"
+                selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                 styleOrder={1}
                 tabIndex={day === cursor ? 0 : -1}
                 textDecoration={available || chosen ? 'none' : 'line-through'}

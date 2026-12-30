@@ -278,6 +278,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           }
           py="9px"
           readOnly={readOnly}
+          selectors={{
+            '&:lang(ja)::placeholder': { letterSpacing: !typography && '0' },
+            '&:lang(ja)': { letterSpacing: !typography && '0' },
+          }}
           styleOrder={1}
           transition="border-color 0.15s, box-shadow 0.15s"
           typography={typography}
@@ -316,6 +320,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
                 selectors={{
                   '& :is(a, button, input, select, [role="button"], [tabindex])':
                     { pointerEvents: 'auto' },
+                  '&:lang(ja)': { letterSpacing: '0' },
                 }}
                 styleOrder={1}
                 top="50%"

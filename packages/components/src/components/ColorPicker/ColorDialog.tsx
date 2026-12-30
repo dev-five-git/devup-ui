@@ -124,6 +124,7 @@ function Dialog({
         letterSpacing="-0.02em"
         lineHeight="24px"
         pb="16px"
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         styleOrder={1}
       >
         {labels.title}

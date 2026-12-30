@@ -105,6 +105,7 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
         pl={on && '8px'}
         pos="relative"
         pr={!on && '8px'}
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         styleOrder={1}
         styleVars={{ text: colors?.text, caption: colors?.caption }}
         userSelect="none"

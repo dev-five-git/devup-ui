@@ -153,6 +153,7 @@ function Row({ as, chosen, ...props }: RowProps) {
       pos="relative"
       px="12px"
       py="10px"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       textAlign="left"
       textDecoration="none"
@@ -351,6 +352,7 @@ function Page({
           lineHeight="16px"
           minW="24px"
           px="8px"
+          selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
           styleOrder={1}
         >
           {badge > 99 ? '99+' : badge}
@@ -384,7 +386,9 @@ function Group({ title, items, ...part }: MenuGroup & PartProps) {
           overflowWrap="anywhere"
           px="12px"
           py="8px"
-          selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
+          selectors={{
+            '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' },
+          }}
           styleOrder={1}
           wordBreak="keep-all"
         >

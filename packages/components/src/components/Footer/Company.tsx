@@ -50,6 +50,7 @@ export function Company({ children }: { children: ReactNode }) {
       fontWeight="400"
       letterSpacing="-0.02em"
       lineHeight="20px"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
     >
       {typeof children === 'string'

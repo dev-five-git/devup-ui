@@ -176,6 +176,92 @@ test('Japanese has room between its letters and lines', async ({ page }) => {
   expect(await breakOf('이용약관에 동의합니다')).toBe('keep-all')
 })
 
+test('components take no space from between Japanese letters', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const spacings = () =>
+    page.locator('main').evaluate((main) => {
+      const found = new Set<string>()
+      const texts = document.createTreeWalker(main, NodeFilter.SHOW_TEXT)
+      while (texts.nextNode()) {
+        const element = texts.currentNode.parentElement!
+        if (texts.currentNode.nodeValue!.trim() && !element.closest('pre'))
+          found.add(getComputedStyle(element).letterSpacing)
+      }
+      for (const field of main.querySelectorAll('input, textarea'))
+        for (const part of [undefined, '::placeholder'])
+          found.add(getComputedStyle(field, part).letterSpacing)
+      return [...found]
+    })
+  for (const component of [
+    'button',
+    'checkbox',
+    'date-picker',
+    'footer',
+    'header',
+    'menu',
+    'pagination',
+    'select',
+    'table',
+    'textarea',
+    'textbox',
+    'uploader',
+  ]) {
+    await page.goto(`/ja/components/${component}`)
+    expect(await spacings(), component).toEqual(['normal'])
+  }
+  await page.goto('/ko/components/textbox')
+  expect(await spacings()).toContain('-0.28px')
+})
+
+test('short names stay in one line beside Japanese letters', async ({
+  page,
+}) => {
+  const linesOf = (text: string) =>
+    page
+      .locator('main')
+      .getByText(text, { exact: true })
+      .locator('visible=true')
+      .first()
+      .evaluate((element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element.firstChild ?? element)
+        return range.getClientRects().length
+      })
+  // 15 less is what a scrollbar takes
+  for (const width of [305, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/ja/components/button')
+    await page.evaluate(() => document.fonts.ready)
+    expect(await linesOf('Primaryカラー'), `${width}`).toBe(1)
+    // What is beside it gets narrower, and stays on the page
+    const colors = await page
+      .locator('main')
+      .getByRole('radiogroup')
+      .locator('visible=true')
+      .first()
+      .boundingBox()
+    expect(colors!.x + colors!.width, `${width}`).toBeLessThanOrEqual(
+      width - 16,
+    )
+  }
+  await page.setViewportSize({ width: 360, height: 900 })
+  for (const [component, texts] of [
+    ['table', ['sato@example.jp', 'ken@example.jp', 'yui@example.jp']],
+    ['snackbar', ['新バージョンを公開しました']],
+    ['progress-bar', ['ファイルをアップロード中']],
+  ] as const) {
+    await page.goto(`/ja/components/${component}`)
+    await page.evaluate(() => document.fonts.ready)
+    for (const text of texts) expect(await linesOf(text), text).toBe(1)
+  }
+  await page.setViewportSize({ width: 768, height: 900 })
+  await page.goto('/ja/components/tooltip')
+  await page.evaluate(() => document.fonts.ready)
+  expect(await linesOf('bottom-start')).toBe(1)
+})
+
 test('the Japanese header fits', async ({ page }) => {
   for (const [width, field] of [
     [992, false],

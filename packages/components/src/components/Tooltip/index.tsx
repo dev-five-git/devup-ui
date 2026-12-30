@@ -332,7 +332,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
                   bottom:
                     'clamp(7px, calc(9px + var(--tooltipShift)), calc(100% - 21px))',
                 },
-              '&:lang(ja)': { wordBreak: 'normal' },
+              '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' },
             }}
             styleOrder={1}
             styleVars={{
