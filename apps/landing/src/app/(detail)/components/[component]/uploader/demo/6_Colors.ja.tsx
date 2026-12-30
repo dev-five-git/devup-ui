@@ -18,7 +18,7 @@ export default function Colors() {
         dropHere: 'ここにドロップしてください',
         pick: 'ファイルを選択',
         remove: (name) => `${name}を削除`,
-        upload: 'ファイルをアップロードしてください',
+        upload: 'ファイルを追加',
       }}
       multiple
     />

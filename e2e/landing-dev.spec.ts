@@ -1,6 +1,7 @@
 import { expect, type Page, test as base } from '@playwright/test'
 
 import { getUntranslatedRoutes } from './exported-routes'
+import { chooseLanguage } from './language-menu'
 
 const test = base.extend<{ browserErrors: string[] }>({
   browserErrors: [
@@ -149,13 +150,13 @@ test('language switcher works in both directions after client navigation', async
     page.getByRole('heading', { name: 'What is Devup UI?', exact: true }),
   ).toBeVisible()
 
-  await page.getByRole('link', { name: 'Switch to Korean' }).click()
+  await chooseLanguage(page, 'en', 'ko')
   await expect(page).toHaveURL(/\/ko\/docs\/overview$/u)
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
   await expect(
     page.getByRole('heading', { name: 'Devup UI란?', exact: true }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Switch to English' }).click()
+  await chooseLanguage(page, 'ko', 'en')
   await expect(page).toHaveURL(/(?<!ko)\/docs\/overview$/u)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })

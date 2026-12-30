@@ -22,7 +22,7 @@ export default function States() {
             name: '名前が長くて1行に収まりきらないレポートの最終修正版.pdf',
             size: 96 * 1024,
           },
-          { error: '接続が切れました', id: '5', name: '申請書.hwp' },
+          { error: '接続エラー', id: '5', name: '申請書.hwp' },
         ]}
         labels={{
           count: (count, max) => `ファイル ${count} / ${max}`,
@@ -34,7 +34,7 @@ export default function States() {
           pick: 'ファイルを選択',
           remove: (name) => `${name}を削除`,
           tooMany: (max) => `${max}件までアップロードできます`,
-          upload: 'ファイルをアップロードしてください',
+          upload: 'ファイルを追加',
           uploading: (percent) =>
             percent === undefined
               ? 'アップロード中'
@@ -58,7 +58,7 @@ export default function States() {
             size: 820 * 1024,
             src: '/top-banner.webp',
           },
-          { error: '接続が切れました', id: '3', name: '店舗.jpg' },
+          { error: '接続エラー', id: '3', name: '店舗.jpg' },
         ]}
         labels={{
           count: (count, max) => `画像 ${count} / ${max}`,
@@ -69,7 +69,7 @@ export default function States() {
           pick: '画像を選択',
           remove: (name) => `${name}を削除`,
           tooMany: (max) => `${max}件までアップロードできます`,
-          upload: '画像をアップロードしてください',
+          upload: '画像を追加',
           uploading: (percent) =>
             percent === undefined
               ? 'アップロード中'

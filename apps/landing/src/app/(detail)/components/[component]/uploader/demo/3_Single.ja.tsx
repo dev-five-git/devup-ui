@@ -15,7 +15,7 @@ export default function Single() {
           dropToReplace: 'ここにドロップすると置き換わります',
           pick: 'ファイルを選択',
           replace: '置き換え',
-          upload: 'ファイルをアップロードしてください',
+          upload: 'ファイルを追加',
           wrongType: 'アップロードできない形式です',
         }}
         name="resume"

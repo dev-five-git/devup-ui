@@ -88,7 +88,7 @@ export async function DevupUICard({
           </Flex>
         </VStack>
         <VStack alignItems="flex-end" gap="6px" justifyContent="center">
-          <Text color="$text" typography="textSbold">
+          <Text color="$text" typography="textSbold" whiteSpace="nowrap">
             {t('buildSize')}
           </Text>
           <Flex gap="10px">

@@ -67,6 +67,7 @@
   "Header": {
     "components": "コンポーネント",
     "docs": "ドキュメント",
+    "language": "言語",
     "menuButton": "メニューボタン",
     "primaryNavigation": "メインメニュー",
     "search": "ドキュメントを検索",

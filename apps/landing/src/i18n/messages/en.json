@@ -67,6 +67,7 @@
   "Header": {
     "components": "Components",
     "docs": "Docs",
+    "language": "Language",
     "menuButton": "Menu Button",
     "primaryNavigation": "Primary navigation",
     "search": "Search documentation",

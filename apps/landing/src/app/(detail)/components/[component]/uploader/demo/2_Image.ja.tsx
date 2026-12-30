@@ -32,7 +32,7 @@ export default function Image() {
         remove: (name) => `${name}を削除`,
         tooLarge: (maxSize) => `${maxSize}までアップロードできます`,
         tooMany: (max) => `${max}件までアップロードできます`,
-        upload: '画像をアップロードしてください',
+        upload: '画像を追加',
         wrongType: 'アップロードできない形式です',
       }}
       maxFiles={5}

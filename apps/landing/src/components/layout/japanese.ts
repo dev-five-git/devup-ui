@@ -25,9 +25,13 @@ export const japanese = css({
     '& :is(.typo-textS, .typo-textSbold, .typo-caption, .typo-captionBold, .typo-small, .typo-smallBold, .typo-footerMenu)':
       { lineHeight: '1.5' },
     '& :is(.typo-h1, .typo-h2, .typo-h3, .typo-h4, .typo-h5, .typo-h6, .typo-h6Reg)':
-      { lineHeight: '1.4', overflowWrap: 'anywhere', wordBreak: 'auto-phrase' },
+      {
+        lineHeight: '1.4',
+        overflowWrap: 'break-word',
+        wordBreak: 'auto-phrase',
+      },
     '& :is(button, [class*="typo-button"])': {
-      overflowWrap: 'anywhere',
+      overflowWrap: 'break-word',
       wordBreak: 'auto-phrase',
     },
   },

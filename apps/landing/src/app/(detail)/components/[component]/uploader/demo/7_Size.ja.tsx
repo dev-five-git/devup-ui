@@ -18,7 +18,7 @@ export default function Size() {
           pick: 'ファイルを選択',
           replace: '置き換え',
           tooLarge: (maxSize) => `${maxSize}までアップロードできます`,
-          upload: 'ファイルをアップロードしてください',
+          upload: 'ファイルを追加',
           wrongType: 'アップロードできない形式です',
         }}
         maxSize={10 * 1024 * 1024}
@@ -41,7 +41,7 @@ export default function Size() {
           dropToReplace: 'ここにドロップすると置き換わります',
           pick: '画像を選択',
           replace: '置き換え',
-          upload: '画像をアップロードしてください',
+          upload: '画像を追加',
           wrongType: 'アップロードできない形式です',
         }}
         size="sm"

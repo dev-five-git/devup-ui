@@ -34,7 +34,7 @@ export default function Default() {
         remove: (name) => `${name}を削除`,
         tooLarge: (maxSize) => `${maxSize}までアップロードできます`,
         tooMany: (max) => `${max}件までアップロードできます`,
-        upload: 'ファイルをアップロードしてください',
+        upload: 'ファイルを追加',
         uploading: (percent) =>
           percent === undefined
             ? 'アップロード中'

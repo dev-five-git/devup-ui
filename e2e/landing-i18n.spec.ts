@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 
 import { getUntranslatedRoutes } from './exported-routes'
+import { chooseLanguage, languageButton } from './language-menu'
 
 test('English remains the default and Korean overview is translated', async ({
   page,
@@ -14,7 +15,7 @@ test('English remains the default and Korean overview is translated', async ({
   await expect(
     page.getByRole('heading', { name: 'What is Devup UI?', exact: true }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Switch to Korean' }).click()
+  await chooseLanguage(page, 'en', 'ko')
   await expect(page).toHaveURL(/\/ko\/docs\/overview$/u)
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
   await expect(page.getByRole('link', { name: 'Storybook' })).toHaveAttribute(
@@ -65,7 +66,7 @@ test('English remains the default and Korean overview is translated', async ({
 
 test('language switch preserves queries and fragments', async ({ page }) => {
   await page.goto('/ko/docs/overview?example=1#devup-ui란')
-  await page.getByRole('link', { name: 'Switch to English' }).click()
+  await chooseLanguage(page, 'ko', 'en')
   await expect(page).toHaveURL(/\/docs\/overview\?example=1#devup-ui/u)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
@@ -124,9 +125,7 @@ test('Korean routes render translated or English content without JavaScript', as
 test('mobile menu exposes the language switcher', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/ko/docs/overview?menu=1')
-  await expect(
-    page.getByRole('link', { name: 'Switch to English' }),
-  ).toBeVisible()
+  await expect(languageButton(page, 'ko')).toBeVisible()
   await expect(
     page.locator('a[href="/ko/docs/installation"]').first(),
   ).toBeVisible()

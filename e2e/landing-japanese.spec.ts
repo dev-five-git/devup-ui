@@ -205,3 +205,36 @@ test('the Japanese header fits', async ({ page }) => {
     ).toBeVisible({ visible: !field })
   }
 })
+
+test('short Japanese words stay in one line on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 })
+  for (const [path, words] of [
+    ['/ja', ['ビルド時間', 'ビルドサイズ']],
+    ['/ja/showcase', ['すべて', 'ウェブサイト', 'モバイル']],
+  ] as const) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    for (const word of words) {
+      const lines = await page
+        .locator('main')
+        .getByText(word, { exact: true })
+        .locator('visible=true')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const range = document.createRange()
+            range.selectNodeContents(element)
+            return range.getClientRects().length
+          }),
+        )
+      expect(lines.length, word).toBeGreaterThan(0)
+      expect(new Set(lines), word).toEqual(new Set([1]))
+    }
+  }
+  const over = () =>
+    page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    )
+  expect(await over()).toBe(0)
+})

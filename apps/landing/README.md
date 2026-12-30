@@ -102,7 +102,8 @@ When a page changes, change its Japanese one as well.
   letters, more of it between the lines, and lines that end between letters.
 - Its font is Pretendard JP in 119 parts (public/fonts/pretendard-jp), of which a browser
   gets the ones a page needs. It has no Korean letters: Korean on a Japanese page would
-  get the whole Korean font.
+  get the whole Korean font. The name of Korean in the menu of languages has two parts of
+  its own (public/fonts/pretendard-ko).
 
 ## Adding a new language
 
@@ -138,9 +139,10 @@ page. The examples below use `fr`; use the language's lowercase two-letter
    and its English page. Component pages share `getComponentMetadata` in
    `src/app/(detail)/components/ComponentDoc.tsx`; add the locale there once
    every component page is translated, so no alternate points to a fallback.
-5. **Language switcher.** `src/components/Header/LanguageSwitcher.tsx` toggles
-   between English and Korean. A third language turns it into a menu, which
-   belongs in the PR that adds the language.
+5. **Language switcher.** Add the language, in its own words, to `LANGUAGES` in
+   `src/components/Header/LanguageSwitcher.tsx`. Where the font of the other pages
+   lacks letters of that name, add the part of a font that has them to `fontFaces` in
+   `src/components/layout/SiteLayout.tsx`, as for 日本語.
 6. **End-to-end tests.** `EXPECTED_EXPORTED_ROUTES` in `e2e/exported-routes.ts`
    adds every English route under `/fr` by itself, and the build-integrity specs
    check those files. `getTranslatedRoutes('fr')` and

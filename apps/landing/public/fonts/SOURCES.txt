@@ -4,6 +4,10 @@ Pretendard v1.3.9
 https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard/dist/web/static/woff2
 Copyright (c) 2021, Kil Hyung-jin. See Pretendard-OFL.txt.
 
+Two parts of Pretendard Variable v1.3.9, for the name of Korean on the Japanese pages (pretendard-ko/)
+https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset
+Copyright (c) 2021, Kil Hyung-jin. See Pretendard-OFL.txt.
+
 Pretendard JP v1.3.9, for the Japanese pages (pretendard-jp/)
 https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard-jp/dist/web/variable
 Copyright (c) 2021, Kil Hyung-jin. See pretendard-jp/OFL.txt.

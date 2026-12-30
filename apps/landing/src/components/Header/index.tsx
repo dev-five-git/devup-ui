@@ -37,9 +37,9 @@ function HeaderIconWrap({ children }: { children: React.ReactNode }) {
 
 export async function Header({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'Header' })
-  const top = (
+  const top = (align: 'left' | 'right') => (
     <Flex alignItems="center">
-      <LanguageSwitcher />
+      <LanguageSwitcher align={align} />
       <Flex alignItems="center" px={['10px', null, null, '6px', '10px']}>
         <Link
           className={css({
@@ -100,7 +100,7 @@ export async function Header({ locale }: { locale: Locale }) {
               </Link>
             }
           >
-            <MobMenuWrapper openChildren={top}>
+            <MobMenuWrapper openChildren={top('left')}>
               <Link
                 className={css({
                   textDecoration: 'none',
@@ -225,7 +225,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <HeaderInput readOnly />
           </HeaderInputWrap>
         </Box>
-        {top}
+        {top('right')}
       </Flex>
       <Flex alignItems="center" display={['flex', null, null, 'none']}>
         <Suspense>

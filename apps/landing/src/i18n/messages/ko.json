@@ -67,6 +67,7 @@
   "Header": {
     "components": "컴포넌트",
     "docs": "문서",
+    "language": "언어",
     "menuButton": "메뉴 버튼",
     "primaryNavigation": "주요 메뉴",
     "search": "문서 검색",

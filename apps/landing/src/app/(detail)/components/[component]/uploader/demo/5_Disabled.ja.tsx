@@ -14,7 +14,7 @@ export default function Disabled() {
         labels={{
           drop: 'ファイルをドラッグ＆ドロップしてください',
           pick: 'ファイルを選択',
-          upload: 'ファイルをアップロードしてください',
+          upload: 'ファイルを追加',
         }}
         maxSize={10 * 1024 * 1024}
       />
@@ -27,7 +27,7 @@ export default function Disabled() {
           drop: '画像をドラッグ＆ドロップしてください',
           pick: '画像を選択',
           remove: (name) => `${name}を削除`,
-          upload: '画像をアップロードしてください',
+          upload: '画像を追加',
         }}
         multiple
         type="image"
