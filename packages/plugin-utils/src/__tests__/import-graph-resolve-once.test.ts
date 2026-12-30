@@ -4,10 +4,82 @@ import { join } from 'node:path'
 import { describe, expect, it, spyOn } from 'bun:test'
 
 import { buildStaticImportGraph, createModuleResolver } from '../import-graph'
-import { withSourceCache } from '../source-cache'
+import { fileStamp, readSource, withSourceCache } from '../source-cache'
 import { fixture } from './reservation-fixture'
 
 describe('createModuleResolver', () => {
+  it('reuses only regular files already checked in this snapshot', () => {
+    using project = fixture()
+    project.write('src/Card.ts/nested.ts', '')
+    project.write('src/Card.tsx', 'component')
+    const dir = join(project.root, 'src/Card.ts')
+    const file = join(project.root, 'src/Card.tsx')
+    const resolveModule = createModuleResolver({ cwd: project.root })
+    const read = () => resolveModule('./Card', 'src/App.tsx')?.code
+    const cache = new Map()
+    withSourceCache(
+      () => {
+        fileStamp(dir)
+        readSource(file)
+        using stat = spyOn(fs, 'statSync')
+        expect(read()).toBe('component')
+        expect(stat.mock.calls.some(([path]) => path === dir)).toBe(true)
+        expect(stat.mock.calls.some(([path]) => path === file)).toBe(false)
+      },
+      cache,
+      { snapshot: true },
+    )
+
+    // Reusing the source cache must not keep a former resolution alive.
+    fs.unlinkSync(file)
+    withSourceCache(() => expect(read()).toBeUndefined(), cache, {
+      snapshot: true,
+    })
+  })
+
+  it('shares successful project aliases only within one snapshot', () => {
+    using project = fixture()
+    project.write(
+      'tsconfig.json',
+      JSON.stringify({ compilerOptions: { paths: { '@/*': ['shared/*'] } } }),
+    )
+    project.write('shared/Card.tsx', 'shared')
+    project.write('src/a/Card.ts', 'first')
+    project.write('src/b/Card.ts', 'second')
+    const resolveModule = createModuleResolver({ cwd: project.root })
+    const read = (dir: string, name = '@/Card') =>
+      resolveModule(name, `src/${dir}/App.tsx`)?.code
+    const cache = new Map()
+    withSourceCache(
+      () => {
+        using stat = spyOn(fs, 'statSync')
+        expect(read('a')).toBe('shared')
+        expect(read('b')).toBe('shared')
+        const earlier = join(project.root, 'shared/Card.ts')
+        expect(
+          stat.mock.calls.filter(([path]) => path === earlier),
+        ).toHaveLength(1)
+        expect(read('a', './Card')).toBe('first')
+        expect(read('b', './Card')).toBe('second')
+        expect(read('a', '@/Later')).toBeUndefined()
+        project.write('shared/Later.ts', 'added')
+        expect(read('b', '@/Later')).toBe('added')
+      },
+      cache,
+      { snapshot: true },
+    )
+
+    project.write('shared/Card.ts', 'preferred')
+    withSourceCache(() => expect(read('a')).toBe('preferred'), cache, {
+      snapshot: true,
+    })
+    withSourceCache(() => {
+      expect(read('a')).toBe('preferred')
+      fs.unlinkSync(join(project.root, 'shared/Card.ts'))
+      expect(read('b')).toBe('shared')
+    }, cache)
+  })
+
   it('shares a resolved package across importers only within one snapshot', () => {
     using project = fixture()
     const pkg = 'node_modules/@scope/pkg'
