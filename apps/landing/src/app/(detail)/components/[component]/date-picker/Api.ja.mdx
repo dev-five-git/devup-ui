@@ -1,0 +1,125 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`DatePicker`のpropsはdivのHTML属性を拡張し、これらの属性とrefは外側のボックスに渡されます。`id`は`Label`と関連付けられるように、最初の欄に渡されます。欄をクリックするか入力すると、カレンダーも一緒に開いてそれまでに入力した日付を表示し、Escを押すと閉じます。マウスを使わないデバイスでは、アイコンをタップしたときだけカレンダーが開き、選んだ日付は確認操作をしてはじめて適用されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        '日付（制御コンポーネント）。`2024-11-21`の形式で、日付がない場合は空文字列です',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '最初の日付（非制御コンポーネント）',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '選んだ日付、または入力し終えた日付を引数に呼び出されます。空にすると、空文字列を引数に呼び出されます',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: '選択できる最初の日付',
+      type: '`string`',
+      default: "`'1900-01-01'`",
+    },
+    {
+      property: 'max',
+      description: '選択できる最後の日付',
+      type: '`string`',
+      default: "`'2100-12-31'`",
+    },
+    {
+      property: 'isDateDisabled',
+      description: 'その範囲内で選択できない日付かどうかを返す関数',
+      type: '`(day: string) => boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'locale',
+      description: '曜日と月の名前の言語',
+      type: '`string`',
+      default: "`'en'`",
+    },
+    {
+      property: 'separator',
+      description:
+        '入力欄で年、月、日の間に使う記号。どの記号を使っても、値は`2024-11-21`形式です',
+      type: "`'-' | '.' | '/'`",
+      default: "`'-'`",
+    },
+    {
+      property: 'weekStart',
+      description: '週の始まりの曜日。0は日曜日、1は月曜日です',
+      type: '`number`',
+      default: '`0`',
+    },
+    {
+      property: 'name',
+      description: 'フォームで送信するときの名前',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'フォームの送信前に日付の指定を必須とするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: '無効かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: 'エラー状態かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        'エラーメッセージ。存在しない日付や選択できない日付を入力すると、代わりに`labels`の文言が表示されます',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description:
+        'ピクセル数、または`100%`のようなCSSの幅。配置先の幅より広がることはありません',
+      type: '`number | string`',
+      default: '`200`',
+    },
+    {
+      property: 'labels',
+      description: 'ボタンとエラーに使う文言、スクリーンリーダー用の名前',
+      type: '```{<br>  day?: string<br>  month?: string<br>  year?: string<br>  open?: string<br>  calendar?: string<br>  previousMonth?: string<br>  nextMonth?: string<br>  cancel?: string<br>  confirm?: string<br>  back?: string<br>  missing?: string<br>  outOfRange?: (min: string, max: string) => string<br>  unavailable?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  field?: string<br>  calendar?: string<br>  day?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  active?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+テーマの`secondary`は選択時と押下時の背景で、その上に`primaryText`の文字が載るため、薄い色にする必要があります（ダークモードでは暗い色）。別の色を使うには、`colors.active`で渡します。

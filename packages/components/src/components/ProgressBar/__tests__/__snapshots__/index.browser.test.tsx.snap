@@ -44,7 +44,7 @@ exports[`ProgressBar has the sign of its status: on its way 1`] = `
   <div aria-labelledby="id" aria-valuemax="100" aria-valuemin="0" aria-valuenow="99.9" role="progressbar" class="">
     <div class="display-0-flex--0 font-size-0-14px--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0-8px--1">
       <div class="display-0-flex--0 gap-0-8px--1 min-width-0-0--1">
-        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
           Files
         </div>
       </div>
@@ -91,7 +91,7 @@ exports[`ProgressBar has the sign of its status: full 1`] = `
           <path d="m16 9-5.5 5.5L8 12">
           </path>
         </svg>
-        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
           Files
         </div>
       </div>
@@ -138,7 +138,7 @@ exports[`ProgressBar has the sign of its status: full, and not done yet 1`] = `
   <div aria-labelledby="id" aria-valuemax="100" aria-valuemin="0" aria-valuenow="100" role="progressbar" class="">
     <div class="display-0-flex--0 font-size-0-14px--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0-8px--1">
       <div class="display-0-flex--0 gap-0-8px--1 min-width-0-0--1">
-        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
           Files
         </div>
       </div>
@@ -185,7 +185,7 @@ exports[`ProgressBar has the sign of its status: done early 1`] = `
           <path d="m16 9-5.5 5.5L8 12">
           </path>
         </svg>
-        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
           Files
         </div>
       </div>
@@ -240,7 +240,7 @@ exports[`ProgressBar has the sign of its status: one that failed 1`] = `
           <line x1="12" x2="12.01" y1="16" y2="16">
           </line>
         </svg>
-        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
           Files
         </div>
       </div>
@@ -289,7 +289,7 @@ exports[`ProgressBar has the sign of its status: all steps 1`] = `
   <div aria-labelledby="id" aria-valuemax="5" aria-valuemin="0" aria-valuenow="5" aria-valuetext="5 / 5" role="progressbar" class="">
     <div class="display-0-flex--0 font-size-0-14px--1 gap-0-8px--1 justify-content-0-space-between--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1 margin-bottom-0-8px--1">
       <div class="display-0-flex--0 gap-0-8px--1 min-width-0-0--1">
-        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
           Files
         </div>
       </div>
@@ -354,7 +354,7 @@ exports[`ProgressBar has the sign of its status: a failed step 1`] = `
           <line x1="12" x2="12.01" y1="16" y2="16">
           </line>
         </svg>
-        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-keep-all--1">
+        <div id="id" class=" color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--1 font-weight-0-400--1 min-width-0-0--1 overflow-wrap-0-anywhere--1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1">
           Files
         </div>
       </div>

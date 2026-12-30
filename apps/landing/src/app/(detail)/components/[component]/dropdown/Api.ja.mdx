@@ -1,0 +1,109 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Dropdown`のpropsはbuttonのHTML属性を拡張し、これらの属性とrefは入力欄の`button`要素に渡されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: '選択できる項目',
+      type: '```{<br>  value: string<br>  label?: string<br>  keywords?: string[]<br>  disabled?: boolean<br>}[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: '選択されている項目の値（制御コンポーネント）',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '最初に選択されている項目の値（非制御コンポーネント）',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description: 'ユーザーが選んだ項目の値を引数に呼び出されます',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'placeholder',
+      description: '何も選択していないときに表示されるテキスト',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'フォームの送信前に選択を必須とするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: 'フォームの送信時に値に付く名前',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'error',
+      description: 'エラー状態として表示するかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description: 'エラー状態のときに入力欄の下に表示される説明',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'searchable',
+      description:
+        'リストの上に検索欄を置くかどうか。項目の`label`と`keywords`から検索します',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description:
+        '検索欄に使う文言。`results`は残った項目の数をスクリーンリーダーに知らせます',
+      type: '```{<br>  search?: string<br>  clear?: string<br>  empty?: string<br>  results?: (count: number) => string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'compact',
+      description: '数字のような短い値に使う、小さい見た目にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'width',
+      description:
+        'ピクセル数、または`100%`のようなCSSの幅。配置先の幅より広がることはありません。`compact`の場合、デフォルト値は88です',
+      type: '`number | string`',
+      default: '`200`',
+    },
+    {
+      property: 'height',
+      description: '高さ（px）',
+      type: '`number`',
+      default: '`40`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  container?: string<br>  list?: string<br>  option?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

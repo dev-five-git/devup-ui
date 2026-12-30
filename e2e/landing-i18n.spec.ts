@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 
 import { getUntranslatedRoutes } from './exported-routes'
+import { chooseLanguage, languageButton } from './language-menu'
 
 test('English remains the default and Korean overview is translated', async ({
   page,
@@ -14,7 +15,7 @@ test('English remains the default and Korean overview is translated', async ({
   await expect(
     page.getByRole('heading', { name: 'What is Devup UI?', exact: true }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Switch to Korean' }).click()
+  await chooseLanguage(page, 'en', 'ko')
   await expect(page).toHaveURL(/\/ko\/docs\/overview$/u)
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
   await expect(page.getByRole('link', { name: 'Storybook' })).toHaveAttribute(
@@ -65,7 +66,7 @@ test('English remains the default and Korean overview is translated', async ({
 
 test('language switch preserves queries and fragments', async ({ page }) => {
   await page.goto('/ko/docs/overview?example=1#devup-ui란')
-  await page.getByRole('link', { name: 'Switch to English' }).click()
+  await chooseLanguage(page, 'ko', 'en')
   await expect(page).toHaveURL(/\/docs\/overview\?example=1#devup-ui/u)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
@@ -124,9 +125,7 @@ test('Korean routes render translated or English content without JavaScript', as
 test('mobile menu exposes the language switcher', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/ko/docs/overview?menu=1')
-  await expect(
-    page.getByRole('link', { name: 'Switch to English' }),
-  ).toBeVisible()
+  await expect(languageButton(page, 'ko')).toBeVisible()
   await expect(
     page.locator('a[href="/ko/docs/installation"]').first(),
   ).toBeVisible()
@@ -228,7 +227,7 @@ test('every example is described in Korean on the Korean pages', async ({
 }) => {
   const root = resolve('apps/landing/src/app/(detail)/components/[component]')
   const demos = globSync('*/demo/*.tsx', { cwd: root }).filter(
-    (demo) => !demo.endsWith('.ko.tsx'),
+    (demo) => !/\.(?:ja|ko)\.tsx$/u.test(demo),
   )
   const titles = new Map<string, string[]>()
   const missing = demos.filter((demo) => {
@@ -255,7 +254,7 @@ test('every example is described in Korean on the Korean pages', async ({
   await expect(page.locator('main')).not.toContainText('지우기 버튼')
 })
 
-test('a Korean example is its English one in other words', () => {
+test('a translated example is its English one in other words', () => {
   const root = resolve('apps/landing/src/app/(detail)/components/[component]')
   const elementsOf = (file: string) =>
     [
@@ -263,11 +262,11 @@ test('a Korean example is its English one in other words', () => {
         .replace(/\/\*\*[\s\S]*?\*\//u, '')
         .matchAll(/<([A-Z][A-Za-z]*)[\s/>]/gu),
     ].map(([, name]) => name)
-  const examples = globSync('*/demo/*.ko.tsx', { cwd: root })
+  const examples = globSync('*/demo/*.{ja,ko}.tsx', { cwd: root })
   expect(examples.length).toBeGreaterThan(0)
 
   const different = examples.filter((example) => {
-    const english = example.replace(/\.ko\.tsx$/u, '.tsx')
+    const english = example.replace(/\.(?:ja|ko)\.tsx$/u, '.tsx')
     return (
       !existsSync(resolve(root, english)) ||
       elementsOf(example).join() !== elementsOf(english).join()

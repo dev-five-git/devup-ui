@@ -1,0 +1,38 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`ThemeButton`のpropsはbuttonのHTML属性を拡張し、これらの属性とrefは`button`要素に渡されます。`setTheme`で`light`と`dark`を切り替え、`onClick`でイベントを抑止した場合は切り替えません。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'variant',
+      description:
+        'アイコンを線で描くか、塗りつぶすか。GitHubやDiscordのような塗りつぶしのアイコンの隣には、塗りつぶしが合います',
+      type: "`'line' | 'filled'`",
+      default: "`'line'`",
+    },
+    {
+      property: 'size',
+      description:
+        'ボタンのサイズ。32px、40px、48pxで、アイコンは16px、20px、24pxです',
+      type: "`'sm' | 'md' | 'lg'`",
+      default: "`'md'`",
+    },
+    {
+      property: 'labels',
+      description:
+        'クリックすると何が起こるかをスクリーンリーダーに伝える名前。`dark`はダークテーマに、`light`はライトテーマに切り替えるときに使われます',
+      type: '```{<br>  dark?: string<br>  light?: string<br>}```',
+      default:
+        "`{ dark: 'Switch to dark mode', light: 'Switch to light mode' }`",
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  text?: string<br>  primaryFocus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

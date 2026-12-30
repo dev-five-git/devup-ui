@@ -1,0 +1,87 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Tooltip`のpropsはdivのHTML属性を拡張し（`children`、`content`、`role`を除く）、これらの属性とrefは吹き出しに、`id`はその中の`tooltip`要素に渡されます。唯一の子はトリガーになるフォーカス可能な要素1つで、ツールチップは`aria-describedby`でトリガーと関連付けられます。小さい画面では、吹き出しに「閉じる」ボタンも表示されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'content',
+      description: 'ツールチップに表示する内容',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'children',
+      description: 'トリガー。ボタンのようなフォーカス可能な要素1つ',
+      type: '`ReactElement`',
+      default: '-',
+    },
+    {
+      property: 'placement',
+      description:
+        'ツールチップをトリガーのどちら側に表示するか。`-start`と`-end`は、中央ではなくトリガーの片方の端に揃えます。画面にスペースがなければ反対側、その次に上か下に表示され、画面の端から8px以上内側に移動します',
+      type: "`'top' | 'top-start' | 'top-end' | 'bottom' | 'bottom-start' | 'bottom-end' | 'left' | 'left-start' | 'left-end' | 'right' | 'right-start' | 'right-end'`",
+      default: "`'top'`",
+    },
+    {
+      property: 'open',
+      description:
+        'ツールチップを表示するかどうか（制御コンポーネントとして使う場合）',
+      type: '`boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultOpen',
+      description: '最初にツールチップを表示するかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'onOpenChange',
+      description:
+        'ツールチップが開くか閉じると、新しい状態を引数に呼び出されます',
+      type: '`(open: boolean) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'openDelay',
+      description:
+        'ポインターがトリガーに重なってからツールチップが開くまでのミリ秒。フォーカスとタッチではすぐに開きます',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'closeDelay',
+      description:
+        'ポインターが離れてからツールチップが閉じるまでのミリ秒。その間にポインターをツールチップの上に移動できます',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'closeLabel',
+      description: '小さい画面に表示される「閉じる」ボタンのアクセシブル名',
+      type: '`string`',
+      default: "`'Close'`",
+    },
+    {
+      property: 'disabled',
+      description: 'ツールチップを表示しません',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  wrapper?: string<br>  close?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'ツールチップのカスタムカラー変数',
+      type: '```{<br>  background?: string<br>  text?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

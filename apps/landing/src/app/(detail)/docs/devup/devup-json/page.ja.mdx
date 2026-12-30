@@ -1,0 +1,337 @@
+export const metadata = {
+  title: 'devup.json',
+  alternates: {
+    canonical: '/ja/docs/devup/devup-json',
+    languages: {
+      en: '/docs/devup/devup-json',
+      ja: '/ja/docs/devup/devup-json',
+      ko: '/ko/docs/devup/devup-json',
+      'x-default': '/docs/devup/devup-json',
+    },
+  },
+}
+
+# devup.json
+
+`devup.json`ファイルは、Devup UIのテーマの設定ファイルです。プロジェクトのルートにこのファイルを作成し、カラー、タイポグラフィ、長さ、シャドウ、その他のデザイントークンを定義します。
+
+カスタムpropショートハンドは、デザイントークンではなく抽出の動作にあたるため、このファイルには記述しません。代わりに、ビルドプラグインで設定してください。[カスタムショートハンド](/docs/api/custom-shorthands)を参照してください。
+
+## 基本構造
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {},
+      "dark": {}
+    },
+    "typography": {},
+    "length": {
+      "default": {}
+    },
+    "shadow": {
+      "default": {}
+    }
+  }
+}
+```
+
+## 全体の例
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#0070f3",
+        "primaryHover": "#0060df",
+        "secondary": "#7928ca",
+        "success": "#0070f3",
+        "warning": "#f5a623",
+        "error": "#e00",
+        "text": "#000",
+        "textMuted": "#666",
+        "background": "#fff",
+        "backgroundMuted": "#fafafa",
+        "border": "#eaeaea"
+      },
+      "dark": {
+        "primary": "#3291ff",
+        "primaryHover": "#2080ef",
+        "secondary": "#8a63d2",
+        "success": "#3291ff",
+        "warning": "#f7b955",
+        "error": "#f33",
+        "text": "#fff",
+        "textMuted": "#888",
+        "background": "#000",
+        "backgroundMuted": "#111",
+        "border": "#333"
+      }
+    },
+    "typography": {
+      "h1": [
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "32px",
+          "fontWeight": 800,
+          "lineHeight": 1.2
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "48px",
+          "fontWeight": 800,
+          "lineHeight": 1.2
+        }
+      ],
+      "body": {
+        "fontFamily": "Pretendard",
+        "fontSize": "16px",
+        "fontWeight": 400,
+        "lineHeight": 1.5
+      },
+      "caption": {
+        "fontFamily": "Pretendard",
+        "fontSize": "14px",
+        "fontWeight": 400,
+        "lineHeight": 1.4
+      }
+    }
+  }
+}
+```
+
+## カラーの設定
+
+テーマバリアントごとにカラートークンを定義します。
+
+```json
+{
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#0070f3",
+        "text": "#000"
+      },
+      "dark": {
+        "primary": "#3291ff",
+        "text": "#fff"
+      }
+    }
+  }
+}
+```
+
+- 最初のキー（`default`）は、最初の読み込み時に適用されるデフォルトのテーマです。
+- 各バリアントには、同じカラートークン名が必要です。
+- カラーは、接頭辞`$`を付けて使います: `$primary`、`$text`
+
+詳しくは、[カラー](/docs/devup/colors)を参照してください。
+
+## タイポグラフィの設定
+
+タイポグラフィのスタイルを、オブジェクトまたはレスポンシブ配列で定義します。
+
+```json
+{
+  "theme": {
+    "typography": {
+      "heading": {
+        "fontFamily": "Pretendard",
+        "fontSize": "24px",
+        "fontWeight": 700,
+        "lineHeight": 1.3
+      },
+      "responsiveHeading": [
+        { "fontSize": "20px", "fontWeight": 700 },
+        null,
+        null,
+        null,
+        { "fontSize": "32px", "fontWeight": 700 }
+      ]
+    }
+  }
+}
+```
+
+タイポグラフィのプロパティ:
+
+- `fontFamily` - フォントファミリー名
+- `fontSize` - フォントサイズ（例: `"16px"`）
+- `fontWeight` - 太さ（`700`のような数値、または`"bold"`のような文字列）
+- `fontStyle` - スタイル（例: `"italic"`）
+- `lineHeight` - 行の高さ（`1.5`のような数値、または`"150%"`のような文字列）
+- `letterSpacing` - 文字間隔（例: `"-0.02em"`）
+
+詳しくは、[タイポグラフィ](/docs/devup/typography)を参照してください。
+
+## 長さの設定
+
+間隔、サイズ、その他のCSSの長さプロパティに使う、レスポンシブな長さトークンを定義します。
+
+```json
+{
+  "theme": {
+    "length": {
+      "default": {
+        "containerX": ["16px", null, "32px", null, "64px"],
+        "gutter": ["8px", null, "16px"]
+      }
+    }
+  }
+}
+```
+
+長さトークンは、タイポグラフィと同様にレスポンシブ配列を使います。`null`を使うと、ブレークポイントをスキップして前の値を継承します。
+
+詳しくは、[長さ](/docs/devup/length)を参照してください。
+
+## シャドウの設定
+
+box-shadowの値に使う、レスポンシブなシャドウトークンを定義します。
+
+```json
+{
+  "theme": {
+    "shadow": {
+      "default": {
+        "card": [
+          "0 1px 2px rgba(0,0,0,0.1)",
+          null,
+          null,
+          "0 4px 8px rgba(0,0,0,0.1)"
+        ],
+        "sm": "0 1px 2px rgba(0,0,0,0.05)"
+      }
+    }
+  }
+}
+```
+
+シャドウトークンもレスポンシブ配列に対応しています。配列でない値は、すべてのブレークポイントに適用される1つのシャドウを定義します。
+
+詳しくは、[シャドウ](/docs/devup/shadow)を参照してください。
+
+## コンポーネントでの使用
+
+### カラー
+
+```tsx
+<Box bg="$primary" borderColor="$border" color="$text" />
+```
+
+### タイポグラフィ
+
+```tsx
+const headingExample = <Text typography="h1">Heading</Text>
+const bodyExample = <Text typography="body">Body text</Text>
+```
+
+### 長さ
+
+```tsx
+<Box gap="$gutter" px="$containerX" />
+```
+
+### シャドウ
+
+```tsx
+<Box boxShadow="$card" />
+```
+
+## ファイルの場所
+
+`devup.json`ファイルは、プロジェクトのルートに配置する必要があります。
+
+```
+your-project/
+├── devup.json      <-- here
+├── package.json
+├── src/
+│   └── ...
+└── ...
+```
+
+## 他のファイルを拡張する
+
+`extends`には、ベースとする他の`devup.json`ファイルを列挙します。たとえば、モノレポの複数のパッケージが共有するテーマを拡張できます。
+
+```json
+{
+  "extends": ["../../shared/devup.json"],
+  "theme": {
+    "colors": {
+      "default": {
+        "primary": "#0070f3"
+      }
+    }
+  }
+}
+```
+
+- パスはパッケージ名ではなく、そのパスを列挙したファイルを基準とする相対ファイルパスです。拡張されたファイルが、さらに別のファイルを拡張することもできます。
+- ファイルは順番にマージされます。最初の項目がベースとなり、以降の項目が順にそれを上書きし、ファイル自身が最後に適用されます。
+- オブジェクトはキー単位でマージされるため、この例では共有ファイルで定義されたすべてのカラーを維持し、`primary`だけを置き換えます。レスポンシブな値や`breakpoints`のような配列は、丸ごと置き換えられます。
+- 存在しないファイルのパスは、何も追加しません。ビルドは、それを拡張したファイルと見つからないパスを明示して警告し、該当するファイルが作成されると、それを反映します。
+- ファイルが互いに循環して拡張し合うと、そのつながりを明示したエラーが発生します。
+
+Vite、webpack、Rsbuild、Next.jsプラグインの開発サーバーは、つながっているファイルが1つでも変更されると、テーマを再読み込みします。
+
+## プラグインの設定
+
+デフォルトでは、プラグインはプロジェクトのルートで`devup.json`を探します。プロジェクトのルートは、Viteの`root`、webpackの`context`、Rsbuildのルート、Next.jsのプロジェクトディレクトリ（webpackビルドの場合。Turbopackビルドでは作業ディレクトリを使います）、または`Bun.build`の`root`です。相対パスで指定した`devupFile`、`distDir`、`cssDir`は、モノレポツール（turbo、nxなど）がビルドを開始したディレクトリではなく、このルートを基準に解決されます。`devupFile`を設定しておらず、作業ディレクトリにのみ`devup.json`がある場合は、そのファイルをそのまま使いますが、ファイルをプロジェクトのルートに移動するか`devupFile`を設定するよう促す警告を、1回表示します。
+
+パスを直接指定することもできます。
+
+### Vite
+
+```ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+
+export default defineConfig({
+  plugins: [
+    DevupUI({
+      devupFile: 'config/devup.json', // カスタムパス
+    }),
+  ],
+})
+```
+
+### Next.js
+
+```js
+const { DevupUI } = require('@devup-ui/next-plugin')
+
+module.exports = DevupUI(
+  {
+    // Next.jsの設定
+  },
+  {
+    devupFile: 'config/devup.json', // カスタムパス
+  },
+)
+```
+
+## 型の生成
+
+プロジェクトをビルドすると、Devup UIが`devup.json`からTypeScriptの型を自動的に生成します。これにより、次のことが可能になります。
+
+- カラー、タイポグラフィ、長さ、シャドウのトークンの自動補完
+- 無効なトークンに対する型エラー
+- コードベース全体での一貫した使用
+
+型は`<distDir>/theme.d.ts`に生成されます。`distDir`は`devup.json`のフィールドではなく、ビルドプラグインのオプションで、デフォルト値は`df`なので、デフォルトのパスは`df/theme.d.ts`です（Bunプラグインは常に`df`を使います）。`tsconfig.json`で`include`を制限している場合は、`df/*.d.ts`（またはカスタムの`distDir`に合わせたパス）を追加してください。
+
+## ホットリロード
+
+開発中に`devup.json`を変更すると、ホットリロードが実行されます。次のような作業ができます。
+
+1. 新しいカラートークンの追加
+2. 既存の値の変更
+3. タイポグラフィ、長さ、シャドウのスタイルの追加
+
+開発サーバーを再起動しなくても、変更がすぐに反映されます。

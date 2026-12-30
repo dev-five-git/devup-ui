@@ -391,6 +391,7 @@ function TableOf<T>(
                       <Box
                         fontWeight="600"
                         overflowWrap="anywhere"
+                        selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
                         styleOrder={1}
                         wordBreak="keep-all"
                       >
@@ -400,6 +401,7 @@ function TableOf<T>(
                         <Box
                           color="var(--caption, light-dark(#595963, #D4D4D9))"
                           overflowWrap="anywhere"
+                          selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
                           styleOrder={1}
                           wordBreak="keep-all"
                         >

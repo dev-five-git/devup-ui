@@ -2,7 +2,7 @@
 
 exports[`Footer has nothing 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-32px--1">
     </div>
   </footer>
@@ -11,7 +11,7 @@ exports[`Footer has nothing 1`] = `
 
 exports[`Footer has a company 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-32px--1">
       <div class=" display-0-flex--0 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-64px-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 justify-content-0-space-between--1">
         <div class="display-0-flex--0 align-items-0-flex-start--1 flex-direction-0-column--1 gap-0-12px--1 min-width-0-0--1">
@@ -88,7 +88,7 @@ exports[`Footer has a company 1`] = `
 
 exports[`Footer has a logo and awards 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-32px--1">
       <div class=" display-0-flex--0 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-64px-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 justify-content-0-space-between--1">
         <div class="display-0-flex--0 align-items-0-flex-start--1 flex-direction-0-column--1 gap-0-12px--1 min-width-0-0--1">
@@ -119,7 +119,7 @@ exports[`Footer has a logo and awards 1`] = `
 
 exports[`Footer has everything 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-0-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-0--1">
       <nav aria-label="Policies and information" class=" border-bottom-0-1px_s_solid_s_var_lp_--white10_cm__h_2A2A32_rp_--1 color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 font-size-0-14px--1 font-weight-0-400--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1">
         <div class="display-0-block-_at_container_lp_min-width_c_1280px_rp_-1 display-0-none--1 height-0-56px--1 overflow-0-visible--1 visibility-0-visible--1">
@@ -394,7 +394,7 @@ exports[`Footer has everything 1`] = `
 
 exports[`Footer has menus 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-32px--1">
       <div class=" display-0-flex--0 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-64px-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 justify-content-0-space-between--1">
         <div class="display-0-flex--0 align-items-0-flex-start--1 flex-direction-0-column--1 gap-0-12px--1 min-width-0-0--1">
@@ -498,7 +498,7 @@ exports[`Footer has menus 1`] = `
 
 exports[`Footer has menus alone 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-0-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-0--1">
       <nav aria-label="Policies and information" class=" border-bottom-0-1px_s_solid_s_var_lp_--white10_cm__h_2A2A32_rp_--1 color-0-var_lp_--footerBody_cm__h_D4D4D9_rp_--1 font-size-0-14px--1 font-weight-0-400--1 letter-spacing-0--_d_02em--1 line-height-0-20px--1">
         <div class="display-0-block-_at_container_lp_min-width_c_1280px_rp_-1 display-0-none--1 height-0-56px--1 overflow-0-visible--1 visibility-0-visible--1">
@@ -608,7 +608,7 @@ exports[`Footer has menus alone 1`] = `
 
 exports[`Footer has languages alone 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-32px--1">
       <div class=" display-0-flex--0 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-64px-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 justify-content-0-space-between--1">
         <div class="display-0-flex--0 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 flex-shrink-0-0-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-64px-_at_container_lp_min-width_c_1280px_rp_-1 margin-left-0-auto-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1">
@@ -659,7 +659,7 @@ exports[`Footer has languages alone 1`] = `
 
 exports[`Footer has places alone 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-32px--1">
       <div class=" display-0-flex--0 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-64px-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 justify-content-0-space-between--1">
         <div class="display-0-flex--0 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 flex-shrink-0-0-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-64px-_at_container_lp_min-width_c_1280px_rp_-1 margin-left-0-auto-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1">
@@ -697,7 +697,7 @@ exports[`Footer has places alone 1`] = `
 
 exports[`Footer has sites alone 1`] = `
 "<div>
-  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
+  <footer class=" background-0-var_lp_--footerBackground_cm__h_101015_rp_--1 color-0-var_lp_--footerTitle_cm__h_FFF_rp_--1 container-type-0-inline-size--1 overflow-wrap-0-anywhere--1 box-sizing-0-border-box-_a_-1 box-sizing-0-border-box-_a__s__st_-1 word-break-0-normal-_a__c_lang_lp_ja_rp_-1 word-break-0-keep-all--1" style="--footerSide: clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px);">
     <div class="display-0-flex--0 gap-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-bottom-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-left-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 padding-right-0-var_lp_--footerSide_rp_-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-32px--1 padding-bottom-0-32px--1 padding-right-0-16px--1 padding-left-0-16px--1 padding-top-0-48px-_at_container_lp_min-width_c_1280px_rp_-1 padding-top-0-32px--1">
       <div class=" display-0-flex--0 align-items-0-center-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-24px--1 justify-content-0-space-between--1">
         <div class="display-0-flex--0 align-items-0-center-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-row-_at_container_lp_min-width_c_1280px_rp_-1 flex-shrink-0-0-_at_container_lp_min-width_c_1280px_rp_-1 gap-0-24px-_at_container_lp_min-width_c_1280px_rp_-1 margin-left-0-auto-_at_container_lp_min-width_c_1280px_rp_-1 flex-direction-0-column--1 gap-0-16px--1">

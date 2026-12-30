@@ -314,6 +314,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         overflowWrap="anywhere"
         p="10px 8px"
         role="option"
+        selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
         styleOrder={1}
         userSelect="none"
         // A press that lasts selects text on iOS, and is then dropped

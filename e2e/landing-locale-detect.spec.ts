@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { getTranslatedRoutes, getUntranslatedRoutes } from './exported-routes'
+import { chooseLanguage } from './language-menu'
 
 // The redirect runs while the English document's <head> is parsed, so wait for
 // the commit only and let the URL assertion follow the replacement.
@@ -51,7 +52,7 @@ test.describe('a browser preferring Korean', () => {
     await page.setViewportSize({ width: 1920, height: 1080 })
     await visit(page, '/docs/overview')
     await expect(page).toHaveURL(/\/ko\/docs\/overview$/u)
-    await page.getByRole('link', { name: 'Switch to English' }).click()
+    await chooseLanguage(page, 'ko', 'en')
     await expect(page).toHaveURL(/\/docs\/overview$/u)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 

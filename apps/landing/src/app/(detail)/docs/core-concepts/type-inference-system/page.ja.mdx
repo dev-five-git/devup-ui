@@ -1,0 +1,46 @@
+export const metadata = {
+  title: '型推論システム',
+  alternates: {
+    canonical: '/ja/docs/core-concepts/type-inference-system',
+    languages: {
+      en: '/docs/core-concepts/type-inference-system',
+      ja: '/ja/docs/core-concepts/type-inference-system',
+      ko: '/ko/docs/core-concepts/type-inference-system',
+      'x-default': '/docs/core-concepts/type-inference-system',
+    },
+  },
+}
+
+# 型推論システム
+
+Devup UIは、CSSプロパティのTypeScript型を自動的に推論し、型を自分で定義しなくても、型安全性とスムーズな開発者体験を保証します。従来のCSS-in-JSライブラリとは異なり、Devup UIは**CSS標準から型を直接導き出します**。
+
+## 仕組み
+
+Devup UIは**csstype**パッケージを使い、CSSプロパティの型を自動的に生成します。型を自分で定義する代わりに、csstypeの標準CSS定義を読み取ってそのまま使います。
+
+### 1. CSS標準の読み取り
+
+Devup UIは、公式のCSS標準を収録した**csstype**パッケージから、すべてのCSSプロパティの定義を読み取ります。これには、通常のプロパティ（`width`、`color`など）とショートハンドプロパティ（`margin`、`padding`など）の両方が含まれます。
+
+### 2. セレクターの自動変換
+
+`:hover`や`:focus`のようなCSSの状態を使うと、Devup UIがそれを使用可能なpropsに自動変換します。たとえば`:hover`は`_hover`になるため、`<Box _hover={{ bg: 'red' }} />`のように記述できます。
+
+`csstype`が新しいCSS標準に合わせて更新されると、ライブラリを更新しなくても、Devup UIにその変更が自動的に反映されます。
+
+### 3. ミスの早期発見
+
+コードを書いている間に、TypeScriptがCSSプロパティをチェックします。無効なプロパティや値を使うと、後になって見つかるのではなく、すぐにエラーが表示されます。
+
+## メリット
+
+Devup UIの型推論システムには、次のような主なメリットがあります。
+
+- **自動更新** – csstypeパッケージが更新されると、新しいCSSプロパティにすぐに対応します。devup-uiライブラリを更新する必要はなく、パッケージを更新するだけで済みます。
+- **型安全性** – すべてのプロパティと値がCSS標準に従って厳密に型付けされるため、無効な宣言や綴りを間違えた宣言をコンパイル時に防げます。
+- **標準への準拠** – 型が常に公式のCSS仕様と一致するため、すべてのCSS標準で正確性と一貫性が保証されます。
+
+この型推論システムは自動的に動作し、信頼性が高く、将来にも備えているため、開発者は手動での型管理ではなく、デザインとロジックに集中できます。
+
+ビルドプラグインは、設定したpropエイリアスに対するモジュール拡張（augmentation）も生成します。[カスタムショートハンド](/docs/api/custom-shorthands)のページで、設定方法と生成される型の構成を確認してください。

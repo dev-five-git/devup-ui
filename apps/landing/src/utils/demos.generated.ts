@@ -4,314 +4,461 @@ import type { Locale } from 'next-intl'
 import type { ComponentType } from 'react'
 
 import demo0 from '../app/(detail)/components/[component]/bottom-sheet/demo/1_Default'
+import demo0ja from '../app/(detail)/components/[component]/bottom-sheet/demo/1_Default.ja'
 import demo0ko from '../app/(detail)/components/[component]/bottom-sheet/demo/1_Default.ko'
 import demo1 from '../app/(detail)/components/[component]/bottom-sheet/demo/2_Action'
+import demo1ja from '../app/(detail)/components/[component]/bottom-sheet/demo/2_Action.ja'
 import demo1ko from '../app/(detail)/components/[component]/bottom-sheet/demo/2_Action.ko'
 import demo2 from '../app/(detail)/components/[component]/bottom-sheet/demo/3_Options'
+import demo2ja from '../app/(detail)/components/[component]/bottom-sheet/demo/3_Options.ja'
 import demo2ko from '../app/(detail)/components/[component]/bottom-sheet/demo/3_Options.ko'
 import demo3 from '../app/(detail)/components/[component]/bottom-sheet/demo/4_LongText'
+import demo3ja from '../app/(detail)/components/[component]/bottom-sheet/demo/4_LongText.ja'
 import demo3ko from '../app/(detail)/components/[component]/bottom-sheet/demo/4_LongText.ko'
 import demo4 from '../app/(detail)/components/[component]/bottom-sheet/demo/5_Colors'
+import demo4ja from '../app/(detail)/components/[component]/bottom-sheet/demo/5_Colors.ja'
 import demo4ko from '../app/(detail)/components/[component]/bottom-sheet/demo/5_Colors.ko'
 import demo5 from '../app/(detail)/components/[component]/button/demo/1_Variants'
 import demo6 from '../app/(detail)/components/[component]/button/demo/2_Icon'
+import demo6ja from '../app/(detail)/components/[component]/button/demo/2_Icon.ja'
 import demo6ko from '../app/(detail)/components/[component]/button/demo/2_Icon.ko'
 import demo7 from '../app/(detail)/components/[component]/button/demo/3_Danger'
+import demo7ja from '../app/(detail)/components/[component]/button/demo/3_Danger.ja'
 import demo7ko from '../app/(detail)/components/[component]/button/demo/3_Danger.ko'
 import demo8 from '../app/(detail)/components/[component]/button/demo/4_Disabled'
+import demo8ja from '../app/(detail)/components/[component]/button/demo/4_Disabled.ja'
 import demo8ko from '../app/(detail)/components/[component]/button/demo/4_Disabled.ko'
 import demo9 from '../app/(detail)/components/[component]/button/demo/5_Colors'
+import demo9ja from '../app/(detail)/components/[component]/button/demo/5_Colors.ja'
 import demo9ko from '../app/(detail)/components/[component]/button/demo/5_Colors.ko'
 import demo10 from '../app/(detail)/components/[component]/button/demo/6_Loading'
+import demo10ja from '../app/(detail)/components/[component]/button/demo/6_Loading.ja'
 import demo10ko from '../app/(detail)/components/[component]/button/demo/6_Loading.ko'
 import demo11 from '../app/(detail)/components/[component]/checkbox/demo/1_Default'
+import demo11ja from '../app/(detail)/components/[component]/checkbox/demo/1_Default.ja'
 import demo11ko from '../app/(detail)/components/[component]/checkbox/demo/1_Default.ko'
 import demo12 from '../app/(detail)/components/[component]/checkbox/demo/2_Checked'
+import demo12ja from '../app/(detail)/components/[component]/checkbox/demo/2_Checked.ja'
 import demo12ko from '../app/(detail)/components/[component]/checkbox/demo/2_Checked.ko'
 import demo13 from '../app/(detail)/components/[component]/checkbox/demo/3_Disabled'
+import demo13ja from '../app/(detail)/components/[component]/checkbox/demo/3_Disabled.ja'
 import demo13ko from '../app/(detail)/components/[component]/checkbox/demo/3_Disabled.ko'
 import demo14 from '../app/(detail)/components/[component]/checkbox/demo/4_Colors'
+import demo14ja from '../app/(detail)/components/[component]/checkbox/demo/4_Colors.ja'
 import demo14ko from '../app/(detail)/components/[component]/checkbox/demo/4_Colors.ko'
 import demo15 from '../app/(detail)/components/[component]/checkbox/demo/5_Group'
+import demo15ja from '../app/(detail)/components/[component]/checkbox/demo/5_Group.ja'
 import demo15ko from '../app/(detail)/components/[component]/checkbox/demo/5_Group.ko'
 import demo16 from '../app/(detail)/components/[component]/checkbox/demo/6_CheckOnly'
+import demo16ja from '../app/(detail)/components/[component]/checkbox/demo/6_CheckOnly.ja'
 import demo16ko from '../app/(detail)/components/[component]/checkbox/demo/6_CheckOnly.ko'
 import demo17 from '../app/(detail)/components/[component]/checkbox/demo/7_Indeterminate'
+import demo17ja from '../app/(detail)/components/[component]/checkbox/demo/7_Indeterminate.ja'
 import demo17ko from '../app/(detail)/components/[component]/checkbox/demo/7_Indeterminate.ko'
 import demo18 from '../app/(detail)/components/[component]/color-picker/demo/1_Default'
+import demo18ja from '../app/(detail)/components/[component]/color-picker/demo/1_Default.ja'
 import demo18ko from '../app/(detail)/components/[component]/color-picker/demo/1_Default.ko'
 import demo19 from '../app/(detail)/components/[component]/color-picker/demo/2_Alpha'
+import demo19ja from '../app/(detail)/components/[component]/color-picker/demo/2_Alpha.ja'
 import demo19ko from '../app/(detail)/components/[component]/color-picker/demo/2_Alpha.ko'
 import demo20 from '../app/(detail)/components/[component]/color-picker/demo/3_Empty'
+import demo20ja from '../app/(detail)/components/[component]/color-picker/demo/3_Empty.ja'
 import demo20ko from '../app/(detail)/components/[component]/color-picker/demo/3_Empty.ko'
 import demo21 from '../app/(detail)/components/[component]/color-picker/demo/4_Error'
+import demo21ja from '../app/(detail)/components/[component]/color-picker/demo/4_Error.ja'
 import demo21ko from '../app/(detail)/components/[component]/color-picker/demo/4_Error.ko'
 import demo22 from '../app/(detail)/components/[component]/color-picker/demo/5_Disabled'
+import demo22ja from '../app/(detail)/components/[component]/color-picker/demo/5_Disabled.ja'
 import demo22ko from '../app/(detail)/components/[component]/color-picker/demo/5_Disabled.ko'
 import demo23 from '../app/(detail)/components/[component]/confirm/demo/1_Default'
+import demo23ja from '../app/(detail)/components/[component]/confirm/demo/1_Default.ja'
 import demo23ko from '../app/(detail)/components/[component]/confirm/demo/1_Default.ko'
 import demo24 from '../app/(detail)/components/[component]/confirm/demo/2_Alert'
+import demo24ja from '../app/(detail)/components/[component]/confirm/demo/2_Alert.ja'
 import demo24ko from '../app/(detail)/components/[component]/confirm/demo/2_Alert.ko'
 import demo25 from '../app/(detail)/components/[component]/confirm/demo/3_LongText'
+import demo25ja from '../app/(detail)/components/[component]/confirm/demo/3_LongText.ja'
 import demo25ko from '../app/(detail)/components/[component]/confirm/demo/3_LongText.ko'
 import demo26 from '../app/(detail)/components/[component]/confirm/demo/4_Labels'
+import demo26ja from '../app/(detail)/components/[component]/confirm/demo/4_Labels.ja'
 import demo26ko from '../app/(detail)/components/[component]/confirm/demo/4_Labels.ko'
 import demo27 from '../app/(detail)/components/[component]/confirm/demo/5_Colors'
+import demo27ja from '../app/(detail)/components/[component]/confirm/demo/5_Colors.ja'
 import demo27ko from '../app/(detail)/components/[component]/confirm/demo/5_Colors.ko'
 import demo28 from '../app/(detail)/components/[component]/date-picker/demo/1_Default'
+import demo28ja from '../app/(detail)/components/[component]/date-picker/demo/1_Default.ja'
 import demo28ko from '../app/(detail)/components/[component]/date-picker/demo/1_Default.ko'
 import demo29 from '../app/(detail)/components/[component]/date-picker/demo/2_Limits'
+import demo29ja from '../app/(detail)/components/[component]/date-picker/demo/2_Limits.ja'
 import demo29ko from '../app/(detail)/components/[component]/date-picker/demo/2_Limits.ko'
 import demo30 from '../app/(detail)/components/[component]/date-picker/demo/3_Language'
+import demo30ja from '../app/(detail)/components/[component]/date-picker/demo/3_Language.ja'
 import demo31 from '../app/(detail)/components/[component]/date-picker/demo/4_Error'
+import demo31ja from '../app/(detail)/components/[component]/date-picker/demo/4_Error.ja'
 import demo31ko from '../app/(detail)/components/[component]/date-picker/demo/4_Error.ko'
 import demo32 from '../app/(detail)/components/[component]/date-picker/demo/5_Disabled'
+import demo32ja from '../app/(detail)/components/[component]/date-picker/demo/5_Disabled.ja'
 import demo32ko from '../app/(detail)/components/[component]/date-picker/demo/5_Disabled.ko'
 import demo33 from '../app/(detail)/components/[component]/date-picker/demo/6_Colors'
+import demo33ja from '../app/(detail)/components/[component]/date-picker/demo/6_Colors.ja'
 import demo33ko from '../app/(detail)/components/[component]/date-picker/demo/6_Colors.ko'
 import demo34 from '../app/(detail)/components/[component]/dropdown/demo/1_Default'
+import demo34ja from '../app/(detail)/components/[component]/dropdown/demo/1_Default.ja'
 import demo34ko from '../app/(detail)/components/[component]/dropdown/demo/1_Default.ko'
 import demo35 from '../app/(detail)/components/[component]/dropdown/demo/2_Disabled'
+import demo35ja from '../app/(detail)/components/[component]/dropdown/demo/2_Disabled.ja'
 import demo35ko from '../app/(detail)/components/[component]/dropdown/demo/2_Disabled.ko'
 import demo36 from '../app/(detail)/components/[component]/dropdown/demo/3_Error'
+import demo36ja from '../app/(detail)/components/[component]/dropdown/demo/3_Error.ja'
 import demo36ko from '../app/(detail)/components/[component]/dropdown/demo/3_Error.ko'
 import demo37 from '../app/(detail)/components/[component]/dropdown/demo/4_ManyOptions'
+import demo37ja from '../app/(detail)/components/[component]/dropdown/demo/4_ManyOptions.ja'
 import demo37ko from '../app/(detail)/components/[component]/dropdown/demo/4_ManyOptions.ko'
 import demo38 from '../app/(detail)/components/[component]/dropdown/demo/5_Size'
+import demo38ja from '../app/(detail)/components/[component]/dropdown/demo/5_Size.ja'
 import demo38ko from '../app/(detail)/components/[component]/dropdown/demo/5_Size.ko'
 import demo39 from '../app/(detail)/components/[component]/dropdown/demo/6_Colors'
+import demo39ja from '../app/(detail)/components/[component]/dropdown/demo/6_Colors.ja'
 import demo39ko from '../app/(detail)/components/[component]/dropdown/demo/6_Colors.ko'
 import demo40 from '../app/(detail)/components/[component]/dropdown/demo/7_Searchable'
+import demo40ja from '../app/(detail)/components/[component]/dropdown/demo/7_Searchable.ja'
 import demo40ko from '../app/(detail)/components/[component]/dropdown/demo/7_Searchable.ko'
 import demo41 from '../app/(detail)/components/[component]/footer/demo/1_Default'
+import demo41ja from '../app/(detail)/components/[component]/footer/demo/1_Default.ja'
 import demo41ko from '../app/(detail)/components/[component]/footer/demo/1_Default.ko'
 import demo42 from '../app/(detail)/components/[component]/footer/demo/2_Wide'
+import demo42ja from '../app/(detail)/components/[component]/footer/demo/2_Wide.ja'
 import demo42ko from '../app/(detail)/components/[component]/footer/demo/2_Wide.ko'
 import demo43 from '../app/(detail)/components/[component]/footer/demo/3_Bar'
+import demo43ja from '../app/(detail)/components/[component]/footer/demo/3_Bar.ja'
 import demo43ko from '../app/(detail)/components/[component]/footer/demo/3_Bar.ko'
 import demo44 from '../app/(detail)/components/[component]/footer/demo/4_Menus'
+import demo44ja from '../app/(detail)/components/[component]/footer/demo/4_Menus.ja'
 import demo44ko from '../app/(detail)/components/[component]/footer/demo/4_Menus.ko'
 import demo45 from '../app/(detail)/components/[component]/footer/demo/5_Links'
+import demo45ja from '../app/(detail)/components/[component]/footer/demo/5_Links.ja'
 import demo45ko from '../app/(detail)/components/[component]/footer/demo/5_Links.ko'
 import demo46 from '../app/(detail)/components/[component]/footer/demo/6_Colors'
+import demo46ja from '../app/(detail)/components/[component]/footer/demo/6_Colors.ja'
 import demo46ko from '../app/(detail)/components/[component]/footer/demo/6_Colors.ko'
 import demo47 from '../app/(detail)/components/[component]/header/demo/1_Default'
+import demo47ja from '../app/(detail)/components/[component]/header/demo/1_Default.ja'
 import demo47ko from '../app/(detail)/components/[component]/header/demo/1_Default.ko'
 import demo48 from '../app/(detail)/components/[component]/header/demo/2_Overlay'
+import demo48ja from '../app/(detail)/components/[component]/header/demo/2_Overlay.ja'
 import demo48ko from '../app/(detail)/components/[component]/header/demo/2_Overlay.ko'
 import demo49 from '../app/(detail)/components/[component]/header/demo/3_ManyItems'
+import demo49ja from '../app/(detail)/components/[component]/header/demo/3_ManyItems.ja'
 import demo49ko from '../app/(detail)/components/[component]/header/demo/3_ManyItems.ko'
 import demo50 from '../app/(detail)/components/[component]/header/demo/4_End'
+import demo50ja from '../app/(detail)/components/[component]/header/demo/4_End.ja'
 import demo50ko from '../app/(detail)/components/[component]/header/demo/4_End.ko'
 import demo51 from '../app/(detail)/components/[component]/header/demo/5_Colors'
+import demo51ja from '../app/(detail)/components/[component]/header/demo/5_Colors.ja'
 import demo51ko from '../app/(detail)/components/[component]/header/demo/5_Colors.ko'
 import demo52 from '../app/(detail)/components/[component]/label/demo/1_Default'
+import demo52ja from '../app/(detail)/components/[component]/label/demo/1_Default.ja'
 import demo52ko from '../app/(detail)/components/[component]/label/demo/1_Default.ko'
 import demo53 from '../app/(detail)/components/[component]/label/demo/2_Help'
+import demo53ja from '../app/(detail)/components/[component]/label/demo/2_Help.ja'
 import demo53ko from '../app/(detail)/components/[component]/label/demo/2_Help.ko'
 import demo54 from '../app/(detail)/components/[component]/label/demo/3_Beside'
+import demo54ja from '../app/(detail)/components/[component]/label/demo/3_Beside.ja'
 import demo54ko from '../app/(detail)/components/[component]/label/demo/3_Beside.ko'
 import demo55 from '../app/(detail)/components/[component]/label/demo/4_Colors'
+import demo55ja from '../app/(detail)/components/[component]/label/demo/4_Colors.ja'
 import demo55ko from '../app/(detail)/components/[component]/label/demo/4_Colors.ko'
 import demo56 from '../app/(detail)/components/[component]/label/demo/5_Required'
+import demo56ja from '../app/(detail)/components/[component]/label/demo/5_Required.ja'
 import demo56ko from '../app/(detail)/components/[component]/label/demo/5_Required.ko'
 import demo57 from '../app/(detail)/components/[component]/menu/demo/1_Default'
+import demo57ja from '../app/(detail)/components/[component]/menu/demo/1_Default.ja'
 import demo57ko from '../app/(detail)/components/[component]/menu/demo/1_Default.ko'
 import demo58 from '../app/(detail)/components/[component]/menu/demo/2_WithoutIcons'
+import demo58ja from '../app/(detail)/components/[component]/menu/demo/2_WithoutIcons.ja'
 import demo58ko from '../app/(detail)/components/[component]/menu/demo/2_WithoutIcons.ko'
 import demo59 from '../app/(detail)/components/[component]/menu/demo/3_Colors'
+import demo59ja from '../app/(detail)/components/[component]/menu/demo/3_Colors.ja'
 import demo59ko from '../app/(detail)/components/[component]/menu/demo/3_Colors.ko'
 import demo60 from '../app/(detail)/components/[component]/pagination/demo/1_Default'
 import demo61 from '../app/(detail)/components/[component]/pagination/demo/2_ManyPages'
 import demo62 from '../app/(detail)/components/[component]/pagination/demo/3_Variant'
+import demo62ja from '../app/(detail)/components/[component]/pagination/demo/3_Variant.ja'
 import demo62ko from '../app/(detail)/components/[component]/pagination/demo/3_Variant.ko'
 import demo63 from '../app/(detail)/components/[component]/pagination/demo/4_Input'
 import demo64 from '../app/(detail)/components/[component]/pagination/demo/5_Colors'
 import demo65 from '../app/(detail)/components/[component]/pagination/demo/6_ItemsPerPage'
+import demo65ja from '../app/(detail)/components/[component]/pagination/demo/6_ItemsPerPage.ja'
 import demo65ko from '../app/(detail)/components/[component]/pagination/demo/6_ItemsPerPage.ko'
 import demo66 from '../app/(detail)/components/[component]/pagination/demo/7_Words'
+import demo66ja from '../app/(detail)/components/[component]/pagination/demo/7_Words.ja'
 import demo67 from '../app/(detail)/components/[component]/pagination/demo/8_Ends'
 import demo68 from '../app/(detail)/components/[component]/period-picker/demo/1_Default'
+import demo68ja from '../app/(detail)/components/[component]/period-picker/demo/1_Default.ja'
 import demo68ko from '../app/(detail)/components/[component]/period-picker/demo/1_Default.ko'
 import demo69 from '../app/(detail)/components/[component]/period-picker/demo/2_Limits'
+import demo69ja from '../app/(detail)/components/[component]/period-picker/demo/2_Limits.ja'
 import demo69ko from '../app/(detail)/components/[component]/period-picker/demo/2_Limits.ko'
 import demo70 from '../app/(detail)/components/[component]/period-picker/demo/3_Language'
+import demo70ja from '../app/(detail)/components/[component]/period-picker/demo/3_Language.ja'
 import demo70ko from '../app/(detail)/components/[component]/period-picker/demo/3_Language.ko'
 import demo71 from '../app/(detail)/components/[component]/period-picker/demo/4_Error'
+import demo71ja from '../app/(detail)/components/[component]/period-picker/demo/4_Error.ja'
 import demo71ko from '../app/(detail)/components/[component]/period-picker/demo/4_Error.ko'
 import demo72 from '../app/(detail)/components/[component]/period-picker/demo/5_Disabled'
+import demo72ja from '../app/(detail)/components/[component]/period-picker/demo/5_Disabled.ja'
 import demo72ko from '../app/(detail)/components/[component]/period-picker/demo/5_Disabled.ko'
 import demo73 from '../app/(detail)/components/[component]/period-picker/demo/6_Colors'
+import demo73ja from '../app/(detail)/components/[component]/period-picker/demo/6_Colors.ja'
 import demo73ko from '../app/(detail)/components/[component]/period-picker/demo/6_Colors.ko'
 import demo74 from '../app/(detail)/components/[component]/progress-bar/demo/1_Default'
+import demo74ja from '../app/(detail)/components/[component]/progress-bar/demo/1_Default.ja'
 import demo74ko from '../app/(detail)/components/[component]/progress-bar/demo/1_Default.ko'
 import demo75 from '../app/(detail)/components/[component]/progress-bar/demo/2_Step'
+import demo75ja from '../app/(detail)/components/[component]/progress-bar/demo/2_Step.ja'
 import demo75ko from '../app/(detail)/components/[component]/progress-bar/demo/2_Step.ko'
 import demo76 from '../app/(detail)/components/[component]/progress-bar/demo/3_ShowValue'
+import demo76ja from '../app/(detail)/components/[component]/progress-bar/demo/3_ShowValue.ja'
 import demo76ko from '../app/(detail)/components/[component]/progress-bar/demo/3_ShowValue.ko'
 import demo77 from '../app/(detail)/components/[component]/progress-bar/demo/4_Colors'
+import demo77ja from '../app/(detail)/components/[component]/progress-bar/demo/4_Colors.ja'
 import demo77ko from '../app/(detail)/components/[component]/progress-bar/demo/4_Colors.ko'
 import demo78 from '../app/(detail)/components/[component]/progress-bar/demo/5_Status'
+import demo78ja from '../app/(detail)/components/[component]/progress-bar/demo/5_Status.ja'
 import demo78ko from '../app/(detail)/components/[component]/progress-bar/demo/5_Status.ko'
 import demo79 from '../app/(detail)/components/[component]/radio/demo/1_Default'
+import demo79ja from '../app/(detail)/components/[component]/radio/demo/1_Default.ja'
 import demo79ko from '../app/(detail)/components/[component]/radio/demo/1_Default.ko'
 import demo80 from '../app/(detail)/components/[component]/radio/demo/2_Variant'
+import demo80ja from '../app/(detail)/components/[component]/radio/demo/2_Variant.ja'
 import demo80ko from '../app/(detail)/components/[component]/radio/demo/2_Variant.ko'
 import demo81 from '../app/(detail)/components/[component]/radio/demo/3_Direction'
+import demo81ja from '../app/(detail)/components/[component]/radio/demo/3_Direction.ja'
 import demo81ko from '../app/(detail)/components/[component]/radio/demo/3_Direction.ko'
 import demo82 from '../app/(detail)/components/[component]/radio/demo/4_Disabled'
+import demo82ja from '../app/(detail)/components/[component]/radio/demo/4_Disabled.ja'
 import demo82ko from '../app/(detail)/components/[component]/radio/demo/4_Disabled.ko'
 import demo83 from '../app/(detail)/components/[component]/radio/demo/5_OneDisabled'
+import demo83ja from '../app/(detail)/components/[component]/radio/demo/5_OneDisabled.ja'
 import demo83ko from '../app/(detail)/components/[component]/radio/demo/5_OneDisabled.ko'
 import demo84 from '../app/(detail)/components/[component]/search/demo/1_Default'
+import demo84ja from '../app/(detail)/components/[component]/search/demo/1_Default.ja'
 import demo84ko from '../app/(detail)/components/[component]/search/demo/1_Default.ko'
 import demo85 from '../app/(detail)/components/[component]/search/demo/2_Filter'
+import demo85ja from '../app/(detail)/components/[component]/search/demo/2_Filter.ja'
 import demo85ko from '../app/(detail)/components/[component]/search/demo/2_Filter.ko'
 import demo86 from '../app/(detail)/components/[component]/search/demo/3_OnSearch'
+import demo86ja from '../app/(detail)/components/[component]/search/demo/3_OnSearch.ja'
 import demo86ko from '../app/(detail)/components/[component]/search/demo/3_OnSearch.ko'
 import demo87 from '../app/(detail)/components/[component]/search/demo/4_Disabled'
+import demo87ja from '../app/(detail)/components/[component]/search/demo/4_Disabled.ja'
 import demo87ko from '../app/(detail)/components/[component]/search/demo/4_Disabled.ko'
 import demo88 from '../app/(detail)/components/[component]/search/demo/5_Button'
+import demo88ja from '../app/(detail)/components/[component]/search/demo/5_Button.ja'
 import demo88ko from '../app/(detail)/components/[component]/search/demo/5_Button.ko'
 import demo89 from '../app/(detail)/components/[component]/segmented-control/demo/1_Default'
+import demo89ja from '../app/(detail)/components/[component]/segmented-control/demo/1_Default.ja'
 import demo89ko from '../app/(detail)/components/[component]/segmented-control/demo/1_Default.ko'
 import demo90 from '../app/(detail)/components/[component]/segmented-control/demo/2_Disabled'
+import demo90ja from '../app/(detail)/components/[component]/segmented-control/demo/2_Disabled.ja'
 import demo90ko from '../app/(detail)/components/[component]/segmented-control/demo/2_Disabled.ko'
 import demo91 from '../app/(detail)/components/[component]/segmented-control/demo/3_Colors'
+import demo91ja from '../app/(detail)/components/[component]/segmented-control/demo/3_Colors.ja'
 import demo91ko from '../app/(detail)/components/[component]/segmented-control/demo/3_Colors.ko'
 import demo92 from '../app/(detail)/components/[component]/segmented-control/demo/4_Fit'
+import demo92ja from '../app/(detail)/components/[component]/segmented-control/demo/4_Fit.ja'
 import demo92ko from '../app/(detail)/components/[component]/segmented-control/demo/4_Fit.ko'
 import demo93 from '../app/(detail)/components/[component]/select/demo/1_Default'
+import demo93ja from '../app/(detail)/components/[component]/select/demo/1_Default.ja'
 import demo93ko from '../app/(detail)/components/[component]/select/demo/1_Default.ko'
 import demo94 from '../app/(detail)/components/[component]/select/demo/2_Radio'
+import demo94ja from '../app/(detail)/components/[component]/select/demo/2_Radio.ja'
 import demo94ko from '../app/(detail)/components/[component]/select/demo/2_Radio.ko'
 import demo95 from '../app/(detail)/components/[component]/select/demo/3_Checkbox'
+import demo95ja from '../app/(detail)/components/[component]/select/demo/3_Checkbox.ja'
 import demo95ko from '../app/(detail)/components/[component]/select/demo/3_Checkbox.ko'
 import demo96 from '../app/(detail)/components/[component]/select/demo/4_Options'
+import demo96ja from '../app/(detail)/components/[component]/select/demo/4_Options.ja'
 import demo96ko from '../app/(detail)/components/[component]/select/demo/4_Options.ko'
 import demo97 from '../app/(detail)/components/[component]/select/demo/5_SubMenu'
+import demo97ja from '../app/(detail)/components/[component]/select/demo/5_SubMenu.ja'
 import demo97ko from '../app/(detail)/components/[component]/select/demo/5_SubMenu.ko'
 import demo98 from '../app/(detail)/components/[component]/select/demo/6_Icons'
+import demo98ja from '../app/(detail)/components/[component]/select/demo/6_Icons.ja'
 import demo98ko from '../app/(detail)/components/[component]/select/demo/6_Icons.ko'
 import demo99 from '../app/(detail)/components/[component]/slider/demo/1_Default'
+import demo99ja from '../app/(detail)/components/[component]/slider/demo/1_Default.ja'
 import demo99ko from '../app/(detail)/components/[component]/slider/demo/1_Default.ko'
 import demo100 from '../app/(detail)/components/[component]/slider/demo/2_Parts'
+import demo100ja from '../app/(detail)/components/[component]/slider/demo/2_Parts.ja'
 import demo100ko from '../app/(detail)/components/[component]/slider/demo/2_Parts.ko'
 import demo101 from '../app/(detail)/components/[component]/slider/demo/3_Step'
+import demo101ja from '../app/(detail)/components/[component]/slider/demo/3_Step.ja'
 import demo101ko from '../app/(detail)/components/[component]/slider/demo/3_Step.ko'
 import demo102 from '../app/(detail)/components/[component]/slider/demo/4_Disabled'
+import demo102ja from '../app/(detail)/components/[component]/slider/demo/4_Disabled.ja'
 import demo102ko from '../app/(detail)/components/[component]/slider/demo/4_Disabled.ko'
 import demo103 from '../app/(detail)/components/[component]/slider/demo/5_Colors'
+import demo103ja from '../app/(detail)/components/[component]/slider/demo/5_Colors.ja'
 import demo103ko from '../app/(detail)/components/[component]/slider/demo/5_Colors.ko'
 import demo104 from '../app/(detail)/components/[component]/snackbar/demo/1_Default'
+import demo104ja from '../app/(detail)/components/[component]/snackbar/demo/1_Default.ja'
 import demo104ko from '../app/(detail)/components/[component]/snackbar/demo/1_Default.ko'
 import demo105 from '../app/(detail)/components/[component]/snackbar/demo/2_Action'
+import demo105ja from '../app/(detail)/components/[component]/snackbar/demo/2_Action.ja'
 import demo105ko from '../app/(detail)/components/[component]/snackbar/demo/2_Action.ko'
 import demo106 from '../app/(detail)/components/[component]/snackbar/demo/3_Duration'
+import demo106ja from '../app/(detail)/components/[component]/snackbar/demo/3_Duration.ja'
 import demo106ko from '../app/(detail)/components/[component]/snackbar/demo/3_Duration.ko'
 import demo107 from '../app/(detail)/components/[component]/snackbar/demo/4_Look'
+import demo107ja from '../app/(detail)/components/[component]/snackbar/demo/4_Look.ja'
 import demo107ko from '../app/(detail)/components/[component]/snackbar/demo/4_Look.ko'
 import demo108 from '../app/(detail)/components/[component]/snackbar/demo/5_Colors'
+import demo108ja from '../app/(detail)/components/[component]/snackbar/demo/5_Colors.ja'
 import demo108ko from '../app/(detail)/components/[component]/snackbar/demo/5_Colors.ko'
 import demo109 from '../app/(detail)/components/[component]/stepper/demo/1_Default'
 import demo110 from '../app/(detail)/components/[component]/stepper/demo/2_Type'
 import demo111 from '../app/(detail)/components/[component]/stepper/demo/3_MinMax'
 import demo112 from '../app/(detail)/components/[component]/stepper/demo/4_Disabled'
 import demo113 from '../app/(detail)/components/[component]/tab/demo/1_Default'
+import demo113ja from '../app/(detail)/components/[component]/tab/demo/1_Default.ja'
 import demo113ko from '../app/(detail)/components/[component]/tab/demo/1_Default.ko'
 import demo114 from '../app/(detail)/components/[component]/tab/demo/2_Disabled'
+import demo114ja from '../app/(detail)/components/[component]/tab/demo/2_Disabled.ja'
 import demo114ko from '../app/(detail)/components/[component]/tab/demo/2_Disabled.ko'
 import demo115 from '../app/(detail)/components/[component]/tab/demo/3_Scroll'
+import demo115ja from '../app/(detail)/components/[component]/tab/demo/3_Scroll.ja'
 import demo115ko from '../app/(detail)/components/[component]/tab/demo/3_Scroll.ko'
 import demo116 from '../app/(detail)/components/[component]/tab/demo/4_Colors'
+import demo116ja from '../app/(detail)/components/[component]/tab/demo/4_Colors.ja'
 import demo116ko from '../app/(detail)/components/[component]/tab/demo/4_Colors.ko'
 import demo117 from '../app/(detail)/components/[component]/table/demo/1_Default'
+import demo117ja from '../app/(detail)/components/[component]/table/demo/1_Default.ja'
 import demo117ko from '../app/(detail)/components/[component]/table/demo/1_Default.ko'
 import demo118 from '../app/(detail)/components/[component]/table/demo/2_Selection'
+import demo118ja from '../app/(detail)/components/[component]/table/demo/2_Selection.ja'
 import demo118ko from '../app/(detail)/components/[component]/table/demo/2_Selection.ko'
 import demo119 from '../app/(detail)/components/[component]/table/demo/3_Totals'
+import demo119ja from '../app/(detail)/components/[component]/table/demo/3_Totals.ja'
 import demo119ko from '../app/(detail)/components/[component]/table/demo/3_Totals.ko'
 import demo120 from '../app/(detail)/components/[component]/table/demo/4_Filter'
+import demo120ja from '../app/(detail)/components/[component]/table/demo/4_Filter.ja'
 import demo120ko from '../app/(detail)/components/[component]/table/demo/4_Filter.ko'
 import demo121 from '../app/(detail)/components/[component]/table/demo/5_Height'
+import demo121ja from '../app/(detail)/components/[component]/table/demo/5_Height.ja'
 import demo121ko from '../app/(detail)/components/[component]/table/demo/5_Height.ko'
 import demo122 from '../app/(detail)/components/[component]/table/demo/6_LongText'
+import demo122ja from '../app/(detail)/components/[component]/table/demo/6_LongText.ja'
 import demo122ko from '../app/(detail)/components/[component]/table/demo/6_LongText.ko'
 import demo123 from '../app/(detail)/components/[component]/table/demo/7_States'
+import demo123ja from '../app/(detail)/components/[component]/table/demo/7_States.ja'
 import demo123ko from '../app/(detail)/components/[component]/table/demo/7_States.ko'
 import demo124 from '../app/(detail)/components/[component]/table/demo/8_Narrow'
+import demo124ja from '../app/(detail)/components/[component]/table/demo/8_Narrow.ja'
 import demo124ko from '../app/(detail)/components/[component]/table/demo/8_Narrow.ko'
 import demo125 from '../app/(detail)/components/[component]/table/demo/9_Colors'
+import demo125ja from '../app/(detail)/components/[component]/table/demo/9_Colors.ja'
 import demo125ko from '../app/(detail)/components/[component]/table/demo/9_Colors.ko'
 import demo126 from '../app/(detail)/components/[component]/textarea/demo/1_Default'
+import demo126ja from '../app/(detail)/components/[component]/textarea/demo/1_Default.ja'
 import demo126ko from '../app/(detail)/components/[component]/textarea/demo/1_Default.ko'
 import demo127 from '../app/(detail)/components/[component]/textarea/demo/2_Error'
+import demo127ja from '../app/(detail)/components/[component]/textarea/demo/2_Error.ja'
 import demo127ko from '../app/(detail)/components/[component]/textarea/demo/2_Error.ko'
 import demo128 from '../app/(detail)/components/[component]/textarea/demo/3_Disabled'
+import demo128ja from '../app/(detail)/components/[component]/textarea/demo/3_Disabled.ja'
 import demo128ko from '../app/(detail)/components/[component]/textarea/demo/3_Disabled.ko'
 import demo129 from '../app/(detail)/components/[component]/textarea/demo/4_Colors'
+import demo129ja from '../app/(detail)/components/[component]/textarea/demo/4_Colors.ja'
 import demo129ko from '../app/(detail)/components/[component]/textarea/demo/4_Colors.ko'
 import demo130 from '../app/(detail)/components/[component]/textarea/demo/5_Rows'
+import demo130ja from '../app/(detail)/components/[component]/textarea/demo/5_Rows.ja'
 import demo130ko from '../app/(detail)/components/[component]/textarea/demo/5_Rows.ko'
 import demo131 from '../app/(detail)/components/[component]/textarea/demo/6_Count'
+import demo131ja from '../app/(detail)/components/[component]/textarea/demo/6_Count.ja'
 import demo131ko from '../app/(detail)/components/[component]/textarea/demo/6_Count.ko'
 import demo132 from '../app/(detail)/components/[component]/textbox/demo/1_Default'
+import demo132ja from '../app/(detail)/components/[component]/textbox/demo/1_Default.ja'
 import demo132ko from '../app/(detail)/components/[component]/textbox/demo/1_Default.ko'
 import demo133 from '../app/(detail)/components/[component]/textbox/demo/2_Error'
+import demo133ja from '../app/(detail)/components/[component]/textbox/demo/2_Error.ja'
 import demo133ko from '../app/(detail)/components/[component]/textbox/demo/2_Error.ko'
 import demo134 from '../app/(detail)/components/[component]/textbox/demo/3_Disabled'
+import demo134ja from '../app/(detail)/components/[component]/textbox/demo/3_Disabled.ja'
 import demo134ko from '../app/(detail)/components/[component]/textbox/demo/3_Disabled.ko'
 import demo135 from '../app/(detail)/components/[component]/textbox/demo/4_Icon'
+import demo135ja from '../app/(detail)/components/[component]/textbox/demo/4_Icon.ja'
 import demo135ko from '../app/(detail)/components/[component]/textbox/demo/4_Icon.ko'
 import demo136 from '../app/(detail)/components/[component]/textbox/demo/5_Width'
+import demo136ja from '../app/(detail)/components/[component]/textbox/demo/5_Width.ja'
 import demo136ko from '../app/(detail)/components/[component]/textbox/demo/5_Width.ko'
 import demo137 from '../app/(detail)/components/[component]/theme-button/demo/1_Default'
 import demo138 from '../app/(detail)/components/[component]/theme-button/demo/2_Size'
 import demo139 from '../app/(detail)/components/[component]/theme-button/demo/3_Labels'
+import demo139ja from '../app/(detail)/components/[component]/theme-button/demo/3_Labels.ja'
 import demo140 from '../app/(detail)/components/[component]/theme-button/demo/4_Colors'
 import demo141 from '../app/(detail)/components/[component]/theme-button/demo/5_Variant'
 import demo142 from '../app/(detail)/components/[component]/time-picker/demo/1_Default'
+import demo142ja from '../app/(detail)/components/[component]/time-picker/demo/1_Default.ja'
 import demo142ko from '../app/(detail)/components/[component]/time-picker/demo/1_Default.ko'
 import demo143 from '../app/(detail)/components/[component]/time-picker/demo/2_Limits'
+import demo143ja from '../app/(detail)/components/[component]/time-picker/demo/2_Limits.ja'
 import demo143ko from '../app/(detail)/components/[component]/time-picker/demo/2_Limits.ko'
 import demo144 from '../app/(detail)/components/[component]/time-picker/demo/3_Seconds'
+import demo144ja from '../app/(detail)/components/[component]/time-picker/demo/3_Seconds.ja'
 import demo144ko from '../app/(detail)/components/[component]/time-picker/demo/3_Seconds.ko'
 import demo145 from '../app/(detail)/components/[component]/time-picker/demo/4_Language'
+import demo145ja from '../app/(detail)/components/[component]/time-picker/demo/4_Language.ja'
 import demo145ko from '../app/(detail)/components/[component]/time-picker/demo/4_Language.ko'
 import demo146 from '../app/(detail)/components/[component]/time-picker/demo/5_Error'
+import demo146ja from '../app/(detail)/components/[component]/time-picker/demo/5_Error.ja'
 import demo146ko from '../app/(detail)/components/[component]/time-picker/demo/5_Error.ko'
 import demo147 from '../app/(detail)/components/[component]/time-picker/demo/6_Disabled'
+import demo147ja from '../app/(detail)/components/[component]/time-picker/demo/6_Disabled.ja'
 import demo147ko from '../app/(detail)/components/[component]/time-picker/demo/6_Disabled.ko'
 import demo148 from '../app/(detail)/components/[component]/time-picker/demo/7_Colors'
+import demo148ja from '../app/(detail)/components/[component]/time-picker/demo/7_Colors.ja'
 import demo148ko from '../app/(detail)/components/[component]/time-picker/demo/7_Colors.ko'
 import demo149 from '../app/(detail)/components/[component]/toggle/demo/1_Default'
 import demo150 from '../app/(detail)/components/[component]/toggle/demo/2_Variant'
 import demo151 from '../app/(detail)/components/[component]/toggle/demo/3_Disabled'
 import demo152 from '../app/(detail)/components/[component]/toggle/demo/4_Colors'
 import demo153 from '../app/(detail)/components/[component]/toggle/demo/5_Labels'
+import demo153ja from '../app/(detail)/components/[component]/toggle/demo/5_Labels.ja'
 import demo153ko from '../app/(detail)/components/[component]/toggle/demo/5_Labels.ko'
 import demo154 from '../app/(detail)/components/[component]/toggle/demo/6_Size'
 import demo155 from '../app/(detail)/components/[component]/tooltip/demo/1_Default'
+import demo155ja from '../app/(detail)/components/[component]/tooltip/demo/1_Default.ja'
 import demo155ko from '../app/(detail)/components/[component]/tooltip/demo/1_Default.ko'
 import demo156 from '../app/(detail)/components/[component]/tooltip/demo/2_Placement'
+import demo156ja from '../app/(detail)/components/[component]/tooltip/demo/2_Placement.ja'
 import demo156ko from '../app/(detail)/components/[component]/tooltip/demo/2_Placement.ko'
 import demo157 from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton'
+import demo157ja from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton.ja'
 import demo157ko from '../app/(detail)/components/[component]/tooltip/demo/3_IconButton.ko'
 import demo158 from '../app/(detail)/components/[component]/tooltip/demo/4_Colors'
+import demo158ja from '../app/(detail)/components/[component]/tooltip/demo/4_Colors.ja'
 import demo158ko from '../app/(detail)/components/[component]/tooltip/demo/4_Colors.ko'
 import demo159 from '../app/(detail)/components/[component]/uploader/demo/1_Default'
+import demo159ja from '../app/(detail)/components/[component]/uploader/demo/1_Default.ja'
 import demo159ko from '../app/(detail)/components/[component]/uploader/demo/1_Default.ko'
 import demo160 from '../app/(detail)/components/[component]/uploader/demo/2_Image'
+import demo160ja from '../app/(detail)/components/[component]/uploader/demo/2_Image.ja'
 import demo160ko from '../app/(detail)/components/[component]/uploader/demo/2_Image.ko'
 import demo161 from '../app/(detail)/components/[component]/uploader/demo/3_Single'
+import demo161ja from '../app/(detail)/components/[component]/uploader/demo/3_Single.ja'
 import demo161ko from '../app/(detail)/components/[component]/uploader/demo/3_Single.ko'
 import demo162 from '../app/(detail)/components/[component]/uploader/demo/4_States'
+import demo162ja from '../app/(detail)/components/[component]/uploader/demo/4_States.ja'
 import demo162ko from '../app/(detail)/components/[component]/uploader/demo/4_States.ko'
 import demo163 from '../app/(detail)/components/[component]/uploader/demo/5_Disabled'
+import demo163ja from '../app/(detail)/components/[component]/uploader/demo/5_Disabled.ja'
 import demo163ko from '../app/(detail)/components/[component]/uploader/demo/5_Disabled.ko'
 import demo164 from '../app/(detail)/components/[component]/uploader/demo/6_Colors'
+import demo164ja from '../app/(detail)/components/[component]/uploader/demo/6_Colors.ja'
 import demo164ko from '../app/(detail)/components/[component]/uploader/demo/6_Colors.ko'
 import demo165 from '../app/(detail)/components/[component]/uploader/demo/7_Size'
+import demo165ja from '../app/(detail)/components/[component]/uploader/demo/7_Size.ja'
 import demo165ko from '../app/(detail)/components/[component]/uploader/demo/7_Size.ko'
 
 /** The path of an example, the example, and those of other languages */
@@ -320,170 +467,194 @@ export const DEMOS: readonly (readonly [
   ComponentType,
   Partial<Record<Locale, ComponentType>>?,
 ])[] = [
-  ['bottom-sheet/demo/1_Default.tsx', demo0, { ko: demo0ko }],
-  ['bottom-sheet/demo/2_Action.tsx', demo1, { ko: demo1ko }],
-  ['bottom-sheet/demo/3_Options.tsx', demo2, { ko: demo2ko }],
-  ['bottom-sheet/demo/4_LongText.tsx', demo3, { ko: demo3ko }],
-  ['bottom-sheet/demo/5_Colors.tsx', demo4, { ko: demo4ko }],
+  ['bottom-sheet/demo/1_Default.tsx', demo0, { ja: demo0ja, ko: demo0ko }],
+  ['bottom-sheet/demo/2_Action.tsx', demo1, { ja: demo1ja, ko: demo1ko }],
+  ['bottom-sheet/demo/3_Options.tsx', demo2, { ja: demo2ja, ko: demo2ko }],
+  ['bottom-sheet/demo/4_LongText.tsx', demo3, { ja: demo3ja, ko: demo3ko }],
+  ['bottom-sheet/demo/5_Colors.tsx', demo4, { ja: demo4ja, ko: demo4ko }],
   ['button/demo/1_Variants.tsx', demo5],
-  ['button/demo/2_Icon.tsx', demo6, { ko: demo6ko }],
-  ['button/demo/3_Danger.tsx', demo7, { ko: demo7ko }],
-  ['button/demo/4_Disabled.tsx', demo8, { ko: demo8ko }],
-  ['button/demo/5_Colors.tsx', demo9, { ko: demo9ko }],
-  ['button/demo/6_Loading.tsx', demo10, { ko: demo10ko }],
-  ['checkbox/demo/1_Default.tsx', demo11, { ko: demo11ko }],
-  ['checkbox/demo/2_Checked.tsx', demo12, { ko: demo12ko }],
-  ['checkbox/demo/3_Disabled.tsx', demo13, { ko: demo13ko }],
-  ['checkbox/demo/4_Colors.tsx', demo14, { ko: demo14ko }],
-  ['checkbox/demo/5_Group.tsx', demo15, { ko: demo15ko }],
-  ['checkbox/demo/6_CheckOnly.tsx', demo16, { ko: demo16ko }],
-  ['checkbox/demo/7_Indeterminate.tsx', demo17, { ko: demo17ko }],
-  ['color-picker/demo/1_Default.tsx', demo18, { ko: demo18ko }],
-  ['color-picker/demo/2_Alpha.tsx', demo19, { ko: demo19ko }],
-  ['color-picker/demo/3_Empty.tsx', demo20, { ko: demo20ko }],
-  ['color-picker/demo/4_Error.tsx', demo21, { ko: demo21ko }],
-  ['color-picker/demo/5_Disabled.tsx', demo22, { ko: demo22ko }],
-  ['confirm/demo/1_Default.tsx', demo23, { ko: demo23ko }],
-  ['confirm/demo/2_Alert.tsx', demo24, { ko: demo24ko }],
-  ['confirm/demo/3_LongText.tsx', demo25, { ko: demo25ko }],
-  ['confirm/demo/4_Labels.tsx', demo26, { ko: demo26ko }],
-  ['confirm/demo/5_Colors.tsx', demo27, { ko: demo27ko }],
-  ['date-picker/demo/1_Default.tsx', demo28, { ko: demo28ko }],
-  ['date-picker/demo/2_Limits.tsx', demo29, { ko: demo29ko }],
-  ['date-picker/demo/3_Language.tsx', demo30],
-  ['date-picker/demo/4_Error.tsx', demo31, { ko: demo31ko }],
-  ['date-picker/demo/5_Disabled.tsx', demo32, { ko: demo32ko }],
-  ['date-picker/demo/6_Colors.tsx', demo33, { ko: demo33ko }],
-  ['dropdown/demo/1_Default.tsx', demo34, { ko: demo34ko }],
-  ['dropdown/demo/2_Disabled.tsx', demo35, { ko: demo35ko }],
-  ['dropdown/demo/3_Error.tsx', demo36, { ko: demo36ko }],
-  ['dropdown/demo/4_ManyOptions.tsx', demo37, { ko: demo37ko }],
-  ['dropdown/demo/5_Size.tsx', demo38, { ko: demo38ko }],
-  ['dropdown/demo/6_Colors.tsx', demo39, { ko: demo39ko }],
-  ['dropdown/demo/7_Searchable.tsx', demo40, { ko: demo40ko }],
-  ['footer/demo/1_Default.tsx', demo41, { ko: demo41ko }],
-  ['footer/demo/2_Wide.tsx', demo42, { ko: demo42ko }],
-  ['footer/demo/3_Bar.tsx', demo43, { ko: demo43ko }],
-  ['footer/demo/4_Menus.tsx', demo44, { ko: demo44ko }],
-  ['footer/demo/5_Links.tsx', demo45, { ko: demo45ko }],
-  ['footer/demo/6_Colors.tsx', demo46, { ko: demo46ko }],
-  ['header/demo/1_Default.tsx', demo47, { ko: demo47ko }],
-  ['header/demo/2_Overlay.tsx', demo48, { ko: demo48ko }],
-  ['header/demo/3_ManyItems.tsx', demo49, { ko: demo49ko }],
-  ['header/demo/4_End.tsx', demo50, { ko: demo50ko }],
-  ['header/demo/5_Colors.tsx', demo51, { ko: demo51ko }],
-  ['label/demo/1_Default.tsx', demo52, { ko: demo52ko }],
-  ['label/demo/2_Help.tsx', demo53, { ko: demo53ko }],
-  ['label/demo/3_Beside.tsx', demo54, { ko: demo54ko }],
-  ['label/demo/4_Colors.tsx', demo55, { ko: demo55ko }],
-  ['label/demo/5_Required.tsx', demo56, { ko: demo56ko }],
-  ['menu/demo/1_Default.tsx', demo57, { ko: demo57ko }],
-  ['menu/demo/2_WithoutIcons.tsx', demo58, { ko: demo58ko }],
-  ['menu/demo/3_Colors.tsx', demo59, { ko: demo59ko }],
+  ['button/demo/2_Icon.tsx', demo6, { ja: demo6ja, ko: demo6ko }],
+  ['button/demo/3_Danger.tsx', demo7, { ja: demo7ja, ko: demo7ko }],
+  ['button/demo/4_Disabled.tsx', demo8, { ja: demo8ja, ko: demo8ko }],
+  ['button/demo/5_Colors.tsx', demo9, { ja: demo9ja, ko: demo9ko }],
+  ['button/demo/6_Loading.tsx', demo10, { ja: demo10ja, ko: demo10ko }],
+  ['checkbox/demo/1_Default.tsx', demo11, { ja: demo11ja, ko: demo11ko }],
+  ['checkbox/demo/2_Checked.tsx', demo12, { ja: demo12ja, ko: demo12ko }],
+  ['checkbox/demo/3_Disabled.tsx', demo13, { ja: demo13ja, ko: demo13ko }],
+  ['checkbox/demo/4_Colors.tsx', demo14, { ja: demo14ja, ko: demo14ko }],
+  ['checkbox/demo/5_Group.tsx', demo15, { ja: demo15ja, ko: demo15ko }],
+  ['checkbox/demo/6_CheckOnly.tsx', demo16, { ja: demo16ja, ko: demo16ko }],
+  ['checkbox/demo/7_Indeterminate.tsx', demo17, { ja: demo17ja, ko: demo17ko }],
+  ['color-picker/demo/1_Default.tsx', demo18, { ja: demo18ja, ko: demo18ko }],
+  ['color-picker/demo/2_Alpha.tsx', demo19, { ja: demo19ja, ko: demo19ko }],
+  ['color-picker/demo/3_Empty.tsx', demo20, { ja: demo20ja, ko: demo20ko }],
+  ['color-picker/demo/4_Error.tsx', demo21, { ja: demo21ja, ko: demo21ko }],
+  ['color-picker/demo/5_Disabled.tsx', demo22, { ja: demo22ja, ko: demo22ko }],
+  ['confirm/demo/1_Default.tsx', demo23, { ja: demo23ja, ko: demo23ko }],
+  ['confirm/demo/2_Alert.tsx', demo24, { ja: demo24ja, ko: demo24ko }],
+  ['confirm/demo/3_LongText.tsx', demo25, { ja: demo25ja, ko: demo25ko }],
+  ['confirm/demo/4_Labels.tsx', demo26, { ja: demo26ja, ko: demo26ko }],
+  ['confirm/demo/5_Colors.tsx', demo27, { ja: demo27ja, ko: demo27ko }],
+  ['date-picker/demo/1_Default.tsx', demo28, { ja: demo28ja, ko: demo28ko }],
+  ['date-picker/demo/2_Limits.tsx', demo29, { ja: demo29ja, ko: demo29ko }],
+  ['date-picker/demo/3_Language.tsx', demo30, { ja: demo30ja }],
+  ['date-picker/demo/4_Error.tsx', demo31, { ja: demo31ja, ko: demo31ko }],
+  ['date-picker/demo/5_Disabled.tsx', demo32, { ja: demo32ja, ko: demo32ko }],
+  ['date-picker/demo/6_Colors.tsx', demo33, { ja: demo33ja, ko: demo33ko }],
+  ['dropdown/demo/1_Default.tsx', demo34, { ja: demo34ja, ko: demo34ko }],
+  ['dropdown/demo/2_Disabled.tsx', demo35, { ja: demo35ja, ko: demo35ko }],
+  ['dropdown/demo/3_Error.tsx', demo36, { ja: demo36ja, ko: demo36ko }],
+  ['dropdown/demo/4_ManyOptions.tsx', demo37, { ja: demo37ja, ko: demo37ko }],
+  ['dropdown/demo/5_Size.tsx', demo38, { ja: demo38ja, ko: demo38ko }],
+  ['dropdown/demo/6_Colors.tsx', demo39, { ja: demo39ja, ko: demo39ko }],
+  ['dropdown/demo/7_Searchable.tsx', demo40, { ja: demo40ja, ko: demo40ko }],
+  ['footer/demo/1_Default.tsx', demo41, { ja: demo41ja, ko: demo41ko }],
+  ['footer/demo/2_Wide.tsx', demo42, { ja: demo42ja, ko: demo42ko }],
+  ['footer/demo/3_Bar.tsx', demo43, { ja: demo43ja, ko: demo43ko }],
+  ['footer/demo/4_Menus.tsx', demo44, { ja: demo44ja, ko: demo44ko }],
+  ['footer/demo/5_Links.tsx', demo45, { ja: demo45ja, ko: demo45ko }],
+  ['footer/demo/6_Colors.tsx', demo46, { ja: demo46ja, ko: demo46ko }],
+  ['header/demo/1_Default.tsx', demo47, { ja: demo47ja, ko: demo47ko }],
+  ['header/demo/2_Overlay.tsx', demo48, { ja: demo48ja, ko: demo48ko }],
+  ['header/demo/3_ManyItems.tsx', demo49, { ja: demo49ja, ko: demo49ko }],
+  ['header/demo/4_End.tsx', demo50, { ja: demo50ja, ko: demo50ko }],
+  ['header/demo/5_Colors.tsx', demo51, { ja: demo51ja, ko: demo51ko }],
+  ['label/demo/1_Default.tsx', demo52, { ja: demo52ja, ko: demo52ko }],
+  ['label/demo/2_Help.tsx', demo53, { ja: demo53ja, ko: demo53ko }],
+  ['label/demo/3_Beside.tsx', demo54, { ja: demo54ja, ko: demo54ko }],
+  ['label/demo/4_Colors.tsx', demo55, { ja: demo55ja, ko: demo55ko }],
+  ['label/demo/5_Required.tsx', demo56, { ja: demo56ja, ko: demo56ko }],
+  ['menu/demo/1_Default.tsx', demo57, { ja: demo57ja, ko: demo57ko }],
+  ['menu/demo/2_WithoutIcons.tsx', demo58, { ja: demo58ja, ko: demo58ko }],
+  ['menu/demo/3_Colors.tsx', demo59, { ja: demo59ja, ko: demo59ko }],
   ['pagination/demo/1_Default.tsx', demo60],
   ['pagination/demo/2_ManyPages.tsx', demo61],
-  ['pagination/demo/3_Variant.tsx', demo62, { ko: demo62ko }],
+  ['pagination/demo/3_Variant.tsx', demo62, { ja: demo62ja, ko: demo62ko }],
   ['pagination/demo/4_Input.tsx', demo63],
   ['pagination/demo/5_Colors.tsx', demo64],
-  ['pagination/demo/6_ItemsPerPage.tsx', demo65, { ko: demo65ko }],
-  ['pagination/demo/7_Words.tsx', demo66],
+  [
+    'pagination/demo/6_ItemsPerPage.tsx',
+    demo65,
+    { ja: demo65ja, ko: demo65ko },
+  ],
+  ['pagination/demo/7_Words.tsx', demo66, { ja: demo66ja }],
   ['pagination/demo/8_Ends.tsx', demo67],
-  ['period-picker/demo/1_Default.tsx', demo68, { ko: demo68ko }],
-  ['period-picker/demo/2_Limits.tsx', demo69, { ko: demo69ko }],
-  ['period-picker/demo/3_Language.tsx', demo70, { ko: demo70ko }],
-  ['period-picker/demo/4_Error.tsx', demo71, { ko: demo71ko }],
-  ['period-picker/demo/5_Disabled.tsx', demo72, { ko: demo72ko }],
-  ['period-picker/demo/6_Colors.tsx', demo73, { ko: demo73ko }],
-  ['progress-bar/demo/1_Default.tsx', demo74, { ko: demo74ko }],
-  ['progress-bar/demo/2_Step.tsx', demo75, { ko: demo75ko }],
-  ['progress-bar/demo/3_ShowValue.tsx', demo76, { ko: demo76ko }],
-  ['progress-bar/demo/4_Colors.tsx', demo77, { ko: demo77ko }],
-  ['progress-bar/demo/5_Status.tsx', demo78, { ko: demo78ko }],
-  ['radio/demo/1_Default.tsx', demo79, { ko: demo79ko }],
-  ['radio/demo/2_Variant.tsx', demo80, { ko: demo80ko }],
-  ['radio/demo/3_Direction.tsx', demo81, { ko: demo81ko }],
-  ['radio/demo/4_Disabled.tsx', demo82, { ko: demo82ko }],
-  ['radio/demo/5_OneDisabled.tsx', demo83, { ko: demo83ko }],
-  ['search/demo/1_Default.tsx', demo84, { ko: demo84ko }],
-  ['search/demo/2_Filter.tsx', demo85, { ko: demo85ko }],
-  ['search/demo/3_OnSearch.tsx', demo86, { ko: demo86ko }],
-  ['search/demo/4_Disabled.tsx', demo87, { ko: demo87ko }],
-  ['search/demo/5_Button.tsx', demo88, { ko: demo88ko }],
-  ['segmented-control/demo/1_Default.tsx', demo89, { ko: demo89ko }],
-  ['segmented-control/demo/2_Disabled.tsx', demo90, { ko: demo90ko }],
-  ['segmented-control/demo/3_Colors.tsx', demo91, { ko: demo91ko }],
-  ['segmented-control/demo/4_Fit.tsx', demo92, { ko: demo92ko }],
-  ['select/demo/1_Default.tsx', demo93, { ko: demo93ko }],
-  ['select/demo/2_Radio.tsx', demo94, { ko: demo94ko }],
-  ['select/demo/3_Checkbox.tsx', demo95, { ko: demo95ko }],
-  ['select/demo/4_Options.tsx', demo96, { ko: demo96ko }],
-  ['select/demo/5_SubMenu.tsx', demo97, { ko: demo97ko }],
-  ['select/demo/6_Icons.tsx', demo98, { ko: demo98ko }],
-  ['slider/demo/1_Default.tsx', demo99, { ko: demo99ko }],
-  ['slider/demo/2_Parts.tsx', demo100, { ko: demo100ko }],
-  ['slider/demo/3_Step.tsx', demo101, { ko: demo101ko }],
-  ['slider/demo/4_Disabled.tsx', demo102, { ko: demo102ko }],
-  ['slider/demo/5_Colors.tsx', demo103, { ko: demo103ko }],
-  ['snackbar/demo/1_Default.tsx', demo104, { ko: demo104ko }],
-  ['snackbar/demo/2_Action.tsx', demo105, { ko: demo105ko }],
-  ['snackbar/demo/3_Duration.tsx', demo106, { ko: demo106ko }],
-  ['snackbar/demo/4_Look.tsx', demo107, { ko: demo107ko }],
-  ['snackbar/demo/5_Colors.tsx', demo108, { ko: demo108ko }],
+  ['period-picker/demo/1_Default.tsx', demo68, { ja: demo68ja, ko: demo68ko }],
+  ['period-picker/demo/2_Limits.tsx', demo69, { ja: demo69ja, ko: demo69ko }],
+  ['period-picker/demo/3_Language.tsx', demo70, { ja: demo70ja, ko: demo70ko }],
+  ['period-picker/demo/4_Error.tsx', demo71, { ja: demo71ja, ko: demo71ko }],
+  ['period-picker/demo/5_Disabled.tsx', demo72, { ja: demo72ja, ko: demo72ko }],
+  ['period-picker/demo/6_Colors.tsx', demo73, { ja: demo73ja, ko: demo73ko }],
+  ['progress-bar/demo/1_Default.tsx', demo74, { ja: demo74ja, ko: demo74ko }],
+  ['progress-bar/demo/2_Step.tsx', demo75, { ja: demo75ja, ko: demo75ko }],
+  ['progress-bar/demo/3_ShowValue.tsx', demo76, { ja: demo76ja, ko: demo76ko }],
+  ['progress-bar/demo/4_Colors.tsx', demo77, { ja: demo77ja, ko: demo77ko }],
+  ['progress-bar/demo/5_Status.tsx', demo78, { ja: demo78ja, ko: demo78ko }],
+  ['radio/demo/1_Default.tsx', demo79, { ja: demo79ja, ko: demo79ko }],
+  ['radio/demo/2_Variant.tsx', demo80, { ja: demo80ja, ko: demo80ko }],
+  ['radio/demo/3_Direction.tsx', demo81, { ja: demo81ja, ko: demo81ko }],
+  ['radio/demo/4_Disabled.tsx', demo82, { ja: demo82ja, ko: demo82ko }],
+  ['radio/demo/5_OneDisabled.tsx', demo83, { ja: demo83ja, ko: demo83ko }],
+  ['search/demo/1_Default.tsx', demo84, { ja: demo84ja, ko: demo84ko }],
+  ['search/demo/2_Filter.tsx', demo85, { ja: demo85ja, ko: demo85ko }],
+  ['search/demo/3_OnSearch.tsx', demo86, { ja: demo86ja, ko: demo86ko }],
+  ['search/demo/4_Disabled.tsx', demo87, { ja: demo87ja, ko: demo87ko }],
+  ['search/demo/5_Button.tsx', demo88, { ja: demo88ja, ko: demo88ko }],
+  [
+    'segmented-control/demo/1_Default.tsx',
+    demo89,
+    { ja: demo89ja, ko: demo89ko },
+  ],
+  [
+    'segmented-control/demo/2_Disabled.tsx',
+    demo90,
+    { ja: demo90ja, ko: demo90ko },
+  ],
+  [
+    'segmented-control/demo/3_Colors.tsx',
+    demo91,
+    { ja: demo91ja, ko: demo91ko },
+  ],
+  ['segmented-control/demo/4_Fit.tsx', demo92, { ja: demo92ja, ko: demo92ko }],
+  ['select/demo/1_Default.tsx', demo93, { ja: demo93ja, ko: demo93ko }],
+  ['select/demo/2_Radio.tsx', demo94, { ja: demo94ja, ko: demo94ko }],
+  ['select/demo/3_Checkbox.tsx', demo95, { ja: demo95ja, ko: demo95ko }],
+  ['select/demo/4_Options.tsx', demo96, { ja: demo96ja, ko: demo96ko }],
+  ['select/demo/5_SubMenu.tsx', demo97, { ja: demo97ja, ko: demo97ko }],
+  ['select/demo/6_Icons.tsx', demo98, { ja: demo98ja, ko: demo98ko }],
+  ['slider/demo/1_Default.tsx', demo99, { ja: demo99ja, ko: demo99ko }],
+  ['slider/demo/2_Parts.tsx', demo100, { ja: demo100ja, ko: demo100ko }],
+  ['slider/demo/3_Step.tsx', demo101, { ja: demo101ja, ko: demo101ko }],
+  ['slider/demo/4_Disabled.tsx', demo102, { ja: demo102ja, ko: demo102ko }],
+  ['slider/demo/5_Colors.tsx', demo103, { ja: demo103ja, ko: demo103ko }],
+  ['snackbar/demo/1_Default.tsx', demo104, { ja: demo104ja, ko: demo104ko }],
+  ['snackbar/demo/2_Action.tsx', demo105, { ja: demo105ja, ko: demo105ko }],
+  ['snackbar/demo/3_Duration.tsx', demo106, { ja: demo106ja, ko: demo106ko }],
+  ['snackbar/demo/4_Look.tsx', demo107, { ja: demo107ja, ko: demo107ko }],
+  ['snackbar/demo/5_Colors.tsx', demo108, { ja: demo108ja, ko: demo108ko }],
   ['stepper/demo/1_Default.tsx', demo109],
   ['stepper/demo/2_Type.tsx', demo110],
   ['stepper/demo/3_MinMax.tsx', demo111],
   ['stepper/demo/4_Disabled.tsx', demo112],
-  ['tab/demo/1_Default.tsx', demo113, { ko: demo113ko }],
-  ['tab/demo/2_Disabled.tsx', demo114, { ko: demo114ko }],
-  ['tab/demo/3_Scroll.tsx', demo115, { ko: demo115ko }],
-  ['tab/demo/4_Colors.tsx', demo116, { ko: demo116ko }],
-  ['table/demo/1_Default.tsx', demo117, { ko: demo117ko }],
-  ['table/demo/2_Selection.tsx', demo118, { ko: demo118ko }],
-  ['table/demo/3_Totals.tsx', demo119, { ko: demo119ko }],
-  ['table/demo/4_Filter.tsx', demo120, { ko: demo120ko }],
-  ['table/demo/5_Height.tsx', demo121, { ko: demo121ko }],
-  ['table/demo/6_LongText.tsx', demo122, { ko: demo122ko }],
-  ['table/demo/7_States.tsx', demo123, { ko: demo123ko }],
-  ['table/demo/8_Narrow.tsx', demo124, { ko: demo124ko }],
-  ['table/demo/9_Colors.tsx', demo125, { ko: demo125ko }],
-  ['textarea/demo/1_Default.tsx', demo126, { ko: demo126ko }],
-  ['textarea/demo/2_Error.tsx', demo127, { ko: demo127ko }],
-  ['textarea/demo/3_Disabled.tsx', demo128, { ko: demo128ko }],
-  ['textarea/demo/4_Colors.tsx', demo129, { ko: demo129ko }],
-  ['textarea/demo/5_Rows.tsx', demo130, { ko: demo130ko }],
-  ['textarea/demo/6_Count.tsx', demo131, { ko: demo131ko }],
-  ['textbox/demo/1_Default.tsx', demo132, { ko: demo132ko }],
-  ['textbox/demo/2_Error.tsx', demo133, { ko: demo133ko }],
-  ['textbox/demo/3_Disabled.tsx', demo134, { ko: demo134ko }],
-  ['textbox/demo/4_Icon.tsx', demo135, { ko: demo135ko }],
-  ['textbox/demo/5_Width.tsx', demo136, { ko: demo136ko }],
+  ['tab/demo/1_Default.tsx', demo113, { ja: demo113ja, ko: demo113ko }],
+  ['tab/demo/2_Disabled.tsx', demo114, { ja: demo114ja, ko: demo114ko }],
+  ['tab/demo/3_Scroll.tsx', demo115, { ja: demo115ja, ko: demo115ko }],
+  ['tab/demo/4_Colors.tsx', demo116, { ja: demo116ja, ko: demo116ko }],
+  ['table/demo/1_Default.tsx', demo117, { ja: demo117ja, ko: demo117ko }],
+  ['table/demo/2_Selection.tsx', demo118, { ja: demo118ja, ko: demo118ko }],
+  ['table/demo/3_Totals.tsx', demo119, { ja: demo119ja, ko: demo119ko }],
+  ['table/demo/4_Filter.tsx', demo120, { ja: demo120ja, ko: demo120ko }],
+  ['table/demo/5_Height.tsx', demo121, { ja: demo121ja, ko: demo121ko }],
+  ['table/demo/6_LongText.tsx', demo122, { ja: demo122ja, ko: demo122ko }],
+  ['table/demo/7_States.tsx', demo123, { ja: demo123ja, ko: demo123ko }],
+  ['table/demo/8_Narrow.tsx', demo124, { ja: demo124ja, ko: demo124ko }],
+  ['table/demo/9_Colors.tsx', demo125, { ja: demo125ja, ko: demo125ko }],
+  ['textarea/demo/1_Default.tsx', demo126, { ja: demo126ja, ko: demo126ko }],
+  ['textarea/demo/2_Error.tsx', demo127, { ja: demo127ja, ko: demo127ko }],
+  ['textarea/demo/3_Disabled.tsx', demo128, { ja: demo128ja, ko: demo128ko }],
+  ['textarea/demo/4_Colors.tsx', demo129, { ja: demo129ja, ko: demo129ko }],
+  ['textarea/demo/5_Rows.tsx', demo130, { ja: demo130ja, ko: demo130ko }],
+  ['textarea/demo/6_Count.tsx', demo131, { ja: demo131ja, ko: demo131ko }],
+  ['textbox/demo/1_Default.tsx', demo132, { ja: demo132ja, ko: demo132ko }],
+  ['textbox/demo/2_Error.tsx', demo133, { ja: demo133ja, ko: demo133ko }],
+  ['textbox/demo/3_Disabled.tsx', demo134, { ja: demo134ja, ko: demo134ko }],
+  ['textbox/demo/4_Icon.tsx', demo135, { ja: demo135ja, ko: demo135ko }],
+  ['textbox/demo/5_Width.tsx', demo136, { ja: demo136ja, ko: demo136ko }],
   ['theme-button/demo/1_Default.tsx', demo137],
   ['theme-button/demo/2_Size.tsx', demo138],
-  ['theme-button/demo/3_Labels.tsx', demo139],
+  ['theme-button/demo/3_Labels.tsx', demo139, { ja: demo139ja }],
   ['theme-button/demo/4_Colors.tsx', demo140],
   ['theme-button/demo/5_Variant.tsx', demo141],
-  ['time-picker/demo/1_Default.tsx', demo142, { ko: demo142ko }],
-  ['time-picker/demo/2_Limits.tsx', demo143, { ko: demo143ko }],
-  ['time-picker/demo/3_Seconds.tsx', demo144, { ko: demo144ko }],
-  ['time-picker/demo/4_Language.tsx', demo145, { ko: demo145ko }],
-  ['time-picker/demo/5_Error.tsx', demo146, { ko: demo146ko }],
-  ['time-picker/demo/6_Disabled.tsx', demo147, { ko: demo147ko }],
-  ['time-picker/demo/7_Colors.tsx', demo148, { ko: demo148ko }],
+  ['time-picker/demo/1_Default.tsx', demo142, { ja: demo142ja, ko: demo142ko }],
+  ['time-picker/demo/2_Limits.tsx', demo143, { ja: demo143ja, ko: demo143ko }],
+  ['time-picker/demo/3_Seconds.tsx', demo144, { ja: demo144ja, ko: demo144ko }],
+  [
+    'time-picker/demo/4_Language.tsx',
+    demo145,
+    { ja: demo145ja, ko: demo145ko },
+  ],
+  ['time-picker/demo/5_Error.tsx', demo146, { ja: demo146ja, ko: demo146ko }],
+  [
+    'time-picker/demo/6_Disabled.tsx',
+    demo147,
+    { ja: demo147ja, ko: demo147ko },
+  ],
+  ['time-picker/demo/7_Colors.tsx', demo148, { ja: demo148ja, ko: demo148ko }],
   ['toggle/demo/1_Default.tsx', demo149],
   ['toggle/demo/2_Variant.tsx', demo150],
   ['toggle/demo/3_Disabled.tsx', demo151],
   ['toggle/demo/4_Colors.tsx', demo152],
-  ['toggle/demo/5_Labels.tsx', demo153, { ko: demo153ko }],
+  ['toggle/demo/5_Labels.tsx', demo153, { ja: demo153ja, ko: demo153ko }],
   ['toggle/demo/6_Size.tsx', demo154],
-  ['tooltip/demo/1_Default.tsx', demo155, { ko: demo155ko }],
-  ['tooltip/demo/2_Placement.tsx', demo156, { ko: demo156ko }],
-  ['tooltip/demo/3_IconButton.tsx', demo157, { ko: demo157ko }],
-  ['tooltip/demo/4_Colors.tsx', demo158, { ko: demo158ko }],
-  ['uploader/demo/1_Default.tsx', demo159, { ko: demo159ko }],
-  ['uploader/demo/2_Image.tsx', demo160, { ko: demo160ko }],
-  ['uploader/demo/3_Single.tsx', demo161, { ko: demo161ko }],
-  ['uploader/demo/4_States.tsx', demo162, { ko: demo162ko }],
-  ['uploader/demo/5_Disabled.tsx', demo163, { ko: demo163ko }],
-  ['uploader/demo/6_Colors.tsx', demo164, { ko: demo164ko }],
-  ['uploader/demo/7_Size.tsx', demo165, { ko: demo165ko }],
+  ['tooltip/demo/1_Default.tsx', demo155, { ja: demo155ja, ko: demo155ko }],
+  ['tooltip/demo/2_Placement.tsx', demo156, { ja: demo156ja, ko: demo156ko }],
+  ['tooltip/demo/3_IconButton.tsx', demo157, { ja: demo157ja, ko: demo157ko }],
+  ['tooltip/demo/4_Colors.tsx', demo158, { ja: demo158ja, ko: demo158ko }],
+  ['uploader/demo/1_Default.tsx', demo159, { ja: demo159ja, ko: demo159ko }],
+  ['uploader/demo/2_Image.tsx', demo160, { ja: demo160ja, ko: demo160ko }],
+  ['uploader/demo/3_Single.tsx', demo161, { ja: demo161ja, ko: demo161ko }],
+  ['uploader/demo/4_States.tsx', demo162, { ja: demo162ja, ko: demo162ko }],
+  ['uploader/demo/5_Disabled.tsx', demo163, { ja: demo163ja, ko: demo163ko }],
+  ['uploader/demo/6_Colors.tsx', demo164, { ja: demo164ja, ko: demo164ko }],
+  ['uploader/demo/7_Size.tsx', demo165, { ja: demo165ja, ko: demo165ko }],
 ]

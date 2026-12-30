@@ -142,12 +142,18 @@ await writeFile(
     '  Partial<Record<Locale, ComponentType>>?,',
     '])[] = [',
     ...demos.map(({ label, locales }, index) => {
-      const translations = locales.map(
-        (locale) => `${locale}: demo${index}${locale}`,
-      )
-      return translations.length > 0
-        ? `  ['${label}', demo${index}, { ${translations.join(', ')} }],`
-        : `  ['${label}', demo${index}],`
+      const fields = [`'${label}'`, `demo${index}`]
+      if (locales.length) {
+        const translations = locales.map(
+          (locale) => `${locale}: demo${index}${locale}`,
+        )
+        fields.push(`{ ${translations.join(', ')} }`)
+      }
+      const row = `  [${fields.join(', ')}],`
+      // Keep the generated tuples within the source formatter's print width.
+      return row.length <= 80
+        ? row
+        : `  [\n    ${fields.join(',\n    ')},\n  ],`
     }),
     ']',
     '',

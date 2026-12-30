@@ -1,0 +1,220 @@
+export const metadata = {
+  title: '移行',
+  alternates: {
+    canonical: '/ja/docs/migration/styled-components',
+    languages: {
+      en: '/docs/migration/styled-components',
+      ja: '/ja/docs/migration/styled-components',
+      ko: '/ko/docs/migration/styled-components',
+      'x-default': '/docs/migration/styled-components',
+    },
+  },
+}
+
+# styled-components & Emotion
+
+どちらのライブラリも同じデフォルトのエイリアスで処理され、`styled`をどの形で書いても静的なコンポーネントにコンパイルされます。
+
+## 対応する呼び出し形式
+
+```tsx
+import styled from 'styled-components'
+
+const A = styled.div`
+  color: red;
+`
+const B = styled('div')`
+  color: red;
+`
+const C = styled.div({ bg: 'red' })
+const D = styled('div')({ bg: 'red' })
+const E = styled(Component)({ bg: 'red' })
+const F = styled('div', { bg: 'red' })
+const G = styled(motion.div)`
+  color: red;
+`
+const H = styled(forwardRef(Field))({ bg: 'red' })
+const I = styled['div']`
+  color: red;
+`
+```
+
+タグ、コンポーネント、`motion.div`のようなメンバー、その他の任意の値をベースとしてレンダリングでき、ベースはコンポーネントが宣言された位置で一度だけ読み取られます。タグは`styled['div']`や``styled[`div`]``のようにリテラルのキーでも読み取ることができ、`.attrs`と`.withConfig`を含めて`styled.div`と同じ結果になります。ビルドが読み取れないキー（`styled[tag]`）や、`styled.`の後に書けないキー（`styled['my-element']`）はビルドエラーになります。`null`、数値、真偽値、`undefined`はレンダリングされないためビルドエラーになり、コンパイルされずに残った`styled`（スタイルを受け取っていない`styled('div')`、そのままエクスポートされた`styled.div`）も同様です。そのインポートは取り除かれるため、該当するコードは実行時にエラーをスローすることになります。
+
+同じファイルの`const`に保持された`keyframes`や`css`の結果はビルド時の値なので、`` css`animation: ${fadeIn} 1s;` ``と`styled.div({ ['.' + card + ':hover &']: { margin: 0 } })`が動作します。CSSテキストで宣言が来る位置に置かれたクラスはミックスインであり、コンポーネントのクラスと合成されます。別のモジュールからインポートした値はそうではありません。その名前は、該当するファイルがビルドされて初めて分かるため、使う場所で宣言してください。
+
+オブジェクトスタイルは、ライブラリの動作に従います。複数のスタイル引数やその配列は1つのルールセットにマージされ、後の宣言が前の宣言を置き換え、入れ子のルールはマージされます。Emotionのオプション引数（`styled('div', { shouldForwardProp })(...)`）も使用でき、その`shouldForwardProp`はビルド時に評価されます。数値は、Emotionやstyled-componentsと同じくピクセルを意味します。`padding: 8`は`8px`で、`lineHeight`のような単位のないプロパティは書いたまま維持されます。一方、`p`のようなDevup UIのショートハンドは、スペーシングのスケールを維持します。
+
+プロパティの値として書かれた配列も、Devup UIのブレークポイントではなく、ライブラリの動作に従います。Emotionでは、各値をフォールバックとして順に宣言し（`height: ['100vh', '100dvh']`は`height:100vh;height:100dvh`）、`null`、`undefined`、真偽値は読み飛ばします。最初の値が文字列でない場合、Emotionは有効な宣言を生成しないため（`margin: [4]`）、何も宣言されません。styled-componentsは、値をカンマでつないで1つの宣言として書き出します（`fontFamily: ['Arial', 'sans-serif']`は`font-family:Arial,sans-serif`）。`p`のようなDevup UIのショートハンドプロパティは、引き続き配列をブレークポイントとして読み取り、`@devup-ui/react`の`css()`も同様です。
+
+オブジェクトを値に持ち、スタイルプロパティの名前ではないキーは、ライブラリと同じく入れ子のセレクターです。`{ span: { color: 'blue' } }`は`.a span{color:blue}`になり、`{ 'h1, h2': { margin: 0 } }`は`.b h1`と`.b h2`を生成します。`:`、`::`、`[`で始まるキーはコンポーネント自体に適用され、`&`はコンポーネントが入る位置を表します。`hover`や`before`のように単独で書いた疑似クラスや疑似要素の名前は、`<hover>`要素ではなく、Devup UIの[`selectors`](/docs/api/selector)と同じくそのセレクターになります。`p`のようなDevup UIのショートハンドはプロパティのまま維持されるため、段落を選択するには`'& p'`と書いてください。
+
+スタイル引数は条件付きにできます。`css`と同じく、`styled`でも`cond && { ... }`、`cond ? { ... } : { ... }`、`value || { ... }`、`value ?? { ... }`を使えます。ここで設定する各プロパティは、前の値に対するプロパティごとの三項式（`color: cond ? 'blue' : 'red'`）になるため、結果は、アトミッククラスがスタイルシートに置かれる順序に左右されません。条件付きのクラスは`cond ? cls : ''`として結合され、`||` / `??`の左辺は文字列の場合にのみ結合されます。ライブラリがそれ以外の値を読み飛ばすためです。ルールオブジェクトと並べて渡したクラスは、`css`と同じく`styled`でも合成されます。
+
+ビルド時に分からないスタイル引数（ビルドが実行できない関数呼び出し、ビルドが値を求められないスプレッドや計算されたキー）は、スタイルが黙って抜け落ちる代わりに、その対象を示すビルドエラーになります。モジュールが計算するスプレッド、セレクターの値、計算されたキー（`styled.div({ ...cardStyles(), _hover: hoverStyles })`）は計算され、それ以外の値は、実行時に設定されるCSS変数のまま残ります。ファイルで宣言したオブジェクト定数や、インポートしたオブジェクト定数は、その場に直接書いたものとして読み取られます（`styled.div(baseStyles)`、`styled.div({ ...baseStyles, color: 'red' })`）。ルールオブジェクトではない単一の引数は、引数が複数の場合と同じくクラスとして合成され、モジュールが計算するルールを保持する引数（`const base = makeStyles()`、`styled.div(base)`）は、そのルールを適用します。オブジェクト形式の値はテーマを読み取れますが（`(p) => p.theme.brand`）、propsに対するそれ以外の関数はビルドエラーになります。そうした関数はテンプレート（`${(p) => p.color}`）で書いてください。テンプレートではCSS変数になります。
+
+styledのコールバックは、実行時にしか分からないクラス名を返せません（`styled.div(p => { return p.cls; })`）。この場合、ビルドは位置を示した`Cannot compose`エラーを報告します。既知のクラスやルールオブジェクトの中から選ぶ条件には対応しています。
+
+テンプレート内で、宣言が来る位置に置かれた補間はミックスインです。`${mixin}`と`${(p) => p.active && mixin}`は、自身のクラスをコンポーネントのクラスと合成します。リテラルや定数は、値、CSSの断片、セレクターなど、どこに置かれてもCSSにそのまま書き込まれます。セレクターやプロパティ名の中のそれ以外の補間はビルドエラーになり、`css`、`keyframes`、グローバルスタイル内のランタイムの値も同様です。これらにはCSS変数を設定する要素がないためです。
+
+`.attrs()`と`.withConfig()`は、どのファクトリーにもチェーンできます。attrsは、styled-componentsと同じく順番にpropsの上にマージされ、オブジェクトはスプレッドされ、関数はpropsを引数として呼び出されます。`.withConfig()`では、`shouldForwardProp`はビルド時に評価されます。`componentId`は、styled-componentsが付けるクラスを要素に付けるため、別の場所で書いたCSSからその要素を選択できます。そのクラスはidで、両方が設定されている場合は`displayName-componentId`（`displayName`はstyled-componentsと同じ方法でエスケープされます）となり、空白で分割されます。空のidや空白だけのidはクラスを追加しません。このコンポーネントを拡張するコンポーネントもそのクラスをレンダリングし、コンポーネントの`styledComponentId`はそのidです。Emotionの`target`オプションも同様に、`String(target)`をクラスに追加し、同じ方法で分割されるため、`''`は何も追加せず、`undefined`はオプションを未設定のままにします。Emotionと同じく、このクラスは該当するコンポーネントだけのものです。`styled(Card)`は、`Card`がどこで定義されていても、そのクラスなしで`Card`のスタイルをレンダリングし、`Card.withComponent('a')`はクラスを維持します。`target`を持つコンパイル済みのコンポーネントは、`target`のない自身を`__devupBase`として保持し、ビルドがコンポーネントの出どころを把握できない場合、拡張コンポーネントは元のコンポーネントの代わりにこれをレンダリングします。Emotionが`__emotion_base`を通じて合成するのと同じです。複数の`.withConfig()`呼び出しが同じオプションを設定した場合は、最後の呼び出しが適用されます。実行時にしか分からない値はビルドエラーになり、文字列でない`componentId`も同様です。styled-componentsは、この場合にエラーをスローします。`.withConfig()`の文字列の`displayName`やEmotionの`label`オプションは、各ライブラリがReact DevTools用に設定するのと同じく、コンポーネントの`displayName`になります。Devup UIはこれをクラス名に追加せず、CSSテキスト内の`label:`宣言は無視されます。
+
+```tsx
+const Button = styled.button
+  .attrs({ type: 'button' })
+  .attrs((props) => ({ disabled: props.loading }))
+  .withConfig({ displayName: 'Button' })`
+  color: red;
+`
+```
+
+1つのファイルで、複数のライブラリの`styled`を同時にインポートでき、すべてのインポートがコンパイルされます。
+
+名前空間インポートも動作します。`@emotion/styled`と`styled-components`は呼び出し可能な値を1つエクスポートするため、名前空間のバインディングは**その値そのもの**であり、Devup UIのエクスポートに直接バインドされます。
+
+```tsx
+import * as Emotion from '@emotion/styled'
+// → import { styled as Emotion } from '@devup-ui/react'
+
+const Card = Emotion.div`color: red;`
+```
+
+コンポーネントセレクターは、各ライブラリがマッチさせる要素にマッチします。選択されるコンポーネントは短いマーカークラスを持ち、`${Card}`はそのクラスを選択します。styled-componentsでは、`styled(Card)`が`Card`のクラスを維持するため、`${Card}`は拡張コンポーネントにもマッチします。Emotionのセレクターは`Card`の`target`を読み取りますが、`styled(Card)`はこれを除いてレンダリングします。そのため、Emotionの`styled`で作ったコンポーネントは、`target`と同じく、マーカーを自身にだけ付けます。マーカーは、`Card`のオプションを維持する`Card.withComponent('a')`にも残ります。Emotionでは、`Card.withComponent('a')`は、エクスポートまたは選択される場合でも、独自のマーカーを持つ代わりに`Card`のマーカーを共有します。`Link = Card.withComponent('a')`のとき、`${Link}`は`Card`とそのすべての`withComponent`の結果にマッチし、`styled(Link)`は`styled(Card)`と同じくマーカーなしでレンダリングされます。
+
+`withComponent`は、コンポーネントのスタイルを別のタグやコンポーネントとしてレンダリングします。ビルドは、同じモジュールか別のモジュールかを問わず、コンポーネントを読み取るときにこれをコンパイルします。Emotionの`styled`からコンパイルされたコンポーネントは、Emotionのコンポーネントと同じく実行時にも`withComponent`を受け付けるため、ビルドがコンポーネントを把握できない場所や、対象が実行時にしか分からない場合（`Card.withComponent(pick())`）でも呼び出しが動作します。そのコンポーネントは`as`を通じてタグをレンダリングし、後の`as`は引き続きこれを置き換えることができ、コンポーネントの`target`が付けるクラスを維持します。対象と並べて渡したオプションは、ビルドが把握できないクラスとpropsを変えることになるため、ビルドエラーになります。そのようなコンポーネントは、代わりに`styled(tag, options)`で作成してください。
+
+## 要素に渡されるprops
+
+各ライブラリのコンポーネントは、そのライブラリと同じ方法でpropsを渡します。styled-componentsの`styled`で作ったコンポーネントは、propsをフィルタリングしなくなったstyled-components v6に従います。`shouldForwardProp`がなければ、すべてのpropがレンダリング対象に渡されます。対象がタグの場合も含まれ、下の`tone`のようにスタイルが読み取るpropも同様です。渡されないのは、`$` props、`as`（およびレンダリングされる要素の`as`になる`forwardedAs`）、`theme`だけです。Emotionの`styled`で作ったコンポーネントは、Emotionの`@emotion/is-prop-valid`によるチェックと同じく、タグが属性として受け取るものを除き、スタイルが読み取るpropsをタグに渡しません。
+
+```tsx
+import styled from 'styled-components'
+
+const Badge = styled.span`
+  color: ${(p) => p.tone};
+  background: ${(p) => p.$surface};
+`
+
+// <span tone="teal" class="..."> — `tone` reaches the DOM, as in styled-components v6
+const badge = <Badge $surface="white" tone="teal" />
+```
+
+Reactは、styled-componentsの場合と同じく、DOMが認識しないpropについて警告します。propを要素に渡さないようにするには、名前を`$`で始めるか、`.withConfig()`でコンポーネントに独自の`shouldForwardProp`を指定してください。ビルドがこれを評価します。別のコンポーネントを拡張するコンポーネントは両方の述語関数を適用するため、両方が通した場合にのみpropが渡されます。1つのコンポーネントで複数の`.withConfig()`呼び出しが`shouldForwardProp`を設定した場合は、最後の呼び出しが適用されます。
+
+```tsx
+const Badge = styled.span.withConfig({
+  shouldForwardProp: (prop) => prop !== 'tone',
+})`
+  color: ${(p) => p.tone};
+`
+```
+
+ビルドは述語関数を評価しますが、それを実行するコードは追加しないため、ビルドが名前を把握できるpropsだけを判定します。コンポーネントのスタイルとattrsが読み取るprops、述語関数が名前で言及するprops（`prop === 'tone'`、`['a', 'b'].includes(prop)`）、そしてコンポーネントを使う要素に直接書いた属性がこれに当たります。styled-componentsとEmotionは、実行時にすべてのpropに対して述語関数を呼び出すため、これは既知の違いです。スプレッドで渡されるものや呼び出し側が追加するもののように、ビルドが名前を把握できないpropは、述語関数が拒否しても要素に渡されます（`() => false`でも、スプレッドで渡された`id`は要素に届きます）。こうしたpropsは、`$` transient propsにするか、渡さないようにして、要素から除いてください。styled-componentsでは、2番目の引数はコンポーネントがレンダリングする要素です。ビルドは`typeof element === 'string'`を、コンポーネントの宣言時の対象に基づいて読み取るため、`as`で別の要素を選んでも結果は変わりません。2番目の引数をstyled-components v5のバリデーターのように呼び出すと（`(prop, valid) => valid(prop)`）、v6では失敗するためビルドエラーになります。代わりに`@emotion/is-prop-valid`の`isPropValid`を呼び出してください。Emotionの`shouldForwardProp`が受け取るのはprop名だけです。
+
+```tsx
+import isPropValid from '@emotion/is-prop-valid'
+import styled from 'styled-components'
+
+const Card = styled.div.withConfig({
+  shouldForwardProp: (prop, element) =>
+    typeof element !== 'string' || isPropValid(prop),
+})`
+  color: ${(p) => p.tone};
+`
+
+// Devup UI keeps `tone`, which the styles read, off the <div>, as styled-components
+// does. `customPayload` reaches it: only the runtime sees that name.
+const card = <Card customPayload="x" id="a" tone="teal" />
+```
+
+`StyleSheetManager`は使用できますが何もしないため、ここに渡した`shouldForwardProp`は適用されません。これは配下のすべてのstyledコンポーネントのpropsをフィルタリングするものですが、コンパイル済みのコンポーネントからは見えないため、黙って無視される代わりにビルドエラーになります。`<StyleSheetManager shouldForwardProp={isPropValid}>`でstyled-components v5のフィルタリングを復元しているコードは、そのフィルターをコンポーネントに移す必要があります。スタイリング用のpropsの名前を`$` propsに変えるか、各コンポーネントに`.withConfig({ shouldForwardProp })`を指定してください。
+
+## Transient props
+
+名前が`$`で始まるpropsは、styled-componentsと同じくtransient propsです。スタイル関数はこれを読み取りますが、styledコンポーネントはレンダリング対象（タグ、コンポーネント、`as`が指定した対象）にこれを渡しません。実行時のスプレッドで渡された`$` propsと、attrsが作った`$` propsも、`shouldForwardProp`が許可していても同様です。
+
+```tsx
+const Title = styled.h1`
+  color: ${(p) => p.$tone};
+`
+
+function Heading(props) {
+  return <Title {...props} />
+}
+
+// `$tone` sets the color; the <h1> gets `id` but neither `$tone` nor `$track`
+const heading = <Heading $tone="teal" $track="hero" id="intro" />
+```
+
+## テーマの補間
+
+`ThemeProvider`は、テーマが変更するCSS変数を`display: contents`の`<div>`で再定義するため、レイアウトに影響を与えずにテーマをサブツリーに限定します（この要素は、`>`セレクターや、`<table>`または`<select>`の中では、引き続き要素として扱われます。[制限事項](/docs/limitations)を参照してください）。最も外側のプロバイダーはテーマ全体を`:root`にも宣言するため、`html`や`body`に対する`createGlobalStyle`のルールもテーマを読み取ります。テーマを読み取る補間はビルド時に解決され、実行時の参照はありません。
+
+```tsx
+const Card = styled.div`
+  color: ${(p) => p.theme.brand};
+  border: 1px solid ${({ theme }) => theme.colors.line};
+`
+```
+
+```css
+.a {
+  color: var(--brand);
+}
+.b {
+  border: 1px solid var(--colors-line);
+}
+```
+
+これらの値はCSS変数なので、1つの要素の`theme` prop（`<Card theme={{ brand: 'teal' }} />`）では変更できません。そのため、スタイルがテーマを読み取るコンポーネントではビルドエラーになります。代わりに、そのテーマを持つ`ThemeProvider`で要素を囲んでください。テーマを読み取らないコンポーネントは、これまでどおりこのpropを破棄します。
+
+入れ子のテーマはハイフンでフラット化されるため、`theme.colors.line`と`--colors-line`は常に一致します。オブジェクト形式も同じように解決されます。
+
+```tsx
+const Card = styled('div')({ color: (p) => p.theme.brand })
+```
+
+JSでテーマを読み取ると、同じ参照が返されます。
+
+```tsx
+import { useTheme } from 'styled-components'
+
+function Divider() {
+  const theme = useTheme()
+  // `${theme.colors.line}` === 'var(--colors-line)'
+  return <hr style={{ borderColor: `${theme.colors.line}` }} />
+}
+```
+
+## グローバルスタイル
+
+`createGlobalStyle`はレンダリングする位置を維持します。ルールはスタイルシートに移され、呼び出しは何もレンダリングしないコンポーネントに置き換わります。
+
+```tsx
+const GlobalStyle = createGlobalStyle`body { margin: 0; }`
+// → const GlobalStyle = () => null
+```
+
+Emotionの`<Global styles={...} />`も同じように動作します。`styles` propが抽出され、要素はマークアップをレンダリングしません。`styles`が受け取るのは、セレクターごとのルールオブジェクト、セレクターの下にルールを保持する`css()`クラス（`` css`body { margin: 0; }` ``）、それらの配列（`false`、`null`、`undefined`の項目は読み飛ばします）、またはテーマを受け取る関数です。関数内の`theme.a.b`の読み取りは`var(--a-b)`になります。自身の宣言を持つクラス、配列内のスプレッド、それ以外のテーマの読み取りはビルドエラーになります。
+
+styledコンポーネントは関数コンポーネントにコンパイルされ、React 19は関数コンポーネントの`defaultProps`を無視するため、`Button.defaultProps = { ... }`はビルドエラーになります。propを読み取る場所でデフォルト値を指定するか（`${(p) => p.$tone ?? 'red'}`）、コンポーネントをレンダリングする場所でpropを渡してください。
+
+## その他のAPI
+
+| API                                        | 結果                                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `css`、`keyframes`                         | 対応するDevup UIのAPI                                                                       |
+| `ThemeProvider`、`useTheme`、`withTheme`   | `@devup-ui/react/compat`、CSS変数ベース                                                     |
+| `createGlobalStyle`、`Global`              | 抽出され、何もレンダリングしない                                                            |
+| `ServerStyleSheet`、`StyleSheetManager`    | 何もしない — Devup UIがすでに実際のスタイルシートを出力するため、収集するものがない         |
+| `CacheProvider`                            | childrenをレンダリングする。設定するキャッシュに入れるものはない                            |
+| `isStyledComponent`                        | `styled`からコンパイルされ、`styledComponentId`が付いたコンポーネントに対して`true`         |
+| `css` prop、`jsx`、JSXランタイムのプラグマ | `className`と`style`にコンパイルされる                                                      |
+| `ClassNames`                               | childがレンダリングする結果に置き換えられ、各`css` / `cx`呼び出しはクラスにコンパイルされる |
+| コンポーネントセレクター（`${Child}`）     | マーカークラス。Emotionの拡張コンポーネントは、Emotionと同じくこれを除いてレンダリングする  |
+| どのモジュールも選択していないマーカー     | Vite・webpackの1回限りの本番ビルドで取り除かれる                                            |
+| `.attrs()`、`.withConfig()`                | attrsはpropsの上にマージされる。ビルド時の`shouldForwardProp`。`componentId`のクラス        |
+
+## 制限事項
+
+ランタイムからしか見えない合成（propsで受け取った`className`、外部のクラス、ビルドが読み取れない`styled()`のベース）は、書いた順序ではなく、CSSの詳細度とスタイルシートの順序に従います。別のモジュールで定義されたstyledコンポーネントとクラスは、ビルド時の値として読み取られません。`StyleSheetManager`や`createCache()`に渡した`stylisPlugins`と、`StyleSheetManager`の`shouldForwardProp`、`namespace`はビルドエラーになります。テスト用ユーティリティとReact Nativeターゲットはサポートしていません。`css` propを受け取る自作コンポーネントは、`className`と`style`の両方を渡す必要があります。全体の一覧は[対応構文と制限事項](/docs/limitations)を参照してください。

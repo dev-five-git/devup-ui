@@ -1,0 +1,118 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+###### SnackbarProvider
+
+アプリ全体を一度だけ囲み、その中で呼び出したスナックバーを表示します。フォントは囲んだ場所から継承するため、ページにフォントが指定されていない場合は`className`で指定してください。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'duration',
+      description: 'スナックバーを表示する時間（ミリ秒）',
+      type: '`number`',
+      default: '`4000`',
+    },
+    {
+      property: 'actionDuration',
+      description: 'ボタンのあるスナックバーを表示する時間（ミリ秒）',
+      type: '`number`',
+      default: '`8000`',
+    },
+    {
+      property: 'max',
+      description: '一度に表示する最大数。超えると最も古いものから消えます',
+      type: '`number`',
+      default: '`5`',
+    },
+    {
+      property: 'label',
+      description: 'スナックバーが表示される領域のアクセシブル名',
+      type: '`string`',
+      default: '`Notifications`',
+    },
+    {
+      property: 'className',
+      description: 'スナックバーが表示される領域のクラス名',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  background?: string<br>  text?: string<br>  action?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### useSnackbar
+
+`show`と`close`を提供します。`show`は以下のオプションを受け取ってidを返し、`close`はそのidを受け取って閉じます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'message',
+      description: 'スナックバーのメッセージ',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'type',
+      description:
+        'アイコンと読み上げ方。`error`はすぐに、それ以外はスクリーンリーダーが読み上げ中の内容を終えた後に読み上げられます',
+      type: "`'success' | 'error' | 'warning'`",
+      default: "`'success'`",
+    },
+    {
+      property: 'action',
+      description:
+        'メッセージの後ろのボタン。クリックするとスナックバーも閉じます',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'duration',
+      description:
+        '表示する時間（ミリ秒）。Providerの時間の代わりに適用され、`null`の場合は閉じるまで表示し続けます',
+      type: '`number | null`',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### Snackbar
+
+スナックバーの見た目だけを担い、好きな場所に直接配置するときに使います。divのHTML属性を拡張し、メッセージは`children`で渡します。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'type',
+      description:
+        'アイコンと読み上げ方。`error`はすぐに、それ以外はスクリーンリーダーが読み上げ中の内容を終えた後に読み上げられます',
+      type: "`'success' | 'error' | 'warning'`",
+      default: "`'success'`",
+    },
+    {
+      property: 'action',
+      description: 'メッセージの後ろのボタン',
+      type: '```{<br>  label: ReactNode<br>  onClick: () => void<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  icon?: string<br>  message?: string<br>  action?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  background?: string<br>  text?: string<br>  action?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

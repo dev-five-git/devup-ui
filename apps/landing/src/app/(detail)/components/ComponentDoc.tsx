@@ -40,6 +40,7 @@ export function getComponentMetadata(
       canonical: path,
       languages: {
         en: englishPath,
+        ja: `/ja${englishPath}`,
         ko: `/ko${englishPath}`,
         'x-default': englishPath,
       },

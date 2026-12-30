@@ -1,0 +1,183 @@
+export const metadata = {
+  title: 'カスタムショートハンド',
+  description:
+    '生成されたTypeScriptの自動補完とともに、ビルド時のDevup UI propエイリアスを設定します。',
+  alternates: {
+    canonical: '/ja/docs/api/custom-shorthands',
+    languages: {
+      en: '/docs/api/custom-shorthands',
+      ja: '/ja/docs/api/custom-shorthands',
+      ko: '/ko/docs/api/custom-shorthands',
+      'x-default': '/docs/api/custom-shorthands',
+    },
+  },
+  openGraph: {
+    title: 'Devup UI - カスタムショートハンド',
+    description:
+      '生成されたTypeScriptの自動補完とともに、ビルド時のDevup UI propエイリアスを設定します。',
+    url: '/ja/docs/api/custom-shorthands',
+    siteName: 'Devup UI',
+    images: ['/og-image.png'],
+  },
+}
+
+# カスタムショートハンド
+
+カスタムショートハンドでは、1つの値を複数のCSSプロパティに適用する、ビルド時のpropエイリアスを定義します。ショートハンドはデザイントークンではなくプラグインのオプションなので、`devup.json`ではなく、バンドラーの設定で定義します。
+
+```ts
+DevupUI({
+  shorthands: {
+    insetX: ['left', 'right'],
+    scrollMarginX: ['scrollMarginLeft', 'scrollMarginRight'],
+  },
+})
+```
+
+```tsx
+const pinned = <Box insetX={0} />
+const responsive = <Box insetX={[0, null, 'auto']} />
+const interactive = <Box _hover={{ insetX: 4 }} />
+const nested = <Box selectors={{ '& > *': { insetX: 2 } }} />
+```
+
+`insetX={4}`の場合、`left`と`right`の両方に同じ変換後の値が設定されます。対象のプロパティはすべて、Devup UIの既存の値のルールにそのまま従います。
+
+## プラグインの設定
+
+### Vite
+
+```ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    DevupUI({
+      shorthands: {
+        insetX: ['left', 'right'],
+      },
+    }),
+  ],
+})
+```
+
+### Next.js
+
+```ts
+import { DevupUI } from '@devup-ui/next-plugin'
+
+const nextConfig = {}
+
+export default DevupUI(nextConfig, {
+  shorthands: {
+    insetX: ['left', 'right'],
+  },
+})
+```
+
+第2引数は、Webpackの経路とTurbopackの経路で共通して使われます。
+
+### Webpack
+
+```ts
+import { DevupUIWebpackPlugin } from '@devup-ui/webpack-plugin'
+
+export default {
+  plugins: [
+    new DevupUIWebpackPlugin({
+      shorthands: {
+        insetX: ['left', 'right'],
+      },
+    }),
+  ],
+}
+```
+
+### Rsbuild
+
+```ts
+import { DevupUI } from '@devup-ui/rsbuild-plugin'
+import { defineConfig } from '@rsbuild/core'
+
+export default defineConfig({
+  plugins: [
+    DevupUI({
+      shorthands: {
+        insetX: ['left', 'right'],
+      },
+    }),
+  ],
+})
+```
+
+### Bun
+
+オプションが必要な場合は、ローカルのpreloadモジュールを使います。
+
+```toml
+# bunfig.toml
+[test]
+preload = ["./devup-ui.preload.ts"]
+```
+
+```ts
+// devup-ui.preload.ts
+import { register } from '@devup-ui/bun-plugin/register'
+
+await register({
+  shorthands: {
+    insetX: ['left', 'right'],
+  },
+})
+```
+
+## プロパティ名
+
+対象のプロパティは、camelCaseとCSSのkebab-caseのどちらの形式でも記述できます。
+
+```ts
+DevupUI({
+  shorthands: {
+    scrollMarginX: ['scrollMarginLeft', 'scroll-margin-right'],
+  },
+})
+```
+
+対象には、Devup UIの組み込みショートハンドも指定できます。たとえば`py`は、`padding-top`と`padding-bottom`の両方に展開されます。
+
+```ts
+DevupUI({
+  shorthands: {
+    sectionSpacing: ['py', 'gap'],
+  },
+})
+```
+
+## 型の自動補完
+
+プラグインが起動すると、設定したpropの名前が`<distDir>/theme.d.ts`（デフォルト値は`df/theme.d.ts`）に書き込まれます。この宣言は`DevupProps`を拡張するため、次の場所で自動補完と型チェックが機能します。
+
+- `<Box insetX={0} />`のようなコンポーネントのprops
+- `insetX={[0, null, 'auto']}`のようなレスポンシブ配列
+- `_hover={{ insetX: 4 }}`のような疑似セレクター
+- `selectors={{ '& > *': { insetX: 2 } }}`のようなカスタムセレクター
+
+`tsconfig.json`の`include`がソースディレクトリに限定されている場合は、生成された宣言ファイルも含めます。
+
+```json
+{
+  "include": ["src", "df/*.d.ts"]
+}
+```
+
+`shorthands`を変更した後は、ビルドツールを再起動します。バンドラーの設定変更は、`devup.json`のホットリロードの経路を使わないためです。
+
+## デザイントークンとショートハンドの比較
+
+カラー、タイポグラフィ、長さ、シャドウのようにデザインシステムに属する値には、`devup.json`を使います。propの語彙と抽出の動作には、プラグインの`shorthands`を使います。
+
+```tsx
+// $contentXはデザイントークンの値、insetXはカスタムpropエイリアスです。
+const content = <Box insetX="$contentX" />
+```

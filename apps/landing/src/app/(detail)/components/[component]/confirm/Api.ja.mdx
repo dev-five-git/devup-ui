@@ -1,0 +1,79 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Confirm`のpropsはdialogのHTML属性を拡張し、これらの属性とrefは`dialog`要素に渡されます。開いている間は背後の画面を操作したりスクロールしたりできず、閉じるとフォーカスは元の位置に戻ります。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'open',
+      description: 'ダイアログを表示するかどうか',
+      type: '`boolean`',
+      default: '-',
+    },
+    {
+      property: 'title',
+      description: '質問。ダイアログの名前になります',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'children',
+      description: '補足説明。ダイアログの説明になります',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onConfirm',
+      description: '確認ボタンをクリックすると呼び出されます',
+      type: '`() => void`',
+      default: '-',
+    },
+    {
+      property: 'onCancel',
+      description:
+        'キャンセルボタンかダイアログの外側をクリックするか、Escを押すと呼び出されます。省略すると確認ボタンだけが表示され、外側のクリックとEscも確認として扱われます',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'confirmLabel',
+      description: '確認ボタンのテキスト',
+      type: '`ReactNode`',
+      default: '`Confirm`',
+    },
+    {
+      property: 'cancelLabel',
+      description: 'キャンセルボタンのテキスト',
+      type: '`ReactNode`',
+      default: '`Cancel`',
+    },
+    {
+      property: 'danger',
+      description:
+        '元に戻せない操作に使います。確認ボタンが赤くなり、タイトルの上にゴミ箱アイコンが表示されます',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'icon',
+      description:
+        'タイトルの上の円の中に表示するもの。`null`の場合は表示しません',
+      type: '`ReactNode`',
+      default: '案内アイコン、`danger`の場合はゴミ箱',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  icon?: string<br>  title?: string<br>  message?: string<br>  buttons?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  primary?: string<br>  error?: string<br>  icon?: string<br>  iconBackground?: string<br>  backdrop?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

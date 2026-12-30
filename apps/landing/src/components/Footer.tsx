@@ -1,6 +1,9 @@
 import { Box, Center, Flex, Image, Text, VStack } from '@devup-ui/react'
+import type { Locale } from 'next-intl'
 
-export function Footer() {
+export function Footer({ locale }: { locale: Locale }) {
+  // The Japanese font has no Korean letters, and a page would get the whole Korean font for these
+  const japanese = locale === 'ja'
   return (
     <Box bg="$background" pt={['30px', '60px']}>
       <Center as="footer" bg="$footerBg" px="30px" py="60px">
@@ -17,15 +20,19 @@ export function Footer() {
               color="$footerText"
               textAlign="right"
               typography="small"
-              wordBreak="keep-all"
+              wordBreak={japanese ? 'normal' : 'keep-all'}
             >
-              상호: (주)데브파이브 | 대표자명: 오정민 | 사업자등록번호:
-              868-86-03159
+              {japanese
+                ? '商号: 株式会社Devfive | 代表者名: オ・ジョンミン | 事業者登録番号: 868-86-03159'
+                : '상호: (주)데브파이브 | 대표자명: 오정민 | 사업자등록번호: 868-86-03159'}
               <Box as="br" display={['none', null, 'initial']} />
-              주소: 경기 고양시 덕양구 마상로140번길 81 4층
+              {japanese
+                ? '住所: 京畿道高陽市徳陽区マサンロ140番ギル81 4階'
+                : '주소: 경기 고양시 덕양구 마상로140번길 81 4층'}
             </Text>
             <Text color="$footerTitle" typography="small">
-              Copyright © 2021-2024 데브파이브. All Rights Reserved.
+              Copyright © 2021-2024 {japanese ? 'Devfive' : '데브파이브'}. All
+              Rights Reserved.
             </Text>
           </VStack>
         </Flex>

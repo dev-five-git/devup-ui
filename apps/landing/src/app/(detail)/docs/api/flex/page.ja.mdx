@@ -1,0 +1,47 @@
+export const metadata = {
+  title: 'Flex',
+  alternates: {
+    canonical: '/ja/docs/api/flex',
+    languages: {
+      en: '/docs/api/flex',
+      ja: '/ja/docs/api/flex',
+      ko: '/ko/docs/api/flex',
+      'x-default': '/docs/api/flex',
+    },
+  },
+}
+
+# Flex
+
+`Flex`コンポーネントは、flexboxで子要素を配置するレイアウトコンポーネントです。
+
+デフォルトで`display: flex`のスタイルが適用されています。
+
+## 使い方
+
+{/* conformance */}
+
+```tsx
+import { Flex } from '@devup-ui/react'
+
+function App() {
+  return <Flex />
+}
+```
+
+上で定義したFlexコンポーネントは、次のようにレンダリングされます。
+
+```tsx
+function App() {
+  return <div className="a" />
+}
+```
+
+```css
+/* The component's own defaults sit in a lower cascade layer, so props override them */
+@layer b {
+  .a {
+    display: flex;
+  }
+}
+```

@@ -1,0 +1,47 @@
+import {
+  Select,
+  SelectContainer,
+  SelectDivider,
+  SelectOption,
+  SelectTrigger,
+} from '@devup-ui/components'
+
+const PENCIL =
+  'M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6L7 20.7a2 2 0 0 0 .8-.5ZM15 5l4 4'
+const DOWNLOAD =
+  'M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5'
+const TRASH =
+  'M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'
+
+const icon = (path: string) => (
+  <svg
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="2.25"
+    viewBox="0 0 24 24"
+  >
+    <path d={path} />
+  </svg>
+)
+
+export default function Icons() {
+  return (
+    <Select>
+      <SelectTrigger>その他</SelectTrigger>
+      <SelectContainer>
+        <SelectOption icon={icon(PENCIL)} value="rename">
+          名前を変更
+        </SelectOption>
+        <SelectOption disabled icon={icon(DOWNLOAD)} value="download">
+          ダウンロード
+        </SelectOption>
+        <SelectDivider />
+        <SelectOption danger icon={icon(TRASH)} value="delete">
+          削除
+        </SelectOption>
+      </SelectContainer>
+    </Select>
+  )
+}

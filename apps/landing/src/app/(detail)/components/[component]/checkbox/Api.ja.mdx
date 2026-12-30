@@ -1,0 +1,134 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Checkbox`のpropsはinputのHTML属性を拡張します（`type`、`onChange`を除く）。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'children',
+      description:
+        'チェックボックスのラベルの内容。省略する場合は`aria-label`で名前を指定してください',
+      type: '`React.ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'checked',
+      description: 'チェックボックスが選択されているかどうか（制御）',
+      type: '`boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultChecked',
+      description: 'チェックボックスをデフォルトで選択するかどうか（非制御）',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'indeterminate',
+      description:
+        'グループの一部だけが選択されているかどうか。`checked`の値に関係なく、`false`になるまで横線を表示します',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: 'チェックボックスを無効にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'onChange',
+      description: '選択状態が変わったときに呼び出されるコールバック',
+      type: '`(checked: boolean) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'variant',
+      description:
+        '`check`は四角い枠がなく、チェックマークだけの見た目です。「すべてに同意」の下に並ぶ規約のように、行が多いときに使います',
+      type: "`'box' | 'check'`",
+      default: "`'box'`",
+    },
+    {
+      property: 'colors',
+      description: 'チェックボックスのカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  border?: string<br>  text?: string<br>  inputBg?: string<br>  checkIcon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### CheckboxGroup API
+
+`CheckboxGroup`は複数のチェックボックスをまとめ、選択した値のリストを管理します。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: 'チェックボックスのオプションのリスト',
+      type: '```{ value: string | number; label: React.ReactNode; disabled?: boolean }[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: '選択した値のリスト（制御）',
+      type: '`(string | number)[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '最初に選択しておく値のリスト（非制御）',
+      type: '`(string | number)[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '選択が変わったときに、選択した値のリストを引数に呼び出されるコールバック。値はオプションの順に並びます',
+      type: '`(value: (string | number)[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: 'すべてを無効にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'direction',
+      description:
+        '配置の方向。指定しない場合、768px以上では横、それより狭いと縦に並びます',
+      type: "`'row' | 'column'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'name',
+      description: 'フォームで使う名前',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description:
+        'グループのアクセシブル名。画面に見出しがある場合は`aria-labelledby`を使ってください',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'variant',
+      description:
+        '`check`は四角い枠がなく、チェックマークだけの見た目です。「すべてに同意」の下に並ぶ規約のように、行が多いときに使います',
+      type: "`'box' | 'check'`",
+      default: "`'box'`",
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数（Checkboxと同じ）',
+      type: '`CheckboxColors`',
+      default: '`undefined`',
+    },
+  ]}
+/>

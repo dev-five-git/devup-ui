@@ -1,0 +1,246 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/mdx/components/Table'
+
+export const metadata = {
+  title: 'Devup UIとは？',
+  alternates: {
+    canonical: '/ja/docs/overview',
+    languages: {
+      en: '/docs/overview',
+      ja: '/ja/docs/overview',
+      ko: '/ko/docs/overview',
+      'x-default': '/docs/overview',
+    },
+  },
+}
+
+## Devup UIとは？
+
+**Devup UIは、単なるCSS-in-JSライブラリの1つではありません。CSS-in-JSの未来を示します。**
+
+Devup UIは、RustとWebAssemblyで実装された、ゼロランタイムのCSS-in-JSプリプロセッサです。ビルド時にすべてのスタイルを変換してランタイムオーバーヘッドを完全になくしながら、CSS-in-JSの構文に幅広く対応します。
+
+### 従来のCSS-in-JSの問題点
+
+従来のCSS-in-JSソリューションでは、次の2つのうちどちらかを選ばなければなりませんでした。
+
+- **開発者体験**: 直感的なAPI、コンポーネントと同じ場所に書くスタイル、動的なテーマ
+- **パフォーマンス**: ランタイムオーバーヘッドの排除、高速なページ読み込み、最適なCore Web Vitals
+
+styled-componentsやEmotionのようなライブラリは優れた開発者体験を提供しますが、スタイルを生成するためにランタイムでJavaScriptを実行します。Vanilla Extractのようなゼロランタイムの代替ライブラリは、パフォーマンスのために柔軟性の一部を犠牲にしています。
+
+### Devup UIの解決策
+
+Devup UIは、この両方を提供します。Rustベースのプリプロセッサがビルド時にコードを解析し、静的に判断できない値は、CSS変数として処理するか、問題のある箇所を知らせるビルドエラーにします（[対応構文と制限事項](/docs/limitations)）。
+
+- **変数** — 動的な値をCSSカスタムプロパティに変換します。
+- **条件式** — 三項演算子の式を静的に解析します。
+- **レスポンシブ配列** — ブレークポイントごとのスタイルを事前に生成します。
+- **疑似セレクター** — `_hover`、`_focus`、`_active`を自然に使えます。
+- **テーマ** — 型安全なテーマトークンと、追加のランタイムコストがないテーマの切り替えを提供します。
+
+### 主なメリット
+
+<Table>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>機能</TableHeaderCell>
+      <TableHeaderCell>Devup UI</TableHeaderCell>
+      <TableHeaderCell>styled-components</TableHeaderCell>
+      <TableHeaderCell>Emotion</TableHeaderCell>
+      <TableHeaderCell>Vanilla Extract</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>ゼロランタイム</TableCell>
+      <TableCell>対応</TableCell>
+      <TableCell>非対応</TableCell>
+      <TableCell>非対応</TableCell>
+      <TableCell>対応</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>動的な値</TableCell>
+      <TableCell>対応</TableCell>
+      <TableCell>対応</TableCell>
+      <TableCell>対応</TableCell>
+      <TableCell>限定的</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>構文全体への対応</TableCell>
+      <TableCell>対応</TableCell>
+      <TableCell>対応</TableCell>
+      <TableCell>対応</TableCell>
+      <TableCell>非対応</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>型安全なテーマ</TableCell>
+      <TableCell>対応</TableCell>
+      <TableCell>限定的</TableCell>
+      <TableCell>限定的</TableCell>
+      <TableCell>対応</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>ビルドパフォーマンス</TableCell>
+      <TableCell>最速</TableCell>
+      <TableCell>N/A</TableCell>
+      <TableCell>N/A</TableCell>
+      <TableCell>高速</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+
+### 仕組み
+
+```tsx
+// 使い慣れたCSS-in-JSの構文で記述します。
+const example = <Box _hover={{ bg: 'blue' }} bg="red" p={4} />
+
+// Devup UIがビルド時に変換します。
+const generated = <div className="a b c" />
+
+// 最適化されたアトミックCSSもあわせて生成します。
+// .a { background-color: red; }
+// .b { padding: 16px; }  /* 4 * 4 = 16px */
+// .c:hover { background-color: blue; }
+```
+
+> 数値は4倍されます。`p={4}`は`padding: 16px`に変換されます。
+
+クラス名には短い37進法のエンコーディング（`a`、`b`、... `z`、`_`、`aa`、`ab`、...）を使い、CSSの出力サイズを最小限に抑えます。
+
+### なじみのあるAPI
+
+styled-componentsやEmotionを使ったことがあれば、なじみやすく感じるはずです。
+
+```tsx
+import { styled } from '@devup-ui/react'
+
+const Card = styled('div', {
+  bg: 'white',
+  p: 4, // 4 * 4 = 16px
+  borderRadius: '8px',
+  boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+  _hover: {
+    boxShadow: '0 10px 15px rgba(0, 0, 0, 0.1)',
+  },
+})
+```
+
+### 実証されたパフォーマンス
+
+以下は、`ubuntu-latest`環境の[GitHub Actionsの実行33254030962](https://github.com/dev-five-git/devup-ui/actions/runs/33254030962)で測定した、過去のNext.js 16.3.3のコールドビルドの結果です。これらの数値はリリースごとには更新されません。最新のCIベンチマークから生成した表は、[リポジトリのREADME](https://github.com/dev-five-git/devup-ui#comparison-benchmarks)にあります。Devupの項目は、`@devup-ui/react` 1.0.40と`@devup-ui/next-plugin` 1.0.83を使っています。すべてのNext.jsビルドは、型チェックにネイティブのTypeScript 7 CLIを使っています。ここでのビルドサイズは、デプロイされないバンドラーとTypeScriptのキャッシュまで含む`.next`ディレクトリ全体のものです。READMEの表は現在、デプロイされるビルド成果物だけを測定しています。
+
+Webpackの数値は、1回のコールドビルドの結果です。
+
+<Table>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>ライブラリ</TableHeaderCell>
+      <TableHeaderCell>バージョン</TableHeaderCell>
+      <TableHeaderCell>ビルド時間</TableHeaderCell>
+      <TableHeaderCell>ビルドサイズ</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>tailwindcss</TableCell>
+      <TableCell>4.3.3</TableCell>
+      <TableCell>12.81s</TableCell>
+      <TableCell>66,453,190 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>styleX</TableCell>
+      <TableCell>0.19.0</TableCell>
+      <TableCell>27.61s</TableCell>
+      <TableCell>95,413,403 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>vanilla-extract</TableCell>
+      <TableCell>1.21.2</TableCell>
+      <TableCell>11.96s</TableCell>
+      <TableCell>67,689,923 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>kuma-ui</TableCell>
+      <TableCell>1.6.4</TableCell>
+      <TableCell>13.07s</TableCell>
+      <TableCell>74,747,637 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>panda-css</TableCell>
+      <TableCell>1.12.0</TableCell>
+      <TableCell>13.20s</TableCell>
+      <TableCell>70,970,208 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>chakra-ui</TableCell>
+      <TableCell>3.37.0</TableCell>
+      <TableCell>19.98s</TableCell>
+      <TableCell>206,589,898 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>mui</TableCell>
+      <TableCell>9.4.0</TableCell>
+      <TableCell>13.78s</TableCell>
+      <TableCell>100,603,186 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>**devup-ui（ファイルごとのCSS）**</TableCell>
+      <TableCell>**1.0.40**</TableCell>
+      <TableCell>**10.73s**</TableCell>
+      <TableCell>66,535,095 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>**devup-ui（単一CSS）**</TableCell>
+      <TableCell>**1.0.40**</TableCell>
+      <TableCell>**10.81s**</TableCell>
+      <TableCell>**66,535,321 bytes**</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+
+Turbopackの数値は、順序を入れ替えながら実行した6回のコールドビルドの中央値です。ビルドサイズは、同じコミットの代表的な実行から得られた結果です。
+
+<Table>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>ライブラリ</TableHeaderCell>
+      <TableHeaderCell>バージョン</TableHeaderCell>
+      <TableHeaderCell>ビルド時間の中央値</TableHeaderCell>
+      <TableHeaderCell>ビルドサイズ</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>tailwindcss</TableCell>
+      <TableCell>4.3.3</TableCell>
+      <TableCell>5.52s</TableCell>
+      <TableCell>38,425,132 bytes</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>**devup-ui（直接API、単一CSS）**</TableCell>
+      <TableCell>**1.0.40**</TableCell>
+      <TableCell>**5.46s**</TableCell>
+      <TableCell>**36,507,782 bytes**</TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>**devup-ui（静的な`.css.ts`）**</TableCell>
+      <TableCell>**1.0.40**</TableCell>
+      <TableCell>**5.41s**</TableCell>
+      <TableCell>36,586,883 bytes</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+
+Turbopackの測定範囲は互いに重なっています。直接APIを使った場合の中央値は0.06秒（1.1%）速いものの、このテストアプリでは事実上Tailwindと同等の水準です。6回のコールドビルドの測定値は、Tailwindが`5.42, 5.56, 5.70, 5.53, 5.41, 5.52s`、直接APIを使ったDevup UIが`5.64, 5.40, 5.42, 5.46, 5.54, 5.46s`、静的な`.css.ts`が`5.42, 5.38, 5.42, 5.47, 5.40, 5.38s`でした。テストアプリの構造は似ていますが、スタイルはピクセル単位で同一ではありません。Tailwind側は最初の段落とボタンにより多くのスタイルを適用し、Devup UI側は型付きのコンポーネントとスタイルpropsを使っています。そのため、この結果は個々のCSSルールのマイクロベンチマークではなく、ビルドパイプラインの測定結果として解釈する必要があります。静的な`.css.ts`の項目は、静的モジュールに使っていた以前の`lite`高速処理パスで測定したものです。現在は、すべての`.css.ts`モジュールが完全なBoa評価器で実行され、最初のモジュールには約20ms、以降のモジュールにはそれぞれ1ms未満が追加されます。
+
+### 始め方
+
+CSS-in-JSの未来を体験する準備はできましたか？[インストールガイド](/docs/installation)に沿って、数分で始めてみましょう。

@@ -4,6 +4,14 @@ Pretendard v1.3.9
 https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard/dist/web/static/woff2
 Copyright (c) 2021, Kil Hyung-jin. See Pretendard-OFL.txt.
 
+Two parts of Pretendard Variable v1.3.9, for the name of Korean on the Japanese pages (pretendard-ko/)
+https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard/dist/web/variable/woff2-dynamic-subset
+Copyright (c) 2021, Kil Hyung-jin. See Pretendard-OFL.txt.
+
+Pretendard JP v1.3.9, for the Japanese pages (pretendard-jp/)
+https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard-jp/dist/web/variable
+Copyright (c) 2021, Kil Hyung-jin. See pretendard-jp/OFL.txt.
+
 D2Coding 1.3 (Build 20171114)
 https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_three@1.0/D2Coding.woff
 Copyright (c) 2015-2016 NHN Corporation. All rights reserved. Font designed by FONTRIX Inc.

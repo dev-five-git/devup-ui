@@ -1,0 +1,344 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/mdx/components/Table'
+
+export const metadata = {
+  title: 'タイポグラフィ',
+  alternates: {
+    canonical: '/ja/docs/devup/typography',
+    languages: {
+      en: '/docs/devup/typography',
+      ja: '/ja/docs/devup/typography',
+      ko: '/ko/docs/devup/typography',
+      'x-default': '/docs/devup/typography',
+    },
+  },
+}
+
+# タイポグラフィ
+
+Devup UIは、静的スタイル、レスポンシブタイポグラフィ、テーマ統合に対応した、強力なタイポグラフィシステムを提供します。
+
+## 基本的なタイポグラフィ
+
+`devup.json`にタイポグラフィのスタイルを定義します。
+
+```json
+{
+  "theme": {
+    "typography": {
+      "h1": {
+        "fontFamily": "Pretendard",
+        "fontSize": "48px",
+        "fontWeight": 800,
+        "lineHeight": 1.2,
+        "letterSpacing": "-0.02em"
+      },
+      "h2": {
+        "fontFamily": "Pretendard",
+        "fontSize": "36px",
+        "fontWeight": 700,
+        "lineHeight": 1.3,
+        "letterSpacing": "-0.02em"
+      },
+      "body": {
+        "fontFamily": "Pretendard",
+        "fontSize": "16px",
+        "fontWeight": 400,
+        "lineHeight": 1.5
+      },
+      "caption": {
+        "fontFamily": "Pretendard",
+        "fontSize": "14px",
+        "fontWeight": 400,
+        "lineHeight": 1.4
+      }
+    }
+  }
+}
+```
+
+`typography` propでタイポグラフィを適用します。
+
+```tsx
+const h1Example = <Text typography="h1">Heading 1</Text>
+const h2Example = <Text typography="h2">Heading 2</Text>
+const bodyExample = <Text typography="body">Body text</Text>
+const captionExample = <Text typography="caption">Caption text</Text>
+```
+
+## タイポグラフィのプロパティ
+
+各タイポグラフィスタイルには、次のプロパティを含めることができます。
+
+<Table>
+  <TableHead>
+    <TableRow>
+      <TableHeaderCell>プロパティ</TableHeaderCell>
+      <TableHeaderCell>説明</TableHeaderCell>
+      <TableHeaderCell>例</TableHeaderCell>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <TableCell>
+        <code>fontFamily</code>
+      </TableCell>
+      <TableCell>フォントファミリー名</TableCell>
+      <TableCell>
+        <code>&quot;Pretendard&quot;</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>fontSize</code>
+      </TableCell>
+      <TableCell>フォントサイズ</TableCell>
+      <TableCell>
+        <code>&quot;16px&quot;</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>fontWeight</code>
+      </TableCell>
+      <TableCell>フォントの太さ（数値または文字列）</TableCell>
+      <TableCell>
+        <code>700</code>または<code>&quot;bold&quot;</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>fontStyle</code>
+      </TableCell>
+      <TableCell>フォントスタイル</TableCell>
+      <TableCell>
+        <code>&quot;normal&quot;</code>または<code>&quot;italic&quot;</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>lineHeight</code>
+      </TableCell>
+      <TableCell>行の高さ（数値または文字列）</TableCell>
+      <TableCell>
+        <code>1.5</code>または<code>&quot;150%&quot;</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>letterSpacing</code>
+      </TableCell>
+      <TableCell>文字間隔</TableCell>
+      <TableCell>
+        <code>&quot;-0.02em&quot;</code>
+      </TableCell>
+    </TableRow>
+    <TableRow>
+      <TableCell>
+        <code>textTransform</code>
+      </TableCell>
+      <TableCell>テキストの変換</TableCell>
+      <TableCell>
+        <code>&quot;uppercase&quot;</code>
+      </TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+
+## レスポンシブタイポグラフィ
+
+配列を使って、レスポンシブタイポグラフィを定義します。各インデックスは1つのブレークポイントに対応します。
+
+```json
+{
+  "theme": {
+    "typography": {
+      "h1": [
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "32px",
+          "fontWeight": 800,
+          "lineHeight": 1.2
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "48px",
+          "fontWeight": 800,
+          "lineHeight": 1.2
+        }
+      ]
+    }
+  }
+}
+```
+
+ブレークポイントは次のとおりです。
+
+- インデックス0: `0px`（モバイル）
+- インデックス1: `480px`
+- インデックス2: `768px`
+- インデックス3: `992px`
+- インデックス4: `1280px`（デスクトップ）
+- インデックス5: `1600px`
+
+`null`を使うと、そのブレークポイントをスキップして前の値をそのまま引き継ぎます。
+
+## 完全なタイポグラフィスケール
+
+推奨するタイポグラフィスケールは次のとおりです。
+
+```json
+{
+  "theme": {
+    "typography": {
+      "h1": [
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "32px",
+          "fontWeight": 800,
+          "lineHeight": 1.2,
+          "letterSpacing": "-0.03em"
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "48px",
+          "fontWeight": 800,
+          "lineHeight": 1.2,
+          "letterSpacing": "-0.03em"
+        }
+      ],
+      "h2": [
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "28px",
+          "fontWeight": 700,
+          "lineHeight": 1.3
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "36px",
+          "fontWeight": 700,
+          "lineHeight": 1.3
+        }
+      ],
+      "h3": [
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "24px",
+          "fontWeight": 600,
+          "lineHeight": 1.3
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontSize": "28px",
+          "fontWeight": 600,
+          "lineHeight": 1.3
+        }
+      ],
+      "body": {
+        "fontFamily": "Pretendard",
+        "fontSize": "16px",
+        "fontWeight": 400,
+        "lineHeight": 1.5
+      },
+      "bodyBold": {
+        "fontFamily": "Pretendard",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "lineHeight": 1.5
+      },
+      "caption": {
+        "fontFamily": "Pretendard",
+        "fontSize": "14px",
+        "fontWeight": 400,
+        "lineHeight": 1.4
+      },
+      "small": {
+        "fontFamily": "Pretendard",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "lineHeight": 1.4
+      },
+      "buttonL": {
+        "fontFamily": "Pretendard",
+        "fontSize": "18px",
+        "fontWeight": 600,
+        "lineHeight": 1.3
+      },
+      "buttonM": {
+        "fontFamily": "Pretendard",
+        "fontSize": "16px",
+        "fontWeight": 600,
+        "lineHeight": 1.3
+      },
+      "buttonS": {
+        "fontFamily": "Pretendard",
+        "fontSize": "14px",
+        "fontWeight": 600,
+        "lineHeight": 1.3
+      }
+    }
+  }
+}
+```
+
+## コンポーネントでのタイポグラフィの使用
+
+```tsx
+// Textコンポーネントで使用
+const titleExample = <Text typography="h1">Main Title</Text>
+const bodyExample = <Text typography="body">Paragraph text goes here.</Text>
+
+// Boxコンポーネントで使用
+const boxExample = <Box typography="caption">Caption in a box</Box>
+```
+
+```tsx
+// styledで作成したコンポーネントで使用
+const Title = styled('h1', {
+  typography: 'h1',
+  color: '$text',
+})
+```
+
+## 他のスタイルとの併用
+
+タイポグラフィは、他のスタイルpropsと組み合わせて使えます。`typography`と並べて記述したプロパティは、指定したブレークポイントとそれ以降のすべてのブレークポイントで、プリセットより優先されます。そのため、`<Text typography="h1" fontSize="14px" />`は、`h1`のサイズが大きくなる範囲でも`14px`を維持します。条件付きでのみ指定したプロパティ（`fontSize={small ? '12px' : undefined}`）も同様です。プリセットの宣言は、直接記述した宣言より下のカスケードレイヤーに配置されるため、直接記述した値が適用されるときは、常にその値が優先されます。
+
+```tsx
+const example = (
+  <Text color="$primary" mb={4} textAlign="center" typography="h1">
+    Centered Title
+  </Text>
+)
+```
+
+## 型安全性
+
+タイポグラフィトークンは完全に型安全です。
+
+```tsx
+// TypeScriptの自動補完の候補: h1、h2、bodyなど
+const example = <Text typography="" />
+
+// 無効なトークンはTypeScriptのエラーを表示します
+const invalidExample = <Text typography="invalid" /> // エラー！
+```

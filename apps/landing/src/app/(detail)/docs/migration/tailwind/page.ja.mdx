@@ -1,0 +1,116 @@
+export const metadata = {
+  title: '移行',
+  alternates: {
+    canonical: '/ja/docs/migration/tailwind',
+    languages: {
+      en: '/docs/migration/tailwind',
+      ja: '/ja/docs/migration/tailwind',
+      ko: '/ko/docs/migration/tailwind',
+      'x-default': '/docs/migration/tailwind',
+    },
+  },
+}
+
+# Tailwind CSS
+
+Devup UIコンポーネント（`Box`、`Flex`、`Text`など）の`className`に書いたTailwind CSSのクラスは、スタイルpropsと同じ方法で、ビルド時にDevup UIのクラスへコンパイルされます。ブラウザでは何も実行されず、これらのクラスのためのTailwindのビルドも必要ありません。クラスはTailwind CSS **v4**に従います。
+
+```tsx
+<Box className="flex items-center gap-4 bg-red-500/50 hover:bg-primary md:p-4!" />
+```
+
+## クラスがコンパイルされる場合
+
+クラスがコンパイルされるのは、ビルドがその**全体**を理解できる場合だけです。すべてのバリアント（`md:`、`hover:`、`data-[state=open]:`、`[&>*]:`など）、ユーティリティ、その値と修飾子（`/50`、`!`）を、すべて理解できる必要があります。その場合、クラスはTailwind CSS v4が書き出す宣言になります。
+
+それ以外のクラスはすべて**書いたまま`className`に残る**ため、そのクラスを定義している別の仕組みが引き続き機能します。これには次のものが含まれます。
+
+- 独自のクラス（`card`）とプラグインのクラス（`prose`）
+- Tailwind CSS v4が定義していないクラス（v3にあった`bg-gradient-to-r`）
+- ビルドが正確に再現できないクラス（[書いたまま残るもの](#書いたまま残るもの)を参照）
+- プロジェクトのTailwind CSSが、ビルドでは読み取れない方法でテーマの値を定義しているクラス
+
+クラスが、Tailwind CSSの生成するものとは異なるものに書き換えられることはありません。v4の宣言にコンパイルされるか、そのまま残るかのどちらかです。Tailwindの名前を持つクラスはTailwindの意味でコンパイルされるため、独自のクラスにTailwindのユーティリティの名前を付けないでください。
+
+## クラスが読み取られる場所
+
+クラスはDevup UIコンポーネントの`className`でコンパイルされ、ビルドは把握できるものだけを読み取ります。
+
+- 文字列リテラル、テンプレートリテラル、`cond ? 'a' : 'b'`、`a && 'b'`、`a || 'b'`、括弧
+- 同じファイルで文字列にバインドされた`const`（`const base = 'p-4 card'`は、`className`が読み取るどの場所でも、保持しているクラスとして読み取られます。`let`、引数、`${}`を含むテンプレートは読み取られません）
+- `clsx(...)`、`classnames(...)`、`classNames(...)`の引数（文字列、配列、オブジェクトのキー）と`['a', cond && 'b'].join(' ')`。各クラスは、書かれた位置でコンパイルされます。
+- **すべて**の引数が、文字列、`${}`を含まないテンプレート、またはそれらの配列である`cn(...)`と`twMerge(...)`。ビルドはtailwind-mergeと同じようにこれらをマージするため、後のクラスが再設定するTailwindのクラスは取り除かれ（`cn('p-4 m-2', 'p-2')`は`m-2`と`p-2`を残します。バリアント（`hover:p-2`）、ブレークポイント、`!`はそれぞれ別のものとして扱われ、`px-4`と`p-2`は両方とも残ります）、残ったものがコンパイルされます。`cn`は`twMerge(clsx(...))`として読み取られるため、独自の`cn`が別の処理を行う場合は、別の名前を付けてください。条件やその他の引数を含む`cn()`は、結果が実行時にしか分からず、その中の文字列を書いたまま`twMerge`に渡す必要があるため、そのまま残します。
+- Devup UIをインポートするファイル内の`cva(base, { variants, compoundVariants })`の文字列。base、すべてのバリアントのオプション、すべてのcompound variantの`class`/`className`は、書かれた位置でコンパイルされます（`cva`はこれらを結合するだけなので、各クラスはクラスのまま維持されます）。Devup UIのインポートがないファイルはまったくコンパイルされないため、`cva`呼び出しは、Devup UIのインポートがあるファイルに置いてください。
+
+実行時にしか分からないクラス（prop、計算された文字列、インポートした定数、条件を含む`cn()`）はコンパイルできません。いずれの場合も、`className`は通常のテキストとして、これまでどおり機能します。
+
+通常のDOM要素（`<div className="p-4" />`）や、Devup UIコンポーネントではないコンポーネントには**手を加えません**。その`className`は書いたまま渡されるため、Tailwind（自身のビルド）がスタイルを適用できます。クラスをコンパイルするには、`<Box as="div" className="p-4" />`を使ってください。
+
+## テーマの値
+
+Tailwind CSS v4のデフォルトパレットのカラー（`oklch`で定義された`bg-red-500`）と、`devup.json`の値を一緒に使えます。
+
+- `devup.json`のカラーは、トークンの名前を持つTailwindのカラーです。`bg-primary`、`text-text`、`border-primary/50`は`var(--primary)`、`var(--text)`などになります。ある名前が`devup.json`のカラーでもパレットのカラーでもある場合は、`devup.json`のカラーが使われます。
+- `devup.json`のシャドウトークンは`shadow-<token>`（`shadow-card`）として使えます。
+- ブレークポイントはTailwindのものではなく、Devup UIのもの（`devup.json`の`theme.breakpoints`）です。`sm:`、`md:`、`lg:`、`xl:`、`2xl:`は、baseに続く最初の5つのブレークポイントです。変更は`devup.json`で行ってください。
+- `dark:`はDevup UIのテーマに従います（`data-theme`でテーマを設定するまでは`prefers-color-scheme`）。
+
+## Tailwind CSSの定義
+
+`tailwindcss`をインポートするプロジェクトのCSSファイルでは、Tailwind自体と同じように、追加の定義を行えます。
+
+```css
+@import 'tailwindcss';
+
+@theme {
+  --color-brand: oklch(60% 0.2 250);
+  --spacing-gutter: 3rem;
+  --breakpoint-3xl: 120rem;
+  --animate-wiggle: wiggle 1s ease-in-out infinite;
+  @keyframes wiggle {
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+}
+
+@utility content-auto {
+  content-visibility: auto;
+}
+
+@custom-variant theme-midnight (&:where([data-theme='midnight'] *));
+```
+
+すべてのプラグインは、ビルドの開始時にこのファイルを読み取り、このファイルや、このファイルが相対パスでインポートするCSSファイルが変わると、再び読み取ります。Vite、webpack、Next.js、Rsbuildはすべてのモジュールを再コンパイルします。Bunプラグイン（自身の再ビルドを持たないランタイムプラグイン）は定義を読み直すため、モジュールは、Bunが次に読み込むときに新しい定義でコンパイルされます。これにより、`bg-brand`、`p-gutter`、`3xl:flex`、`animate-wiggle`、`content-auto`、`theme-midnight:bg-black`がコンパイルされます。
+
+ファイルは次の順序で検索されます。まず`devup.json`の`tailwind.css`オプション、それがなければ`src/app/globals.css`、`app/globals.css`、`src/globals.css`、`src/index.css`、`src/styles/globals.css`、`src/styles.css`、`src/style.css`、`src/app.css`、`styles/globals.css`、`app/app.css`のうち、`tailwindcss`をインポートする最初のファイルです。
+
+```json
+{
+  "tailwind": { "css": "src/styles/tailwind.css" }
+}
+```
+
+どのファイルも読み取らないようにするには、`"css": false`を使ってください。
+
+読み取られるものは次のとおりです。
+
+- color、spacing（`--spacing`、`--spacing-*`）、shadow、inset-shadow、text-shadow、drop-shadow、blur、radius、ease、animate、perspective、container（`@sm:`）、`default-transition-*`、breakpointの各名前空間の`@theme`変数（および`@theme`内の`@keyframes`）、そして`--color-*: initial`や`--*: initial`のようなリセット。
+- 宣言と`@apply`の行を含む`@utility name { ... }`。`@apply`は、指定したユーティリティ（`@apply px-4 py-2!`）を展開して書き出します。ユーティリティを適用する別の`@utility`を経由する場合も同様です。バリアント付きのユーティリティ（`hover:p-4`）、子にスタイルを適用するユーティリティ（`space-x-4`）、不明なユーティリティ、または循環がある場合は、`@utility`全体を書いたまま残します。
+- 宣言が`--value(...)`と`--modifier(...)`を読み取る関数型の`@utility name-* { ... }`。引数は`integer`、`number`、`percentage`、リテラル（`'inherit'`）、テーマの名前空間（`--tab-size-*`、`--color-*`、`--spacing-*`）、または任意の値の型（`[length]`、`[color]`、`[number]`、`[url]`）で、値に合う最初の引数が使われます。指定されていない`--modifier()`を読み取る宣言は取り除かれ、`--value()`がどの引数にも合わない場合、クラスは書いたまま残ります。`--spacing()`、`--alpha()`など、ユーティリティのその他の関数は実行されないため、これらを使うユーティリティは書いたまま残ります。
+- セレクターのリスト、またはセレクター、`@media`、`@supports`の中に`@slot;`を含むブロックとして書いた`@custom-variant`。組み込みのバリアントの名前（`dark`）を持つ`@custom-variant`は、そのバリアントを置き換えます。
+- 任意の値の中の`theme(--name)`（`p-[theme(--spacing-gutter)]`、`bg-[theme(--color-brand)]`、`w-[calc(theme(--spacing)*2)]`）。プロジェクトのテーマ変数、カラー、またはスペーシングの段階を指します。ビルドが読み取れない変数に対する呼び出し（v3の形式である`theme(colors.red.500)`を含む）の場合、クラスは書いたまま残ります。
+
+次のものは読み取られず、そのクラスは書いたまま残ります。`@plugin`と`@config`（これらはJavaScriptを実行し、ビルドはその出力を把握できません。`@tailwindcss/typography`のようなプラグインが作る`prose`などのクラスは、Tailwind自身のビルドのために`className`に残ります）、`@utility`内の入れ子のルール、CSS内の`theme()`（任意の値の外側）、`--theme()`、波括弧の対応が取れていないファイルです。プロジェクトが、ビルドの読み取らない名前空間（`--text-*`、`--font-*`、`--leading-*`、`--tracking-*`、`--container-*`、`--perspective-*`、`--aspect-*`）の値を変更した場合、その値を読み取るクラス（`text-lg`、`font-bold`、`max-w-sm`など）も、プロジェクトが置き換えたデフォルト値にコンパイルされる代わりに、書いたまま残ります。
+
+## 1つの要素のクラスとスタイルprops
+
+TailwindのクラスとDevup UIのpropsは、どちらも同じスタイルシートでプロパティごとに1つのアトミッククラスになるため、2つのpropsの場合と同じルールに従います。
+
+- 要素のTailwindのクラスが先にコンパイルされ、Devupのpropsはその後にコンパイルされます。**同じプロパティ**（`p-4`と`p={12}`）については、JSXでどちらが先に来ても、スタイルシートではpropが後に来るため、propが適用されます。
+- プロパティは、ショートハンドがロングハンドより前に来るように並べられます。`bg="green"`は`background`で、`bg-red-500`はその後に来る`background-color`なので、この場合はTailwindのクラスが適用されます。両方が同じプロパティを設定することになる場合は、どちらか一方だけを使ってください。
+- レスポンシブなスタイルと`hover:`のスタイルは、propsの場合と同じく、同じプロパティの基本スタイルの後に来ます。
+
+## 書いたまま残るもの
+
+このビルドがコンパイルしないユーティリティは`className`に残ります。`container`（ブレークポイントごとに幅を設定するため、1つのクラスには収まりません）、グラデーションマスク（`mask-linear-*`、`mask-radial-*`、`mask-conic-*`、`mask-t|r|b|l|x|y-from|to-*`）、そしてTailwind CSS v4で定義されていないバリアントと値です。コンテナクエリ（`@sm:`、`@max-md:`、`@min-[400px]:`、`@sm/main:`）と`@container`ユーティリティ、その他のマスク（`mask-none`、`mask-[...]`、サイズ、位置、繰り返し、clip、origin、composite、mode）、`text-shadow-*`、`inset-shadow-*`、`font-variant-numeric`（`tabular-nums`など、組み合わせ可能）、3D変換（`rotate-x|y|z-*`、`translate-z-*`、`scale-z-*`、`translate-3d`、`scale-3d`、`transform-3d`、`backface-*`、`perspective-*`）、`contain-*`、`outline-hidden`は、Tailwind CSS v4が書き出すとおりにコンパイルされます。

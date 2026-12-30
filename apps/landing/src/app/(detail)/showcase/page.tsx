@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     canonical: '/showcase',
     languages: {
       en: '/showcase',
+      ja: '/ja/showcase',
       ko: '/ko/showcase',
       'x-default': '/showcase',
     },

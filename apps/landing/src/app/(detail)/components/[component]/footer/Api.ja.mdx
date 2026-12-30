@@ -1,0 +1,231 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Footer`のpropsはfooterのHTML属性を拡張します。内容を渡した部分だけが表示されます。上から順に、`links`の行、会社情報とその右側の連絡先・受賞歴（または`menus`）、規約と`social`・`languages`・`familySites`です。幅が1280pxより狭いと、モバイル向けの見た目に変わります。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'logo',
+      description: '先頭のロゴ。暗い背景用の画像を使ってください',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'children',
+      description:
+        '会社情報。商号、事業者登録番号、住所など。文字列で渡すと`\\n`で改行され、狭い場所では`|`で区切った項目ごとに改行されます',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'highlight',
+      description: 'ロゴの下で強調する文言。問い合わせ先など',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'policies',
+      description: 'プライバシーポリシーなどのリンク',
+      type: '`FooterPolicy[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'copyright',
+      description: '最後の行の著作権表示',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'contact',
+      description: '会社への連絡方法',
+      type: '`FooterContact`',
+      default: '`undefined`',
+    },
+    {
+      property: 'awards',
+      description:
+        '受賞歴。画像または画像のURLと、説明を渡します。古いものから順に渡してください。6件まで表示され、それを超えると古いものから外れます',
+      type: '`{ image: ReactNode, label: ReactNode }[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'menus',
+      description:
+        'グループごとに表示するサイトメニュー。`highlight`、`contact`、`awards`の代わりに使います',
+      type: '`{ title: string, items: FooterLink[] }[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'links',
+      description:
+        '一番上に1行で表示するリンク。収まらない場合は折りたたまれます',
+      type: '`FooterLink[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'linksDivider',
+      description: '`links`の間の区切り',
+      type: '`"none" | "line" | "dot"`',
+      default: "`'none'`",
+    },
+    {
+      property: 'languages',
+      description: 'サイトが対応している言語',
+      type: '`{ value: string, label: string }[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'language',
+      description: '現在の言語の`value`',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onLanguageChange',
+      description: '別の言語を選ぶと、その`value`を引数に呼び出されます',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'social',
+      description: '会社のSNSなど。新しいタブで開きます',
+      type: '`FooterSocial[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'familySites',
+      description: '会社のほかのサイト。新しいタブで開きます',
+      type: '`FooterLink[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'linkAs',
+      description:
+        'サイト内リンクを描画する要素またはコンポーネント。ルーターの`Link`など',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        'クリックしたサイト内リンクの`href`を引数に呼び出されます。新しいタブで開くときは呼び出されません。`event.preventDefault()`を呼び出すと、ブラウザは移動しません',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'labels',
+      description:
+        'ボタンと連絡先の前のテキスト、スクリーンリーダーが読み上げる名前',
+      type: '```{<br>  links?: string<br>  menus?: string<br>  language?: string<br>  familySites?: string<br>  awards?: string<br>  tel?: string<br>  email?: string<br>}```',
+      default:
+        '```{<br>  links: "Policies and information"<br>  menus: "Site map"<br>  language: "Language"<br>  familySites: "Family sites"<br>  awards: "Awards"<br>  tel: "Tel"<br>  email: "E-mail"<br>}```',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  links?: string<br>  bar?: string<br>  body?: string<br>  menu?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  background?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  link?: string<br>  menuTitle?: string<br>  award?: string<br>  line?: string<br>  field?: string<br>  familySite?: string<br>  familySiteHover?: string<br>  familySiteText?: string<br>  primaryFocus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### FooterLink, FooterPolicy
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: 'リンクの名前',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'href',
+      description: '移動先のURL',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'strong',
+      description: '強調するかどうか。`policies`で使います',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>
+
+###### FooterContact
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'title',
+      description: 'カスタマーセンターなど、連絡先の名前',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'hours',
+      description: '営業時間',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'note',
+      description: '休業日などの案内',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'tel',
+      description: '電話番号。クリックすると電話をかけます',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'email',
+      description: 'メールアドレス。クリックするとメールを作成します',
+      type: '`string`',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### FooterSocial
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'href',
+      description: '移動先のURL',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'type',
+      description: 'アイコンが用意されているサービス',
+      type: '`facebook`, `instagram`, `kakao`, `x`, `youtube`, `blog`, `home`, `link`',
+      default: '`undefined`',
+    },
+    {
+      property: 'icon',
+      description: '`type`の代わりに使う28pxのアイコン',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description: 'スクリーンリーダーが読み上げる名前',
+      type: '`string`',
+      default: '`type`の名前',
+    },
+  ]}
+/>

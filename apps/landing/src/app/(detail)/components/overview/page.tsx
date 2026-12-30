@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     canonical: '/components/overview',
     languages: {
       en: '/components/overview',
+      ja: '/ja/components/overview',
       ko: '/ko/components/overview',
       'x-default': '/components/overview',
     },

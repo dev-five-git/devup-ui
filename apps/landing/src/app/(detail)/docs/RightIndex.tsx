@@ -3,7 +3,7 @@ import { Box, css, Flex, Text, VStack } from '@devup-ui/react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
-import { Link, usePathname } from '@/i18n/navigation'
+import { usePathname } from '@/i18n/navigation'
 
 function IndexMenu({
   children,
@@ -43,13 +43,15 @@ export function RightIndex() {
   const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations('RightIndex')
-  const isDocs = pathname.startsWith('/docs/')
-  const isComponents = pathname.startsWith('/components/')
-  const editUrl = isDocs
-    ? `https://github.com/dev-five-git/devup-ui/tree/main/apps/landing/src/app/(detail)${pathname}/page${locale === 'en' ? '' : '.' + locale}.mdx`
-    : isComponents
-      ? `https://github.com/dev-five-git/devup-ui/tree/main/apps/landing/src/app/(detail)${pathname}/`
-      : ''
+  const repo = 'https://github.com/dev-five-git/devup-ui'
+  const source = 'main/apps/landing/src/app/(detail)'
+  const componentPath =
+    pathname === '/components/overview'
+      ? pathname
+      : pathname.replace('/components/', '/components/[component]/')
+  const editUrl = pathname.startsWith('/docs/')
+    ? `${repo}/blob/${source}${pathname}/page${locale === 'en' ? '' : '.' + locale}.mdx`
+    : `${repo}/tree/${source}${componentPath}/`
   const [menus, setMenus] = useState<
     {
       text: string
@@ -111,7 +113,7 @@ export function RightIndex() {
         ))}
       </VStack>
       <Box bg="$border" h="1px" />
-      <Link
+      <a
         className={css({
           textDecoration: 'none',
           _hover: {
@@ -121,6 +123,7 @@ export function RightIndex() {
         })}
         data-group
         href={editUrl}
+        rel="noopener noreferrer"
         target="_blank"
       >
         <Flex gap="4px">
@@ -155,7 +158,7 @@ export function RightIndex() {
             />
           </svg>
         </Flex>
-      </Link>
+      </a>
     </VStack>
   )
 }

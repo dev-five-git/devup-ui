@@ -1,0 +1,63 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Search`のpropsは`Input`のpropsを拡張するため（`type`を除く）、`value`、`defaultValue`、`onChange`、`error`、`errorMessage`、`width`、`classNames`、`colors`は[Textbox](/components/textbox)と同じように動作します。`<input type="search">`要素をレンダリングするため、支援技術はこれを検索ボックスとして読み上げます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'onSearch',
+      description:
+        'Enterを押すか検索ボタンをクリックすると、現在の検索語を引数に呼び出されるコールバック（IMEの変換を確定するEnterでは呼び出されません）',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showButton',
+      description:
+        '検索ボタンを表示するかどうか。フォーム内では、Enterと同じようにフォームを送信します',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description:
+        '検索ボタンのテキストとクリアボタンのアクセシブル名。デフォルト値は`Search`と`Clear`です',
+      type: '`{ clear?: string; search?: string }`',
+      default: '`undefined`',
+    },
+    {
+      property: 'icon',
+      description: '入力欄の左側のアイコン。`null`の場合は非表示にします',
+      type: '`React.ReactNode`',
+      default: '虫眼鏡アイコン',
+    },
+    {
+      property: 'allowClear',
+      description:
+        '検索語があるときにクリアボタンを表示し、Escapeでもクリアできるようにするかどうか',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'onClear',
+      description:
+        'クリアボタンまたはEscapeで検索語をクリアしたときに呼び出されるコールバック',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'enterKeyHint',
+      description: '仮想キーボードのEnterキーのラベル',
+      type: '`string`',
+      default: "`'search'`",
+    },
+    {
+      property: 'disabled',
+      description: '検索欄を無効にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>

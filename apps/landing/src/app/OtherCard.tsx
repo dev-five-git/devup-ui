@@ -52,7 +52,7 @@ export async function OtherCard({
       </VStack>
       <VStack alignItems="flex-end" gap="20px">
         <VStack alignItems="flex-end" gap="6px" justifyContent="center">
-          <Text color="$captionBold" typography="textSbold">
+          <Text color="$captionBold" typography="textSbold" whiteSpace="nowrap">
             {t('buildTime')}
           </Text>
           <Text color="$caption" typography="h5">
@@ -60,7 +60,7 @@ export async function OtherCard({
           </Text>
         </VStack>
         <VStack alignItems="flex-end" gap="6px" justifyContent="center">
-          <Text color="$captionBold" typography="textSbold">
+          <Text color="$captionBold" typography="textSbold" whiteSpace="nowrap">
             {t('buildSize')}
           </Text>
           <Text color="$caption" typography="h5">

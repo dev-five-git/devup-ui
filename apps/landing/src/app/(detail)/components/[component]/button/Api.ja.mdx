@@ -1,0 +1,75 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Button`のpropsはbuttonのHTML属性を拡張します。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'variant',
+      description:
+        'ボタンのバリアント。`ghost`は枠線がなく、ホバーするまでは背景もありません',
+      type: "`'primary' | 'default' | 'ghost'`",
+      default: "`'default'`",
+    },
+    {
+      property: 'colors',
+      description: 'ボタンのカラー変数（例: `var(--primary)`）',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  errorSolid?: string<br>  text?: string<br>  border?: string<br>  inputBackground?: string<br>  primaryFocus?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'danger',
+      description:
+        '注意して使う必要がある操作であることを示します。主に削除ボタンやエラー状態の表示に使用します。',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'size',
+      description: 'ボタンの高さ。32px、40px、48pxで、`xl`は`lg`と同じです',
+      type: "`'sm' | 'md' | 'lg' | 'xl'`",
+      default: "`'md'`",
+    },
+    {
+      property: 'icon',
+      description:
+        'ReactNodeとして渡すボタンのアイコン。テキストなしで使うと正方形のボタンになり、アイコンは16px、20px、24pxです。`aria-label`が必要です',
+      type: '`React.ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'loading',
+      description:
+        '待機中かどうか。スピナーが表示され、クリックできなくなります',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'loadingSpinner',
+      description: '待機中に表示するスピナーの見た目',
+      type: "`'whole' | 'partial'`",
+      default: "`'whole'`",
+    },
+    {
+      property: 'disableWhileLoading',
+      description: '待機中にクリックできないようにするかどうか',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'loadingLabel',
+      description: '待機中に支援技術が読み上げる文言',
+      type: '`string`',
+      default: "`'Loading'`",
+    },
+    {
+      property: 'ellipsis',
+      description:
+        'ボタンのテキストを省略記号で切り詰めるかどうか。テキストを切り詰めるには、ボタンに幅が指定されている必要があります。',
+      type: '`boolean`',
+      default: '`false`',
+    },
+  ]}
+/>

@@ -21,6 +21,8 @@ import {
   restoreExampleColor,
 } from '@/utils/restore-example-color'
 
+import { japanese, JAPANESE_FONT } from './japanese'
+
 function escapeScriptClosingTag(script: string) {
   return script.replace(/<\/script/giu, '\\u003c/script')
 }
@@ -123,6 +125,63 @@ globalCss({
       fontWeight: 100,
       fontStyle: 'normal',
     },
+    // 日本語 and 한국어 in the menu of languages, where the font of the page lacks their letters
+    {
+      fontFamily: 'Pretendard',
+      src: 'url(/fonts/pretendard-jp/woff2-dynamic-subset/PretendardJPVariable.subset.117.woff2) format("woff2")',
+      fontWeight: 400,
+      fontDisplay: 'swap',
+      unicodeRange: 'U+65E5',
+    },
+    {
+      fontFamily: 'Pretendard',
+      src: 'url(/fonts/pretendard-jp/woff2-dynamic-subset/PretendardJPVariable.subset.116.woff2) format("woff2")',
+      fontWeight: 400,
+      fontDisplay: 'swap',
+      unicodeRange: 'U+672C',
+    },
+    {
+      fontFamily: 'Pretendard',
+      src: 'url(/fonts/pretendard-jp/woff2-dynamic-subset/PretendardJPVariable.subset.112.woff2) format("woff2")',
+      fontWeight: 400,
+      fontDisplay: 'swap',
+      unicodeRange: 'U+8A9E',
+    },
+    {
+      fontFamily: 'Pretendard',
+      src: 'url(/fonts/pretendard-jp/woff2-dynamic-subset/PretendardJPVariable.subset.117.woff2) format("woff2")',
+      fontWeight: 600,
+      fontDisplay: 'swap',
+      unicodeRange: 'U+65E5',
+    },
+    {
+      fontFamily: 'Pretendard',
+      src: 'url(/fonts/pretendard-jp/woff2-dynamic-subset/PretendardJPVariable.subset.116.woff2) format("woff2")',
+      fontWeight: 600,
+      fontDisplay: 'swap',
+      unicodeRange: 'U+672C',
+    },
+    {
+      fontFamily: 'Pretendard',
+      src: 'url(/fonts/pretendard-jp/woff2-dynamic-subset/PretendardJPVariable.subset.112.woff2) format("woff2")',
+      fontWeight: 600,
+      fontDisplay: 'swap',
+      unicodeRange: 'U+8A9E',
+    },
+    {
+      fontFamily: 'Pretendard JP Variable',
+      src: 'url(/fonts/pretendard-ko/PretendardVariable.subset.89.woff2) format("woff2")',
+      fontWeight: '45 920',
+      fontDisplay: 'swap',
+      unicodeRange: 'U+AD6D',
+    },
+    {
+      fontFamily: 'Pretendard JP Variable',
+      src: 'url(/fonts/pretendard-ko/PretendardVariable.subset.90.woff2) format("woff2")',
+      fontWeight: '45 920',
+      fontDisplay: 'swap',
+      unicodeRange: 'U+C5B4, U+D55C',
+    },
     {
       fontFamily: 'D2Coding',
       src: 'url(/fonts/D2Coding.woff) format("woff")',
@@ -150,7 +209,11 @@ export async function SiteLayout({
   setRequestLocale(locale)
   const messages = await getMessages({ locale })
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      className={locale === 'ja' ? japanese : undefined}
+      lang={locale}
+      suppressHydrationWarning
+    >
       <head>
         {locale === 'en' && (
           <script data-preferred-locale-redirect="">
@@ -164,16 +227,20 @@ export async function SiteLayout({
         )}
         <script>{googleTagManagerScript}</script>
         {/* Prioritize the hero and body. CSS loads the remaining faces on demand. */}
-        {['ExtraBold', 'Medium'].map((font) => (
-          <link
-            key={font}
-            as="font"
-            crossOrigin="anonymous"
-            href={`/fonts/Pretendard-${font}.woff2`}
-            rel="preload"
-            type="font/woff2"
-          />
-        ))}
+        {locale === 'ja' ? (
+          <link href={JAPANESE_FONT} rel="stylesheet" />
+        ) : (
+          ['ExtraBold', 'Medium'].map((font) => (
+            <link
+              key={font}
+              as="font"
+              crossOrigin="anonymous"
+              href={`/fonts/Pretendard-${font}.woff2`}
+              rel="preload"
+              type="font/woff2"
+            />
+          ))
+        )}
         <ThemeScript auto />
         <script data-example-color="">{exampleColor}</script>
         <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -191,15 +258,18 @@ export async function SiteLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ReactLenis options={{ duration: 1.4, allowNestedScroll: true }} root>
             <AnchorScroll />
-            <SearchModal />
+            <SearchModal locale={locale} />
             <Box bg="$background">
               <Header locale={locale} />
-              {/* Korean breaks between words */}
-              <Box as="main" wordBreak="keep-all">
+              {/* Korean breaks between words. Japanese has no spaces between them, and breaks between letters */}
+              <Box
+                as="main"
+                wordBreak={locale === 'ja' ? 'normal' : 'keep-all'}
+              >
                 {children}
               </Box>
             </Box>
-            <Footer />
+            <Footer locale={locale} />
           </ReactLenis>
         </NextIntlClientProvider>
       </body>

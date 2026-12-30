@@ -131,8 +131,9 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
                   id={labelId}
                   minW="0"
                   overflowWrap="anywhere"
+                  // Korean goes to the next line between words. Japanese has no spaces, and does between letters
+                  selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
                   styleOrder={1}
-                  // Korean goes to the next line between words
                   wordBreak="keep-all"
                 >
                   {label}

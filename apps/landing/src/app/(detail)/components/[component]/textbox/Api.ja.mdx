@@ -1,0 +1,84 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Input`のpropsはinputのHTML属性を拡張します（`type`、`width`を除く）。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'type',
+      description: '入力欄のtype（fileタイプを除く）',
+      type: "`Exclude<InputType, 'file'>`",
+      default: '`undefined`',
+    },
+    {
+      property: 'typography',
+      description: 'テーマのタイポグラフィスタイルのキー',
+      type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description:
+        'ピクセル数、または`100%`のようなCSSの幅。配置先の幅より広がることはありません',
+      type: '`number | string`',
+      default: '`200`',
+    },
+    {
+      property: 'error',
+      description: '入力欄がエラー状態かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        '入力欄の下に表示するエラーメッセージ。その分のスペースを取ります',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'allowClear',
+      description: '入力値があるときにクリアボタンを表示するかどうか',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'onClear',
+      description: 'クリアボタンをクリックしたときに呼び出されるコールバック',
+      type: '`() => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'labels',
+      description: 'クリアボタンのアクセシブル名。デフォルト値は`Clear`です',
+      type: '`{ clear?: string }`',
+      default: '`undefined`',
+    },
+    {
+      property: 'icon',
+      description: '入力欄の左側に表示する16pxのアイコン',
+      type: '`React.ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: '入力欄を無効にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  container?: string<br>  input?: string<br>  icon?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: '入力欄のカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  iconBold?: string<br>  border?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

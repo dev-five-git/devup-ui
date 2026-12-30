@@ -1,0 +1,143 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Radio`のpropsはinputのHTML属性を拡張します（`type`を除く）。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'children',
+      description: 'ラジオボタンのラベルの内容',
+      type: '`React.ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'checked',
+      description: 'ラジオボタンが選択されているかどうか',
+      type: '`boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: 'ラジオボタンを無効にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'variant',
+      description: 'ラジオボタンの見た目のバリアント',
+      type: "`'default' | 'button'`",
+      default: "`'default'`",
+    },
+    {
+      property: 'firstButton',
+      description:
+        'ボタングループの最初のボタンかどうか（variantがbuttonの場合のみ）',
+      type: '`boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'lastButton',
+      description:
+        'ボタングループの最後のボタンかどうか（variantがbuttonの場合のみ）',
+      type: '`boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  label?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'styles',
+      description: '内部要素に適用するカスタムインラインスタイル',
+      type: '```{<br>  label?: React.CSSProperties<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'ラジオボタンのカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  border?: string<br>  text?: string<br>  bg?: string<br>  hoverBg?: string<br>  hoverBorder?: string<br>  hoverColor?: string<br>  checkedBg?: string<br>  checkedBorder?: string<br>  checkedColor?: string<br>  disabledBg?: string<br>  disabledColor?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### RadioGroup API
+
+`RadioGroup`は、ラジオボタンのグループを管理するコンポーネントです。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'options',
+      description: 'ラジオグループのオプションの配列',
+      type: '```{ value: string | number | boolean; label: React.ReactNode; disabled?: boolean }[]```',
+      default: '-',
+    },
+    {
+      property: 'value',
+      description: 'ラジオグループの値（制御）',
+      type: '`string | number | boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: 'ラジオグループのデフォルト値（非制御）',
+      type: '`string | number | boolean`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description: '選択した値が変わったときに呼び出されるコールバック',
+      type: '`(value: string | number | boolean) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: 'グループ内のすべてのラジオボタンを無効にするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'direction',
+      description:
+        'ラジオグループの配置の方向。指定しない場合、768px以上では横、それより狭いと縦に並びます。ボタン型は常に横並びです',
+      type: "`'row' | 'column'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'label',
+      description:
+        'グループのアクセシブル名。画面に見出しがある場合は`aria-labelledby`を使ってください',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'variant',
+      description: 'ラジオボタンの見た目のバリアント',
+      type: "`'default' | 'button'`",
+      default: "`'default'`",
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数（Radioのcolorsと同じ）',
+      type: '`RadioColors`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  label?: string<br>  container?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'styles',
+      description: '内部要素に適用するカスタムインラインスタイル',
+      type: '```{<br>  label?: React.CSSProperties<br>  container?: React.CSSProperties<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

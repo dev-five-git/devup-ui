@@ -1,0 +1,152 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Pagination`のpropsはnavのHTML属性を拡張し、これらの属性とrefは`nav`要素に渡されます。`aria-label`で名前を指定してください。省略すると`Pagination`になります。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'totalPages',
+      description: '全体のページ数',
+      type: '`number`',
+      default: '-',
+    },
+    {
+      property: 'page',
+      description: '現在のページ。1から始まります（制御）',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultPage',
+      description: '最初に表示するページ',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'onPageChange',
+      description:
+        'ユーザーがページを移動すると、そのページを引数に呼び出されます',
+      type: '`(page: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'type',
+      description: 'ページ番号で移動するか、ページを直接入力するか',
+      type: "`'pages' | 'input'`",
+      default: "`'pages'`",
+    },
+    {
+      property: 'ends',
+      description:
+        '最初と最後のページへの移動方法。`buttons`は20ページを超えるとボタンを表示し、`numbers`は両方の番号を常に表示して、間で省略した番号を`…`で示します',
+      type: "`'buttons' | 'numbers'`",
+      default: "`'buttons'`",
+    },
+    {
+      property: 'variant',
+      description: 'ボタンの見た目',
+      type: "`'square' | 'circle' | 'clear'`",
+      default: "`'square'`",
+    },
+    {
+      property: 'disabled',
+      description: '移動できないようにするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description: '矢印と入力欄のアクセシブル名',
+      type: '```{<br>  first?: string<br>  previous?: string<br>  next?: string<br>  last?: string<br>  input?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'getPageLabel',
+      description: 'ページ番号のアクセシブル名',
+      type: '`(page: number) => string`',
+      default: "`(page) => 'Page ' + page`",
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  list?: string<br>  button?: string<br>  input?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  text?: string<br>  border?: string<br>  caption?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  primaryBackground?: string<br>  primaryFocus?: string<br>  selectedBackground?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+現在のページの番号は`primary`の背景に白い文字で、`clear`では`primaryBg`の背景に`primaryText`の文字です。背景だけを変えるには、`colors.selectedBackground`で渡します。
+
+###### PaginationBar
+
+現在のページの項目の表示と、1ページあたりの項目数の選択欄の間に`Pagination`を置きます。`totalPages`を除く`Pagination`のpropsを受け取り、ページ数はコンポーネントが計算します。`className`とrefは、この3つを囲む要素に渡されます。選択欄は、1280px以上ではリストを、それより狭いと`BottomSheet`を開きます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'totalItems',
+      description: '全ページを合わせた項目数',
+      type: '`number`',
+      default: '-',
+    },
+    {
+      property: 'pageSize',
+      description: '1ページあたりの項目数（制御コンポーネント）',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultPageSize',
+      description: '最初の1ページあたりの項目数（非制御コンポーネント）',
+      type: '`number`',
+      default: '`10`',
+    },
+    {
+      property: 'onPageSizeChange',
+      description:
+        'ユーザーが選んだ項目数を引数に呼び出されます。ページも変わる場合は、`onPageChange`より先に呼び出されます',
+      type: '`(pageSize: number) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'pageSizes',
+      description: '選択できる項目数',
+      type: '`number[]`',
+      default: '`[10, 20, 50, 100]`',
+    },
+    {
+      property: 'pageSizeLabel',
+      description: '項目数の選択欄の名前',
+      type: '`string`',
+      default: '`Items per page`',
+    },
+    {
+      property: 'formatPageSize',
+      description:
+        '選択できる項目数のテキスト。`10件`のように単位を付けるときに使います',
+      type: '`(pageSize: number) => string`',
+      default: '`10`',
+    },
+    {
+      property: 'formatRange',
+      description:
+        '現在のページにある項目を知らせるテキスト。項目がない場合はすべて0です',
+      type: '`(first: number, last: number, totalItems: number) => string`',
+      default: '`1-10 of 315`',
+    },
+    {
+      property: 'classNames',
+      description: '`Pagination`のクラス名と、内部要素に適用する追加のクラス名',
+      type: '```{<br>  range?: string<br>  pageSizeLabel?: string<br>  pageSize?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

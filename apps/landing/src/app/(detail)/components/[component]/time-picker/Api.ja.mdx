@@ -1,0 +1,136 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`TimePicker`のpropsはdivのHTML属性を拡張し、これらの属性とrefは外側のボックスに渡されます。`id`は`Label`との関連付けに使います。マウスを使わないデバイスでは、入力欄をタップするとシートが開き、選んだ時刻は確認操作をしてはじめて適用されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        '時刻（制御コンポーネント）。`15:43`の形式で、`seconds`を使うと`15:43:11`、時刻がない場合は空文字列です',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '最初の時刻（非制御コンポーネント）',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '選んだ時刻、または入力し終えた時刻を引数に呼び出されます。空にすると、空文字列を引数に呼び出されます',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'min',
+      description: '選択できる最初の時刻',
+      type: '`string`',
+      default: "`'00:00'`",
+    },
+    {
+      property: 'max',
+      description:
+        '選択できる最後の時刻。同じ日の`min`より後である必要があります',
+      type: '`string`',
+      default: "`'23:59:59'`",
+    },
+    {
+      property: 'minuteStep',
+      description: '正時から数える分の間隔',
+      type: '`number`',
+      default: '`1`',
+    },
+    {
+      property: 'seconds',
+      description: '秒を使うかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'hour12',
+      description:
+        '午前と午後に分けるかどうか。オフにすると0時から23時までです',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'separator',
+      description: '数字の間に使うもの。コロン、または数字の後ろの単位です',
+      type: "`'colon' | 'unit'`",
+      default: "`'colon'`",
+    },
+    {
+      property: 'locale',
+      description: '午前、午後の言語。表示される位置も言語に従います',
+      type: '`string`',
+      default: "`'en'`",
+    },
+    {
+      property: 'placeholder',
+      description: 'マウスを使わないデバイスで、時刻がないときに表示される文言',
+      type: '`string`',
+      default: "`'Select a time'`",
+    },
+    {
+      property: 'name',
+      description: 'フォームで送信するときの名前',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'フォームの送信前に時刻の指定を必須とするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: '無効かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: 'エラー状態かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        'エラーメッセージ。存在しない時刻や選択できない時刻を入力すると、代わりに`labels`の文言が表示されます',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description:
+        'ピクセル数、または`100%`のようなCSSの幅。配置先の幅より広がることはありません。`seconds`を使うと、デフォルト値は260です',
+      type: '`number | string`',
+      default: '`200`',
+    },
+    {
+      property: 'labels',
+      description: '単位、ボタンとエラーに使う文言、スクリーンリーダー用の名前',
+      type: '```{<br>  period?: string<br>  hour?: string<br>  minute?: string<br>  second?: string<br>  hourUnit?: string<br>  minuteUnit?: string<br>  secondUnit?: string<br>  title?: string<br>  cancel?: string<br>  confirm?: string<br>  close?: string<br>  missing?: string<br>  outOfRange?: (min: string, max: string) => string<br>  offStep?: (minutes: number) => string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  field?: string<br>  sheet?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryFocus?: string<br>  primary20?: string<br>  icon?: string<br>  error?: string<br>  title?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>  inputPlaceholder?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

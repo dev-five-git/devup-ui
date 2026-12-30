@@ -1,0 +1,61 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`ProgressBar`のpropsはdivのHTML属性を拡張します（`children`、`role`を除く）。`aria-valuemin`、`aria-valuemax`、`aria-valuenow`を備えた`progressbar`をレンダリングします。`label`があれば、それが名前になります。ステップ型には`3 / 6`のような`aria-valuetext`も付きます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description: '完了した度合い。0から`max`までの値に制限されます',
+      type: '`number`',
+      default: '-',
+    },
+    {
+      property: 'max',
+      description: '完了を意味する値。variantが`step`の場合はステップ数です',
+      type: '`number`',
+      default: '`100`、ステップ型は`6`',
+    },
+    {
+      property: 'variant',
+      description: 'ひと続きのバー、またはステップごとのセグメント',
+      type: "`'bar' | 'step'`",
+      default: "`'bar'`",
+    },
+    {
+      property: 'label',
+      description:
+        '実行中の作業。バーの左上に表示され、`aria-label`がなければバーの名前になります',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'status',
+      description:
+        '`success`は緑とチェックマーク、`error`は赤と感嘆符です。省略すると、バーがいっぱいになったときに`success`になります。ステップ型は自動では変わりません',
+      type: "`'progress' | 'success' | 'error'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'showValue',
+      description:
+        'バーの右上に進捗を表示するかどうか（`50%`、ステップ型は`3 / 6`）',
+      type: '`boolean`',
+      default: '`label`があれば`true`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  track?: string<br>  indicator?: string<br>  label?: string<br>  value?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'プログレスバーのカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  success?: string<br>  error?: string<br>  track?: string<br>  text?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

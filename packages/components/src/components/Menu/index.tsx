@@ -201,6 +201,7 @@ function Name({
         as="span"
         minW="0"
         overflowWrap="anywhere"
+        selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
         styleOrder={1}
         wordBreak="keep-all"
       >
@@ -303,6 +304,7 @@ function Branch({
                     as="span"
                     minW="0"
                     overflowWrap="anywhere"
+                    selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
                     styleOrder={1}
                     wordBreak="keep-all"
                   >
@@ -382,6 +384,7 @@ function Group({ title, items, ...part }: MenuGroup & PartProps) {
           overflowWrap="anywhere"
           px="12px"
           py="8px"
+          selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
           styleOrder={1}
           wordBreak="keep-all"
         >

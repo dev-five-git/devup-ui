@@ -8,7 +8,7 @@ const guides = globSync('docs/**/page*.mdx', { cwd: root })
   .map((file) => ({
     path: file
       .replaceAll('\\', '/')
-      .replace(/^(.+)\/page(?:\.(ko))?\.mdx$/u, (_, path, locale) =>
+      .replace(/^(.+)\/page(?:\.(ja|ko))?\.mdx$/u, (_, path, locale) =>
         locale ? `/${locale}/${path}` : `/${path}`,
       ),
     tables: readFileSync(resolve(root, file), 'utf8').match(
@@ -46,13 +46,17 @@ test('a cell of a table wraps, and the table scrolls by itself', async ({
           ({ clientWidth, scrollWidth }) => Math.max(clientWidth, scrollWidth),
         ),
         fonts: [...document.querySelectorAll('main th, main td')].map(
-          (cell) => getComputedStyle(cell).fontFamily,
+          (cell) => getComputedStyle(cell).fontFamily.split(',')[0],
         ),
         over: document.documentElement.scrollWidth - innerWidth,
       }))
       const at = `${path} at ${width}`
       expect(Math.max(...cells), at).toBeLessThanOrEqual(limit)
-      expect(new Set(fonts), at).toEqual(new Set(['Pretendard']))
+      expect(new Set(fonts), at).toEqual(
+        new Set([
+          path.startsWith('/ja/') ? '"Pretendard JP Variable"' : 'Pretendard',
+        ]),
+      )
       expect(over, at).toBe(0)
     }
   }

@@ -107,9 +107,10 @@ export const SnackbarCard = forwardRef<
         flex="1"
         minW="0"
         overflowWrap="anywhere"
+        // Korean goes to the next line between words. Japanese has no spaces, and does between letters
+        selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
         styleOrder={1}
         whiteSpace="pre-line"
-        // Korean goes to the next line between words
         wordBreak="keep-all"
       >
         {children}

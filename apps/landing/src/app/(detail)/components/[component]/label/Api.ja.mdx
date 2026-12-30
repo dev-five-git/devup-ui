@@ -1,0 +1,55 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Label`のpropsはlabelのHTML属性を拡張します。`help`の有無にかかわらず、これらの属性とrefは`label`要素に渡されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'required',
+      description:
+        '後ろにアスタリスクを付けるかどうか。入力欄にも別途`required`を指定する必要があります',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'help',
+      description:
+        '入力欄を説明するツールチップ。ラベルの横の情報アイコンから開きます',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'helpLabel',
+      description: '情報アイコンのアクセシブル名',
+      type: '`string`',
+      default: '`Help`',
+    },
+    {
+      property: 'helpPlacement',
+      description:
+        '情報アイコンの周囲のどこにツールチップを表示するか。`Tooltip`の`placement`と同じです',
+      type: '`TooltipPlacement`',
+      default: '`top`',
+    },
+    {
+      property: 'typography',
+      description: 'ラベルに適用するテーマのタイポグラフィ',
+      type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '情報アイコンのある行とアイコンに適用するカスタムクラス名',
+      type: '```{<br>  container?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'ラベルのカスタムカラー変数',
+      type: '```{<br>  text?: string<br>  icon?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

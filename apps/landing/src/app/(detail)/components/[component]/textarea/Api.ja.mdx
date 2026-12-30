@@ -1,0 +1,60 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Textarea`のpropsはtextareaのHTML属性を拡張します。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'typography',
+      description: 'textareaに適用するタイポグラフィトークン',
+      type: '`keyof DevupThemeTypography`',
+      default: '`undefined`',
+    },
+    {
+      property: 'error',
+      description: 'textareaの入力値が不正な状態かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description:
+        '`error`がtrueのときにtextareaの下に表示するバリデーションメッセージ',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'rows',
+      description: '最小の行数。テキストが長くなると増えます',
+      type: '`number`',
+      default: '`3`',
+    },
+    {
+      property: 'maxRows',
+      description: 'この行数まで増えた後はスクロールします',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'showCount',
+      description:
+        '文字数を表示するかどうか。`maxLength`があれば一緒に表示します',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  container?: string<br>  textarea?: string<br>  errorMessage?: string<br>  count?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'textareaのカスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  placeholder?: string<br>  focusRing?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

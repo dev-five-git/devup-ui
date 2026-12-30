@@ -52,6 +52,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(function Label(
       minW={help ? '0' : undefined}
       // Not `anywhere`, which lets what is beside it squeeze it to one letter in a line
       overflowWrap="break-word"
+      selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
       styleOrder={1}
       styleVars={{ text: colors?.text }}
       typography={typography}

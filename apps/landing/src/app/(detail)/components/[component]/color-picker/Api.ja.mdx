@@ -1,0 +1,91 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`ColorPicker`のpropsはdivのHTML属性を拡張し、これらの属性とrefは外側のボックスに渡されます。`id`は`Label`と関連付けられるように、カラーコードの入力欄に渡されます。マウスを使わないデバイスでは、選んだ色は確認操作をしてはじめて適用されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'value',
+      description:
+        '色（制御コンポーネント）。`#774CC5`の形式で、色がない場合は空文字列です',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultValue',
+      description: '最初の色（非制御コンポーネント）',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onChange',
+      description:
+        '色をドラッグで選ぶか入力すると、HEXコードを引数に呼び出されます。空にすると、空文字列を引数に呼び出されます',
+      type: '`(value: string) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'alpha',
+      description: '透明な色を選べるかどうか。透明な場合、値は8桁になります',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: 'フォームで送信するときの名前',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'フォームの送信前に色の指定を必須とするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'disabled',
+      description: '無効かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'error',
+      description: 'エラー状態かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'errorMessage',
+      description: 'エラーメッセージ',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'width',
+      description:
+        'ピクセル数、または`100%`のようなCSSの幅。配置先の幅より広がることはありません',
+      type: '`number | string`',
+      default: '`200`',
+    },
+    {
+      property: 'labels',
+      description: 'ボタンとパネルに使う文言、スクリーンリーダー用の名前',
+      type: '```{<br>  open?: string<br>  title?: string<br>  area?: string<br>  saturation?: string<br>  brightness?: string<br>  hue?: string<br>  alpha?: string<br>  format?: string<br>  code?: string<br>  red?: string<br>  green?: string<br>  blue?: string<br>  lightness?: string<br>  cancel?: string<br>  confirm?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  field?: string<br>  button?: string<br>  input?: string<br>  panel?: string<br>  errorMessage?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  background?: string<br>  inputBackground?: string<br>  inputDisabledBackground?: string<br>  inputDisabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>

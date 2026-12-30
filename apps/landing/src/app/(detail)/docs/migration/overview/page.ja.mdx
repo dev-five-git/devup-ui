@@ -1,0 +1,106 @@
+export const metadata = {
+  title: '移行',
+  alternates: {
+    canonical: '/ja/docs/migration/overview',
+    languages: {
+      en: '/docs/migration/overview',
+      ja: '/ja/docs/migration/overview',
+      ko: '/ko/docs/migration/overview',
+      'x-default': '/docs/migration/overview',
+    },
+  },
+}
+
+# ほかのCSS-in-JSライブラリからの移行
+
+Devup UIは、styled-components、Emotion、vanilla-extract、StyleXのソースをそのまま読み取ります。呼び出し箇所を書き直す必要も、元のライブラリをインストールしたままにする必要もありません。ビルドがインポートを書き換え、すべての呼び出しを静的なCSSにコンパイルします。
+
+## コードに起こること
+
+```tsx
+// 書いたコード
+import styled from 'styled-components'
+
+const Card = styled.div`
+  color: red;
+`
+```
+
+```tsx
+// 配信されるコード（簡略化） — styled-componentsもランタイムもなし
+// （実際の出力は`ref`も渡し、`as`を受け取り、`$` propsを取り除きます）
+const Card = ({ style, className, ...rest }) => (
+  <div
+    {...rest}
+    className={['a', className].filter(Boolean).join(' ')}
+    style={style}
+  />
+)
+```
+
+```css
+.a {
+  color: red;
+}
+```
+
+インポートは、単に`@devup-ui/react`を指すように変わるのではありません。抽出器が呼び出しを消費して指定子を取り除くため、import文は出力から完全に消えます。
+
+## 2つの段階
+
+1. **インポートの書き換え** — `import { style } from '@vanilla-extract/css'`は`import { css as style } from '@devup-ui/react'`になります。実際に対応するDevup UIのAPIがある名前だけが移され、残りは、自身の型が引き続き機能するようにそのまま残ります。
+2. **抽出** — `style({ ... })`はクラス名にコンパイルされ、指定子が取り除かれ、空になったインポートは削除されます。
+
+2つ目の段階があるため、途中の`css as style`というエイリアスはバンドルに含まれません。
+
+## 有効にする
+
+すべてのプラグインは、デフォルトのエイリアスを自動的に有効にします。
+
+```ts
+// vite.config.ts
+import { DevupUI } from '@devup-ui/vite-plugin'
+
+export default DevupUI({})
+```
+
+デフォルトでは、`styled-components`、`@emotion/styled`、`@emotion/react`、`@emotion/css`、`@vanilla-extract/css`が対象です。StyleXにエイリアスは必要ありません。`@stylexjs/stylex`は直接認識されます。
+
+元のライブラリを使い続けたい場合は、該当するパッケージを除外してください。
+
+```ts
+DevupUI({
+  importAliases: {
+    'styled-components': false,
+  },
+})
+```
+
+## 元のパッケージを削除する
+
+インポートが書き換えられたら、ビルドがエラーを報告しない限り、依存関係を削除できます。対応するAPIがDevup UIにないエクスポート（`@emotion/react`の`ThemeContext`や`withEmotionCache`、`@emotion/css/create-instance`、vanilla-extractの`recipes`と`sprinkles`）は、パッケージを残す代わりに、その名前を示すビルドエラーになります。`@emotion/css`の`cache`、`flush`、`hydrate`、`sheet`は、実行時に挿入されたスタイルを扱うため`@emotion/css`に残り、これらを使うファイルはそのパッケージへの依存を維持します。TypeScriptは引き続き、書かれたモジュール指定子を解決する必要があるため、プラグインは、有効にしたエイリアスのアンビエント宣言を含む`<distDir>/compat.d.ts`を生成します。
+
+```ts
+/// <reference types="@devup-ui/react/compat/styled-components" />
+/// <reference types="@devup-ui/react/compat/emotion" />
+/// <reference types="@devup-ui/react/compat/stylex" />
+/// <reference types="@devup-ui/react/compat/vanilla-extract" />
+```
+
+このファイルはプロジェクト内の`theme.d.ts`の隣に生成されるため、追加の設定なしで`tsconfig.json`に認識されます。無効にしたエイリアスは意図的に除外されます。アンビエント宣言はインストール済みのパッケージより優先され、除外したライブラリは自身の型を維持する必要があるためです。
+
+## どのスタイルが適用されるか
+
+ビルドから見える合成では、同じプロパティについて後のスタイルが適用されるという、元のライブラリのルールが維持されます。`css(a, b)`とEmotionの`cx(a, b)`、ファイル内で定義したコンポーネントの`styled(Base)`による拡張、`.attrs()`、vanilla-extractの`style([a, b])`、StyleXの`props(a, b)`がこれに当たります。ビルドはこれらを1つのクラスの集合にマージするため、`color`を上書きする`styled(Base)`は新しいカラーだけを配信します。
+
+実行時にしか起こらない合成はマージできず、この場合は書いた順序ではなく、CSSのカスケードが結果を決めます。propsで渡された`className`、CSS Modulesやほかのライブラリのクラス、実行時に作ったクラス文字列をDevup UIのクラスと結合する場合がこれに当たります。ランタイムライブラリが後のスタイルを最後に挿入する動作に依存していたコードは、ここで結果が変わる可能性があります。バリエーションは、prop、条件（`cond ? a : b`）、または同じファイル内の`styled()`による拡張として渡し、ビルドが両方を把握できるようにしてください。
+
+全体の一覧は[スタイルの上書きルール](/docs/limitations)を参照してください。
+
+## 取り込んだAPIの場所
+
+ほかのライブラリを取り込むためだけに存在するAPI（`ThemeProvider`、`createGlobalStyle`、`ServerStyleSheet`など）は、`@devup-ui/react`ではなく`@devup-ui/react/compat`からエクスポートされます。Devup UIを直接使う場合、これらを目にすることはありません。また、compatエントリーは元の名前をそのまま維持できます。compat側の`useTheme`が、Devup UI自身の`useTheme`と衝突しないためです。
+
+```tsx
+// rewritten for you
+```

@@ -159,7 +159,10 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
       color="var(--footerTitle, #FFFFFF)"
       containerType="inline-size"
       overflowWrap="anywhere"
-      selectors={{ '&, & *': { boxSizing: 'border-box' } }}
+      selectors={{
+        '&, & *': { boxSizing: 'border-box' },
+        '&:lang(ja)': { wordBreak: 'normal' },
+      }}
       styleOrder={1}
       styleVars={{
         footerBackground: colors?.background,
@@ -178,7 +181,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer(
         // From where it is 1520px wide up to 1920px
         footerSide: 'clamp(40px, calc(40px + (100cqw - 1520px) / 2.5), 200px)',
       }}
-      // Korean goes to the next line between words
+      // Korean goes to the next line between words. Japanese has no spaces, and does between letters
       wordBreak="keep-all"
       {...props}
     >

@@ -1,7 +1,7 @@
 'use client'
 import { Center } from '@devup-ui/react'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { usePathname } from '@/i18n/navigation'
 import { isRoot } from '@/utils/is-root'
@@ -10,6 +10,7 @@ import { openSearch } from '@/utils/search-modal'
 /** Stands for the field of the header where the names of the menu leave no room for it */
 export function HeaderSearchButton() {
   const t = useTranslations('Header')
+  const locale = useLocale()
   const root = isRoot(usePathname())
   const router = useRouter()
 
@@ -29,7 +30,11 @@ export function HeaderSearchButton() {
       boxSize="40px"
       color="$captionBold"
       cursor="pointer"
-      display={[null, null, null, null, 'none']}
+      display={
+        locale === 'ja'
+          ? [null, null, null, null, null, 'none']
+          : [null, null, null, null, 'none']
+      }
       flexShrink={0}
       onClick={(event) => {
         openSearch(router, event.currentTarget)

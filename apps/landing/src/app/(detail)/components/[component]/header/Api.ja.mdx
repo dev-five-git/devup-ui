@@ -1,0 +1,122 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Header`のpropsはheaderのHTML属性を拡張します。スクロールする領域の一番上に固定され、幅はその領域いっぱいに広がります。1280px以上では項目を1行に並べ、それより狭いとボタンで開くパネルに表示します。パネルは画面全体を覆い、768px以上では右側に360pxの幅で開きます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'items',
+      description:
+        '項目。`href`を持つページ、または下位の`items`が開く名前です',
+      type: '`HeaderItem[]`',
+      default: '-',
+    },
+    {
+      property: 'logo',
+      description: '先頭のロゴ。トップページへのリンクで囲んでください',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'overlayLogo',
+      description:
+        '`overlay`によって背景がない間、`logo`の代わりに表示するロゴ。ロゴが画像のときに使います',
+      type: '`ReactNode`',
+      default: '`logo`',
+    },
+    {
+      property: 'current',
+      description: 'ユーザーが見ているページの`href`',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'linkAs',
+      description:
+        'リンクを描画する要素またはコンポーネント。ルーターの`Link`など',
+      type: '`ElementType`',
+      default: "`'a'`",
+    },
+    {
+      property: 'onNavigate',
+      description:
+        'クリックしたリンクの`href`を引数に呼び出されます。新しいタブで開くときは呼び出されません。`event.preventDefault()`を呼び出すと、ブラウザは移動しません',
+      type: '`(href: string, event: MouseEvent) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'themeButton',
+      description: 'ライト・ダークテーマのボタンを表示するかどうか',
+      type: '`boolean`',
+      default: '`true`',
+    },
+    {
+      property: 'end',
+      description: '項目の後ろ、テーマボタンの前に追加する内容',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'overlay',
+      description:
+        'ページをヘッダーの背後から始めるかどうか。スクロールするか項目を開くまでは、文字が白く、背景がありません',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'opacity',
+      description: '背景が背後の画面を隠す度合い。80〜100です',
+      type: '`number`',
+      default: '`100`',
+    },
+    {
+      property: 'labels',
+      description:
+        'スクリーンリーダーが読み上げる名前。ナビゲーション、パネルを開閉するボタン、テーマごとのテーマボタンの名前です',
+      type: '```{<br>  menu?: string<br>  open?: string<br>  close?: string<br>  dark?: string<br>  light?: string<br>}```',
+      default:
+        '```{<br>  menu: "Main"<br>  open: "Open the menu"<br>  close: "Close the menu"<br>  dark: "Switch to dark mode"<br>  light: "Switch to light mode"<br>}```',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  bar?: string<br>  item?: string<br>  subItem?: string<br>  panel?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryFocus?: string<br>  active?: string<br>  primaryBackground?: string<br>  text?: string<br>  background?: string<br>  panelBackground?: string<br>  border?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+現在のページは`primaryText`の文字で、下位のページには`primaryBg`の背景も付きます。背景だけを変えるには、`colors.active`で渡します。
+
+###### HeaderItem
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'label',
+      description: '項目の名前',
+      type: '`ReactNode`',
+      default: '-',
+    },
+    {
+      property: 'href',
+      description: '項目の移動先のURL',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'items',
+      description: '`href`の代わりに、項目の下に開くページ',
+      type: '`{ label: ReactNode, href: string }[]`',
+      default: '`undefined`',
+    },
+  ]}
+/>

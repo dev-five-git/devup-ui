@@ -2,7 +2,7 @@
 
 import { css, Flex, Grid, Text } from '@devup-ui/react'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 
 import { ShowcaseCard } from '@/components/showcase/ShowcaseCard'
@@ -24,6 +24,7 @@ interface ShowcaseContentProps {
 
 export function ShowcaseContent({ list }: ShowcaseContentProps) {
   const t = useTranslations('Showcase')
+  const locale = useLocale()
   const [segment, setSegment] = useState<SegmentType>('All')
 
   const filteredList = useMemo(
@@ -55,13 +56,15 @@ export function ShowcaseContent({ list }: ShowcaseContentProps) {
             cursor="pointer"
             justifyContent="center"
             onClick={() => setSegment(item)}
-            px="30px"
+            // The names are longer in Japanese, and leave less room on a phone
+            px={locale === 'ja' ? ['16px', '30px'] : '30px'}
             py="10px"
             transition="all 0.2s"
           >
             <Text
               color={segment === item ? '$primary' : '$caption'}
               typography="buttonM"
+              whiteSpace="nowrap"
             >
               {t(`segments.${item}`)}
             </Text>

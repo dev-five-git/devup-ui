@@ -1,0 +1,74 @@
+export const metadata = {
+  title: 'ゼロランタイム',
+  alternates: {
+    canonical: '/ja/docs/core-concepts/zero-runtime',
+    languages: {
+      en: '/docs/core-concepts/zero-runtime',
+      ja: '/ja/docs/core-concepts/zero-runtime',
+      ko: '/ko/docs/core-concepts/zero-runtime',
+      'x-default': '/docs/core-concepts/zero-runtime',
+    },
+  },
+}
+
+# ゼロランタイム
+
+Devup UIは、ランタイムを必要としないCSS-in-JSプリプロセッサです。スタイルの計算をビルド時に移すことで、ブラウザのランタイムオーバーヘッドをなくします。私たちは、構文上のあらゆるケースを考慮したプリプロセッサを開発しています。
+
+## 処理全体の流れ
+
+### 1. **ソースコードの入力**
+
+JSX/TSX/JS/TSで書かれたアプリケーションコードが、入力として与えられます。
+
+たとえば、次の`<Button>`コンポーネントを考えてみましょう。
+
+```tsx
+<Button
+  _hover={{ bg: 'red' }}
+  bg="blue"
+  className="btn"
+  color="white"
+  fontSize={['10px', null, null, '16px']}
+>
+  Click me!
+</Button>
+```
+
+### 2. **ASTへの変換（Rust + oxc）**
+
+**oxc**（RustベースのJavaScriptツール群）を使って、コードをAST（抽象構文木）に変換します。
+
+- **Lexer**: ソースコードをトークンに分割します
+- **Parser**: トークンをASTに構造化します
+
+このステップは、後で**スタイルストレージ**が行う最適化のために必要です。
+
+### **3. スタイルのキャッシュロジック（コアロジック）**
+
+Rust + WebAssemblyで書かれたコアロジックが、スタイルストレージを参照してスタイルを最適化します: **スタイルストレージの確認**
+
+- **既存のスタイルか？** → 既存のクラス名を再利用します（キャッシュされた結果）
+- **新しいスタイルか？** → 新しいクラスを生成して登録します
+
+### **4. コード生成の経路**
+
+ステップ3のキャッシュ結果をもとに、2つの出力が並行して作成されます。
+
+- **新しいAST**
+  - TypeScriptで新しいASTを生成します
+  - 解決されたスタイルのクラス名を注入します
+
+- **CSS仮想ファイルの更新**
+  - 新しく生成されたスタイルクラスをCSS仮想ファイルに追加します
+  - 既存のスタイルは再生成しません
+
+### **5. 最終出力**
+
+バンドラー（Vite、Rsbuild、Next.js、Webpack）が最適化されたコードを出力します。
+
+```html
+<button className="btn a b c d e">Click me!</button>
+```
+
+インラインのスタイルpropsは**アトミックCSSクラス**にコンパイルされ、ゼロランタイムを実現します。

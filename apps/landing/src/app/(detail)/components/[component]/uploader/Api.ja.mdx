@@ -1,0 +1,190 @@
+import { PropsTable } from '@/components/PropsTable'
+
+###### API
+
+`Uploader`のpropsはdivのHTML属性を拡張し、これらの属性とrefは外側のボックスに渡されます。`id`は`Label`と関連付けられるように、ボタンに渡されます。
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'type',
+      description: 'ファイル名だけを表示するか、画像も表示するか',
+      type: "`'file' | 'image'`",
+      default: "`'file'`",
+    },
+    {
+      property: 'size',
+      description:
+        '高さ200pxまたは72px。マウスがないか、幅が480pxより狭いと、自動的に低い見た目になります',
+      type: "`'sm' | 'md'`",
+      default: "`'md'`",
+    },
+    {
+      property: 'files',
+      description: 'ファイルのリスト（制御コンポーネント）',
+      type: '`UploaderFile[]`',
+      default: '`undefined`',
+    },
+    {
+      property: 'defaultFiles',
+      description: '最初のファイルのリスト（非制御コンポーネント）',
+      type: '`UploaderFile[]`',
+      default: '`[]`',
+    },
+    {
+      property: 'onFilesChange',
+      description:
+        'ユーザーがファイルを追加または削除すると、リスト全体を引数に呼び出されます。受け付けられないファイルも含まれます',
+      type: '`(files: UploaderFile[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onAdd',
+      description:
+        '新しく追加したファイルのうち、アップロードできるものを引数に呼び出されます。ここで送信を開始してください',
+      type: '`(files: UploaderFile[]) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'onRemove',
+      description:
+        '削除したファイルを引数に呼び出されます。アップロード中の場合は、ここでキャンセルしてください',
+      type: '`(file: UploaderFile) => void`',
+      default: '`undefined`',
+    },
+    {
+      property: 'accept',
+      description:
+        '受け付ける形式。ファイルinputの`accept`と同じで、ドロップしたファイルにも適用されます',
+      type: '`string`',
+      default: '画像の場合は`image/*`',
+    },
+    {
+      property: 'maxSize',
+      description: '1ファイルの最大バイト数',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'multiple',
+      description:
+        '複数のファイルを受け付けるかどうか。指定しない場合は1つだけ受け付け、別のファイルを追加すると置き換わります',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'maxFiles',
+      description: '`multiple`の場合の最大ファイル数',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'hint',
+      description:
+        '受け付けるファイルの案内。空のままにすると、`accept`と`maxSize`から作成します',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'error',
+      description: '全体に対するエラーメッセージ',
+      type: '`ReactNode`',
+      default: '`undefined`',
+    },
+    {
+      property: 'disabled',
+      description: '無効かどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'name',
+      description: 'フォームで送信するときの名前',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'required',
+      description: 'フォームの送信前にファイルの指定を必須とするかどうか',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
+      property: 'labels',
+      description: 'ボタン、案内、エラーに使う文言',
+      type: '```{<br>  drop?: string<br>  upload?: string<br>  dropHere?: string<br>  dropToReplace?: string<br>  full?: (maxFiles: number) => string<br>  fullHint?: string<br>  pick?: string<br>  count?: (count: number, maxFiles?: number) => string<br>  uploading?: (percent?: number) => string<br>  replace?: string<br>  delete?: string<br>  cancel?: string<br>  download?: (name: string) => string<br>  remove?: (name: string) => string<br>  wrongType?: string<br>  tooLarge?: (maxSize: string) => string<br>  tooMany?: (maxFiles: number) => string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'classNames',
+      description: '内部要素に適用するカスタムクラス名',
+      type: '```{<br>  zone?: string<br>  button?: string<br>  list?: string<br>  item?: string<br>  message?: string<br>  count?: string<br>}```',
+      default: '`undefined`',
+    },
+    {
+      property: 'colors',
+      description: 'カスタムカラー変数',
+      type: '```{<br>  primary?: string<br>  primaryText?: string<br>  primaryFocus?: string<br>  error?: string<br>  text?: string<br>  caption?: string<br>  border?: string<br>  icon?: string<br>  background?: string<br>  itemBackground?: string<br>  disabledText?: string<br>}```',
+      default: '`undefined`',
+    },
+  ]}
+/>
+
+###### UploaderFile
+
+<PropsTable
+  componentProps={[
+    {
+      property: 'id',
+      description:
+        'ほかのファイルと区別する値。ユーザーが追加したファイルには自動的に付きます',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'name',
+      description: 'ファイル名',
+      type: '`string`',
+      default: '-',
+    },
+    {
+      property: 'file',
+      description: 'ユーザーが選んだファイル',
+      type: '`File`',
+      default: '`undefined`',
+    },
+    {
+      property: 'src',
+      description: 'アップロード済みの画像のURL',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'href',
+      description:
+        'アップロード済みのファイルをダウンロードするURL。指定すると、ファイル名がリンクになります',
+      type: '`string`',
+      default: '`undefined`',
+    },
+    {
+      property: 'size',
+      description:
+        'アップロード済みのファイルのサイズ（バイト）。ユーザーが選んだファイルのサイズは自動的にわかります',
+      type: '`number`',
+      default: '`undefined`',
+    },
+    {
+      property: 'progress',
+      description:
+        '送信済みの割合。0から1までで、わからない場合は`unknown`とし、完了したら空にします',
+      type: "`number | 'unknown'`",
+      default: '`undefined`',
+    },
+    {
+      property: 'error',
+      description: 'アップロードできなかった理由',
+      type: '`string`',
+      default: '`undefined`',
+    },
+  ]}
+/>
