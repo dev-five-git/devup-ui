@@ -9,13 +9,22 @@ export async function Discord({ locale = 'en' }: { locale?: Locale }) {
     <VStack
       alignItems="center"
       bgColor="$joinBg"
-      bgImage="url(/discord-bg.svg)"
-      bgPositionX={['-20vw', null, '-30%']}
+      // Without the logo of Discord where the text and the buttons would be over it
+      bgImage={[
+        'url(/discord-bg-small.svg)',
+        null,
+        null,
+        null,
+        'url(/discord-bg.svg)',
+      ]}
+      bgPositionX={['-20vw', null, '-30%', null, '-45%']}
       bgPositionY="bottom"
       bgSize={['contain', null, '70%']}
       borderRadius="40px 40px 0px 40px"
-      h="380px"
+      h={[null, null, '380px']}
       justifyContent={[null, null, 'center']}
+      minH="380px"
+      pb={[10, null, 0]}
       pt={[10, null, 0]}
     >
       <VStack
@@ -28,7 +37,11 @@ export async function Discord({ locale = 'en' }: { locale?: Locale }) {
           <Text as="h2" color="$title" m="0" typography="h4">
             {t('communityTitle')}
           </Text>
-          <Text color="$text" typography="textL">
+          <Text
+            color="$text"
+            typography="textL"
+            wordBreak={locale === 'ja' ? 'auto-phrase' : undefined}
+          >
             {t('communityDescription')}
           </Text>
         </VStack>
