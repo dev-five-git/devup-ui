@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Where the language of a page is Japanese (`lang=\"ja\"`), the texts of the components break between letters, not only at spaces and marks. Japanese has no spaces between its words, so a long text left much of a line empty. Other languages stay as they are.",
-  "date": "2026-12-29T08:55:00.000000Z"
-}
