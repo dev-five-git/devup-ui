@@ -16,7 +16,7 @@ export default function Colors() {
         text: ON_PRIMARY,
       }}
     >
-      新バージョンが公開されました
+      新バージョンを公開しました
     </Snackbar>
   )
 }

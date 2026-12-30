@@ -4,13 +4,13 @@ import { Table } from '@devup-ui/components'
 
 const MEMBERS = [
   {
-    email: 'misaki@example.jp',
+    email: 'sato@example.jp',
     id: 'misaki',
     name: '佐藤 美咲',
     role: '管理者',
   },
   {
-    email: 'kenta@example.jp',
+    email: 'ken@example.jp',
     id: 'kenta',
     name: '鈴木 健太',
     role: '編集者',

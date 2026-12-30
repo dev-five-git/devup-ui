@@ -246,6 +246,16 @@ test('short names stay in one line beside Japanese letters', async ({
       width - 16,
     )
   }
+  await page.setViewportSize({ width: 360, height: 900 })
+  for (const [component, texts] of [
+    ['table', ['sato@example.jp', 'ken@example.jp', 'yui@example.jp']],
+    ['snackbar', ['新バージョンを公開しました']],
+    ['progress-bar', ['ファイルをアップロード中']],
+  ] as const) {
+    await page.goto(`/ja/components/${component}`)
+    await page.evaluate(() => document.fonts.ready)
+    for (const text of texts) expect(await linesOf(text), text).toBe(1)
+  }
   await page.setViewportSize({ width: 768, height: 900 })
   await page.goto('/ja/components/tooltip')
   await page.evaluate(() => document.fonts.ready)
