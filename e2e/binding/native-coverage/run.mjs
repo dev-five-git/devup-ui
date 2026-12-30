@@ -28,6 +28,7 @@ const library = {
 assert.ok(library, `Unsupported native coverage host: ${process.platform}`)
 const env = { ...process.env, CARGO_BUILD_JOBS: '2' }
 delete env.LLVM_PROFILE_FILE
+const reuseDependencies = process.argv.includes('--reuse-dependencies')
 const commands = []
 const run = (program, args, childEnv) => {
   const started = performance.now()
@@ -53,6 +54,9 @@ const hash = (path) =>
   createHash('sha256').update(readFileSync(path)).digest('hex')
 let imageHash
 try {
+  // Rebuild every workspace crate, including the production addon. Tarpaulin's
+  // default clean would also discard the test dependencies restored by CI.
+  if (reuseDependencies) run('cargo', ['clean', '--workspace', '--locked'], env)
   const buildEnv = {
     ...env,
     RUSTFLAGS: '-C instrument-coverage -C debuginfo=2 -C strip=none',
@@ -87,6 +91,7 @@ try {
     '--objects',
     image,
   ]
+  if (reuseDependencies) args.push('--skip-clean')
   if (process.env.CI) args.push('--fail-under', '100')
   run('cargo', args, {
     ...env,

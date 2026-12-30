@@ -76,28 +76,34 @@ export function collectProductionPrewarmFiles({
   include,
 }: CollectProductionPrewarmFilesOptions): string[] {
   const resolvedCwd = resolve(cwd)
-  const files = new Set(
-    expectedBaseFiles.map((filename) => toKey(resolvedCwd, filename)),
-  )
-
+  const files = new Set<string>()
   for (const filename of graph.files) {
     files.add(toKey(resolvedCwd, filename))
   }
+  // Route closures normally use the same cwd-relative keys as the graph.
+  // Only normalize entries not already covered by the scan.
+  for (const filename of expectedBaseFiles) {
+    if (!files.has(filename)) files.add(toKey(resolvedCwd, filename))
+  }
 
-  const resolveModule = createModuleResolver({ cwd: resolvedCwd })
+  let resolveModule: ReturnType<typeof createModuleResolver> | undefined
   const visited = new Set<string>()
-  const queue = [...(graph.externalImports ?? [])].flatMap(
-    ([importer, specifiers]) =>
-      [...specifiers].sort().map((specifier) => ({ importer, specifier })),
-  )
+  const queue: { importer: string; specifier: string }[] = []
+  // A source-only app can have hundreds of imports of the runtime itself.
+  // None requires resolving or reading a package entry.
+  for (const [importer, specifiers] of graph.externalImports ?? []) {
+    for (const specifier of specifiers) {
+      if (!isRuntimePackage(specifier)) queue.push({ importer, specifier })
+    }
+  }
   for (const { importer, specifier } of queue) {
-    if (isRuntimePackage(specifier)) continue
     const local = specifier.startsWith('.') || isAbsolute(specifier)
     if (!local) {
       const packageName = packageNameFromSpecifier(specifier)
       if (!packageName || !isPrewarmPackage(packageName, libPackage, include))
         continue
     }
+    resolveModule ??= createModuleResolver({ cwd: resolvedCwd })
     const module = resolveModule(specifier, importer)
     if (!module) continue
     const filename = preferEsmFile(module.path)
@@ -106,7 +112,8 @@ export function collectProductionPrewarmFiles({
     files.add(toKey(resolvedCwd, filename))
     const source = filename === module.path ? module.code : readSource(filename)
     for (const imported of parseImports(filename, source)) {
-      queue.push({ importer: filename, specifier: imported.specifier })
+      if (!isRuntimePackage(imported.specifier))
+        queue.push({ importer: filename, specifier: imported.specifier })
     }
   }
 

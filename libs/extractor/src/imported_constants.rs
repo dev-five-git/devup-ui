@@ -247,6 +247,8 @@ pub(crate) struct Inlined {
     /// The styles behind imported `css()` classes
     pub css_styles: FxHashMap<String, Vec<ExtractStyleValue>>,
     pub css_failures: Vec<String>,
+    /// Module-level style calls lowered to a single-write let or var by a bundler.
+    pub bundled_results: FxHashSet<SymbolId>,
     pub unknown: Unknown,
     pub changed: Changed,
     /// Conditional JSX spreads containing a proven constant rule object, by authored offset.
@@ -720,6 +722,8 @@ fn inline_in<'a>(
         symbols: FxHashSet::default(),
         references: FxHashSet::default(),
         object_references: FxHashSet::default(),
+        css_argument: false,
+        css_inputs: FxHashSet::default(),
         locals: FxHashSet::default(),
         depth: 0,
         class_names: Vec::new(),
@@ -867,7 +871,34 @@ fn inline_in<'a>(
                 _ => continue,
             };
             scope.declare(declaration);
+            // Only direct module statements are unconditional. A nested var
+            // also has module scope but its initializer might never run.
             for declarator in &declaration.declarations {
+                if matches!(
+                    declaration.kind,
+                    VariableDeclarationKind::Var | VariableDeclarationKind::Let
+                ) && let Some(init) = &declarator.init
+                    && let Some(id) = declarator.id.get_binding_identifier()
+                    && let Some(symbol) = id.symbol_id.get()
+                    && read.css_inputs.contains(&symbol)
+                    && scoping.symbol_redeclarations(symbol).is_empty()
+                    && !scoping.symbol_is_mutated(symbol)
+                    && !scoping.root_scope_flags().contains_direct_eval()
+                {
+                    let init = crate::utils::unwrap_syntax_only(init);
+                    match init {
+                        Expression::CallExpression(_) | Expression::TaggedTemplateExpression(_) => {
+                            inlined.bundled_results.insert(symbol);
+                        }
+                        Expression::StringLiteral(_)
+                        | Expression::NumericLiteral(_)
+                        | Expression::BooleanLiteral(_)
+                        | Expression::NullLiteral(_) => {
+                            symbols.extend(written_out(init).map(|value| (symbol, value)));
+                        }
+                        _ => {}
+                    }
+                }
                 if let oxc_ast::ast::BindingPattern::BindingIdentifier(identifier) = &declarator.id
                 {
                     bindings
@@ -1338,6 +1369,8 @@ struct StyleReads<'s> {
     symbols: FxHashSet<SymbolId>,
     references: FxHashSet<oxc_syntax::reference::ReferenceId>,
     object_references: FxHashSet<oxc_syntax::reference::ReferenceId>,
+    css_argument: bool,
+    css_inputs: FxHashSet<SymbolId>,
     /// Local bindings demanded by genuine style positions, separate from
     /// the root names used for module lookup and diagnostics.
     locals: FxHashSet<SymbolId>,
@@ -1394,8 +1427,14 @@ impl<'a> Visit<'a> for StyleReads<'_> {
     fn visit_identifier_reference(&mut self, identifier: &IdentifierReference<'a>) {
         if self.depth > 0 {
             self.references.extend(identifier.reference_id.get());
-            self.symbols
-                .extend(binding_of(self.style.scoping, identifier));
+            let symbol = binding_of(self.style.scoping, identifier);
+            self.symbols.extend(symbol);
+            if self.css_argument
+                && let Some(symbol) = symbol
+                && !self.style.scoping.symbol_flags(symbol).is_const_variable()
+            {
+                self.css_inputs.insert(symbol);
+            }
             if reads_top_level(self.style.scoping, identifier) {
                 self.names.insert(identifier.name.to_string());
             } else if let Some(symbol) = binding_of(self.style.scoping, identifier) {
@@ -1424,6 +1463,8 @@ impl<'a> Visit<'a> for StyleReads<'_> {
         let component = self
             .css_props
             .builds_component(call, |identifier| self.style.has(identifier));
+        let previous = self.css_argument;
+        self.css_argument |= style && self.style.is_css(&call.callee);
         self.reading(style, |reads| {
             for (index, argument) in call.arguments.iter().enumerate() {
                 match argument
@@ -1454,6 +1495,7 @@ impl<'a> Visit<'a> for StyleReads<'_> {
                 }
             }
         });
+        self.css_argument = previous;
     }
 
     fn visit_tagged_template_expression(

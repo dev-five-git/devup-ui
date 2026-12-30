@@ -1,15 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 
-import {
-  type DevupCompiler,
-  type DevupEngine,
-  getFileNumByFilename,
-} from '@devup-ui/plugin-utils'
+import type { DevupCompiler, DevupEngine } from '@devup-ui/plugin-utils/types'
 import type { RawLoaderDefinitionFunction } from 'webpack'
 
 import { callCoordinator, resetCoordinatorClient } from './coordinator-client'
-import { loadWasm } from './wasm'
 
 /** Options of a loader that fetches the CSS from the coordinator (Turbopack). */
 export interface DevupUICoordinatorCssLoaderOptions {
@@ -45,6 +41,31 @@ function isCoordinatorOptions(
   options: DevupUICssLoaderOptions,
 ): options is DevupUICoordinatorCssLoaderOptions {
   return !!options.coordinatorPortFile
+}
+
+// Turbopack normally resolves one placeholder, optionally with a bucket
+// query. Preserve the filename form accepted by the standalone loader too.
+function coordinatorFileNumber(path: string): number | null {
+  const match =
+    /[?&]fileNum=(\d+)/.exec(path) ??
+    /(?:^|[\\/])devup-ui-(\d+)\.css$/.exec(path.split('?', 1)[0])
+  return match ? Number.parseInt(match[1], 10) : null
+}
+
+// The CSS worker reads an already extracted sheet. Only standalone mode
+// needs the compiler, and it never extracts JS or resolves JS imports.
+let compilerForTesting: DevupCompiler | undefined
+const compilers = new Map<DevupEngine, DevupCompiler>()
+function cssCompiler(engine: DevupEngine = 'native'): DevupCompiler {
+  if (compilerForTesting) return compilerForTesting
+  const cached = compilers.get(engine)
+  if (cached) return cached
+  const utils: typeof import('@devup-ui/plugin-utils') = createRequire(
+    import.meta.url,
+  )('@devup-ui/plugin-utils')
+  const compiler = utils.loadCompiler(engine)
+  compilers.set(engine, compiler)
+  return compiler
 }
 
 let initializedCompilers = new WeakSet<DevupCompiler>()
@@ -103,7 +124,7 @@ const devupUICssLoader: RawLoaderDefinitionFunction<DevupUICssLoaderOptions> =
       const resourceQuery =
         (this as unknown as { resourceQuery?: string }).resourceQuery ?? ''
       const pathWithQuery = this.resourcePath + resourceQuery
-      const fileNum = getFileNumByFilename(pathWithQuery)
+      const fileNum = coordinatorFileNumber(pathWithQuery)
       const importMainCss = fileNum !== null
       // The content a `next dev` per-file stylesheet was named after
       const version = /[?&]v=([0-9a-f]+)/.exec(pathWithQuery)?.[1]
@@ -133,7 +154,7 @@ const devupUICssLoader: RawLoaderDefinitionFunction<DevupUICssLoaderOptions> =
 
     let content: string | typeof source
     try {
-      const compiler = loadWasm(engine)
+      const compiler = cssCompiler(engine)
       const {
         getCss,
         importClassMap,
@@ -166,7 +187,7 @@ const devupUICssLoader: RawLoaderDefinitionFunction<DevupUICssLoaderOptions> =
 
       content = !watch
         ? source
-        : getCss(getFileNumByFilename(this.resourcePath), true)
+        : getCss(coordinatorFileNumber(this.resourcePath), true)
     } catch (error) {
       this.callback(error instanceof Error ? error : new Error(String(error)))
       return
@@ -178,7 +199,10 @@ export default devupUICssLoader
 /** @internal Reset init state for testing purposes only */
 export const resetInit = () => {
   initializedCompilers = new WeakSet<DevupCompiler>()
+  compilers.clear()
   resetCoordinatorClient()
 }
 
-export { setWasmForTesting } from './wasm'
+export function setWasmForTesting(value: DevupCompiler | undefined): void {
+  compilerForTesting = value
+}

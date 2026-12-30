@@ -45,7 +45,24 @@ export function isSingleRouteApp(
   srcDir: string,
   graph: StaticImportGraph,
 ): boolean {
+  if (graph.dynamicTargets.size > 0) return false
   const root = resolve(srcDir)
+  // Two known routes already rule out one stylesheet. For zero or one,
+  // still inspect the tree for routes the graph cannot see, such as MDX.
+  let seenRoute = false
+  for (const file of graph.files) {
+    const path = relative(root, file).replaceAll('\\', '/')
+    if (
+      (path.startsWith('app/') && APP_ROUTE_FILE.test(path)) ||
+      (path.startsWith('pages/') &&
+        !path.includes('/.') &&
+        !PAGES_NON_ROUTE.test(path))
+    ) {
+      if (seenRoute) return false
+      seenRoute = true
+    }
+  }
+
   let appFiles: string[]
   let pagesFiles: string[]
   try {
@@ -58,7 +75,7 @@ export function isSingleRouteApp(
     ...appFiles.filter((file) => APP_ROUTE_FILE.test(file)),
     ...pagesFiles.filter((file) => !PAGES_NON_ROUTE.test(file)),
   ]
-  if (routes.length !== 1 || graph.dynamicTargets.size > 0) return false
+  if (routes.length !== 1) return false
   const entries = [
     ...routes,
     ...appFiles.filter((file) => APP_SHELL_FILE.test(file)),

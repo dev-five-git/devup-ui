@@ -10,18 +10,22 @@ import {
 import { readdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import {
+  basename,
   dirname,
   extname,
   isAbsolute,
   join,
   relative,
   resolve,
+  sep,
 } from 'node:path'
 
 import { PackageManifestShapeError } from './package-manifest'
 import {
   activeSourceCache,
+  activeSourceSnapshot,
   fileStamp,
+  isSnapshotFile,
   prefetchSources,
   readSource,
   type SourceCache,
@@ -91,6 +95,7 @@ interface ResolveContext {
   aliases: PathAlias[]
   aliasBaseDir: string
   files: Set<string>
+  isFile: (path: string) => boolean
   /**
    * The file each import target named so far, or `undefined` for none: the
    * files of one graph import the same modules, each looked up on disk once
@@ -103,8 +108,8 @@ const jsExtensions = ['.ts', '.tsx', '.js', '.jsx', '.mjs']
 const sourceExtensions: readonly string[] = SOURCE_EXTENSIONS
 const testFileRegex = /\.(?:test|spec)\.[mc]?[jt]sx?$/
 const routeFileRegex =
-  /(^|\/)(page|layout|template|default|loading|error|not-found|global-error)\.(tsx|ts|jsx|js)$/
-const leafRouteFileRegex = /(^|\/)page\.(tsx|ts|jsx|js)$/
+  /(^|[\\/])(page|layout|template|default|loading|error|not-found|global-error)\.(tsx|ts|jsx|js)$/
+const leafRouteFileRegex = /(^|[\\/])page\.(tsx|ts|jsx|js)$/
 // Every App Router file Next compiles as part of a route tree: pages, route
 // handlers, and each segment file, including the ones (parallel-route
 // `default`, root `not-found`) no page sits below.
@@ -173,9 +178,13 @@ export function buildStaticImportGraph(
   roots: readonly string[] = [srcDir],
 ): StaticImportGraph {
   const resolvedSrcDir = resolve(srcDir)
+  const directories = new Map<string, Set<string>>()
   const files = sortByPosixRelative(
     resolvedSrcDir,
-    collectSourceFiles(roots.map((root) => resolve(root))),
+    collectSourceFiles(
+      roots.map((root) => resolve(root)),
+      { directories },
+    ),
   )
   const fileSet = new Set(files)
   const aliases = readPathAliases(tsconfigPath)
@@ -183,6 +192,17 @@ export function buildStaticImportGraph(
     aliases: aliases.aliases,
     aliasBaseDir: aliases.baseDir,
     files: fileSet,
+    isFile(path) {
+      if (fileSet.has(path)) return true
+      // A directory listing rules out missing candidates (e.g. Button.ts
+      // before Button.tsx). Probe other spellings, symlinks and excluded
+      // sources on disk because they can shadow a file in the graph.
+      const names = directories.get(dirname(path))
+      const name = basename(path)
+      if (names && /^[\w.-]+$/.test(name) && !names.has(name.toLowerCase()))
+        return false
+      return isFile(path)
+    },
     resolved: new Map(),
   }
   const staticImporters = new Map<string, Set<string>>()
@@ -274,7 +294,7 @@ export function buildCanonicalMap(
     if (
       staticImporters.get(file)?.size !== 1 ||
       dynamicTargets.has(file) ||
-      routeFileRegex.test(toPosixRelative(srcDir, file))
+      routeFileRegex.test(file)
     ) {
       buckets.set(file, file)
     }
@@ -287,7 +307,8 @@ export function buildCanonicalMap(
       map[toKey(file)] = '@global'
       continue
     }
-    const bucketRoot = findBucketRoot(file, staticImporters, buckets)
+    const bucketRoot =
+      buckets.get(file) ?? findBucketRoot(file, staticImporters, buckets)
     if (bucketRoot === file) continue
     map[toKey(file)] = toKey(bucketRoot)
   }
@@ -323,25 +344,20 @@ export function computeFileRoutes(
   const { files, staticImports } =
     opts.graph ?? buildStaticImportGraph(srcDir, opts.tsconfigPath)
 
-  const { pages, routeShellFilesByDir } = collectRouteEntries(files, srcDir)
+  const { pages, routeShellFilesByDir } = collectRouteEntries(files)
   const leafRoutes = sortByPosixRelative(srcDir, pages)
 
-  const toKey = makeToKey(cwd, 'cwd-relative')
-  const fileRoutes: Record<string, number[]> = {}
-  leafRoutes.forEach((leafRoute, routeId) => {
-    const closure = getLeafRouteClosure(
-      leafRoute,
+  const routes = createReach(staticImports, cwd, 'cwd-relative')
+  leafRoutes.forEach((page, id) => {
+    routes.add(page, id)
+    for (const shell of getAncestorRouteShellFiles(
+      page,
       srcDir,
-      staticImports,
       routeShellFilesByDir,
-    )
-    for (const file of closure) {
-      const key = toKey(file)
-      ;(fileRoutes[key] ??= []).push(routeId)
-    }
+    ))
+      routes.add(shell, id)
   })
-
-  return fileRoutes
+  return routes.byFile
 }
 
 export interface ComputeCompiledFilesOptions {
@@ -472,16 +488,9 @@ export function computeFileReach(
   }
   entries = sortByPosixRelative(srcDir, [...new Set(entries)])
 
-  const toKey = makeToKey(cwd, opts.keyBy ?? 'cwd-relative')
-  const fileReach: Record<string, number[]> = {}
-  entries.forEach((entry, entryId) => {
-    for (const file of getStaticClosure(entry, staticImports)) {
-      const key = toKey(file)
-      ;(fileReach[key] ??= []).push(entryId)
-    }
-  })
-
-  return fileReach
+  const reach = createReach(staticImports, cwd, opts.keyBy ?? 'cwd-relative')
+  entries.forEach((entry, id) => reach.add(entry, id))
+  return reach.byFile
 }
 
 export interface AtomHoistPlan {
@@ -538,43 +547,43 @@ function getRouteReachableGlobalFiles(
 ): Set<string> {
   if (hoistV === undefined || hoistV <= 0) return new Set()
 
-  const { pages, routeShellFilesByDir } = collectRouteEntries(files, srcDir)
-  const threshold = pages.length / hoistV
-  const reachedBy = new Map<string, number>()
-
-  for (const leafRoute of pages) {
-    const closure = getLeafRouteClosure(
-      leafRoute,
-      srcDir,
-      staticImports,
-      routeShellFilesByDir,
-    )
-    for (const file of closure) {
-      reachedBy.set(file, (reachedBy.get(file) ?? 0) + 1)
-    }
-  }
-
+  const { pages, routeShellFilesByDir } = collectRouteEntries(files)
+  const threshold = Math.max(2, pages.length / hoistV)
   const globalFiles = new Set<string>()
-  for (const [file, routeCount] of reachedBy) {
-    if (routeCount >= threshold && routeCount >= 2) {
-      globalFiles.add(file)
+  if (threshold > pages.length) return globalFiles
+  const reachedBy = new Map<string, number>()
+  for (const page of pages) {
+    const reached = new Set([page])
+    for (const shell of getAncestorRouteShellFiles(
+      page,
+      srcDir,
+      routeShellFilesByDir,
+    ))
+      reached.add(shell)
+    for (const file of reached) {
+      // Every previous page reaching this file also reached all its imports.
+      // Once global, neither it nor its descendants need more votes.
+      if (globalFiles.has(file)) continue
+      const count = (reachedBy.get(file) ?? 0) + 1
+      if (count >= threshold) globalFiles.add(file)
+      else reachedBy.set(file, count)
+      const imports = staticImports.get(file)
+      if (imports) for (const target of imports) reached.add(target)
     }
   }
-
   return globalFiles
 }
 
-function collectRouteEntries(
-  files: string[],
-  srcDir: string,
-): { pages: string[]; routeShellFilesByDir: Map<string, string[]> } {
+function collectRouteEntries(files: string[]): {
+  pages: string[]
+  routeShellFilesByDir: Map<string, string[]>
+} {
   const pages: string[] = []
   const routeShellFilesByDir = new Map<string, string[]>()
 
   for (const file of files) {
-    const relPath = toPosixRelative(srcDir, file)
-    if (!routeFileRegex.test(relPath)) continue
-    if (leafRouteFileRegex.test(relPath)) {
+    if (!routeFileRegex.test(file)) continue
+    if (leafRouteFileRegex.test(file)) {
       pages.push(file)
       continue
     }
@@ -588,36 +597,46 @@ function collectRouteEntries(
   return { pages, routeShellFilesByDir }
 }
 
-function getLeafRouteClosure(
-  leafRoute: string,
-  srcDir: string,
-  staticImports: Map<string, Set<string>>,
-  routeShellFilesByDir: Map<string, string[]>,
-): Set<string> {
-  const closure = getStaticClosure(leafRoute, staticImports)
-
-  for (const routeShellFile of getAncestorRouteShellFiles(
-    leafRoute,
-    srcDir,
-    routeShellFilesByDir,
-  )) {
-    // Preserve page-first, then nearest-shell order. A dependency already
-    // reached by the page or an earlier shell has been fully expanded.
-    if (closure.has(routeShellFile)) continue
-    closure.add(routeShellFile)
-    const pending = [routeShellFile]
-    for (const file of pending) {
-      const imports = staticImports.get(file)
-      if (!imports) continue
-      for (const target of imports) {
-        if (closure.has(target)) continue
-        closure.add(target)
-        pending.push(target)
+// A route is processed in full before the next one starts. Remembering the
+// last route per file replaces a new visited set and a second pass per route.
+// Drain the queue for each root so page imports still precede layout imports.
+function createReach(
+  imports: Map<string, Set<string>>,
+  cwd: string,
+  keyBy: GraphKeyMode,
+) {
+  const byFile: Record<string, number[]> = {}
+  const files = new Map<
+    string,
+    { last: number; ids: number[]; targets: Set<string> | undefined }
+  >()
+  const pending: Set<string>[] = []
+  function visit(file: string, id: number) {
+    let entry = files.get(file)
+    if (!entry) {
+      const key =
+        keyBy === 'absolute'
+          ? file.replaceAll('\\', '/')
+          : toPosixRelative(cwd, file)
+      entry = {
+        last: -1,
+        ids: (byFile[key] ??= []),
+        targets: imports.get(file),
       }
+      files.set(file, entry)
     }
+    if (entry.last === id) return
+    entry.last = id
+    entry.ids.push(id)
+    if (entry.targets?.size) pending.push(entry.targets)
   }
-
-  return closure
+  function add(root: string, id: number) {
+    visit(root, id)
+    for (const targets of pending)
+      for (const target of targets) visit(target, id)
+    pending.length = 0
+  }
+  return { byFile, add }
 }
 
 function getAncestorRouteShellFiles(
@@ -638,15 +657,6 @@ function getAncestorRouteShellFiles(
   }
 
   return routeShellFiles
-}
-
-function getStaticClosure(
-  routeEntry: string,
-  staticImports: Map<string, Set<string>>,
-): Set<string> {
-  const closure = new Set([routeEntry])
-  expandImports(closure, staticImports)
-  return closure
 }
 
 function expandImports(
@@ -675,20 +685,33 @@ export function compareCodePoints(a: string, b: string): number {
  * `.next` and `.git`, test/spec files, and non-JS/TS
  * files — the SAME filter `buildCanonicalMap` uses internally, so a plugin can
  * pre-warm the extractor over exactly the file set the canonical map was built
- * from. Returns absolute paths.
+ * from. Returns absolute paths. Numbering can collect MDX documents in the
+ * same walk without adding them to the JavaScript import graph.
  */
 export function listSourceFiles(
   srcDir: string,
   onReadError?: (error: unknown) => boolean,
+  mdxFiles?: string[],
 ): string[] {
-  return sortByPosixRelative(srcDir, collectSourceFiles([srcDir], onReadError))
+  return sortByPosixRelative(
+    srcDir,
+    collectSourceFiles([srcDir], { onReadError, mdxFiles }),
+  )
 }
 
 // Roots can overlap. Visit a directory once and let each caller sort the
 // entire list once, relative to its own base.
 function collectSourceFiles(
   roots: readonly string[],
-  onReadError?: (error: unknown) => boolean,
+  {
+    onReadError,
+    mdxFiles,
+    directories,
+  }: {
+    onReadError?: (error: unknown) => boolean
+    mdxFiles?: string[]
+    directories?: Map<string, Set<string>>
+  },
 ): string[] {
   const files: string[] = []
   const visited = roots.length > 1 ? new Set<string>() : undefined
@@ -707,6 +730,13 @@ function collectSourceFiles(
       if (onReadError ? onReadError(error) : !existsSync(dir)) return
       throw error
     }
+    // Only compare ordinary ASCII names. Unicode normalization and case
+    // folding of other names depend on the filesystem.
+    if (directories && entries.every(({ name }) => /^[ -~]+$/.test(name)))
+      directories.set(
+        dir,
+        new Set(entries.map(({ name }) => name.toLowerCase())),
+      )
     for (const entry of entries) {
       const entryPath = join(dir, entry.name)
       if (entry.isDirectory()) {
@@ -716,8 +746,10 @@ function collectSourceFiles(
         continue
       }
       if (!entry.isFile()) continue
-      if (!isSourceFile(entry.name)) continue
-      files.push(isAbsolute(entryPath) ? entryPath : resolve(entryPath))
+      if (isSourceFile(entry.name))
+        files.push(isAbsolute(entryPath) ? entryPath : resolve(entryPath))
+      else if (mdxFiles && /\.mdx$/i.test(entry.name))
+        mdxFiles.push(resolve(entryPath))
     }
   }
 
@@ -940,7 +972,7 @@ function isImportCallee(node: unknown): boolean {
 // A mixed clause (`{ type A, b }`) still imports the module for `b` and is
 // kept. A default/namespace clause is always a value import and is kept.
 function isAllInlineTypeSpecifiers(clause: string | undefined): boolean {
-  if (!clause) return false
+  if (!clause?.includes('type')) return false
   const trimmed = clause.trim()
   if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return false
   const specifiers = trimmed
@@ -954,62 +986,76 @@ function isAllInlineTypeSpecifiers(clause: string | undefined): boolean {
   )
 }
 
+// The leading `(type\s+)?` is CAPTURED (not skipped) so we can drop type-only
+// statements: `import type ... from` / `export type ... from` are erased by
+// the bundler and produce NO runtime module — counting them as static graph
+// edges merges phantom members into a bucket that the bundler never compiles,
+// which is exactly what forced the coordinator's wall-clock fail-open to fire.
+// The clause between the keyword and `from` is captured too, so all-inline-
+// type specifier lists (`import { type A } from` / `export { type A } from`)
+// — which the bundler also erases — are dropped via
+// `isAllInlineTypeSpecifiers`. Mixed lists (`import { type A, b } from`)
+// keep importing the module for `b`, so they are kept.
+// Consume whole literals before looking for keywords inside their payloads.
+// Real import/export matches start before their specifier's opening quote.
+const quotedLiteral =
+  /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/.source
+const staticImportRegex = new RegExp(
+  `${quotedLiteral}|${/\bimport\s+(type\s+)?(?:([^'"`]*?)\s+from\s*)?(['"])([^'"]+)\3/.source}`,
+  'gm',
+)
+const exportFromRegex = new RegExp(
+  `${quotedLiteral}|${/\bexport\s+(type\s+)?(\*[^'"`]*?|\{[^}]*\})\s+from\s*(['"])([^'"]+)\3/.source}`,
+  'gm',
+)
+const dynamicImportRegex = new RegExp(
+  `${quotedLiteral}|${/\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/.source}`,
+  'gm',
+)
+const requireRegex = new RegExp(
+  `${quotedLiteral}|${/(?<![\w$.]|\.\s*|\bnew\s+)\brequire\s*\(\s*("(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')\s*\)/.source}`,
+  'gm',
+)
+
 function scanImports(source: string): ImportReference[] {
   const imports: ImportReference[] = []
   const code = stripComments(source)
-  // The leading `(type\s+)?` is CAPTURED (not skipped) so we can drop type-only
-  // statements: `import type ... from` / `export type ... from` are erased by
-  // the bundler and produce NO runtime module — counting them as static graph
-  // edges merges phantom members into a bucket that the bundler never compiles,
-  // which is exactly what forced the coordinator's wall-clock fail-open to fire.
-  // The clause between the keyword and `from` is captured too, so all-inline-
-  // type specifier lists (`import { type A } from` / `export { type A } from`)
-  // — which the bundler also erases — are dropped via
-  // `isAllInlineTypeSpecifiers`. Mixed lists (`import { type A, b } from`)
-  // keep importing the module for `b`, so they are kept.
-  // Consume whole literals before looking for keywords inside their payloads.
-  // Real import/export matches start before their specifier's opening quote.
-  const quotedLiteral =
-    /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/
-      .source
-  const staticImportRegex = new RegExp(
-    `${quotedLiteral}|${/\bimport\s+(type\s+)?(?:([^'"`]*?)\s+from\s*)?(['"])([^'"]+)\3/.source}`,
-    'gm',
-  )
-  const exportFromRegex = new RegExp(
-    `${quotedLiteral}|${/\bexport\s+(type\s+)?(\*[^'"`]*?|\{[^}]*\})\s+from\s*(['"])([^'"]+)\3/.source}`,
-    'gm',
-  )
-  const dynamicImportRegex = new RegExp(
-    `${quotedLiteral}|${/\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/.source}`,
-    'gm',
-  )
-  const requireRegex = new RegExp(
-    `${quotedLiteral}|${/(?<![\w$.]|\.\s*|\bnew\s+)\brequire\s*\(\s*("(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')\s*\)/.source}`,
-    'gm',
-  )
-
-  for (const match of code.matchAll(staticImportRegex)) {
-    if (!match[4] || match[1] || isAllInlineTypeSpecifiers(match[2])) continue
-    imports.push({ kind: 'static', specifier: match[4] })
+  // Each pattern also scans every string literal. Skip passes whose keyword
+  // cannot match. Check after stripping comments, e.g. import/* lazy */(...).
+  const hasImport = code.includes('import')
+  if (hasImport) {
+    for (const match of code.matchAll(staticImportRegex)) {
+      if (!match[4] || match[1] || isAllInlineTypeSpecifiers(match[2])) continue
+      imports.push({ kind: 'static', specifier: match[4] })
+    }
   }
-  for (const match of code.matchAll(exportFromRegex)) {
-    if (!match[4] || match[1] || isAllInlineTypeSpecifiers(match[2])) continue
-    imports.push({ kind: 'static', specifier: match[4] })
+  if (/\bexport\s+(?:type\s+)?[*{]/.test(code)) {
+    for (const match of code.matchAll(exportFromRegex)) {
+      if (!match[4] || match[1] || isAllInlineTypeSpecifiers(match[2])) continue
+      imports.push({ kind: 'static', specifier: match[4] })
+    }
   }
-  for (const match of code.matchAll(dynamicImportRegex)) {
-    if (match[2]) imports.push({ kind: 'dynamic', specifier: match[2] })
+  if (hasImport && /\bimport\s*\(/.test(code)) {
+    for (const match of code.matchAll(dynamicImportRegex)) {
+      if (match[2]) imports.push({ kind: 'dynamic', specifier: match[2] })
+    }
   }
-  for (const match of code.matchAll(requireRegex)) {
-    const specifier = match[1] ? decodeStringLiteral(match[1]) : undefined
-    if (specifier) imports.push({ kind: 'static', specifier })
+  if (code.includes('require')) {
+    for (const match of code.matchAll(requireRegex)) {
+      const specifier = match[1] ? decodeStringLiteral(match[1]) : undefined
+      if (specifier) imports.push({ kind: 'static', specifier })
+    }
   }
-
   return imports
 }
 
 function stripComments(source: string): string {
+  if (!source.includes('`') && !source.includes('//') && !source.includes('/*'))
+    return source
+  // Copy unchanged spans together. Even a single URL in a long source file
+  // can enter this path without a comment to strip.
   let result = ''
+  let start = 0
   let index = 0
   let quote: false | '"' | "'" | '`' = false
 
@@ -1031,13 +1077,14 @@ function stripComments(source: string): string {
           continue
         }
         result += char === '`' || char === '\n' ? char : ' '
-        if (char === '`') quote = false
+        if (char === '`') {
+          quote = false
+          start = index + 1
+        }
         index += 1
         continue
       }
-      result += char
       if (char === '\\') {
-        result += next ?? ''
         index += 2
         continue
       }
@@ -1048,20 +1095,23 @@ function stripComments(source: string): string {
 
     if (char === '"' || char === "'" || char === '`') {
       quote = char
-      result += char
+      if (char === '`') result += source.slice(start, index + 1)
       index += 1
       continue
     }
 
     if (char === '/' && next === '/') {
+      result += source.slice(start, index)
       while (index < source.length && source[index] !== '\n') {
         result += ' '
         index += 1
       }
+      start = index
       continue
     }
 
     if (char === '/' && next === '*') {
+      result += source.slice(start, index)
       result += '  '
       index += 2
       while (
@@ -1073,14 +1123,14 @@ function stripComments(source: string): string {
       }
       result += '  '
       index += 2
+      start = index
       continue
     }
 
-    result += char
     index += 1
   }
 
-  return result
+  return quote === '`' ? result : result + source.slice(start)
 }
 
 function readPathAliases(tsconfigPath: string | undefined): {
@@ -1289,6 +1339,7 @@ export function createModuleResolver({
 ) => ResolvedModule | undefined {
   const { aliases, baseDir } = readPathAliases(tsconfigPath)
   const packages = new Map<string, CachedPackage>()
+  const snapshotEntries = new WeakMap<object, Map<string, CachedPackage>>()
   const sources = new Map<string, CachedSource>()
   /**
    * `resolvePackage`, remembered per importing directory while the manifest
@@ -1296,7 +1347,8 @@ export function createModuleResolver({
    * be installed later.
    */
   const resolveCachedPackage = (specifier: string, from: string) => {
-    const key = `${dirname(from)}\0${specifier}`
+    const dir = dirname(from)
+    const key = `${dir}\0${specifier}`
     const cached = packages.get(key)
     if (
       cached &&
@@ -1306,13 +1358,45 @@ export function createModuleResolver({
       onPackageManifest?.(cached.manifest)
       return cached.path
     }
-    let manifest = ''
-    const path = resolvePackage(specifier, from, conditions, (found) => {
-      manifest = found
-      onPackageManifest?.(found)
-    })
+    // Still search from each importer: a closer installation may shadow the
+    // shared one. Only reuse a successful entry of the same physical package
+    // and subpath within one synchronous snapshot.
+    const parts = specifier.split('/')
+    const nameLength = specifier.startsWith('@') ? 2 : 1
+    const packageDir = findPackage(dir, parts.slice(0, nameLength).join('/'))
+    if (!packageDir) return undefined
+    const snapshot = activeSourceSnapshot()
+    let entries = snapshot && snapshotEntries.get(snapshot)
+    if (snapshot && !entries) {
+      entries = new Map()
+      snapshotEntries.set(snapshot, entries)
+    }
+    const entryKey = `${packageDir}\0${specifier}`
+    const shared = entries?.get(entryKey)
+    if (
+      shared &&
+      isSnapshotFile(shared.path) &&
+      isSnapshotFile(shared.manifest)
+    ) {
+      onPackageManifest?.(shared.manifest)
+      packages.set(key, shared)
+      return shared.path
+    }
+    const found = join(packageDir, 'package.json')
+    const manifest = onPackageManifest
+      ? realpathSync(found)
+      : manifestStampPath(found)
+    onPackageManifest?.(manifest)
+    const path = resolvePackage(
+      packageDir,
+      found,
+      ['.', ...parts.slice(nameLength)].join('/'),
+      conditions,
+    )
     if (path) {
-      packages.set(key, { manifest, stamp: fileStamp(manifest), path })
+      const entry = { manifest, stamp: fileStamp(manifest), path }
+      packages.set(key, entry)
+      entries?.set(entryKey, entry)
     }
     return path
   }
@@ -1330,29 +1414,29 @@ export function createModuleResolver({
   }
   const readCode = readGiven ?? readStamped
   /** The project file `specifier` names from `from`, before packages. */
-  const resolveProjectFile = (specifier: string, from: string) =>
-    specifier.startsWith('.')
-      ? resolveSourceFile(resolve(dirname(from), specifier))
-      : isAbsolute(specifier)
-        ? resolveSourceFile(specifier)
-        : resolveAliasCandidates(specifier, {
-            aliases,
-            aliasBaseDir: baseDir,
-          })
-            .map(resolveSourceFile)
-            .find(Boolean)
+  const resolveProjectFile = (specifier: string, from: string) => {
+    if (specifier.startsWith('.'))
+      return resolveSourceFile(resolve(dirname(from), specifier))
+    if (isAbsolute(specifier)) return resolveSourceFile(specifier)
+    for (const candidate of resolveAliasCandidates(specifier, {
+      aliases,
+      aliasBaseDir: baseDir,
+    })) {
+      const path = resolveSourceFile(candidate)
+      if (path) return path
+    }
+    return undefined
+  }
   /**
-   * The project files found inside each `withSourceCache` run, by importing
-   * directory and specifier: a run takes the files as they were when it
-   * started, so it looks each one up once, not again for every importer
-   * and every pass of an extraction.
+   * Keep each snapshot's resolutions separate even when a later pass reuses
+   * the source cache. Only a successful tsconfig alias is independent of
+   * the importer. Relative paths and misses stay local to each directory,
+   * and a package lookup below still starts at the importer.
    */
-  const projectFiles = new WeakMap<
-    SourceCache,
-    Map<string, string | undefined>
-  >()
+  const projectFiles = new WeakMap<object, Map<string, string | undefined>>()
   const findProjectFile = (specifier: string, from: string) => {
-    const cache = activeSourceCache()
+    const snapshot = activeSourceSnapshot()
+    const cache = snapshot ?? activeSourceCache()
     if (cache === undefined) return resolveProjectFile(specifier, from)
     let found = projectFiles.get(cache)
     if (found === undefined) {
@@ -1361,8 +1445,19 @@ export function createModuleResolver({
     }
     const key = `${dirname(from)}\0${specifier}`
     if (found.has(key)) return found.get(key)
+    const alias =
+      snapshot &&
+      aliases.length > 0 &&
+      !specifier.startsWith('.') &&
+      !isAbsolute(specifier)
+        ? `\0${specifier}`
+        : undefined
+    if (alias) {
+      const hit = found.get(alias)
+      if (hit) return hit
+    }
     const path = resolveProjectFile(specifier, from)
-    found.set(key, path)
+    found.set(alias && path ? alias : key, path)
     return path
   }
   return (specifier, importer) => {
@@ -1389,41 +1484,36 @@ interface CachedSource {
   code: string
 }
 
+// Native resolution avoids probing each ancestor from JS. It can change
+// the casing on Windows, so use it only for the private stat path.
+// Module IDs and the paths observed by manifest consumers keep their spelling.
+function manifestStampPath(path: string): string {
+  try {
+    return realpathSync.native(path)
+  } catch {
+    return realpathSync(path)
+  }
+}
+
 /** `resolveFile`, also completing a name like `theme.css` to `theme.css.ts`. */
 function resolveSourceFile(base: string): string | undefined {
-  const candidates = sourceExtensions.includes(extname(base))
-    ? sourceFileCandidates(base)
-    : [
-        ...jsExtensions.map((extension) => `${base}${extension}`),
-        ...jsExtensions.map((extension) => join(base, `index${extension}`)),
-      ]
-  const found = candidates.find(isFile)
+  if (!sourceExtensions.includes(extname(base)))
+    return resolveWithExtensions(base)
+  const found = sourceFileCandidates(base).find(isFile)
   return found && resolve(found)
 }
 
 function resolvePackage(
-  specifier: string,
-  importer: string,
+  packageDir: string,
+  manifestPath: string,
+  subpath: string,
   conditions: readonly string[],
-  onPackageManifest?: (path: string) => void,
 ): string | undefined {
-  const parts = specifier.split('/')
-  const nameLength = specifier.startsWith('@') ? 2 : 1
-  const name = parts.slice(0, nameLength).join('/')
-  const packageDir = findPackage(dirname(importer), name)
-  if (!packageDir) return undefined
-  const manifestPath = join(packageDir, 'package.json')
-  onPackageManifest?.(realpathSync(manifestPath))
   const manifest: unknown = JSON.parse(readFileSync(manifestPath, 'utf-8'))
   if (!isRecord(manifest) || Array.isArray(manifest)) {
     throw new PackageManifestShapeError(manifestPath)
   }
-  const found = resolvePackageEntry(
-    packageDir,
-    manifest,
-    ['.', ...parts.slice(nameLength)].join('/'),
-    conditions,
-  )
+  const found = resolvePackageEntry(packageDir, manifest, subpath, conditions)
   return found && realpathSync(found)
 }
 
@@ -1546,36 +1636,39 @@ function resolveAliasCandidates(
 /** `resolveFile`, asking the disk once for each target of `resolved` */
 function resolveFileOnce(
   candidateBase: string,
-  { files, resolved }: ResolveContext,
+  { isFile, resolved }: ResolveContext,
 ): string | undefined {
   if (resolved.has(candidateBase)) return resolved.get(candidateBase)
-  const file = resolveFile(candidateBase, files)
+  const file = resolveFile(candidateBase, isFile)
   resolved.set(candidateBase, file)
   return file
 }
 
 function resolveFile(
   candidateBase: string,
-  files?: Set<string>,
+  fileExists = isFile,
 ): string | undefined {
-  // The scan already confirmed regular source files. Still probe unknown
-  // paths in order: a file outside the graph can shadow a later candidate.
   const ext = extname(candidateBase)
   if (ext) {
     if (!sourceExtensions.includes(ext)) return undefined
-    const found = sourceFileCandidates(candidateBase).find(
-      (path) => files?.has(path) || isFile(path),
-    )
+    const found = sourceFileCandidates(candidateBase).find(fileExists)
     return found && resolve(found)
   }
 
+  return resolveWithExtensions(candidateBase, fileExists)
+}
+
+function resolveWithExtensions(
+  candidateBase: string,
+  fileExists = isFile,
+): string | undefined {
   for (const jsExtension of jsExtensions) {
     const candidate = `${candidateBase}${jsExtension}`
-    if (files?.has(candidate) || isFile(candidate)) return resolve(candidate)
+    if (fileExists(candidate)) return resolve(candidate)
   }
   for (const jsExtension of jsExtensions) {
     const candidate = join(candidateBase, `index${jsExtension}`)
-    if (files?.has(candidate) || isFile(candidate)) return resolve(candidate)
+    if (fileExists(candidate)) return resolve(candidate)
   }
 
   return undefined
@@ -1586,6 +1679,7 @@ function resolveFile(
  * answered without an error made and caught for it.
  */
 function isFile(path: string): boolean {
+  if (isSnapshotFile(path)) return true
   try {
     return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false
   } catch {
@@ -1625,6 +1719,14 @@ function findBucketRoot(
 }
 
 function toPosixRelative(from: string, to: string): string {
+  // Graph paths are already resolved. Only strip a complete directory prefix.
+  // Siblings, mixed roots and unnormalized paths still use node:path.
+  if (to[from.length] === sep && to.startsWith(from) && isAbsolute(from)) {
+    const child = to.slice(from.length + 1)
+    if (!/(^|[\\/])\.{0,2}([\\/]|$)/.test(child)) {
+      return child.replaceAll('\\', '/')
+    }
+  }
   return relative(from, to).replaceAll('\\', '/')
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
+import storedBaseline from '../../../../benchmark-baseline.json'
 import {
   BYTES_TOLERANCE,
   controlOf,
@@ -15,6 +16,7 @@ import {
   timeRatio,
   timeTolerance,
 } from '../../../../benchmark-gate.js'
+import storedManifest from '../../../../benchmark-manifest.json'
 
 interface Row {
   samples: number[]
@@ -227,6 +229,45 @@ describe('benchmark gate', () => {
 })
 
 describe('benchmark baseline', () => {
+  it('keeps the checked-in gates and controls in sync with the manifest', () => {
+    const gated = storedManifest.targets.filter((target) => target.gate)
+    expect(
+      Object.fromEntries(
+        Object.entries(storedBaseline.rows).map(([name, row]) => [
+          name,
+          row.control,
+        ]),
+      ),
+    ).toEqual(
+      Object.fromEntries(
+        gated.map((target) => [target.name, controlOf(storedManifest, target)]),
+      ),
+    )
+  })
+
+  it('checks the large Turbopack app against its matching large control', () => {
+    const target = 'devup-ui-large-turbo'
+    const expected = storedBaseline.rows[target]
+    expect(expected.control).toBe('tailwind-large-turbo')
+    expect(expected.ratio).toBe(median(expected.calibration))
+    expect(expected.timeTolerance).toBe(timeTolerance(expected.calibration))
+
+    const baseline = { ...storedBaseline, rows: { [target]: expected } }
+    const run = {
+      samples: baseline.samples,
+      run: { bytesDefinition: baseline.bytesDefinition },
+      rows: {
+        [target]: row(4 * expected.ratio, expected.bytes, expected.cssBytes),
+        [expected.control]: row(4, 0, 0),
+      },
+    }
+    expect(evaluate(run, baseline).failed).toBe(false)
+    run.rows[target].median *= 1 + expected.timeTolerance + 0.01
+    expect(evaluate(run, baseline).results[0].failures[0]).toContain(
+      'x tailwind-large-turbo, over the limit',
+    )
+  })
+
   it('records the gated rows with their control, ratio, sizes and calibration', () => {
     const baseline = nextBaseline(normalRun(), manifest, undefined)
 
@@ -304,6 +345,15 @@ describe('benchmark baseline', () => {
 })
 
 describe('benchmark report', () => {
+  it('reports a missing control without trying to compute its ratio', () => {
+    const baseline = baselineOf(normalRun())
+    const run = normalRun()
+    delete run.rows.tailwind
+    expect(report(run, baseline, evaluate(run, baseline))).toContain(
+      'FAIL devup-ui: missing from the run',
+    )
+  })
+
   it('prints a line per gated row and what failed', () => {
     const baseline = baselineOf(normalRun())
     const run = normalRun()

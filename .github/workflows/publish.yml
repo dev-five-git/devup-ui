@@ -265,7 +265,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bun install --frozen-lockfile --ignore-scripts
+          # Only the root compiler is needed. Each consumer installs from its own registry.
+          bun install --frozen-lockfile --ignore-scripts --filter devup-ui
           node --input-type=module <<'NODE' 2>&1 | tee "$RUNNER_TEMP/native-evidence/consumer.log"
           import assert from 'node:assert/strict'
           import { dirname, join } from 'node:path'
@@ -299,7 +300,7 @@ jobs:
           docker run --rm -i --platform "linux/$CONTAINER_CPU" -v "$PWD:/repo" -v "$RUNNER_TEMP:/evidence" -w /repo -e NATIVE_SUFFIX -e NATIVE_CPU -e NATIVE_MODE -e BUN_ASSET "$CONTAINER_IMAGE" sh -eu <<'SH' 2>&1 | tee "$RUNNER_TEMP/native-evidence/consumer.log"
           if command -v apk >/dev/null; then apk add --no-cache libstdc++ tar; else apt-get update && apt-get install -y --no-install-recommends libatomic1; fi
           export PATH="/evidence/native-tools/${BUN_ASSET%.zip}:$PATH"
-          bun install --frozen-lockfile --ignore-scripts
+          bun install --frozen-lockfile --ignore-scripts --filter devup-ui
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict'
           import { realpathSync } from 'node:fs'
@@ -330,7 +331,7 @@ jobs:
   # outputs (the WASM package, the host native addon and every dist directory)
   # to the jobs below as the `package-build` artifact, so they test this build
   # instead of compiling the same Rust and TypeScript again. Only the jobs that
-  # check a build of their own (native-build, release-compat, release) build.
+  # check a build of their own (native-build, release-compat) build.
   #
   # Caches are restored on every run but saved only by pushes to main: pull
   # request caches can only be read by the same pull request, and saving them
@@ -338,6 +339,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      package_sha256: ${{ steps.pack.outputs.sha256 }}
+      package_commit: ${{ steps.pack.outputs.commit }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -356,8 +360,8 @@ jobs:
           components: clippy, rustfmt
           cache-save-if: ${{ github.event_name == 'push' }}
 
-      - &install-wasm-pack
-        name: Install and verify latest stable wasm-pack
+      - &install-cargo-binstall
+        name: Install and verify cargo-binstall
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -377,7 +381,14 @@ jobs:
           mkdir -p "${CARGO_HOME:-$HOME/.cargo}/bin"
           tar -xzf "$RUNNER_TEMP/$asset" -C "${CARGO_HOME:-$HOME/.cargo}/bin" cargo-binstall
           echo "Installed $(jq -r .tag_name "$RUNNER_TEMP/cargo-binstall-release.json") of cargo-binstall"
-          export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+          echo "${CARGO_HOME:-$HOME/.cargo}/bin" >> "$GITHUB_PATH"
+      - &install-wasm-pack
+        name: Install and verify latest stable wasm-pack
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
           cargo binstall wasm-pack --no-confirm --force
           latest="$(curl -fsSL -A 'devup-ui CI (https://github.com/dev-five-git/devup-ui)' https://crates.io/api/v1/crates/wasm-pack | jq -er '.crate.max_stable_version | select(type == "string" and length > 0)')"
           installed="$(wasm-pack --version)"
@@ -393,6 +404,7 @@ jobs:
       # One bun cache for every job: they all install the same lockfile.
       - &restore-bun-cache
         name: Restore bun dependencies
+        id: restore-bun
         uses: actions/cache/restore@v6
         with:
           path: ~/.bun/install/cache
@@ -409,26 +421,15 @@ jobs:
           node-version: '*'
           check-latest: true
       - run: bun install --frozen-lockfile
-      - name: Run bun run build
-        shell: bash
-        run: |
-          set -euo pipefail
-          # The commands of `bun run build`, read from package.json, except
-          # that its first command (the host native addon, built with two
-          # Cargo jobs) runs while the rest compiles the WASM package in a
-          # separate target directory, so the two Rust builds overlap.
-          script="$(node -p "require('./package.json').scripts.build")"
-          native="${script%% && *}"
-          rest="${script#* && }"
-          test "$native" = "node e2e/binding/package/build-host.mjs"
-          (node e2e/binding/package/build-host.mjs 2>&1 | sed -u 's/^/[native] /') &
-          native_pid=$!
-          CARGO_TARGET_DIR="$PWD/target/wasm" bash -euo pipefail -c "$rest"
-          wait "$native_pid"
+      # Compile the host addon alongside WASM in separate Cargo target directories.
+      - run: bun run build:parallel
       - name: Pack the build outputs
+        id: pack
         shell: bash
         run: |
           set -euo pipefail
+          # Verify the producer checkout before restoring its untracked outputs elsewhere.
+          git diff --exit-code HEAD --
           # Every file the build created: untracked, outside node_modules and
           # the Cargo target directory.
           git ls-files -z --others -- ':(exclude,glob)**/node_modules/**' ':(exclude,glob)target/**' > "$RUNNER_TEMP/build-files"
@@ -438,6 +439,9 @@ jobs:
           test -s bindings/devup-ui-wasm/pkg/index_bg.wasm
           test -s bindings/devup-ui-binding/pkg/index.js
           test -s bindings/devup-ui-binding-linux-x64-gnu/binding.linux-x64-gnu.node
+          digest="$(sha256sum "$RUNNER_TEMP/package-build.tgz")"
+          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # The release packs and publishes every npm package with the changepacks
       # `node` command; check here that `npm publish` reads the tarball the pack
       # wrote, so a pack destination change fails a pull request, not a release.
@@ -449,9 +453,10 @@ jobs:
           path: ${{ runner.temp }}/package-build.tgz
           if-no-files-found: error
           overwrite: true
-          retention-days: 1
+          # Keep main's build as long as native-packs for release-only retries.
+          retention-days: ${{ github.event_name == 'push' && 7 || 1 }}
       - name: Save bun dependencies
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.restore-bun.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.bun/install/cache
@@ -484,9 +489,25 @@ jobs:
         with:
           name: package-build
           path: ${{ runner.temp }}/package-build
-      - &unpack-build
-        name: Unpack the build
-        run: tar -xzf "$RUNNER_TEMP/package-build/package-build.tgz"
+      # Exercise the release restore on every PR before verifying the tarballs.
+      # Keep generated Git hooks and test fixtures out of the publish checkout.
+      - &restore-publish-build
+        name: Verify and unpack the package outputs
+        shell: bash
+        env:
+          BUILD_COMMIT: ${{ needs.build.outputs.package_commit }}
+          BUILD_SHA256: ${{ needs.build.outputs.package_sha256 }}
+        run: |
+          set -euo pipefail
+          test "$BUILD_COMMIT" = "$GITHUB_SHA"
+          test "$BUILD_COMMIT" = "$(git rev-parse HEAD)"
+          archive="$RUNNER_TEMP/package-build/package-build.tgz"
+          echo "$BUILD_SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" --wildcards \
+            'packages/*/dist/*' \
+            'bindings/devup-ui-wasm/pkg/*' \
+            'bindings/devup-ui-binding/pkg/index.js' \
+            'bindings/devup-ui-binding-linux-x64-gnu/binding.linux-x64-gnu.node'
       - name: Verify built package entry points
         run: bun run verify:dist
       - name: Verify the README benchmark tables
@@ -532,17 +553,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - *record-runner-image
       - *setup-rust
-      - *install-wasm-pack
+      - *install-cargo-binstall
       - name: Install cargo-tarpaulin
         env:
           GH_TOKEN: ${{ github.token }}
         run: cargo binstall cargo-tarpaulin --no-confirm --force
-      - *setup-bun
-      - *restore-bun-cache
+      # The coverage harness uses Node built-ins and the instrumented native addon.
       - *setup-node
-      - run: bun install --frozen-lockfile
       - name: Format the Rust sources for coverage
         run: |
           # rust coverage issue
@@ -564,7 +582,7 @@ jobs:
       # `bun run test` is this command followed by `bun run test:bun`, which
       # the bun-tests job runs.
       - name: Rust coverage
-        run: node e2e/binding/native-coverage/run.mjs
+        run: node e2e/binding/native-coverage/run.mjs --reuse-dependencies
         env:
           RUSTUP_TOOLCHAIN: 1.99.1
       - name: Format Rollback
@@ -602,7 +620,9 @@ jobs:
       - *setup-node
       - run: bun install --frozen-lockfile
       - *download-build
-      - *unpack-build
+      - &unpack-build
+        name: Unpack the build
+        run: tar -xzf "$RUNNER_TEMP/package-build/package-build.tgz"
       - run: bun run test:bun
       - name: Regression test (bun-plugin preload race)
         run: bun run --filter @devup-ui/bun-plugin test:regression
@@ -677,6 +697,7 @@ jobs:
       # One Chromium cache for every job that installs only Chromium.
       - &restore-playwright-cache
         name: Restore Playwright Browsers
+        id: restore-playwright
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
@@ -715,7 +736,7 @@ jobs:
           path: playwright-report/
           retention-days: 1
       - name: Save Playwright Browsers
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.restore-playwright.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/ms-playwright
@@ -820,7 +841,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - *record-runner-image
       - *setup-rust
       - name: Measure the SemanticBuilder passes of the extractor
         run: cargo bench -p extractor --bench semantic_pass_benchmark -- --quick
@@ -1149,6 +1169,7 @@ jobs:
       - *setup-rust
       - *setup-bun
       - *restore-bun-cache
+      - *install-cargo-binstall
       - *install-wasm-pack
       - uses: actions/setup-node@v7
         with:
@@ -1161,6 +1182,7 @@ jobs:
         run: node e2e/release/build-packages.mjs
       - *record-playwright-revisions
       - name: Restore Playwright browsers
+        id: restore-playwright
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
@@ -1203,7 +1225,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Save Playwright browsers
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.restore-playwright.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/ms-playwright
@@ -1330,7 +1352,7 @@ jobs:
   # passed, and is the only job that can write contents, open pull requests or
   # mint an OIDC token for npm.
   release:
-    needs: [publish, landing-next-e2e, landing-next-e2e-single-css, react-18, release-compat, native-consumer]
+    needs: [build, publish, landing-next-e2e, landing-next-e2e-single-css, react-18, release-compat, native-consumer]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -1352,36 +1374,8 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
       - *record-runner-image
-
-      - uses: oven-sh/setup-bun@v2
-        id: bun
-        with:
-          bun-version: latest
-        name: Install bun
-
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
-        id: rust
-        with:
-          toolchain: stable
-          components: clippy, rustfmt
-
-      - name: Cache cargo registry + target
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            target/
-          key: cargo-release-${{ runner.os }}-${{ env.RUNNER_IMAGE }}-rustc-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('**/Cargo.lock') }}
-
-      - name: Cache bun dependencies
-        uses: actions/cache@v6
-        with:
-          path: ~/.bun/install/cache
-          key: bun-release-${{ runner.os }}-${{ env.RUNNER_IMAGE }}-bun-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('**/bun.lock') }}
-
-      - *install-wasm-pack
+      - *setup-bun
+      - *restore-bun-cache
       - name: Install Node.js
         uses: actions/setup-node@v7
         with:
@@ -1389,7 +1383,10 @@ jobs:
           node-version: '*'
           check-latest: true
       - run: bun install --frozen-lockfile
-      - run: bun run build
+      # Publish the same run's validated package files. Native npm tarballs
+      # still come exclusively from the separately verified native bundle.
+      - *download-build
+      - *restore-publish-build
       - name: Verify built package entry points
         run: bun run verify:dist
       - name: Verify clean publish checkout

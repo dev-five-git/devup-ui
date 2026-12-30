@@ -148,9 +148,9 @@ export function collectNumberedMdxFiles(
   roots: readonly string[],
   cwd: string,
   needles: readonly string[],
+  documents: readonly string[] = roots.flatMap(listMdxFiles),
 ): string[] {
-  return roots
-    .flatMap(listMdxFiles)
+  return documents
     .filter((file) => {
       const source = readSource(file)
       return needles.some((needle) => source.includes(needle))

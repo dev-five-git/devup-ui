@@ -12,6 +12,47 @@ import { fixture } from './reservation-fixture'
 
 afterEach(() => __setOxcParserForTest(undefined))
 
+it('preserves imports around URLs, comments and incomplete template literals', () => {
+  __setOxcParserForTest(false)
+  const source = [
+    "import 'https://example.org/entry.js' // import './ignored'",
+    "export/* gap */ * from './a'",
+    "const template = `import './ignored'`; import './b'",
+    "/* import './ignored' */ import './c'",
+    "const incomplete = `import './ignored'",
+  ].join('\n')
+  expect(importedSpecifiers('entry.ts', source)).toEqual([
+    'https://example.org/entry.js',
+    './b',
+    './c',
+    './a',
+  ])
+})
+
+it('keeps each fallback scan independent across repeated calls and stripped comments', () => {
+  __setOxcParserForTest(false)
+  const source = [
+    "import { type T, value } from './a'",
+    "export/* re-export */ { value as alias } from './b'",
+    "const lazy = import/* lazy */ ('./c')",
+    "const legacy = require('./d')",
+  ].join('\n')
+  for (let i = 0; i < 2; i++) {
+    expect(importedSpecifiers('entry.ts', source)).toEqual([
+      './a',
+      './b',
+      './c',
+      './d',
+    ])
+    expect(importedSpecifiers('empty.ts', 'export const plain = 42')).toEqual(
+      [],
+    )
+    expect(importedSpecifiers('only.ts', "export * from './only'")).toEqual([
+      './only',
+    ])
+  }
+})
+
 it.each([
   [`"import './fake'"`, "import './real'"],
   [`'import "./fake"'`, 'import "./real"'],

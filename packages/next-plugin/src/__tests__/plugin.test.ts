@@ -19,7 +19,10 @@ import {
 
 import * as coordinatorModule from '../coordinator'
 import * as coordinatorPortModule from '../coordinator-port'
-import cssLoader, { resetInit as resetCssInit } from '../css-loader'
+import cssLoader, {
+  resetInit as resetCssInit,
+  setWasmForTesting as setCssWasmForTesting,
+} from '../css-loader'
 import * as mdxModule from '../mdx'
 import {
   DevupUI,
@@ -225,6 +228,7 @@ beforeEach(() => {
     'readJsxImportSource',
   ).mockReturnValue(undefined)
   setWasmForTesting(wasm)
+  setCssWasmForTesting(wasm)
   setWebpackPluginForTesting(webpackPluginModule)
 
   originalEnv = process.env
@@ -238,6 +242,7 @@ afterEach(() => {
   coordinatorModule.resetCoordinator()
   resetTurboSetupCacheForTesting()
   setWasmForTesting(undefined)
+  setCssWasmForTesting(undefined)
   setWebpackPluginForTesting(undefined)
   for (const key of Object.keys(originalEnv)) {
     if (!Object.hasOwn(originalEnvValues, key)) delete originalEnv[key]
@@ -1128,6 +1133,7 @@ describe('DevupUINextPlugin', () => {
         prewarmedFiles: expect.any(Array),
         prewarmedOutputs: expect.any(Map),
         sourceMap: false,
+        watch: false,
         versionCss: false,
         persistInBackground: false,
       })
@@ -1338,6 +1344,7 @@ export const box = style({ color: 'red' })`
             ['src', 'app', 'pages'].map((dir) => resolve(dir)),
           )
           expect(options.toId(resolve('src', 'a.tsx'))).toBe('src/a.tsx')
+          options.onProjectMdxFiles([resolve('src/a.mdx')])
           return ['src/a.tsx', 'src/b.tsx']
         })
         DevupUI({}, { include: ['@acme/ui'] })
@@ -1351,10 +1358,15 @@ export const box = style({ color: 'red' })`
           ['src', 'app', 'pages'].map((dir) => resolve(dir)),
           process.cwd(),
           expect.arrayContaining(['@devup-ui/react', '@stylexjs/stylex']),
+          [resolve('src/a.mdx')],
         )
         expect(collectSpy.mock.calls[0][0]).toMatchObject({
           include: ['@acme/ui'],
         })
+        // An older plugin-utils never calls onProjectMdxFiles.
+        collectSpy.mockReturnValue(['src/a.tsx'])
+        DevupUI({})
+        expect(mdxSpy.mock.calls.at(-1)?.[3]).toBeUndefined()
         collectSpy.mockImplementation(() => {
           throw 'scan boom'
         })
@@ -1871,6 +1883,7 @@ export const box = style({ color: 'red' })`
           prewarmedFiles: [],
           prewarmedOutputs: expect.any(Map),
           sourceMap: true,
+          watch: true,
           versionCss: true,
           persistInBackground: true,
           theme: {
@@ -2230,6 +2243,43 @@ export const box = style({ color: 'red' })`
       } finally {
         compiledSpy.mockRestore()
         mdxSpy.mockRestore()
+      }
+    })
+
+    it('preloads only large production graphs without source maps', () => {
+      process.env.TURBOPACK = '1'
+      const page = resolve('src/app/page.tsx')
+      const files = [
+        page,
+        ...Array.from({ length: 63 }, (_, i) => resolve('src/C' + i + '.tsx')),
+      ]
+      const graph = {
+        ...createSingleFileGraph(page),
+        files,
+        fileSet: new Set(files),
+      }
+      const graphSpy = spyOn(
+        importGraphModule,
+        'buildStaticImportGraph',
+      ).mockReturnValue(graph)
+      const read = spyOn(importGraphModule, 'readSource').mockReturnValue(
+        "import { Box } from '@devup-ui/react'",
+      )
+      try {
+        for (const productionBrowserSourceMaps of [true, false]) {
+          const config = DevupUI({ productionBrowserSourceMaps })
+          const rule = config.turbopack?.rules?.[
+            '*.{tsx,ts,mts,cts,jsx,js,mjs,cjs}'
+          ] as {
+            loaders: { options: { preload?: boolean } }[]
+          }
+          expect(rule.loaders[0].options.preload).toBe(
+            productionBrowserSourceMaps ? undefined : true,
+          )
+        }
+      } finally {
+        graphSpy.mockRestore()
+        read.mockRestore()
       }
     })
 

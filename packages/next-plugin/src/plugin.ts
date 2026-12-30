@@ -557,20 +557,24 @@ export function DevupUI(
     if (skipUnchanged) {
       const skipStartedAt = profileStart()
       try {
-        withSourceCache(() => {
-          const cwd = process.cwd()
-          const graph = buildStaticImportGraph(
-            sourceDir(cwd),
-            resolve(cwd, 'tsconfig.json'),
-          )
-          skippedFiles = collectUnchangedFiles({
-            cwd,
-            graph,
-            needles: extractedNeedles(libPackage, importAliases),
-            importAliases,
-          })
-          preparedGraph = graph
-        }, sourceCache)
+        withSourceCache(
+          () => {
+            const cwd = process.cwd()
+            const graph = buildStaticImportGraph(
+              sourceDir(cwd),
+              resolve(cwd, 'tsconfig.json'),
+            )
+            skippedFiles = collectUnchangedFiles({
+              cwd,
+              graph,
+              needles: extractedNeedles(libPackage, importAliases),
+              importAliases,
+            })
+            preparedGraph = graph
+          },
+          sourceCache,
+          { snapshot: true },
+        )
       } catch {
         // The setup builds the graph again and reports what fails; every
         // file keeps the loader.
@@ -750,19 +754,25 @@ export function DevupUI(
           const cwd = process.cwd()
           const roots = ['src', 'app', 'pages'].map((dir) => resolve(cwd, dir))
           const needles = extractedNeedles(libPackage, importAliases)
+          // Older plugin-utils leaves this undefined, so MDX scans its roots.
+          let documents: string[] | undefined
+          const sources = collectNumberedFiles({
+            roots,
+            include,
+            cwd,
+            needles,
+            importAliases,
+            toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
+            onProjectMdxFiles: (files) => {
+              documents = files
+            },
+          })
           seedFileNumbers(
             { seedFileMap: wasm.seedFileMap },
             [
-              ...collectNumberedFiles({
-                roots,
-                include,
-                cwd,
-                needles,
-                importAliases,
-                toId: (path) => relative(cwd, path).replaceAll('\\', '/'),
-              }),
+              ...sources,
               // Compiled MDX reaches the loader under the document's own path.
-              ...collectNumberedMdxFiles(roots, cwd, needles),
+              ...collectNumberedMdxFiles(roots, cwd, needles, documents),
             ].sort(),
           )
         } catch (error) {
@@ -986,6 +996,7 @@ export function DevupUI(
         prewarmedFiles,
         prewarmedOutputs,
         sourceMap,
+        watch,
         versionCss: watch,
         persistInBackground: watch,
         // Next does not reload next.config when devup.json changes, so under
@@ -1032,7 +1043,7 @@ export function DevupUI(
       // The import graph, the file numbering, the prewarm and the module
       // resolver read the same sources: one cache serves them all
       setup: deferredSetup(() =>
-        withSourceCache(setupCoordinator, sourceCache),
+        withSourceCache(setupCoordinator, sourceCache, { snapshot: !watch }),
       ),
       // `next dev` reads them while Next goes on starting up
       prepared: watch ? prefetchSetupSources(sourceCache) : undefined,
@@ -1104,6 +1115,12 @@ export function DevupUI(
               coordinatorPortFile,
               themeFiles: loaderThemeFiles,
               stateKey,
+              // Only amortize a snapshot over a substantial production graph.
+              ...(!sourceMap &&
+              preparedGraph &&
+              preparedGraph.files.length - skippedFiles.length >= 64
+                ? { preload: true }
+                : {}),
             },
           },
         ],
