@@ -45,7 +45,7 @@ export async function DevupUICard({
       borderRadius="20px"
       boxShadow="0 0 8px 0 var(--shadow, rgba(135, 135, 135, 0.25))"
       flexDir={['row', null, null, null, 'column']}
-      gap={['20px', null, null, null, '60px']}
+      gap={['8px', null, null, null, '60px']}
       justifyContent={['space-between', null, null, null, 'center']}
       mx={[4, null, '40px', null, 0]}
       overflow="hidden"
@@ -62,8 +62,8 @@ export async function DevupUICard({
         src="/icons/devup-ui-card.svg"
         w="260px"
       />
-      <VStack gap="8px">
-        <Text color="$text" typography="h5">
+      <VStack flexShrink={0} gap="8px">
+        <Text color="$text" typography="h5" whiteSpace="nowrap">
           Devup UI
         </Text>
         <Text color="$text" typography="textL">
@@ -72,7 +72,7 @@ export async function DevupUICard({
       </VStack>
       <VStack alignItems="flex-end" gap="20px">
         <VStack alignItems="flex-end" gap="6px" justifyContent="center">
-          <Text color="$text" typography="textSbold">
+          <Text color="$text" textAlign="right" typography="textSbold">
             {t('devupBuildTime')}
           </Text>
           <Flex gap="10px">

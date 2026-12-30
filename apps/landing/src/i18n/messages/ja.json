@@ -84,7 +84,7 @@
     "buildTime": "ビルド時間",
     "communityDescription": "Discordに参加して、CSS-in-JSでフロントエンドの未来を一緒に作りましょう！",
     "communityTitle": "コミュニティに参加する",
-    "devupBuildTime": "Next.jsのビルド時間（single CSS）",
+    "devupBuildTime": "Next.jsのビルド時間（single\u00a0CSS）",
     "features": {
       "figmaPlugin": {
         "description": "より安全で速い開発を支えるFigmaプラグインです。",

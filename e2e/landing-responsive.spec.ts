@@ -174,31 +174,58 @@ test.describe('Landing Page - Responsive Layout', () => {
   })
 })
 
-test('the numbers of the Devup UI card stay inside its padding', async ({
+test('the Devup UI card has its name in one line and its numbers in line', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 900 })
-  for (const path of ['/', '/ko', '/ja']) {
-    await page.goto(path)
-    await page.evaluate(() => document.fonts.ready)
-    const room = await page
-      .locator('[data-benchmark-source]')
-      .evaluate((section) => {
-        const numbers = [...section.querySelectorAll('*')].filter(
-          (element) =>
-            element.checkVisibility() &&
-            /^[\d.]+(?:s|MB)$/u.test(element.textContent),
-        )
-        let card = numbers[0]!
-        while (getComputedStyle(card).borderRadius !== '20px')
-          card = card.parentElement!
-        const { right } = card.getBoundingClientRect()
-        return Math.min(
-          ...numbers
-            .filter((number) => card.contains(number))
-            .map((number) => right - number.getBoundingClientRect().right),
-        )
-      })
-    expect(room, path).toBeGreaterThanOrEqual(24)
-  }
+  for (const width of [320, 360, 390, 768])
+    for (const path of ['/', '/ko', '/ja']) {
+      const at = `${path} at ${width}`
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(path)
+      await page.evaluate(() => document.fonts.ready)
+      const card = await page
+        .locator('[data-benchmark-source]')
+        .evaluate((section) => {
+          const texts = [...section.querySelectorAll('*')].filter(
+            (element) =>
+              element.checkVisibility() &&
+              !element.children.length &&
+              element.textContent.trim(),
+          )
+          const name = texts.find(
+            (element) => element.textContent.trim() === 'Devup UI',
+          )!
+          let box = name
+          while (getComputedStyle(box).borderRadius !== '20px')
+            box = box.parentElement!
+          const linesOf = (element: Element) => {
+            const range = document.createRange()
+            range.selectNodeContents(element)
+            return [...range.getClientRects()]
+          }
+          const time = texts.find(
+            (element) =>
+              box.contains(element) &&
+              element.textContent.includes('single\u00a0CSS'),
+          )!
+          const numbers = texts.filter(
+            (element) =>
+              box.contains(element) &&
+              /^[\d.]+(?:s|MB)$/u.test(element.textContent.trim()),
+          )
+          const { right } = box.getBoundingClientRect()
+          return {
+            lines: linesOf(name).length,
+            rights: [time, ...numbers].flatMap((element) =>
+              linesOf(element).map((line) => right - line.right),
+            ),
+          }
+        })
+      expect(card.lines, at).toBe(1)
+      expect(card.rights.length, at).toBeGreaterThanOrEqual(3)
+      // Of its padding, and the line around it
+      const room = width < 768 ? 25 : 31
+      for (const right of card.rights)
+        expect(Math.abs(right - room), at).toBeLessThan(1)
+    }
 })
