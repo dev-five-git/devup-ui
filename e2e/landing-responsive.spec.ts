@@ -234,3 +234,34 @@ test('the Devup UI card has its name in one line and its numbers in line', async
         expect(Math.abs(right - room), at).toBeLessThan(1)
     }
 })
+
+test('the banner of the community has room under its buttons, and no logo behind them', async ({
+  page,
+}) => {
+  for (const width of [320, 390, 768, 1279, 1280])
+    for (const path of ['/', '/ko', '/ja']) {
+      const at = `${path} at ${width}`
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(path)
+      await page.evaluate(() => document.fonts.ready)
+      const banner = await page
+        .locator('a[href^="https://discord.gg"]')
+        .locator('visible=true')
+        .last()
+        .evaluate((link) => {
+          let box: Element = link
+          while (!getComputedStyle(box).backgroundImage.includes('discord-bg'))
+            box = box.parentElement!
+          return {
+            image: getComputedStyle(box).backgroundImage,
+            room:
+              box.getBoundingClientRect().bottom -
+              link.firstElementChild!.getBoundingClientRect().bottom,
+          }
+        })
+      expect(banner.image, at).toContain(
+        width < 1280 ? '/discord-bg-small.svg' : '/discord-bg.svg',
+      )
+      expect(banner.room, at).toBeGreaterThanOrEqual(39.5)
+    }
+})
