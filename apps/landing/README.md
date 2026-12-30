@@ -98,6 +98,7 @@ When a page changes, change its Japanese one as well.
 - Write a paragraph in one line. Japanese has no spaces between its words, and a line
   break in Markdown would be seen as one.
 - Leave no space between Japanese and a name or code, as in `css()`関数.
+- Write Web, and not ウェブ, as in Webサイト.
 - src/components/layout/japanese.ts has its type: no space taken from between the
   letters, more of it between the lines, and lines that end between letters.
 - Its font is Pretendard JP in 119 parts (public/fonts/pretendard-jp), of which a browser

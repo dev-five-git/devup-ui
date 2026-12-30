@@ -83,7 +83,7 @@
     "buildSize": "ビルドサイズ",
     "buildTime": "ビルド時間",
     "communityDescription": "Discordに参加して、CSS-in-JSでフロントエンドの未来を一緒に作りましょう！",
-    "communityTitle": "コミュニティに参加する",
+    "communityTitle": "コミュニティに参\u2060加\u2060し\u2060て\u2060み\u2060ま\u2060せ\u2060ん\u2060か\u2060？",
     "devupBuildTime": "Next.jsのビルド時間（single\u00a0CSS）",
     "features": {
       "figmaPlugin": {
@@ -155,7 +155,7 @@
     "segments": {
       "All": "すべて",
       "Mobile": "モバイル",
-      "Website": "ウェブサイト"
+      "Website": "Webサイト"
     },
     "visitSite": "サイトを見る"
   }
