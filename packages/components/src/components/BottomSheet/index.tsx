@@ -285,7 +285,9 @@ const Sheet = forwardRef<
             overflowWrap="anywhere"
             p="39px 23px 0"
             // Korean goes to the next line between words. Japanese has no spaces, and does between letters
-            selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
+            selectors={{
+              '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' },
+            }}
             styleOrder={1}
             userSelect="none"
             // Safari on iOS knows only the prefixed name
@@ -319,6 +321,7 @@ const Sheet = forwardRef<
         pl="23px"
         pr="calc(23px - 1px * var(--scrollbar, 0))"
         py="4px"
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         styleOrder={1}
         tabIndex={scrolls && !options ? 0 : undefined}
       >
@@ -439,6 +442,7 @@ function Option({
       lineHeight="20px"
       minH="48px"
       p="8px"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       textAlign="left"
       type="button"

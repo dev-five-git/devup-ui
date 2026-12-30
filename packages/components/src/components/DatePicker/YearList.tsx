@@ -184,6 +184,7 @@ export function YearList({
               p="0"
               role="option"
               scrollSnapAlign="center"
+              selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
               styleOrder={1}
               tabIndex={chosen ? 0 : -1}
               type="button"

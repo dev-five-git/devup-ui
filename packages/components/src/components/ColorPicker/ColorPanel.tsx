@@ -113,6 +113,7 @@ export function ColorPanel({
       letterSpacing="-0.02em"
       // The line around a popup is a part of the 16px. A dialog has room of its own
       p={touch ? '0' : '15px'}
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
     >
       <ColorArea

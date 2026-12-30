@@ -29,6 +29,7 @@ export function ExampleColorBar() {
         lineHeight="20px"
         // The line over it is a part of the 12px
         p="11px 16px 20px"
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       >
         <Flex alignItems="center" h="32px" justifyContent="space-between">
           <Text fontWeight="600">{t('primary')}</Text>

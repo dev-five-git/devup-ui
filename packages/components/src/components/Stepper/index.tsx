@@ -281,6 +281,7 @@ const stepperValueClass = css({
   // It is as wide with any number, so that the buttons stay where they are
   fontVariantNumeric: 'tabular-nums',
   fontWeight: 600,
+  selectors: { '&:lang(ja)': { letterSpacing: '0' } },
   letterSpacing: '-0.02em',
   lineHeight: '20px',
   px: '8px',

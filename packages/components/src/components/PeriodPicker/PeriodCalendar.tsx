@@ -204,6 +204,7 @@ export function PeriodCalendar({
                   fontWeight="600"
                   letterSpacing="-0.02em"
                   lineHeight="20px"
+                  selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                   styleOrder={1}
                 >
                   {words.monthOfYear(year, number)}

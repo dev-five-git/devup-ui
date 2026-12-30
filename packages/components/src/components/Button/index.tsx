@@ -213,6 +213,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             ? { sm: '7px', md: '9px', lg: '11px', xl: '11px' }[size]
             : { sm: '5px', md: '9px', lg: '11px', xl: '11px' }[size]
         }
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         styleOrder={1}
         styleVars={{
           primary: colors?.primary,

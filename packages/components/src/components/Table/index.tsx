@@ -209,6 +209,7 @@ function TableOf<T>(
       selectors={{
         // A menu or a tooltip in it is over what is after it on the page
         '&:has([aria-expanded=true], [data-table-tip])': { zIndex: 1 },
+        '&:lang(ja)': { letterSpacing: '0' },
       }}
       styleOrder={1}
       styleVars={{

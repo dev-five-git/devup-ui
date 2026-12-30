@@ -78,6 +78,7 @@ export const SnackbarCard = forwardRef<
       px="16px"
       py="14px"
       role={type === 'error' ? 'alert' : 'status'}
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       styleVars={{
         snackBg: colors?.background,
@@ -138,6 +139,7 @@ export const SnackbarCard = forwardRef<
           onClick={action.onClick}
           p="0"
           pos="relative"
+          selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
           styleOrder={1}
           type="button"
           whiteSpace="nowrap"

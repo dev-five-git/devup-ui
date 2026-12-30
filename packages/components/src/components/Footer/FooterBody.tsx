@@ -82,6 +82,7 @@ export function FooterBody({
               fontWeight="600"
               letterSpacing="-0.02em"
               lineHeight="24px"
+              selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
               styleOrder={1}
             >
               {highlight}
@@ -154,6 +155,7 @@ const Title = ({ children }: { children: ReactNode }) => (
     fontWeight="600"
     letterSpacing="-0.02em"
     lineHeight="20px"
+    selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
     styleOrder={1}
   >
     {children}
@@ -194,6 +196,7 @@ const Award = ({ image, label }: FooterAward) => (
       minW="0"
       selectors={{
         '& strong': { color: 'var(--footerTitle, #FFFFFF)', fontWeight: 600 },
+        '&:lang(ja)': { letterSpacing: '0' },
       }}
       styleOrder={1}
     >
@@ -225,6 +228,7 @@ function Contact({
       gap="12px"
       letterSpacing="-0.02em"
       lineHeight="20px"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
     >
       {title && <Title>{title}</Title>}

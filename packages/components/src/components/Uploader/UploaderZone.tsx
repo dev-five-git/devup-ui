@@ -197,6 +197,7 @@ export function UploaderZone({
           fontWeight="600"
           letterSpacing="-0.02em"
           lineHeight="20px"
+          selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
           styleOrder={1}
         >
           {full ? (
@@ -226,6 +227,7 @@ export function UploaderZone({
             letterSpacing="-0.01em"
             lineHeight="16px"
             mt="4px"
+            selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
             styleOrder={1}
           >
             {hint}

@@ -541,6 +541,7 @@ export const Uploader = forwardRef<HTMLDivElement, UploaderProps>(
                 id={`${id}-count`}
                 letterSpacing="-0.02em"
                 lineHeight="20px"
+                selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                 styleOrder={1}
               >
                 {words.count(

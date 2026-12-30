@@ -49,6 +49,7 @@ export function ShortcutButton({
       onClick={onClick}
       px="8px"
       py="0"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       type="button"
       whiteSpace="nowrap"

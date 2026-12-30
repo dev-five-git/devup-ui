@@ -35,7 +35,7 @@ export function FieldError({
       overflowWrap="anywhere"
       role="alert"
       // Korean goes to the next line between words. Japanese has no spaces, and does between letters
-      selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
+      selectors={{ '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' } }}
       styleOrder={1}
       w={inRow ? 'auto' : '0'}
       wordBreak="keep-all"

@@ -266,7 +266,7 @@ function SegmentedControlWithRef<T extends SegmentValue>(
                     'var(--segmentOff, var(--inputDisabledText, light-dark(#93939B, #595963)))',
                   cursor: 'not-allowed',
                 },
-                '&:lang(ja)': { wordBreak: 'normal' },
+                '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' },
               }}
               styleOrder={1}
               textAlign="center"

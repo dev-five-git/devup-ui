@@ -21,7 +21,7 @@ exports[`Checkbox should render basic checkbox 1`] = `
       </span>
     </label>
     <label class="overflow-wrap-0-anywhere--255 padding-left-0-8px--255 word-break-0-normal-_a__c_lang_lp_ja_rp_-255 word-break-0-keep-all--255 cursor-0-pointer--255 isolation-0-isolate--1 position-0-relative--1 z-index-0--1-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 inset-0--2px_s_0_s_-2px_s_-20px-_a__c__c_before-1 content-0-_dq__dq_-_a__c__c_before-1" for="checkbox">
-      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255">
+      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 letter-spacing-0-0-_a__c_lang_lp_ja_rp_-255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255">
         Test Checkbox
       </span>
     </label>
@@ -50,7 +50,7 @@ exports[`Checkbox should render checked checkbox 1`] = `
       </span>
     </label>
     <label class="overflow-wrap-0-anywhere--255 padding-left-0-8px--255 word-break-0-normal-_a__c_lang_lp_ja_rp_-255 word-break-0-keep-all--255 cursor-0-pointer--255 isolation-0-isolate--1 position-0-relative--1 z-index-0--1-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 inset-0--2px_s_0_s_-2px_s_-20px-_a__c__c_before-1 content-0-_dq__dq_-_a__c__c_before-1" for="checkbox">
-      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255">
+      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 letter-spacing-0-0-_a__c_lang_lp_ja_rp_-255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255">
         Test Checkbox
       </span>
     </label>
@@ -79,7 +79,7 @@ exports[`Checkbox should render disabled checkbox 1`] = `
       </span>
     </label>
     <label class="overflow-wrap-0-anywhere--255 padding-left-0-8px--255 word-break-0-normal-_a__c_lang_lp_ja_rp_-255 word-break-0-keep-all--255 cursor-0-not-allowed--255 isolation-0-isolate--1 position-0-relative--1 z-index-0--1-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 inset-0--2px_s_0_s_-2px_s_-20px-_a__c__c_before-1 content-0-_dq__dq_-_a__c__c_before-1" for="checkbox">
-      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_93939B_cm__h_595963_rp__rp_--255">
+      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 letter-spacing-0-0-_a__c_lang_lp_ja_rp_-255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_93939B_cm__h_595963_rp__rp_--255">
         Test Checkbox
       </span>
     </label>
@@ -108,7 +108,7 @@ exports[`Checkbox should render disabled and checked checkbox 1`] = `
       </span>
     </label>
     <label class="overflow-wrap-0-anywhere--255 padding-left-0-8px--255 word-break-0-normal-_a__c_lang_lp_ja_rp_-255 word-break-0-keep-all--255 cursor-0-not-allowed--255 isolation-0-isolate--1 position-0-relative--1 z-index-0--1-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 inset-0--2px_s_0_s_-2px_s_-20px-_a__c__c_before-1 content-0-_dq__dq_-_a__c__c_before-1" for="checkbox">
-      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_93939B_cm__h_595963_rp__rp_--255">
+      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 letter-spacing-0-0-_a__c_lang_lp_ja_rp_-255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_93939B_cm__h_595963_rp__rp_--255">
         Test Checkbox
       </span>
     </label>
@@ -166,7 +166,7 @@ exports[`Checkbox should render with custom colors 1`] = `
       </span>
     </label>
     <label class="overflow-wrap-0-anywhere--255 padding-left-0-8px--255 word-break-0-normal-_a__c_lang_lp_ja_rp_-255 word-break-0-keep-all--255 cursor-0-pointer--255 isolation-0-isolate--1 position-0-relative--1 z-index-0--1-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 inset-0--2px_s_0_s_-2px_s_-20px-_a__c__c_before-1 content-0-_dq__dq_-_a__c__c_before-1" for="checkbox">
-      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255" style="--text: #0000ff;">
+      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 letter-spacing-0-0-_a__c_lang_lp_ja_rp_-255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255" style="--text: #0000ff;">
         Test Checkbox
       </span>
     </label>
@@ -195,7 +195,7 @@ exports[`Checkbox should render with partial custom colors 1`] = `
       </span>
     </label>
     <label class="overflow-wrap-0-anywhere--255 padding-left-0-8px--255 word-break-0-normal-_a__c_lang_lp_ja_rp_-255 word-break-0-keep-all--255 cursor-0-pointer--255 isolation-0-isolate--1 position-0-relative--1 z-index-0--1-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 inset-0--2px_s_0_s_-2px_s_-20px-_a__c__c_before-1 content-0-_dq__dq_-_a__c__c_before-1" for="checkbox">
-      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255" style="--text: #0000ff;">
+      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 letter-spacing-0-0-_a__c_lang_lp_ja_rp_-255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255" style="--text: #0000ff;">
         Test Checkbox
       </span>
     </label>
@@ -224,7 +224,7 @@ exports[`Checkbox should render checked checkbox with custom colors 1`] = `
       </span>
     </label>
     <label class="overflow-wrap-0-anywhere--255 padding-left-0-8px--255 word-break-0-normal-_a__c_lang_lp_ja_rp_-255 word-break-0-keep-all--255 cursor-0-pointer--255 isolation-0-isolate--1 position-0-relative--1 z-index-0--1-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 inset-0--2px_s_0_s_-2px_s_-20px-_a__c__c_before-1 content-0-_dq__dq_-_a__c__c_before-1" for="checkbox">
-      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255" style="--text: #0000ff;">
+      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 letter-spacing-0-0-_a__c_lang_lp_ja_rp_-255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--text_cm_light-dark_lp__h_1B1B21_cm__h_FAFAFB_rp__rp_--255" style="--text: #0000ff;">
         Test Checkbox
       </span>
     </label>
@@ -253,7 +253,7 @@ exports[`Checkbox should render disabled checkbox with custom colors 1`] = `
       </span>
     </label>
     <label class="overflow-wrap-0-anywhere--255 padding-left-0-8px--255 word-break-0-normal-_a__c_lang_lp_ja_rp_-255 word-break-0-keep-all--255 cursor-0-not-allowed--255 isolation-0-isolate--1 position-0-relative--1 z-index-0--1-_a__c__c_before-1 position-0-absolute-_a__c__c_before-1 inset-0--2px_s_0_s_-2px_s_-20px-_a__c__c_before-1 content-0-_dq__dq_-_a__c__c_before-1" for="checkbox">
-      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_93939B_cm__h_595963_rp__rp_--255" style="--text: #0000ff;">
+      <span class="display-0-block--255 font-size-0-14px--255 letter-spacing-0--_d_02em--255 line-height-0-20px--255 letter-spacing-0-0-_a__c_lang_lp_ja_rp_-255 user-select-0-none--255 -webkit-user-select-0-none--255 color-0-var_lp_--inputDisabledText_cm_light-dark_lp__h_93939B_cm__h_595963_rp__rp_--255" style="--text: #0000ff;">
         Test Checkbox
       </span>
     </label>

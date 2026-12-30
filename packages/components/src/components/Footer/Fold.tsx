@@ -42,6 +42,7 @@ export function FoldButton({
       minH="56px"
       px="0"
       py="10px"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       textAlign="left"
       type="button"

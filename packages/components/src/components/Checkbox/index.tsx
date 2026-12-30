@@ -352,6 +352,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
                 fontSize="14px"
                 letterSpacing="-0.02em"
                 lineHeight="20px"
+                selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                 styleVars={{ text: colors?.text }}
                 userSelect="none"
                 // Safari on iOS knows only the prefixed name

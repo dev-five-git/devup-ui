@@ -94,7 +94,7 @@ function PanelItem({ as, chosen, sub = false, ...props }: PanelItemProps) {
       pr="12px"
       py={sub ? '14px' : '12px'}
       // Korean goes to the next line between words. Japanese has no spaces, and does between letters
-      selectors={{ '&:lang(ja)': { wordBreak: 'normal' } }}
+      selectors={{ '&:lang(ja)': { letterSpacing: '0', wordBreak: 'normal' } }}
       styleOrder={1}
       textAlign="left"
       textDecoration="none"

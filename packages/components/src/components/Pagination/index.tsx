@@ -431,6 +431,7 @@ function PageButton({
       minW="32px"
       px="4px"
       py="0"
+      selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
       styleOrder={1}
       transition="background-color 0.15s, border-color 0.15s, box-shadow 0.15s"
       type="button"
@@ -522,6 +523,7 @@ function PageField({
           }}
           px="11px"
           py="0"
+          selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
           styleOrder={1}
           styleVars={{ pageDigits: `${digits}ch` }}
           textAlign="center"
@@ -539,6 +541,7 @@ function PageField({
           id={totalId}
           letterSpacing="-0.02em"
           lineHeight="20px"
+          selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
           styleOrder={1}
           whiteSpace="nowrap"
         >

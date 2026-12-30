@@ -651,7 +651,10 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         p="3px"
         pointerEvents={leaving ? 'none' : undefined}
         pos="fixed"
-        selectors={{ '&[data-still]': { animation: 'none' } }}
+        selectors={{
+          '&[data-still]': { animation: 'none' },
+          '&:lang(ja)': { letterSpacing: !hasTypography && '0' },
+        }}
         styleOrder={1}
         userSelect="none"
         // Safari on iOS knows only the prefixed name

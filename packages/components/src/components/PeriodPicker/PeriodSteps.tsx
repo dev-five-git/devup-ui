@@ -181,6 +181,7 @@ export function PeriodSteps({
           fontSize="12px"
           letterSpacing="-0.01em"
           lineHeight="16px"
+          selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
           styleOrder={1}
         >
           {labels[side]}
@@ -224,6 +225,7 @@ export function PeriodSteps({
                 '0 0 0 3px var(--primaryFocus, light-dark(color-mix(in srgb, var(--primaryLine, var(--primary, #634AF8)) 20%, transparent), color-mix(in srgb, var(--primaryLine, var(--primary, #766EFF)) 40%, transparent)))',
               outline: '2px solid transparent',
             },
+            '&:lang(ja)': { letterSpacing: '0' },
           }}
           styleOrder={1}
           whiteSpace="nowrap"

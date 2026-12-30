@@ -224,6 +224,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               border: '4px solid transparent',
               borderRadius: '6px',
             },
+            '&:lang(ja)::placeholder': { letterSpacing: !typography && '0' },
+            '&:lang(ja)': { letterSpacing: !typography && '0' },
           }}
           style={style}
           styleOrder={1}
@@ -258,6 +260,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
                 letterSpacing="-0.01em"
                 lineHeight="16px"
                 ml="auto"
+                selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
                 styleOrder={1}
               >
                 {maxLength === undefined ? count : `${count}/${maxLength}`}

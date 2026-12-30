@@ -131,6 +131,7 @@ export function CalendarHead({
         pl="8px"
         pr="4px"
         py="0"
+        selectors={{ '&:lang(ja)': { letterSpacing: '0' } }}
         styleOrder={1}
         type="button"
         whiteSpace="nowrap"
