@@ -173,3 +173,32 @@ test.describe('Landing Page - Responsive Layout', () => {
     })
   })
 })
+
+test('the numbers of the Devup UI card stay inside its padding', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  for (const path of ['/', '/ko', '/ja']) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    const room = await page
+      .locator('[data-benchmark-source]')
+      .evaluate((section) => {
+        const numbers = [...section.querySelectorAll('*')].filter(
+          (element) =>
+            element.checkVisibility() &&
+            /^[\d.]+(?:s|MB)$/u.test(element.textContent),
+        )
+        let card = numbers[0]!
+        while (getComputedStyle(card).borderRadius !== '20px')
+          card = card.parentElement!
+        const { right } = card.getBoundingClientRect()
+        return Math.min(
+          ...numbers
+            .filter((number) => card.contains(number))
+            .map((number) => right - number.getBoundingClientRect().right),
+        )
+      })
+    expect(room, path).toBeGreaterThanOrEqual(24)
+  }
+})

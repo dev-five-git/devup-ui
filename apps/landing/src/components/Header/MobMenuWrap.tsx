@@ -13,7 +13,8 @@ export function MobMenuWrap({ children }: MobMenuWrapProps) {
         bodyScrollLock.disableBodyScroll(ref!)
 
         function ev() {
-          if (window.innerWidth >= 768) bodyScrollLock.enableBodyScroll(ref!)
+          // From here the header has room for all of it, and no menu
+          if (window.innerWidth >= 992) bodyScrollLock.enableBodyScroll(ref!)
         }
 
         window.addEventListener('resize', ev)

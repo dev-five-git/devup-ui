@@ -238,3 +238,17 @@ test('short Japanese words stay in one line on a phone', async ({ page }) => {
     )
   expect(await over()).toBe(0)
 })
+
+test('only Japanese keeps letters from being alone in a last line', async ({
+  page,
+}) => {
+  for (const [path, wrap] of [
+    ['/ja/docs/overview', 'pretty'],
+    ['/ko/docs/overview', 'auto'],
+    ['/docs/overview', 'auto'],
+  ] as const) {
+    await page.goto(path)
+    const text = page.locator('main p').first()
+    await expect(text).toHaveCSS('text-wrap-style', wrap)
+  }
+})

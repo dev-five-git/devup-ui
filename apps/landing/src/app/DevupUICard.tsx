@@ -45,7 +45,7 @@ export async function DevupUICard({
       borderRadius="20px"
       boxShadow="0 0 8px 0 var(--shadow, rgba(135, 135, 135, 0.25))"
       flexDir={['row', null, null, null, 'column']}
-      gap="60px"
+      gap={['20px', null, null, null, '60px']}
       justifyContent={['space-between', null, null, null, 'center']}
       mx={[4, null, '40px', null, 0]}
       overflow="hidden"

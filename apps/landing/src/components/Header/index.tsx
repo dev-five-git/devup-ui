@@ -75,7 +75,7 @@ export async function Header({ locale }: { locale: Locale }) {
   return (
     <HeaderWrap>
       <Flex alignItems="center" gap="16px">
-        <Box display={['none', null, 'contents']}>
+        <Box display={['none', null, null, 'contents']}>
           <Link
             className={css({
               textDecoration: 'none',
@@ -86,7 +86,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <Logo />
           </Link>
         </Box>
-        <Box display={['contents', null, 'none']}>
+        <Box display={['contents', null, null, 'none']}>
           <Suspense
             fallback={
               <Link
