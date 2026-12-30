@@ -1,9 +1,0 @@
-{
-  "date": "2026-12-29T23:40:33.826Z",
-  "changes": {
-    "packages/plugin-utils/package.json": "Patch",
-    "packages/components/package.json": "Patch",
-    "packages/reset-css/package.json": "Patch"
-  },
-  "note": "Reuse verified source paths during synchronous builds and route Webpack consumers of components and reset CSS to modules that accept extracted stylesheet imports."
-}
