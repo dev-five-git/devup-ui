@@ -23,7 +23,7 @@ export default function Wide() {
             { href: '/privacy', label: 'プライバシーポリシー' },
             { href: '/terms', label: '利用規約' },
             { href: '/copyright', label: '著作権ポリシー' },
-            { href: '/accessibility', label: 'ウェブアクセシビリティ方針' },
+            { href: '/accessibility', label: 'Webアクセシビリティ方針' },
             { href: '/map', label: 'サイトマップ' },
             { href: '/directions', label: 'アクセス' },
           ]}

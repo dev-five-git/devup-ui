@@ -41,6 +41,14 @@ test('every page is in Japanese', () => {
     )
   })
   expect(wrong).toEqual([])
+  // It is Web in every page
+  expect(
+    globSync('**/*.ja.{mdx,md,tsx,json}', { cwd: root })
+      .concat('i18n/messages/ja.json')
+      .filter((file) =>
+        readFileSync(resolve(root, file), 'utf8').includes('ウェブ'),
+      ),
+  ).toEqual([])
 })
 
 test('the overview is in Japanese and tells its other languages', async ({
@@ -296,7 +304,7 @@ test('short Japanese words stay in one line on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 900 })
   for (const [path, words] of [
     ['/ja', ['ビルド時間', 'ビルドサイズ']],
-    ['/ja/showcase', ['すべて', 'ウェブサイト', 'モバイル']],
+    ['/ja/showcase', ['すべて', 'Webサイト', 'モバイル']],
   ] as const) {
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
