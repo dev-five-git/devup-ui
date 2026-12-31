@@ -113,7 +113,7 @@ it('ignores cold/warm own output and stale unrelated output trees', () => {
   try {
     const cold = run(root, 'scope')
     const source =
-      'import {css} from "@devup-ui/react"; console.log(css({color:"chartreuse"}))'
+      'import {css} from "@devup-ui/react"; console.log(css({color:"salmon"}))'
     for (const directory of ['out', 'dist', '.next/server']) {
       const file = join(root, directory, 'stale.js')
       mkdirSync(join(root, directory), { recursive: true })
@@ -148,7 +148,7 @@ it.each(['root', 'multi-root'])(
         mkdirSync(join(root, directory), { recursive: true })
         writeFileSync(
           join(root, directory, 'stale.js'),
-          'import {css} from "@devup-ui/react"; console.log(css({color:"chartreuse"}))',
+          'import {css} from "@devup-ui/react"; console.log(css({color:"salmon"}))',
         )
       }
       writeFileSync(

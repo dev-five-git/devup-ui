@@ -23,7 +23,7 @@ async function runWatch(compiler, state) {
     watching.invalidate()
     await next
     const supplier = nextCompile()
-    put(state.root, 'src/constants.js', 'export const tone = "darkmagenta"')
+    put(state.root, 'src/constants.js', 'export const tone = "darkred"')
     const stats = await supplier
     state.events.push('supplier-revision-complete')
     return stats

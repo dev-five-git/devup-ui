@@ -19,13 +19,11 @@ use css::{
     theme_tokens::{
         set_color_tokens, set_theme_token_levels, set_theme_token_values, set_typography_keys,
     },
-    utils::compile_regex,
     write_merge_selector,
 };
 use extractor::extract_style::ExtractStyleProperty;
 use extractor::extract_style::extract_style_value::ExtractStyleValue;
 use extractor::extract_style::style_property::StyleProperty;
-use regex_lite::Regex;
 use rustc_hash::FxHashSet;
 use serde::de::Error;
 use serde::{Deserialize, Deserializer, Serialize};
@@ -186,10 +184,6 @@ impl StyleSheetProperty {
     }
 }
 
-static VAR_RE: LazyLock<Regex> = LazyLock::new(|| compile_regex(r"\$\w[\w.-]*"));
-static INTERFACE_KEY_RE: LazyLock<Regex> =
-    LazyLock::new(|| compile_regex(r"^[a-zA-Z_$][a-zA-Z0-9_$]*$"));
-
 /// Cached header string — computed once from compile-time included package.json.
 /// The version is the published npm version of `@devup-ui/wasm` (the Cargo
 /// crates stay at `0.1.0`); both engines build this crate, so they share it.
@@ -224,8 +218,17 @@ fn without_bare_header(css: String, header: &str) -> String {
     }
 }
 
+/// Whether `key` can be written as a TypeScript property without quotes
+fn is_identifier(key: &str) -> bool {
+    !key.starts_with(|c: char| c.is_ascii_digit())
+        && !key.is_empty()
+        && key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$'))
+}
+
 fn convert_interface_key(key: &str) -> Cow<'_, str> {
-    if INTERFACE_KEY_RE.is_match(key) {
+    if is_identifier(key) {
         Cow::Borrowed(key)
     } else {
         // Only allocate the `key.replace('`', "\\`")` intermediate when `key` actually holds a
@@ -241,43 +244,38 @@ fn convert_interface_key(key: &str) -> Cow<'_, str> {
     }
 }
 
+/// `value` with every `$token` as `var(--token)`, whose dots are dashes
 fn convert_theme_variable_value(value: &str) -> Cow<'_, str> {
-    if value.contains('$') {
-        // `replace_all` already returns a `Cow`; forward the owned result directly and, on the
-        // borrowed arm (a `$` with no `VAR_RE` match), re-borrow the input instead of allocating
-        // an owned copy. The borrow must be tied to `value`, not the `replace_all` temporary.
-        match VAR_RE.replace_all(value, |caps: &regex_lite::Captures| {
-            let tok = &caps[0][1..];
-            // Build the `var(--<tok>)` expansion in ONE pre-sized buffer for both arms,
-            // instead of a throwaway `tok.replace('.', "-")` String plus a `format!`
-            // (dot case) or a lone `format!` spinning up the fmt machinery (no-dot case).
-            // Output is byte-identical.
-            let mut out = String::with_capacity(6 + tok.len() + 1); // "var(--" + tok + ")"
-            out.push_str("var(--");
-            if tok.contains('.') {
-                // Translate `.`→`-` by copying dot-free runs with `push_str` and a
-                // `-` between them — no per-char UTF-8 decode. The token is an ASCII
-                // identifier, so this is byte-identical to the former `chars()` copy.
-                let mut runs = tok.split('.');
-                if let Some(first) = runs.next() {
-                    out.push_str(first);
-                    for run in runs {
-                        out.push('-');
-                        out.push_str(run);
-                    }
-                }
-            } else {
-                out.push_str(tok);
-            }
-            out.push(')');
-            out
-        }) {
-            Cow::Owned(s) => Cow::Owned(s),
-            Cow::Borrowed(_) => Cow::Borrowed(value),
+    let is_word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+    let Some(first) = value.find('$') else {
+        return Cow::Borrowed(value);
+    };
+    let bytes = value.as_bytes();
+    let mut out = String::with_capacity(value.len() + 8);
+    let mut copied = 0;
+    let mut index = first;
+    while index < bytes.len() {
+        if bytes[index] != b'$' || !bytes.get(index + 1).is_some_and(|b| is_word(*b)) {
+            index += 1;
+            continue;
         }
-    } else {
-        Cow::Borrowed(value)
+        out.push_str(&value[copied..index]);
+        out.push_str("var(--");
+        index += 1;
+        while let Some(&byte) = bytes.get(index)
+            && (is_word(byte) || matches!(byte, b'.' | b'-'))
+        {
+            out.push(if byte == b'.' { '-' } else { char::from(byte) });
+            index += 1;
+        }
+        out.push(')');
+        copied = index;
     }
+    if copied == 0 {
+        return Cow::Borrowed(value);
+    }
+    out.push_str(&value[copied..]);
+    Cow::Owned(out)
 }
 
 #[derive(Debug, Hash, Eq, PartialEq, Deserialize, Serialize, Ord, PartialOrd)]
@@ -1721,7 +1719,11 @@ mod tests {
         // split left the JSON comma in it (`v1.0.83,`).
         let version = package_version(include_str!("../../../bindings/devup-ui-wasm/package.json"));
         assert!(
-            compile_regex(r"^\d+\.\d+\.\d+").is_match(&version),
+            version
+                .splitn(3, '.')
+                .filter(|part| part.starts_with(|c: char| c.is_ascii_digit()))
+                .count()
+                == 3,
             "{version}"
         );
         assert_eq!(
@@ -4131,18 +4133,30 @@ mod tests {
         // Class names come from a process-wide counter; number them by first
         // appearance so the expected CSS only pins down structure and order.
         let mut names: Vec<String> = vec![];
-        compile_regex(r"\.([A-Za-z_][\w-]*)")
-            .replace_all(
-                css.split("*/").nth(1).unwrap(),
-                |caps: &regex_lite::Captures| {
-                    let index = names.iter().position(|n| *n == caps[1]).unwrap_or_else(|| {
-                        names.push(caps[1].to_string());
+        let css = css.split("*/").nth(1).unwrap();
+        let mut numbered = String::new();
+        let mut rest = css;
+        while let Some(dot) = rest.find('.') {
+            let (before, name) = rest.split_at(dot + 1);
+            numbered.push_str(before);
+            rest = name;
+            if name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_') {
+                let end = name
+                    .find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '-')))
+                    .unwrap_or(name.len());
+                let index = names
+                    .iter()
+                    .position(|n| *n == name[..end])
+                    .unwrap_or_else(|| {
+                        names.push(name[..end].to_string());
                         names.len() - 1
                     });
-                    format!(".c{index}")
-                },
-            )
-            .into_owned()
+                numbered.push('c');
+                numbered.push_str(&index.to_string());
+                rest = &name[end..];
+            }
+        }
+        numbered + rest
     }
 
     #[rstest]
@@ -4199,8 +4213,8 @@ mod tests {
         ".c0:hover{background:red}.c1:focus{background:green}.c2:active{background:blue}.c3:disabled{background:gray}"
     )]
     #[case(
-        r"<Box bg={['white', 'black']} _hover={{ bg: ['red', null, 'orange'] }} _focus={{ bg: 'green' }} _active={{ bg: 'blue' }} _disabled={{ bg: 'gray' }} />",
-        ".c0{background:white}@media(min-width:480px){.c1{background:black}}.c2:hover{background:red}@media(min-width:768px){.c3:hover{background:orange}}.c4:focus{background:green}.c5:active{background:blue}.c6:disabled{background:gray}"
+        r"<Box bg={['violet', 'bisque']} _hover={{ bg: ['red', null, 'orange'] }} _focus={{ bg: 'green' }} _active={{ bg: 'blue' }} _disabled={{ bg: 'gray' }} />",
+        ".c0{background:violet}@media(min-width:480px){.c1{background:bisque}}.c2:hover{background:red}@media(min-width:768px){.c3:hover{background:orange}}.c4:focus{background:green}.c5:active{background:blue}.c6:disabled{background:gray}"
     )]
     #[case(
         r"<Box _hover={{ bg: ['red', null, 'blue'] }} _active={{ bg: 'green' }} />",
@@ -4409,7 +4423,7 @@ mod tests {
         );
         assert_eq!(css, control);
         assert!(css.contains("background:red"), "{css}");
-        assert!(css.contains("color:blue !important"), "{css}");
+        assert!(css.contains("color:blue!important"), "{css}");
         assert!(css.contains("@media(min-width:768px)"), "{css}");
         assert!(css.contains("var(--primary)"), "{css}");
     }
@@ -4503,8 +4517,8 @@ mod tests {
                 "@media print and (prefers-reduced-motion:reduce){.c0{display:none}}",
             ),
             (
-                "globalCss({ '@media (prefers-reduced-motion: reduce)': { '*': { transition: 'none' } }, _print: { body: { bg: 'white', _hover: { color: 'red' } } }, _media: { '(min-width: 768px)': { body: { m: 2 } } }, _screen: { _print: { body: { color: 'red' } } } })",
-                "@layer b;@layer b{@media(min-width:768px){body{margin:8px}}@media print{body{background:white}body:hover{color:red}}@media(prefers-reduced-motion:reduce){*{transition:none}}}",
+                "globalCss({ '@media (prefers-reduced-motion: reduce)': { '*': { transition: 'none' } }, _print: { body: { bg: 'violet', _hover: { color: 'red' } } }, _media: { '(min-width: 768px)': { body: { m: 2 } } }, _screen: { _print: { body: { color: 'red' } } } })",
+                "@layer b;@layer b{@media(min-width:768px){body{margin:8px}}@media print{body{background:violet}body:hover{color:red}}@media(prefers-reduced-motion:reduce){*{transition:none}}}",
             ),
             (
                 "<Box selectors={{ _print: { bg: 'red' }, '@media (hover: none)': { color: 'red' }, '&:hover, &:focus': { m: 1 } }} />",
@@ -4516,8 +4530,8 @@ mod tests {
                 "@layer b;@layer b{a:hover{color:red}a:focus{color:green}a:active{color:blue}}",
             ),
             (
-                "globalCss({ a: { color: 'black', _hover: { color: [null, null, 'red'] }, _active: { color: 'blue' } } })",
-                "@layer b;@layer b{a{color:black}@media(min-width:768px){a:hover{color:red}}a:active{color:blue}}",
+                "globalCss({ a: { color: 'bisque', _hover: { color: [null, null, 'red'] }, _active: { color: 'blue' } } })",
+                "@layer b;@layer b{a{color:bisque}@media(min-width:768px){a:hover{color:red}}a:active{color:blue}}",
             ),
             (
                 "globalCss({ a: { color: ['red', null, 'blue'] } })",
@@ -4535,8 +4549,8 @@ mod tests {
         for (source, expected) in [
             // A layer keeps breakpoints, selectors and at-rules of its declarations.
             (
-                "globalCss({ '*': { '@layer': 'reset', margin: [0, null, 4], _hover: { color: ['red', null, 'blue'] }, _print: { color: 'black' } }, body: { color: 'white' } })",
-                "@layer b;@layer b{body{color:white}}@layer reset;@layer reset{*{margin:0}@media(min-width:768px){*{margin:16px}}*:hover{color:red}@media(min-width:768px){*:hover{color:blue}}@media print{*{color:black}}}",
+                "globalCss({ '*': { '@layer': 'reset', margin: [0, null, 4], _hover: { color: ['red', null, 'blue'] }, _print: { color: 'bisque' } }, body: { color: 'violet' } })",
+                "@layer b;@layer b{body{color:violet}}@layer reset;@layer reset{*{margin:0}@media(min-width:768px){*{margin:16px}}*:hover{color:red}@media(min-width:768px){*:hover{color:blue}}@media print{*{color:bisque}}}",
             ),
             (
                 "<div className={css({ color: 'red', '@layer': { base: { color: 'blue', p: [1, null, 2], _hover: { color: 'green' }, '@layer': { inner: { m: 1 } } } } })} />",
@@ -4565,8 +4579,8 @@ mod tests {
             // Without `&`, a nested rule selects descendants; a pseudo-class or
             // pseudo-element selects the component itself.
             (
-                "const X = styled.div`.child { color: red; } > p { color: blue; &:hover { color: green; } } :hover { color: black; } ::before { content: 'x'; } html.test & { display: none; } & + & { margin: 0; }`",
-                ".c0 + .c0{margin:0}.c1:hover{color:black}.c2 .c3{color:red}.c4 > p{color:blue}.c5 > p:hover{color:green}.c6::before{content:'x'}html.c7 .c8{display:none}",
+                "const X = styled.div`.child { color: red; } > p { color: blue; &:hover { color: green; } } :hover { color: bisque; } ::before { content: 'x'; } html.test & { display: none; } & + & { margin: 0; }`",
+                ".c0 + .c0{margin:0}.c1:hover{color:bisque}.c2 .c3{color:red}.c4 > p{color:blue}.c5 > p:hover{color:green}.c6::before{content:'x'}html.c7 .c8{display:none}",
             ),
             // Each selector of a list is relative on its own, and a rule nested
             // in a list applies under every selector of it.
@@ -4588,8 +4602,8 @@ mod tests {
             // A bare `selectors` key is a pseudo-class name, an attribute of the
             // element, or a selector of its descendants, under a parent too.
             (
-                "<Box selectors={{ hover: { color: 'red' }, groupHover: { color: 'blue' }, '.child': { m: 1 }, '[aria-busy]': { p: 1 }, '> p': { m: 2 }, _focus: { selectors: { focusVisible: { color: 'green' }, '[data-x]': { color: 'black' }, 'b i': { color: 'white' } } } }} _hover=\"color: pink\" _active={false} _focusWithin={[false, null, true]} />",
-                ".c0:hover{color:pink}.c1:hover{color:red}:is([role=group],[data-group]):hover .c2{color:blue}.c3 .c4{margin:4px}.c5 > p{margin:8px}.c6:focus b i{color:white}.c7:focus:focus-visible{color:green}.c8:focus[data-x]{color:black}.c9[aria-busy]{padding:4px}",
+                "<Box selectors={{ hover: { color: 'red' }, groupHover: { color: 'blue' }, '.child': { m: 1 }, '[aria-busy]': { p: 1 }, '> p': { m: 2 }, _focus: { selectors: { focusVisible: { color: 'green' }, '[data-x]': { color: 'bisque' }, 'b i': { color: 'violet' } } } }} _hover=\"color: pink\" _active={false} _focusWithin={[false, null, true]} />",
+                ".c0:hover{color:pink}.c1:hover{color:red}:is([role=group],[data-group]):hover .c2{color:blue}.c3 .c4{margin:4px}.c5 > p{margin:8px}.c6:focus b i{color:violet}.c7:focus:focus-visible{color:green}.c8:focus[data-x]{color:bisque}.c9[aria-busy]{padding:4px}",
             ),
         ] {
             assert_eq!(pipeline_css(Theme::default(), source), expected, "{source}");
@@ -4884,7 +4898,7 @@ mod tests {
             ".d{--tw-translate-y:.5rem}",
             ".b{translate:var(--tw-translate-x) var(--tw-translate-y)}",
             ".g{font-size:.875rem}",
-            ".h{line-height:var(--tw-leading,calc(1.25 / .875))}",
+            ".h{line-height:var(--tw-leading,calc(1.25/.875))}",
             ".e::before{content:var(--tw-content)}",
             ".f::before{display:inline-block}",
             "@media(hover:hover){.c:hover:focus{margin-top:1rem}}",

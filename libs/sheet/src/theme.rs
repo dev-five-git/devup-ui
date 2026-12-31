@@ -1,4 +1,4 @@
-use css::optimize_value::optimize_value;
+use css::optimize_value::{optimize_property_value, optimize_value};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 use std::borrow::Cow;
@@ -859,7 +859,7 @@ impl Theme {
                     continue;
                 };
                 let resolved = value.strip_prefix('$').map_or_else(
-                    || optimize_value(value).into_owned(),
+                    || optimize_property_value(property, value).into_owned(),
                     |token| format!("var(--{token})"),
                 );
                 if let Some(existing) = declarations
@@ -1039,18 +1039,21 @@ impl Theme {
             }
         }
         // Generate CSS variables for length tokens
-        Self::write_themed_css_vars(&mut css, &self.length, &self.breakpoints);
+        // A length may be read inside `calc()`, where a zero needs its unit
+        Self::write_themed_css_vars(&mut css, &self.length, &self.breakpoints, "--");
         // Generate CSS variables for shadow tokens
-        Self::write_themed_css_vars(&mut css, &self.shadows, &self.breakpoints);
+        Self::write_themed_css_vars(&mut css, &self.shadows, &self.breakpoints, "box-shadow");
         css
     }
 
     /// Shared helper: generates CSS custom properties from themed token maps.
     /// Used by both length and shadow tokens (and any future token types with the same shape).
+    /// The values are optimized as values of `property`.
     fn write_themed_css_vars(
         css: &mut String,
         themes: &BTreeMap<String, BTreeMap<String, TokenValues>>,
         breakpoints: &[u16],
+        property: &str,
     ) {
         let Some(default_key) = default_variant_key(themes) else {
             return;
@@ -1083,8 +1086,12 @@ impl Theme {
                 dt.iter()
                     .flat_map(|(name, values)| {
                         values.0.iter().enumerate().filter_map(move |(idx, dval)| {
-                            dval.as_ref()
-                                .map(|d| ((name.as_str(), idx), optimize_value(d).into_owned()))
+                            dval.as_ref().map(|d| {
+                                (
+                                    (name.as_str(), idx),
+                                    optimize_property_value(property, d).into_owned(),
+                                )
+                            })
                         })
                     })
                     .collect()
@@ -1103,7 +1110,7 @@ impl Theme {
                 let name_str = name.as_str();
                 for (idx, val) in values.0.iter().enumerate() {
                     if let Some(v) = val {
-                        let optimized = optimize_value(v);
+                        let optimized = optimize_property_value(property, v);
                         let is_same_as_default = variant.is_some()
                             && default_optimized
                                 .get(&(name_str, idx))
@@ -2257,6 +2264,22 @@ mod tests {
     }
 
     // ===== Length token tests =====
+
+    #[test]
+    fn test_zero_keeps_its_unit_in_length_tokens_only() {
+        let theme: Theme = serde_json::from_str(
+            r#"{
+                "length": { "default": { "gap": "0px" }, "wide": { "gap": "1.0px" } },
+                "shadow": { "default": { "card": "0px 1.0px 2px #000000" } }
+            }"#,
+        )
+        .unwrap();
+        let css = theme.to_css();
+        // `calc($gap + 1px)` needs a length, a shadow is only used whole
+        assert!(css.contains("--gap:0px"), "{css}");
+        assert!(css.contains("--gap:1px"), "{css}");
+        assert!(css.contains("--card:0 1px 2px #000"), "{css}");
+    }
 
     #[test]
     fn test_length_deserialization_single_string() {

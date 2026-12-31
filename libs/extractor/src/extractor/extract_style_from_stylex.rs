@@ -8,7 +8,7 @@ use crate::stylex::{
     is_include_call_static, is_types_call, normalize_stylex_property, stylex_value,
 };
 use crate::stylex_resolution::{self, Expansion};
-use css::optimize_value::optimize_value;
+use css::optimize_value::optimize_property_value;
 use css::sheet_to_variable_name;
 use css::style_resolution::{StyleResolution, style_resolution};
 use css::style_selector::StyleSelector;
@@ -42,7 +42,7 @@ static DASHED_IDENT_PROPERTIES: phf::Set<&'static str> = phf::phf_set! {
     "view-timeline-name",
 };
 
-/// `value` on `property` as CSS: `optimize_value()`, except that a dashed
+/// `value` on `property` as CSS: `optimize_property_value()`, except that a dashed
 /// ident naming an anchor, a timeline or a `@position-try` rule stays a name
 /// instead of becoming `var(--name)`
 fn stylex_css_value(property: &str, value: &str) -> String {
@@ -50,12 +50,12 @@ fn stylex_css_value(property: &str, value: &str) -> String {
     if trimmed.starts_with("--") && DASHED_IDENT_PROPERTIES.contains(property) {
         trimmed.to_string()
     } else {
-        optimize_value(value).into_owned()
+        optimize_property_value(property, value).into_owned()
     }
 }
 
 /// Construct a static style directly — bypass `convert_value()` to avoid devup-ui
-/// spacing transformations. `StyleX` values are raw CSS, only `optimize_value()`.
+/// spacing transformations. `StyleX` values are raw CSS, only `optimize_property_value()`.
 fn raw_static_style<'a>(
     property: String,
     value: &str,

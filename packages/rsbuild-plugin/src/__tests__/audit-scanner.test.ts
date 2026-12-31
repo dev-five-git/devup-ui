@@ -14,7 +14,7 @@ it('keeps actual native bytes equal when only a quoted fake import target exists
   fs.put('src/entry.js', input)
   const cold = run(fs.root, 'cold')
   expect(cold.ok).toBe(true)
-  fs.put('out/stale.js', red.replace('red', 'chartreuse'))
+  fs.put('out/stale.js', red.replace('red', 'salmon'))
   // When
   const warm = run(fs.root, 'cold')
   // Then: source is unchanged and genuine native emission, not a projected name.

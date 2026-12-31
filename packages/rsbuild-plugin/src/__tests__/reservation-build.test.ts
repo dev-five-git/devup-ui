@@ -76,7 +76,7 @@ for (const mode of ['build', 'run', 'watch', 'dev']) {
         expect(result.entries).toBe(result.compilations)
         expect(result.beforeBuild).toBe(mode === 'build' ? 1 : 0)
         expect(result.css).toContain(
-          mode === 'watch' ? 'darkmagenta' : revision ? 'crimson' : 'red',
+          mode === 'watch' ? 'darkred' : revision ? 'crimson' : 'red',
         )
         expect(result.css).toContain('17px')
         expect(result.css).toContain('@keyframes')

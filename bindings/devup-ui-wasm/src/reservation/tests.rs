@@ -141,7 +141,7 @@ fn reservation_preserves_nonempty_sheet_theme_and_unchanged_registries() -> Test
     let before = export_sheet_internal()?;
     let theme = with_style_sheet(|sheet| serde_json::to_string(&sheet.theme))?;
     let mut files = file_map::get_file_map();
-    files.insert("unused.tsx".into(), files.len());
+    files.insert("unused.tsx", files.len());
     let canonical = file_map::get_canonical_map();
     let routes = css::file_routes::get_file_routes();
     let registry = css::theme_tokens::get_responsive_theme_token("$size");

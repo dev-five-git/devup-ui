@@ -258,7 +258,7 @@ describe('BottomSheet', () => {
       if (closes) {
         // It goes on from where it was let go
         expect(offset()).toBe(`${moves.at(-1)}px`)
-        expect(sheet().className).toContain('200ms')
+        expect(sheet().className).toContain('_d_2s')
         pass(200)
         expect(screen.queryByRole('dialog', { hidden: true })).toBeNull()
       } else expect(offset()).toMatch(/^(0px)?$/)

@@ -45,8 +45,7 @@
   ],
   "types": "./dist/index.d.ts",
   "dependencies": {
-    "@devup-ui/react": "workspace:^",
-    "clsx": "^2.1.1"
+    "@devup-ui/react": "workspace:^"
   },
   "devDependencies": {
     "@devup-ui/vite-plugin": "workspace:^",

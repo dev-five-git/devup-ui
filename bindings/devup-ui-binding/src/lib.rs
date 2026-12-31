@@ -11,7 +11,7 @@ pub use host::{
 };
 pub use output::NativeOutput;
 
-use de::Wasm32Index;
+use de::{FileMap, Wasm32Index};
 use devup_ui_binding_core as core;
 use napi::bindgen_prelude::{Either, Undefined, Unknown};
 use napi::{Env, Result};
@@ -149,7 +149,7 @@ pub fn import_class_map<'env>(
     );
     Ok(())
 }
-/// Restore file slots using the same bimap decoding and wasm32 width as WASM.
+/// Restore file slots using the same decoding and wasm32 width as WASM.
 #[napi]
 pub fn import_file_map<'env>(
     env: Env,
@@ -164,12 +164,8 @@ pub fn import_file_map<'env>(
         schema_token,
         failure_token: access_token,
     };
-    let map: bimap::BiHashMap<String, Wasm32Index> = decode(value, &access, 0)?;
-    core::import_file_map_internal(
-        map.into_iter()
-            .map(|(file, index)| (file, index.0))
-            .collect(),
-    );
+    let FileMap(map) = decode(value, &access, 0)?;
+    core::import_file_map_internal(map);
     Ok(())
 }
 #[doc = "Return the unchanged core serialization, without normalization."]

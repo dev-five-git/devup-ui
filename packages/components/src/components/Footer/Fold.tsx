@@ -1,7 +1,7 @@
 import { Box } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import type { ComponentProps, ReactNode } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { IconChevronDown } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
 

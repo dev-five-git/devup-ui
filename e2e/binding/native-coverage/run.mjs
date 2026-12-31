@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { settle } from './settle.mjs'
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 assert.equal(
   process.versions.bun,
@@ -92,7 +94,6 @@ try {
     image,
   ]
   if (reuseDependencies) args.push('--skip-clean')
-  if (process.env.CI) args.push('--fail-under', '100')
   run('cargo', args, {
     ...env,
     DEVUP_NATIVE_COVERAGE_NODE: process.execPath,
@@ -105,6 +106,16 @@ try {
     ),
   })
   assert.equal(hash(image), imageHash, 'Instrumented production addon changed')
+  const report = join(root, 'cobertura.xml')
+  const { uncovered, xml } = settle(readFileSync(report, 'utf8'), (file) =>
+    readFileSync(join(root, file), 'utf8'),
+  )
+  writeFileSync(report, xml)
+  for (const { file, line, text } of uncovered)
+    console.info(`Uncovered: ${file}:${line} ${text}`)
+  console.info(`${uncovered.length} uncovered lines after settling the report`)
+  if (process.env.CI)
+    assert.equal(uncovered.length, 0, 'Rust coverage is below 100%')
 } finally {
   writeFileSync(
     join(evidence, 'run.json'),

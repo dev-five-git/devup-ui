@@ -38,22 +38,16 @@ const example6 = <Box bg="red" />
 const example7 = <Box bg="tomato" />
 ```
 
-> Devup UI는 빌드 시점에 색상 값을 자동으로 최적화합니다. `#FF0000`, `#F00`, `rgb(255, 0, 0)`은 모두 `#F00`이 되어 하나의 클래스를 공유하고, `rgba(255, 0, 0, 0.5)`는 `#FF000080`이 됩니다.
+> Devup UI는 빌드 시점에 색상 값을 자동으로 최적화합니다. 같은 색은 가장 짧은 표기로 통일되므로 `#FF0000`, `#F00`, `rgb(255, 0, 0)`, `hsl(0, 100%, 50%)`는 모두 `red`가 되어 하나의 클래스를 공유하고, `rgba(255, 0, 0, 0.5)`는 `#FF000080`이 됩니다.
 
 ```css
 .a {
-  background: #f00;
+  background: red;
 }
 .b {
   background: #ff000080;
 }
 .c {
-  background: hsl(0, 100%, 50%);
-}
-.d {
-  background: red;
-}
-.e {
   background: tomato;
 }
 ```

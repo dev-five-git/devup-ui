@@ -303,15 +303,19 @@ pub fn extract_batch<'env>(
             }))
         }) as core::Ask
     });
-    Ok(core::extract_batch(&sources, &options, ask.as_ref())
-        .outputs
-        .into_iter()
-        .map(|output| match output {
-            Ok(output) => Either::A(NativeOutput(Some(output))),
-            Err(error) => Either::B(error),
-        })
-        .collect())
+    let outputs = core::extract_batch(&sources, &options, ask.as_ref()).outputs;
+    Ok(outputs.into_iter().map(either_output).collect())
 }
+
+fn either_output(
+    output: std::result::Result<core::Output, String>,
+) -> Either<NativeOutput, String> {
+    match output {
+        Ok(output) => Either::A(NativeOutput(Some(output))),
+        Err(error) => Either::B(error),
+    }
+}
+
 /// Prepare the entire reservation packet before any core allocation or scratch state.
 #[napi]
 pub fn reserve<'env>(

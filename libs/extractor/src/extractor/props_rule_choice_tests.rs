@@ -86,11 +86,11 @@ fn base_atom_survives_when_logical_branch_is_missing() {
 #[test]
 #[serial_test::serial]
 fn distinct_keys_keep_base_when_ternary_branch_omits_them() {
-    let rules = "const Choice = styled('div')({ color: 'red', backgroundColor: 'black' }, p => p.on ? { color: 'blue' } : { backgroundColor: 'white' });";
+    let rules = "const Choice = styled('div')({ color: 'red', backgroundColor: 'bisque' }, p => p.on ? { color: 'blue' } : { backgroundColor: 'violet' });";
     let output = compile(rules);
     assert_eq!(values(&output, "color"), ["blue", "red"]);
-    assert_eq!(values(&output, "background-color"), ["black", "white"]);
-    for (on, color, background) in [(true, "blue", "black"), (false, "red", "white")] {
+    assert_eq!(values(&output, "background-color"), ["bisque", "violet"]);
+    for (on, color, background) in [(true, "blue", "bisque"), (false, "red", "violet")] {
         let mut expected = [
             class_for(&output, "color", color),
             class_for(&output, "background-color", background),

@@ -23,7 +23,6 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType};
 use oxc_transformer::{TransformOptions, Transformer};
 use rustc_hash::{FxHashMap, FxHashSet};
-use smallvec::SmallVec;
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -55,9 +54,9 @@ pub struct StyleEntry {
     /// Whether the variable holding it is exported
     pub exported: bool,
     /// Styles composed before this one: placeholders, names once named
-    pub bases: SmallVec<[String; 2]>,
+    pub bases: Vec<String>,
     /// Class names composed as they are
-    pub classes: SmallVec<[String; 1]>,
+    pub classes: Vec<String>,
 }
 
 /// What a vanilla-extract stylesheet defines

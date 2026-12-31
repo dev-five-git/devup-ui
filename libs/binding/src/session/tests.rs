@@ -89,11 +89,7 @@ fn sessions_keep_their_own_numbering_settings_and_sheet() {
     assert!(with_style_sheet(|sheet| sheet.theme.colors.is_empty()));
     assert!(code.is_ok_and(|code| code.contains("className=\"a\"")));
     let css = with_session(session, || {
-        assert!(
-            css::file_map::get_file_map()
-                .get_by_left("zero.tsx")
-                .is_none()
-        );
+        assert!(css::file_map::get_file_map().num("zero.tsx").is_none());
         get_css(None, false)
     });
     assert!(css.is_ok_and(|css| css.contains("color:blue") && css.contains("--brand")));

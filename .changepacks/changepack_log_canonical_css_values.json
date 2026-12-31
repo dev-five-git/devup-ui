@@ -1,0 +1,17 @@
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "bindings/devup-ui-binding/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-x64-gnu/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-arm64-gnu/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-x64-musl/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-arm64-musl/package.json": "Patch",
+    "bindings/devup-ui-binding-darwin-x64/package.json": "Patch",
+    "bindings/devup-ui-binding-darwin-arm64/package.json": "Patch",
+    "bindings/devup-ui-binding-win32-x64-msvc/package.json": "Patch",
+    "bindings/devup-ui-binding-win32-arm64-msvc/package.json": "Patch",
+    "packages/components/package.json": "Patch"
+  },
+  "note": "CSS values with one meaning have one form, so they share one class: colors in color properties (white, #ffffff and rgb(255 255 255) are #FFF, #ff0000 is red, rgb() and hsl() are hex), sides and pairs that repeat (padding: 10px 10px is 10px), 1.0px is 1px, times use the shorter of s and ms (100ms is .1s), every length unit is dropped from a zero, font-weight: bold is 700, flex: 1 1 0% is 1, a cubic-bezier() with a keyword is the keyword, and whitespace around /, * and !important goes. A zero keeps its unit where dropping it changed the meaning: flex, 0% of heights, grid tracks and flex-basis, hsl(), color-mix(), and custom properties and length tokens, which calc() may read. Values are read once instead of by a chain of regular expressions, and regex-lite is no longer a dependency. bimap, strum, smallvec and, in the components, clsx are replaced by a few lines of code, and the other dependencies are up to date (oxc 0.165)",
+  "date": "2027-01-01T00:00:00.000Z"
+}

@@ -35,7 +35,7 @@ it('replaces final compiler revisions without losing the other environment befor
   fs.put('outside/A.js', red)
   fs.put('outside/B.js', red.replace('red', 'blue'))
   fs.put('revised/A.js', red.replace('red', 'green'))
-  fs.put('outside/stale.js', red.replace('red', 'chartreuse'))
+  fs.put('outside/stale.js', red.replace('red', 'salmon'))
   // When two native compiler generations each build both environments in AB/BA order.
   const ab = run(fs.root, 'AB')
   const ba = run(fs.root, 'BA')

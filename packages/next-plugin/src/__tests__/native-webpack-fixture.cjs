@@ -70,7 +70,7 @@ export default function Client({ color }) { return <Box id="client-proof" color=
     'src/app/edge/route.js',
     `import { css } from '@devup-ui/react';
 export const runtime = 'edge';
-const edge = css({ borderColor: 'goldenrod' });
+const edge = css({ borderColor: 'orchid' });
 export function GET() { return Response.json({ edge }); }`,
   )
 }
@@ -79,14 +79,14 @@ function page(revised) {
   return `import { Box } from '@devup-ui/react';
 import Client from './client';
 ${revised ? "import A from './A'; import B from './B';" : ''}
-export default function Page() { return <Box id="server-proof" bg="maroon" p="13px">server-proof<Client color="cyan" />${revised ? '<A /><B />' : ''}</Box> }`
+export default function Page() { return <Box id="server-proof" bg="maroon" p="13px">server-proof<Client color="teal" />${revised ? '<A /><B />' : ''}</Box> }`
 }
 /** @param {string} root */
 function revision(root) {
   put(
     root,
     'src/app/B.js',
-    `import { Box } from '@devup-ui/react'; export default function B() { return <Box id="new-b" bg="seagreen">new-b</Box> }`,
+    `import { Box } from '@devup-ui/react'; export default function B() { return <Box id="new-b" bg="salmon">new-b</Box> }`,
   )
   put(
     root,

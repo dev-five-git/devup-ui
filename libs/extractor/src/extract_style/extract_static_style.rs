@@ -3,8 +3,8 @@ use std::fmt::{Debug, Formatter};
 
 use css::{
     optimize_multi_css_value::{check_multi_css_optimize, optimize_multi_css_value},
-    optimize_value::optimize_value,
-    sheet_to_classname,
+    optimize_value::optimize_property_value,
+    optimized_to_classname,
     style_selector::{StyleSelector, optimize_selector},
     theme_tokens::get_first_theme_token_value,
 };
@@ -95,7 +95,7 @@ impl ExtractStaticStyle {
         // `optimize_value` returns `Cow` (borrowed when no optimization pass
         // fires); this constructor stores an owned `String`, so materialize it
         // here — a borrowed result costs exactly the one copy it always did.
-        optimize_value(normalized.as_ref()).into_owned()
+        optimize_property_value(property, normalized.as_ref()).into_owned()
     }
 
     /// create a new `ExtractStaticStyle`
@@ -223,7 +223,7 @@ impl ExtractStyleProperty for ExtractStaticStyle {
         } else {
             Cow::Borrowed(value.as_ref())
         };
-        StyleProperty::ClassName(sheet_to_classname(
+        StyleProperty::ClassName(optimized_to_classname(
             &self.property,
             self.level,
             Some(v.as_ref()),

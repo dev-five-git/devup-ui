@@ -7,7 +7,6 @@ import {
   DevupThemeTypography,
   Input as DevupInput,
 } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -18,6 +17,7 @@ import {
 } from 'react'
 
 import { clearSquare } from '../../utils/clearSquare'
+import { clsx } from '../../utils/clsx'
 import { clearInput, joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
 import { IconX } from '../../utils/icons'

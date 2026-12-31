@@ -15,7 +15,7 @@ fn authored_controllers_keep_distinct_reads_between_opaque_classes(
 ) {
     // Given
     let source = format!(
-        "import {{css as emotionCss}} from '@emotion/react';const trace=[];let n=0;const state={{get before(){{trace.push('before');return 'before';}},get on(){{trace.push('read');return ++n===1;}},get middle(){{trace.push('middle');return 'middle';}},get after(){{trace.push('after');return 'after';}}}};const f=input=>{factory}(input.before,input.on?[{{color:'red'}},{{margin:1}}]:[{{color:'blue'}}],input.middle,input.on?[{{background:'green'}},{{padding:1}}]:[{{background:'black'}}],input.after);"
+        "import {{css as emotionCss}} from '@emotion/react';const trace=[];let n=0;const state={{get before(){{trace.push('before');return 'before';}},get on(){{trace.push('read');return ++n===1;}},get middle(){{trace.push('middle');return 'middle';}},get after(){{trace.push('after');return 'after';}}}};const f=input=>{factory}(input.before,input.on?[{{color:'red'}},{{margin:1}}]:[{{color:'blue'}}],input.middle,input.on?[{{background:'green'}},{{padding:1}}]:[{{background:'bisque'}}],input.after);"
     );
     let call = if styled {
         "render({target:f(state),props:{}})"
@@ -34,7 +34,7 @@ fn authored_controllers_keep_distinct_reads_between_opaque_classes(
             ["before", "read", "middle", "read", "after"],
             ["red"],
             [margin],
-            ["black"],
+            ["bisque"],
             [],
             ["before", "middle", "after"]
         ])
@@ -94,7 +94,7 @@ fn conditional_lookup_atoms_keep_guarded_selector_reads(
 ) {
     // Given
     let source = format!(
-        "import {{css as emotionCss}} from '@emotion/react';const trace=[];let selected=true;const state={{get on(){{trace.push('on');return selected;}},get key(){{trace.push('key');return 'red';}}}};const f=()=>{factory}(state.on?[{{color:{{red:'red',blue:'blue'}}[state.key]}},{{margin:1}}]:[{{color:'black'}}]);"
+        "import {{css as emotionCss}} from '@emotion/react';const trace=[];let selected=true;const state={{get on(){{trace.push('on');return selected;}},get key(){{trace.push('key');return 'red';}}}};const f=()=>{factory}(state.on?[{{color:{{red:'red',blue:'blue'}}[state.key]}},{{margin:1}}]:[{{color:'bisque'}}]);"
     );
     let observation = "const first={props:{className:f()}};const firstTrace=trace.slice();selected=false;const second={props:{className:f()}};JSON.stringify([firstTrace,trace,values(first,'color'),values(first,'margin'),values(second,'color'),values(second,'margin')]);";
     // When
@@ -107,7 +107,7 @@ fn conditional_lookup_atoms_keep_guarded_selector_reads(
             ["on", "key", "on"],
             ["red"],
             [margin],
-            ["black"],
+            ["bisque"],
             []
         ])
     );

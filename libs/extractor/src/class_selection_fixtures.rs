@@ -1,51 +1,51 @@
 pub const CALLS: [&str; 34] = [
-    "css(yellow, azure)",
-    "css(azure, yellow)",
-    "css({ color: 'green' }, yellow)",
-    "css(yellow, { color: 'green' })",
-    "css([yellow, azure])",
-    "css(...[yellow, azure])",
-    "css(yellow, null, undefined, false, azure)",
-    "css(yellow, on && azure)",
-    "css(on ? yellow : azure)",
-    "css(yellow, on ? { color: 'pink' } : null)",
-    "css(yellow, { color: on ? 'pink' : 'teal' })",
-    "css(yellow, ext, azure)",
-    "css(yellow, on ? 'plain' : azure)",
+    "css(wheat, azure)",
+    "css(azure, wheat)",
+    "css({ color: 'green' }, wheat)",
+    "css(wheat, { color: 'green' })",
+    "css([wheat, azure])",
+    "css(...[wheat, azure])",
+    "css(wheat, null, undefined, false, azure)",
+    "css(wheat, on && azure)",
+    "css(on ? wheat : azure)",
+    "css(wheat, on ? { color: 'pink' } : null)",
+    "css(wheat, { color: on ? 'pink' : 'teal' })",
+    "css(wheat, ext, azure)",
+    "css(wheat, on ? 'plain' : azure)",
     "css(azure, wide)",
     "css(wide, { color: [null, 'x2'] })",
-    "css(yellow, ordered)",
+    "css(wheat, ordered)",
     "css(heading, body)",
     "css(chained, { color: 'gold' })",
-    "css(yellow, { color: { a: 'red', b: 'blue' }[size] })",
-    "css(yellow, on ? { color: { a: 'red' }[size] } : null)",
-    "css(yellow, on || azure)",
-    "css(yellow, ext ?? azure)",
-    "css(yellow, null ?? azure)",
-    "css(yellow, false ?? azure)",
-    "css(azure || yellow)",
-    "css(yellow, on || 'plain')",
-    "css(yellow, { color: on ? 'a' : 'b', m: [1, 2], styleOrder: 2 })",
-    "css(yellow, { color: { a: 'x' }[size], styleOrder: 2 })",
-    "css(yellow, on ? { color: other ? 'a' : 'b' } : null)",
-    "css(yellow, fade)",
-    "css(yellow, { color: ['x', 'y'][idx], styleOrder: 2 })",
-    "css(yellow, { color: 'pink' } || azure)",
-    "css(yellow, undefined ?? azure)",
-    "css(yellow, false ?? azure)",
+    "css(wheat, { color: { a: 'red', b: 'blue' }[size] })",
+    "css(wheat, on ? { color: { a: 'red' }[size] } : null)",
+    "css(wheat, on || azure)",
+    "css(wheat, ext ?? azure)",
+    "css(wheat, null ?? azure)",
+    "css(wheat, false ?? azure)",
+    "css(azure || wheat)",
+    "css(wheat, on || 'plain')",
+    "css(wheat, { color: on ? 'a' : 'b', m: [1, 2], styleOrder: 2 })",
+    "css(wheat, { color: { a: 'x' }[size], styleOrder: 2 })",
+    "css(wheat, on ? { color: other ? 'a' : 'b' } : null)",
+    "css(wheat, fade)",
+    "css(wheat, { color: ['x', 'y'][idx], styleOrder: 2 })",
+    "css(wheat, { color: 'pink' } || azure)",
+    "css(wheat, undefined ?? azure)",
+    "css(wheat, false ?? azure)",
 ];
 
 pub fn source(case: usize) -> String {
     let call = CALLS[case - 1];
     format!(
         "import {{css, keyframes}} from '@devup-ui/core'
-const yellow = css({{ color: 'yellow', _hover: {{ color: 'red' }} }})
-const azure = css({{ color: 'azure', bg: 'black' }})
+const wheat = css({{ color: 'wheat', _hover: {{ color: 'red' }} }})
+const azure = css({{ color: 'azure', bg: 'bisque' }})
 const wide = css({{ color: ['a1', 'b1'] }})
 const ordered = css({{ color: 'navy', styleOrder: 3 }})
 const heading = css({{ typography: 'heading' }})
 const body = css({{ typography: 'body' }})
-const chained = css(yellow, azure)
+const chained = css(wheat, azure)
 const fade = keyframes({{ from: {{ opacity: 0 }} }})
 export const result = {call}
 "

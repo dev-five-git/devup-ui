@@ -45,13 +45,13 @@ it('hoists what a layout imports into the shared sheet, in cascade order, when s
 
   // Then: as its own route, the layout's header kept per-file names
   expect(sheetWith(off, 'color:orange')).not.toBe('devup-ui.css')
-  expect(off['devup-ui.css']).not.toContain('color:white')
+  expect(off['devup-ui.css']).not.toContain('color:#FFF')
   // ...counted with the pages, it joins the shared sheet with short names
   const shared = on['devup-ui.css']!
-  expect(shared).toMatch(/\.[a-z]+\{color:white\}/)
+  expect(shared).toMatch(/\.[a-z]+\{color:#FFF\}/)
   expect(shared).toMatch(/\.[a-z]+:hover\{color:orange\}/)
   // Base rules, then the breakpoint, then the selector
-  const base = shared.indexOf('{color:white}')
+  const base = shared.indexOf('{color:#FFF}')
   const media = shared.indexOf('@media(min-width:768px){')
   const hover = shared.indexOf(':hover{color:orange}')
   expect(base).toBeGreaterThan(-1)

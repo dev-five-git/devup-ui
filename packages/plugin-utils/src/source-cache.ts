@@ -1,4 +1,11 @@
-import { readFileSync, statSync } from 'node:fs'
+import {
+  type BigIntStats,
+  closeSync,
+  fstatSync,
+  openSync,
+  readFileSync,
+  statSync,
+} from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -15,6 +22,12 @@ declare global {
   var __devupSourceStamps: Map<string, string> | undefined
 }
 
+function keepStamp(path: string, stats: BigIntStats): string {
+  const stamp = `${stats.mtimeNs}:${stats.ctimeNs}:${stats.size}`
+  if (stats.isFile()) globalThis.__devupSourceStamps?.set(path, stamp)
+  return stamp
+}
+
 /**
  * Changes whenever the file is written; `undefined` once it is gone. A
  * missing file is the common miss, so it is answered without an error made
@@ -27,9 +40,7 @@ export function fileStamp(path: string): string | undefined {
   try {
     const stats = statSync(path, { bigint: true, throwIfNoEntry: false })
     if (!stats) return undefined
-    const stamp = `${stats.mtimeNs}:${stats.ctimeNs}:${stats.size}`
-    if (stamps && stats.isFile()) stamps.set(path, stamp)
-    return stamp
+    return keepStamp(path, stats)
   } catch {
     return undefined
   }
@@ -89,6 +100,13 @@ export function readSource(path: string): string {
   const cache = activeSourceCache()
   if (cache === undefined) return readFileSync(path, 'utf-8')
   const key = resolve(path)
+  if (!cache.has(key) && !isSnapshotFile(key)) {
+    const source = readStamped(key)
+    if (source) {
+      cache.set(key, source)
+      return source.code
+    }
+  }
   const stamp = fileStamp(key)
   if (stamp === undefined) {
     // Gone: the read reports why, as it would without the cache
@@ -100,6 +118,23 @@ export function readSource(path: string): string {
   const code = readFileSync(key, 'utf-8')
   cache.set(key, { stamp, code })
   return code
+}
+
+/**
+ * The stamp and text of a file, looked up by its path once for both, as a
+ * lookup costs about as much as the read; `undefined` when it cannot be read.
+ */
+function readStamped(path: string): CachedSource | undefined {
+  let file: number | undefined
+  try {
+    file = openSync(path, 'r')
+    const stamp = keepStamp(path, fstatSync(file, { bigint: true }))
+    return { stamp, code: readFileSync(file, 'utf-8') }
+  } catch {
+    return undefined
+  } finally {
+    if (file !== undefined) closeSync(file)
+  }
 }
 
 /** What `fileStamp` gives, read without blocking; `undefined` once it is gone. */

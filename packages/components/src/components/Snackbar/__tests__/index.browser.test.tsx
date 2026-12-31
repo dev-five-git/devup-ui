@@ -165,9 +165,9 @@ describe('SnackbarProvider', () => {
     show(options)
 
     pass(time - 1)
-    expect(place().innerHTML).toContain('200ms')
+    expect(place().innerHTML).toContain('_d_2s')
     pass(1)
-    expect(place().innerHTML).toContain('150ms')
+    expect(place().innerHTML).toContain('_d_15s')
     pass(149)
     expect(messages()).toHaveLength(1)
     pass(1)
@@ -213,7 +213,7 @@ describe('SnackbarProvider', () => {
       relatedTarget: document.body,
     })
     pass(999)
-    expect(place().innerHTML).toContain('200ms')
+    expect(place().innerHTML).toContain('_d_2s')
     pass(1)
     pass(150)
     expect(messages()).toEqual([])

@@ -1,20 +1,6 @@
 use std::borrow::Cow;
 
-use regex_lite::Regex;
-
 use crate::quoted;
-
-/// Compile a built-in regex pattern, panicking with a descriptive message.
-///
-/// The pattern strings are compile-time constants, so a failure here is a
-/// programming error, not a runtime condition. Shared canonical helper so `css`
-/// and its dependent crates (e.g. `sheet`) use one definition and one
-/// panic-message wording instead of copy-pasted duplicates.
-#[must_use]
-pub fn compile_regex(pattern: &str) -> Regex {
-    Regex::new(pattern)
-        .unwrap_or_else(|err| panic!("invalid built-in regex pattern `{pattern}`: {err}"))
-}
 
 #[inline]
 #[must_use]
@@ -140,12 +126,6 @@ fn collapse_around_strings(value: &str) -> Cow<'_, str> {
 mod tests {
     use super::*;
     use rstest::rstest;
-
-    #[test]
-    #[should_panic(expected = "invalid built-in regex pattern `(`")]
-    fn test_compile_regex_rejects_an_invalid_pattern() {
-        let _ = compile_regex("(");
-    }
 
     #[rstest]
     #[case("background-color", "backgroundColor")]

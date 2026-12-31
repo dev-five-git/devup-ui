@@ -1,7 +1,7 @@
 import { Box, css, Flex } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { useState } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { IconChevronDown } from '../../utils/icons'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'

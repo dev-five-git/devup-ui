@@ -1,7 +1,7 @@
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { type ReactNode, type Ref } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import {
   IconCircleAlert,
   IconCloudUpload,

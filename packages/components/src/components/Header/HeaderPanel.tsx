@@ -1,5 +1,4 @@
 import { Box, Flex, keyframes } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   type ElementType,
@@ -10,6 +9,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { IconChevronDown, IconX } from '../../utils/icons'
 import { REDUCED_LEAVE } from '../../utils/leaveBehind'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'

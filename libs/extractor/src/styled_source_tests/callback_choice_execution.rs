@@ -18,7 +18,7 @@ fn choice_defaults_share_one_binding_pass_when_branches_have_distinct_keys(
         format!("styled(Base)({callback})")
     };
     let source = format!(
-        "const trace=[];function fallback(){{trace.push('fallback');return {{c:'red',m:2}};}}const Base=styled.div({{color:'blue',backgroundColor:'black'}});const Card={factory};const defined=trace.slice();"
+        "const trace=[];function fallback(){{trace.push('fallback');return {{c:'red',m:2}};}}const Base=styled.div({{color:'blue',backgroundColor:'bisque'}});const Card={factory};const defined=trace.slice();"
     );
     // When: actual generated renders select opposite branches and default paths.
     let observed = execute_in_mode(
@@ -37,7 +37,7 @@ fn choice_defaults_share_one_binding_pass_when_branches_have_distinct_keys(
             ["red"],
             ["2px"],
             [0],
-            ["black"],
+            ["bisque"],
             ["blue"],
             ["orange"]
         ])

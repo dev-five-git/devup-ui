@@ -221,10 +221,10 @@ describe('Confirm', () => {
       (query) => ({ matches: reduced, media: query }) as MediaQueryList,
     )
     const { rerender } = render(<Page />)
-    expect(dialog().className).toContain('200ms')
+    expect(dialog().className).toContain('_d_2s')
 
     rerender(<Page open={false} />)
-    expect(dialog().className).toContain('160ms')
+    expect(dialog().className).toContain('_d_16s')
     pass(takes - 1)
     expect(dialog()).toBeInTheDocument()
     pass(1)
@@ -238,7 +238,7 @@ describe('Confirm', () => {
     rerender(<Page />)
     pass(1000)
 
-    expect(dialog().className).toContain('200ms')
+    expect(dialog().className).toContain('_d_2s')
   })
 
   it.each([

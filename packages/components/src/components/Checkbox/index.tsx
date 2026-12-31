@@ -1,9 +1,9 @@
 'use client'
 
 import { Box, Center, css, Flex, Input, keyframes, Text } from '@devup-ui/react'
-import clsx from 'clsx'
 import { ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { mergeRefs } from '../../utils/dom'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { CheckAlone } from './CheckAlone'

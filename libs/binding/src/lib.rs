@@ -137,7 +137,7 @@ pub fn import_file_map_internal(map: css::file_map::FileMap) {
 /// Export file numbers in path order.
 pub fn export_file_map_internal() -> Result<String, String> {
     with_file_map(|map| {
-        let sorted: BTreeMap<&String, &usize> = map.iter().collect();
+        let sorted: BTreeMap<&str, usize> = map.iter().collect();
         serde_json::to_string(&sorted)
     })
     .map_err(error_text)
@@ -217,13 +217,7 @@ pub fn get_default_theme() -> Option<String> {
 pub fn get_css(file_num: Option<usize>, import_main_css: bool) -> String {
     with_style_sheet(|sheet| {
         if let Some(file_num) = file_num {
-            with_file_map(|map| {
-                cached_css(
-                    sheet,
-                    map.get_by_right(&file_num).map(String::as_str),
-                    import_main_css,
-                )
-            })
+            with_file_map(|map| cached_css(sheet, map.filename(file_num), import_main_css))
         } else {
             cached_css(sheet, None, import_main_css)
         }

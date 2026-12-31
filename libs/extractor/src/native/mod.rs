@@ -34,7 +34,6 @@ use std::sync::Arc;
 use oxc_allocator::Allocator;
 use oxc_semantic::SemanticBuilder;
 use rustc_hash::FxHashSet;
-use strum_macros::{Display, EnumString};
 
 use crate::ExtractOutput;
 
@@ -66,12 +65,38 @@ pub struct NativeTarget {
 }
 
 /// The platform Metro builds a bundle for
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Display, EnumString)]
-#[strum(serialize_all = "lowercase")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativePlatform {
     Ios,
     Android,
     Web,
+}
+
+impl NativePlatform {
+    const fn name(self) -> &'static str {
+        match self {
+            Self::Ios => "ios",
+            Self::Android => "android",
+            Self::Web => "web",
+        }
+    }
+}
+
+impl std::fmt::Display for NativePlatform {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.name())
+    }
+}
+
+impl std::str::FromStr for NativePlatform {
+    type Err = ();
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        [Self::Ios, Self::Android, Self::Web]
+            .into_iter()
+            .find(|platform| platform.name() == name)
+            .ok_or(())
+    }
 }
 
 /// The package React Native components are imported from

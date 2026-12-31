@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, type DevupThemeTypography, Flex, Text } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -11,6 +10,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
 import { iosText } from '../../utils/iosText'

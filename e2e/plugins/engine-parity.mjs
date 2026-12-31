@@ -1114,10 +1114,10 @@ async function nextPublicationCells({ root, relocated, link }) {
           unusedFile < alphabet.length,
       )
     const unusedIdentity = singleCss
-      ? 'color-0-magenta--255'
+      ? 'color-0-#F0F--255'
       : turbo
-        ? `color-0-magenta--255-${alphabet[unusedFile]}`
-        : `a1-l-${Buffer.from(unusedScope).toString('hex')}-636f6c6f72-0-s-6d6167656e7461-6e2d6e-255`
+        ? `color-0-#F0F--255-${alphabet[unusedFile]}`
+        : `a1-l-${Buffer.from(unusedScope).toString('hex')}-636f6c6f72-0-s-23463046-6e2d6e-255`
     const unusedSlot = JSON.parse(compiler.state.classes)[unusedScope][
       unusedIdentity
     ]
@@ -1127,7 +1127,7 @@ async function nextPublicationCells({ root, relocated, link }) {
         unusedSlot < alphabet.length,
     )
     const unusedClass = `${singleCss ? '' : `${alphabet[unusedFile]}-`}${alphabet[unusedSlot]}`
-    const unusedRule = `.${unusedClass}{color:magenta}`
+    const unusedRule = `.${unusedClass}{color:#F0F}`
     for (const { output } of unusedOutputs) {
       assert.equal(/\bclassName="([^"]+)"/.exec(output.code)?.[1], unusedClass)
       assert(output.css.includes(unusedRule))
@@ -1138,8 +1138,8 @@ async function nextPublicationCells({ root, relocated, link }) {
           css.includes(expectedRule),
           'Single CSS must retain the prewarmed unused atom',
         )
-        assert.doesNotMatch(css.replaceAll(expectedRule, ''), /magenta|#f0f/)
-      } else assert.doesNotMatch(css, /magenta|#f0f/)
+        assert.doesNotMatch(css.replaceAll(expectedRule, ''), /magenta|#f0f/i)
+      } else assert.doesNotMatch(css, /magenta|#f0f/i)
     }
     assertUnusedCss(compiler.state.css)
     assert.throws(() =>

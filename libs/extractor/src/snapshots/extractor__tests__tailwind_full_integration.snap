@@ -17,7 +17,7 @@ ToBTreeSet {
         Static(
             ExtractStaticStyle {
                 property: "--tw-shadow",
-                value: "0 20px 25px -5px var(--tw-shadow-color,rgb(0 0 0 / .1)),0 8px 10px -6px var(--tw-shadow-color,rgb(0 0 0 / .1))",
+                value: "0 20px 25px -5px var(--tw-shadow-color,#0000001A),0 8px 10px -6px var(--tw-shadow-color,#0000001A)",
                 level: 0,
                 selector: Some(
                     At {
@@ -37,7 +37,7 @@ ToBTreeSet {
         Static(
             ExtractStaticStyle {
                 property: "--tw-shadow",
-                value: "0 4px 6px -1px var(--tw-shadow-color,rgb(0 0 0 / .1)),0 2px 4px -2px var(--tw-shadow-color,rgb(0 0 0 / .1))",
+                value: "0 4px 6px -1px var(--tw-shadow-color,#0000001A),0 2px 4px -2px var(--tw-shadow-color,#0000001A)",
                 level: 0,
                 selector: None,
                 style_order: None,
@@ -135,7 +135,7 @@ ToBTreeSet {
         Static(
             ExtractStaticStyle {
                 property: "border-radius",
-                value: "calc(infinity * 1px)",
+                value: "calc(infinity*1px)",
                 level: 0,
                 selector: None,
                 style_order: None,
@@ -299,7 +299,7 @@ ToBTreeSet {
         Static(
             ExtractStaticStyle {
                 property: "flex",
-                value: "1 1 0",
+                value: "1",
                 level: 0,
                 selector: None,
                 style_order: None,
@@ -419,7 +419,7 @@ ToBTreeSet {
         Static(
             ExtractStaticStyle {
                 property: "line-height",
-                value: "var(--tw-leading,calc(1.25 / .875))",
+                value: "var(--tw-leading,calc(1.25/.875))",
                 level: 0,
                 selector: None,
                 style_order: None,
@@ -429,7 +429,7 @@ ToBTreeSet {
         Static(
             ExtractStaticStyle {
                 property: "line-height",
-                value: "var(--tw-leading,calc(1.75 / 1.125))",
+                value: "var(--tw-leading,calc(1.75/1.125))",
                 level: 0,
                 selector: None,
                 style_order: None,
@@ -439,7 +439,7 @@ ToBTreeSet {
         Static(
             ExtractStaticStyle {
                 property: "line-height",
-                value: "var(--tw-leading,calc(1.75 / 1.25))",
+                value: "var(--tw-leading,calc(1.75/1.25))",
                 level: 0,
                 selector: None,
                 style_order: None,
@@ -489,7 +489,7 @@ ToBTreeSet {
         Static(
             ExtractStaticStyle {
                 property: "transition-duration",
-                value: "var(--tw-duration,150ms)",
+                value: "var(--tw-duration,.15s)",
                 level: 0,
                 selector: None,
                 style_order: None,

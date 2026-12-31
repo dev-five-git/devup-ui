@@ -1,7 +1,7 @@
 import { Box, css, Flex, keyframes } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { useId, useRef, useState } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { mergeRefs } from '../../utils/dom'
 import { REDUCED_LEAVE } from '../../utils/leaveBehind'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'

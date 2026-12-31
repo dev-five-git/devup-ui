@@ -46,7 +46,7 @@ for (const order of [[0,1],[1,0]]) {
   const sheet = engine.exportSheet();
   const css = engine.getCss(null,false);
   engine.reserveClassSlots([...rows, ['boundary/Unused.tsx',
-    'import {Box} from "@devup-ui/react"; <Box color="magenta" />;', './css']],
+    'import {Box} from "@devup-ui/react"; <Box color="orchid" />;', './css']],
     pkg,true,true,false,{});
   assert.equal(engine.exportSheet(),sheet);
   assert.equal(engine.getCss(null,false),css);
@@ -63,7 +63,7 @@ for (const order of [[0,1],[1,0]]) {
   }
   const emitted = engine.getCss(null,false);
   assert(emitted.includes('color:red') && emitted.includes('background:blue'));
-  assert(emitted.includes('var(--') && !emitted.includes('magenta'));
+  assert(emitted.includes('var(--') && !emitted.includes('orchid'));
   assert.equal(engine.getUnreservedClassSlotCount(),0);
   runs.push({sources,css:emitted,classes:engine.exportClassMap(),files:engine.exportFileMap()});
 }

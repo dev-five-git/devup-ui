@@ -15,7 +15,7 @@ ToBTreeSet {
             ExtractCss {
                 file: "test.tsx",
                 order: 2,
-                css: "::view-transition-old(*.b){animation-duration:300ms}",
+                css: "::view-transition-old(*.b){animation-duration:.3s}",
             },
         ),
     },

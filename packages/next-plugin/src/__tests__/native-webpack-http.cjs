@@ -37,7 +37,7 @@ async function surface(base, revised, signal) {
   const html = await request(base, signal)
   assert(html.includes('id="server-proof"'))
   assert(html.includes('id="client-proof"'))
-  assert(html.includes('cyan'))
+  assert(html.includes('teal'))
   const links = [...html.matchAll(/<link\b[^>]*>/g)]
     .map((match) => match[0])
     .filter((tag) => /rel="stylesheet"/.test(tag))
@@ -77,7 +77,7 @@ async function surface(base, revised, signal) {
     assert(html.includes('id="new-a"'))
     assert(html.includes('id="new-b"'))
     assert(css.includes('background:orchid'))
-    assert(css.includes('background:seagreen'))
+    assert(css.includes('background:salmon'))
   }
   return { html, css, js, links, scripts }
 }

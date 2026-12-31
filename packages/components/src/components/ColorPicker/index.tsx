@@ -1,9 +1,9 @@
 'use client'
 
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { type ComponentProps, forwardRef, useId, useRef, useState } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
 import { FieldFrame } from '../../utils/FieldFrame'

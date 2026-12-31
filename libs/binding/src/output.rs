@@ -157,7 +157,7 @@ pub fn code_extract_native(
     (runtime, reanimated): (bool, bool),
 ) -> Result<Output, String> {
     let (filename, code) = source;
-    let platform = platform.parse::<NativePlatform>().map_err(|_| {
+    let platform = platform.parse::<NativePlatform>().map_err(|()| {
         format!("unknown React Native platform `{platform}`: use `ios`, `android` or `web`")
     })?;
     let option = ExtractOption {

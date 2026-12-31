@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   type ElementType,
@@ -10,6 +9,7 @@ import {
   useId,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { Checkbox } from '../Checkbox'
 import {
   nameOf,

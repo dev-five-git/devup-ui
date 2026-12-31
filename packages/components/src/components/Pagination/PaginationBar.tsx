@@ -1,9 +1,9 @@
 'use client'
 
 import { Box, Button, Flex } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { forwardRef, Fragment, useId, useState } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { IconChevronDown } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
 import { BottomSheet } from '../BottomSheet'

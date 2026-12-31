@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, Button, css, keyframes } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   type FocusEvent,
@@ -13,6 +12,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { joinIds, mergeRefs } from '../../utils/dom'
 import { FieldError } from '../../utils/FieldError'
 import { IconCheck, IconChevronDown } from '../../utils/icons'

@@ -23,7 +23,7 @@ use crate::utils::readable_code;
     "4px"
 )]
 #[case::capture_collisions(
-    "const Mid=styled(Base)({backgroundColor:'white',...((trace.push('own'),own)?{backgroundColor:'black'}:{})});const Ext=styled(Mid)(__devupRecord0,{p:1,...((trace.push('authored'),__devupRecord1)?{p:2}:{})});",
+    "const Mid=styled(Base)({backgroundColor:'violet',...((trace.push('own'),own)?{backgroundColor:'bisque'}:{})});const Ext=styled(Mid)(__devupRecord0,{p:1,...((trace.push('authored'),__devupRecord1)?{p:2}:{})});",
     ",own,__devupRecord0,__devupRecord1",
     "8px"
 )]
@@ -90,7 +90,7 @@ fn inherited_captures_when_native_extension_renders(
             r#"["{target}","extension",[["color","{color}"],["padding","{padding}"]],["caller"],["base"]]"#
         )
     } else {
-        let background = if on { "white" } else { "black" };
+        let background = if on { "violet" } else { "bisque" };
         let padding = if authored { padding } else { "4px" };
         format!(
             r#"["div","extension",[["background-color","{background}"],["color","{color}"],["padding","{padding}"]],["authored","caller"],["base","own","authored"]]"#
@@ -167,7 +167,7 @@ fn inherited_dependent_reads_when_attrs_and_later_styles_compose(
     reset_class_map();
     reset_file_map();
     let code = format!(
-        "import {{styled}} from '@devup-ui/react';const trace=[];function make(outer,inner,__devupRecord0){{const Base=styled.div.attrs({{title:__devupRecord0,id:'base'}})({{color:'red',backgroundColor:'white',...((trace.push('outer'),outer)?{{...((trace.push('inner'),inner)?{{backgroundColor:(trace.push('leaf'),'gold')}}:{{}})}}:{{}})}});const Ext=styled(Base).attrs({{id:'extension'}})({{color:'orange'}});return Ext.render({{}},null);}}const rendered=make({outer},{inner},'authored-title');"
+        "import {{styled}} from '@devup-ui/react';const trace=[];function make(outer,inner,__devupRecord0){{const Base=styled.div.attrs({{title:__devupRecord0,id:'base'}})({{color:'red',backgroundColor:'violet',...((trace.push('outer'),outer)?{{...((trace.push('inner'),inner)?{{backgroundColor:(trace.push('leaf'),'gold')}}:{{}})}}:{{}})}});const Ext=styled(Base).attrs({{id:'extension'}})({{color:'orange'}});return Ext.render({{}},null);}}const rendered=make({outer},{inner},'authored-title');"
     );
     let output = match crate::extract(
         "test.tsx",
@@ -305,14 +305,14 @@ fn evaluate_record(rules: &str, setup: &str) -> String {
     r#"[["color"],{"color":"orange"},[]]"#
 )]
 #[case::shallow_selector(
-    "{ _hover: { color: 'red', backgroundColor: 'yellow' }, ...(a ? { _hover: { color: 'blue' } } : {}) }",
+    "{ _hover: { color: 'red', backgroundColor: 'wheat' }, ...(a ? { _hover: { color: 'blue' } } : {}) }",
     "const a = true",
     r#"[["_hover"],{"_hover":{"color":"blue"}},[]]"#
 )]
 #[case::selector_fallback(
-    "{ _hover: { color: 'red', backgroundColor: 'yellow' }, ...(a ? { _hover: { color: 'blue' } } : {}) }",
+    "{ _hover: { color: 'red', backgroundColor: 'wheat' }, ...(a ? { _hover: { color: 'blue' } } : {}) }",
     "const a = false",
-    r#"[["_hover"],{"_hover":{"color":"red","backgroundColor":"yellow"}},[]]"#
+    r#"[["_hover"],{"_hover":{"color":"red","backgroundColor":"wheat"}},[]]"#
 )]
 #[case::responsive_replace(
     "{ color: ['red', null, 'green'], ...(a ? { color: ['blue'] } : {}) }",
@@ -405,9 +405,9 @@ fn record_precedence_when_branch_presence_varies(
     r#"[["color"],{"color":"red"},["outer","inner","leaf"]]"#
 )]
 #[case::getter_occurrences(
-    "{ color: 'orange', ...(state.on ? { color: 'red', bg: 'white' } : {}), ...(state.on ? { color: 'blue' } : {}) }",
+    "{ color: 'orange', ...(state.on ? { color: 'red', bg: 'violet' } : {}), ...(state.on ? { color: 'blue' } : {}) }",
     "const state = { get on() { trace.push('get'); return true } }",
-    r#"[["bg","color"],{"bg":"white","color":"blue"},["get","get"]]"#
+    r#"[["bg","color"],{"bg":"violet","color":"blue"},["get","get"]]"#
 )]
 #[case::captured_identifier(
     "{ color: 'orange', ...(on ? { color: 'red' } : {}), ...((on = false) ? { color: 'blue' } : {}) }",

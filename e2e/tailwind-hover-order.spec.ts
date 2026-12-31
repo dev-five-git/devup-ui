@@ -67,8 +67,8 @@ for (const singleCss of [true, false]) {
     },
     {
       props:
-        'bg={["white","black"]} _hover={{bg:["red",null,"orange"]}} _focus={{bg:"green"}} _active={{bg:"blue"}} _disabled={{bg:"gray"}}',
-      css: '.a{background:white}@media(min-width:480px){.b{background:black}}.c:hover{background:red}@media(min-width:768px){.d:hover{background:orange}}.e:focus{background:green}.f:active{background:blue}.g:disabled{background:gray}',
+        'bg={["snow","navy"]} _hover={{bg:["red",null,"orange"]}} _focus={{bg:"green"}} _active={{bg:"blue"}} _disabled={{bg:"gray"}}',
+      css: '.a{background:snow}@media(min-width:480px){.b{background:navy}}.c:hover{background:red}@media(min-width:768px){.d:hover{background:orange}}.e:focus{background:green}.f:active{background:blue}.g:disabled{background:gray}',
     },
   ]) {
     test(`Devup selector props unchanged, ${fixture.props}, singleCss=${singleCss}`, () => {

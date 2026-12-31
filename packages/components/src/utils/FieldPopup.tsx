@@ -1,7 +1,7 @@
 import { Box, keyframes } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 
+import { clsx } from './clsx'
 import { mergeRefs } from './dom'
 import { popupScrollbar, useScrollbar } from './scrollbar'
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect'

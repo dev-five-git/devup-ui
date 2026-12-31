@@ -7,7 +7,7 @@ import * as stylex from "@stylexjs/stylex";
 const s = { "a": "a-a a-b a-c a-d a-e a-f" };
 export const p = { className: "x-default-marker a-a a-b a-c a-d a-e a-f" };
 
-Static(ExtractStaticStyle { property: "color", value: "black", level: 0, selector: None, style_order: None, layer: None })
+Static(ExtractStaticStyle { property: "color", value: "#000", level: 0, selector: None, style_order: None, layer: None })
 Static(ExtractStaticStyle { property: "color", value: "blue", level: 0, selector: Some(Selector("&&:where(:has(.x-default-marker:focus))")), style_order: None, layer: None })
 Static(ExtractStaticStyle { property: "color", value: "green", level: 0, selector: Some(Selector("&&:where(.x-default-marker:active ~ *, :has(~ .x-default-marker:active))")), style_order: None, layer: None })
 Static(ExtractStaticStyle { property: "color", value: "pink", level: 0, selector: Some(Selector("&&:where(.x-default-marker:hover ~ *)")), style_order: None, layer: None })

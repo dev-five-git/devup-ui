@@ -9,7 +9,6 @@ import {
   keyframes,
   VStack,
 } from '@devup-ui/react'
-import clsx from 'clsx'
 import {
   ComponentProps,
   ComponentPropsWithoutRef,
@@ -26,6 +25,7 @@ import {
 
 import { SelectContext, useSelect } from '../../contexts/useSelect'
 import { SelectType, SelectValue } from '../../types/select'
+import { clsx } from '../../utils/clsx'
 import { cutHalfway } from '../../utils/cutHalfway'
 import { elementRef, loadedChild, mergeRefs } from '../../utils/dom'
 import { IconCheck, IconChevronLeft, IconChevronRight } from '../../utils/icons'

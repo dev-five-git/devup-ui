@@ -105,6 +105,24 @@ describe('readSource', () => {
     expect(cache.get(resolve(file))?.code).toBe('on disk')
   })
 
+  it('keeps the first read with the stamp a later run checks it by', () => {
+    // Given
+    const cache: SourceCache = new Map()
+    // When
+    withSourceCache(() => readSource(file), cache, { snapshot: true })
+    // Then
+    expect(cache.get(resolve(file))).toEqual({
+      stamp: fileStamp(file)!,
+      code: 'on disk',
+    })
+  })
+
+  it('reports a path that holds no source', () => {
+    const cache: SourceCache = new Map()
+    expect(() => withSourceCache(() => readSource(dir), cache)).toThrow()
+    expect(cache.size).toBe(0)
+  })
+
   it('reports a deleted file and forgets it', () => {
     // Given
     const cache = holding('cached')

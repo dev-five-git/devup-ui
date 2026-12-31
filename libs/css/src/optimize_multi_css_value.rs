@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use crate::constant::{CSS_FUNCTION_RE, OPTIMIZE_MULTI_CSS_VALUE_PROPERTY};
+use crate::constant::OPTIMIZE_MULTI_CSS_VALUE_PROPERTY;
 use crate::quoted::{self, PROTECTED};
 
 /// Whether a byte makes a bare value need quotes: a parenthesis or white space
@@ -29,13 +29,13 @@ pub fn optimize_multi_css_value(value: &str) -> Cow<'_, str> {
         let s = value.trim();
         if s.len() >= 2 {
             let needs_quotes = s.bytes().any(needs_quote_byte);
-            if !needs_quotes || CSS_FUNCTION_RE.is_match(s) {
+            if !needs_quotes || is_css_function(s) {
                 // Output would be exactly `s` pushed bare -> borrow it.
                 return Cow::Borrowed(s);
             }
         } else if s.len() == 1 && !needs_quote_byte(s.as_bytes()[0]) {
             // A single-byte bare segment can never be a quote *pair*, and
-            // `CSS_FUNCTION_RE = ^[a-zA-Z-]+(\(.*\))` can never match `<2` bytes, so it
+            // `is_css_function` can never match `<2` bytes, so it
             // is never re-quoted. When the byte is not quote-worthy the owned
             // builder pushes it bare too — the output is exactly `s`, so borrow it and
             // skip the `String` allocation.
@@ -45,10 +45,24 @@ pub fn optimize_multi_css_value(value: &str) -> Cow<'_, str> {
     Cow::Owned(optimize_multi_css_value_owned(value, has_comma))
 }
 
+/// Whether `value` starts with a function call on one line: `name(…)`
+fn is_css_function(value: &str) -> bool {
+    let name = value
+        .bytes()
+        .take_while(|b| b.is_ascii_alphabetic() || *b == b'-')
+        .count();
+    name > 0
+        && value[name..].starts_with('(')
+        && value[name..]
+            .bytes()
+            .take_while(|b| *b != b'\n')
+            .any(|b| b == b')')
+}
+
 /// Push one comma-separated segment that holds no quoted string: wrapped in
 /// quotes when it holds a parenthesis or white space and is not a function
 fn push_segment(result: &mut String, s: &str) {
-    // Fast path for empty/single-char segments: `CSS_FUNCTION_RE` can NEVER match a
+    // Fast path for empty/single-char segments: `is_css_function` can NEVER match a
     // string shorter than 2 bytes (it needs a name byte plus a `(`), so a single
     // quote-worthy byte is always wrapped and everything else is pushed bare.
     // Deciding this from the single byte skips both the `.any()` scan and the
@@ -65,7 +79,7 @@ fn push_segment(result: &mut String, s: &str) {
     }
 
     let needs_quotes = s.bytes().any(needs_quote_byte);
-    if needs_quotes && !CSS_FUNCTION_RE.is_match(s) {
+    if needs_quotes && !is_css_function(s) {
         result.push('"');
         result.push_str(s);
         result.push('"');
@@ -109,7 +123,7 @@ fn plain_content(string: &str) -> Option<&str> {
     if content.is_empty() || content.contains(['\\', ',', ';']) {
         return None;
     }
-    (CSS_FUNCTION_RE.is_match(content) || !content.contains(['\'', '"'])).then_some(content)
+    (is_css_function(content) || !content.contains(['\'', '"'])).then_some(content)
 }
 
 /// `optimize_multi_css_value` for a value with quoted strings. A comma inside a
@@ -149,7 +163,7 @@ fn optimize_quoted_list(value: &str) -> String {
 
 #[must_use]
 pub fn wrap_url(s: &str) -> Cow<'_, str> {
-    if CSS_FUNCTION_RE.is_match(s) {
+    if is_css_function(s) {
         // Already a CSS function (e.g. `url(...)`/`local(...)`): borrow the input
         // instead of cloning the whole value onto the heap.
         Cow::Borrowed(s)
@@ -269,5 +283,17 @@ mod tests {
             super::wrap_url(&super::optimize_multi_css_value(input)),
             expected
         );
+    }
+
+    #[rstest]
+    #[case("url(a)", true)]
+    #[case("-x-image(a) b", true)]
+    #[case("(a)", false)]
+    #[case("url", false)]
+    #[case("url(a", false)]
+    #[case("url(a\n)", false)]
+    #[case("url2(a)", false)]
+    fn test_is_css_function(#[case] input: &str, #[case] expected: bool) {
+        assert_eq!(is_css_function(input), expected);
     }
 }

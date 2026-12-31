@@ -188,11 +188,8 @@ fn watch_build(
     seed_file_map(revised.iter().map(|input| input.filename.clone()).collect());
     assert_eq!(get_unreserved_class_slot_count(), 0);
     reserve_class_slots_internal(&revised, option.clone(), None);
-    for (filename, ordinal) in &previous {
-        assert_eq!(
-            file_map::get_file_map().get_by_left(filename),
-            Some(ordinal)
-        );
+    for (filename, ordinal) in previous.iter() {
+        assert_eq!(file_map::get_file_map().num(filename), Some(ordinal));
     }
     let mut sources = BTreeMap::new();
     for index in order {
@@ -245,14 +242,8 @@ fn unknown_scratch_supplier_file_slots_do_not_persist() -> TestResult {
     // When
     reserve_class_slots_internal(&[root], option, Some(&resolver));
     // Then
-    assert_eq!(
-        file_map::get_file_map().get_by_left("root.css.ts"),
-        Some(&0)
-    );
-    assert_eq!(
-        file_map::get_file_map().get_by_left("supplier.css.ts"),
-        None
-    );
+    assert_eq!(file_map::get_file_map().num("root.css.ts"), Some(0));
+    assert_eq!(file_map::get_file_map().num("supplier.css.ts"), None);
     assert_eq!(get_unreserved_class_slot_count(), 0);
     Ok(())
 }
