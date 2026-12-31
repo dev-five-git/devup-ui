@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "The mark of a `Checkbox` is in the middle of its box again. It was 1px to 3px lower since 1.2.18, the more the higher the lines of the text around it are.",
-  "date": "2026-12-31T16:40:00.000Z"
-}
