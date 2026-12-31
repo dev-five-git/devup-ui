@@ -1,0 +1,9 @@
+{
+  "changes": {
+    "bindings/devup-ui-binding/package.json": "Patch",
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "packages/plugin-utils/package.json": "Patch"
+  },
+  "note": "Naming a static style's class no longer optimizes its value a second time, and a build looks each source up by its path once for its stamp and text instead of twice, which Windows takes as long for as reading it",
+  "date": "2027-01-01T00:10:00.000Z"
+}

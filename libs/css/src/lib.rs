@@ -592,23 +592,39 @@ pub fn sheet_to_classname(
     style_order: Option<u8>,
     filename: Option<&str>,
 ) -> String {
+    let optimized = value.map(|value| optimize_property_value(property.trim(), value));
+    optimized_to_classname(
+        property,
+        level,
+        optimized.as_deref(),
+        selector,
+        style_order,
+        filename,
+    )
+}
+
+/// [`sheet_to_classname`] of a `value` that is optimized already
+#[must_use]
+pub fn optimized_to_classname(
+    property: &str,
+    level: u8,
+    value: Option<&str>,
+    selector: Option<&str>,
+    style_order: Option<u8>,
+    filename: Option<&str>,
+) -> String {
     // base style
     let filename = if style_order == Some(0) {
         None
     } else {
         filename
     };
-    // `optimize_value` returns `Cow`: unmodifiable values (`red`, `14px`,
-    // `$primary`) borrow straight from `value` with zero allocation, and the
-    // key/result builders below only ever read `&optimized` as `&str`.
-    let optimized = value.map_or(Cow::Borrowed(""), |value| {
-        optimize_property_value(property.trim(), value)
-    });
+    let optimized = value.unwrap_or_default();
     if atom_hoist::is_atom_hoist() {
         let scope = atom_name::scope(filename);
         let value = match value {
             None => "n".to_string(),
-            Some(_) => format!("s-{}", atom_name::hex(&optimized)),
+            Some(_) => format!("s-{}", atom_name::hex(optimized)),
         };
         let identity = format!(
             "a1-{scope}-{}-{level}-{value}-{}-{}",
@@ -630,7 +646,7 @@ pub fn sheet_to_classname(
         };
         // Encode the value like the selector: `.8`, `$text` or `#FFF` would break the
         // CSS selector, and spaces would split the class attribute into several classes.
-        let value = encode_selector(&optimized);
+        let value = encode_selector(optimized);
         let file_suffix = filename.map(get_file_num_by_filename);
         let order = style_order.unwrap_or(255);
         let prop = property.trim();
@@ -668,7 +684,7 @@ pub fn sheet_to_classname(
             key.push('-');
             write_u8(key, level);
             key.push('-');
-            key.push_str(&optimized);
+            key.push_str(optimized);
             key.push('-');
             key.push_str(trimmed_selector);
             key.push('-');

@@ -4,7 +4,7 @@ use std::fmt::{Debug, Formatter};
 use css::{
     optimize_multi_css_value::{check_multi_css_optimize, optimize_multi_css_value},
     optimize_value::optimize_property_value,
-    sheet_to_classname,
+    optimized_to_classname,
     style_selector::{StyleSelector, optimize_selector},
     theme_tokens::get_first_theme_token_value,
 };
@@ -223,7 +223,7 @@ impl ExtractStyleProperty for ExtractStaticStyle {
         } else {
             Cow::Borrowed(value.as_ref())
         };
-        StyleProperty::ClassName(sheet_to_classname(
+        StyleProperty::ClassName(optimized_to_classname(
             &self.property,
             self.level,
             Some(v.as_ref()),
