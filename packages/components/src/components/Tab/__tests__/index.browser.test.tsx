@@ -7,8 +7,8 @@ import {
   mock,
   spyOn,
 } from 'bun:test'
-import { fireEvent, render } from 'bun-test-env-dom'
-import { createRef } from 'react'
+import { act, fireEvent, render } from 'bun-test-env-dom'
+import { createRef, useState } from 'react'
 
 import { Tab, TabList, TabPanel, type TabProps, TabTrigger } from '../index'
 
@@ -215,6 +215,35 @@ describe('Tab', () => {
 
     rerender(<Tabs onValueChange={onValueChange} value="account" />)
     expect(getByRole('tabpanel')).toHaveTextContent('Account panel')
+  })
+
+  it('keeps every letter typed in a panel without a pause', () => {
+    function Form() {
+      const [text, setText] = useState('')
+      return (
+        <Tab value="a">
+          <TabList>
+            <TabTrigger value="a">A</TabTrigger>
+            <TabTrigger value="b">B</TabTrigger>
+          </TabList>
+          <TabPanel value="a">
+            <input onChange={(e) => setText(e.target.value)} value={text} />
+          </TabPanel>
+        </Tab>
+      )
+    }
+    const { getByRole } = render(<Form />)
+    const input = getByRole<HTMLInputElement>('textbox')
+    const text = 'a'.repeat(60)
+
+    // One `act` for all of them: each key comes before React gets to what an
+    // effect has set after the last one. It throws after 50 of these in a row
+    act(() => {
+      for (const letter of text) {
+        fireEvent.input(input, { target: { value: input.value + letter } })
+      }
+    })
+    expect(input).toHaveValue(text)
   })
 
   it('needs a Tab around its parts', () => {
