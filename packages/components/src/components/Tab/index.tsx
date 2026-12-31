@@ -302,6 +302,13 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
     return (
       <Button
         ref={ref}
+        // What a mouse is over, for a finger as well
+        _active={
+          !disabled &&
+          !selected && {
+            color: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
+          }
+        }
         _after={{
           bg: 'var(--primaryLine, var(--primary, #634AF8))',
           bottom: '0',

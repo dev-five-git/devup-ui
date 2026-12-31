@@ -3,6 +3,13 @@ import { act, fireEvent, render, userEvent } from 'bun-test-env-dom'
 
 import { Toggle } from '../index'
 
+/** What it changes to in a state */
+const looks = (element: Element, state: string) =>
+  [...element.classList]
+    .filter((name) => name.includes(state))
+    .map((name) => name.split('-_')[0])
+    .sort()
+
 describe('Toggle', () => {
   it('should Toggle snapshot', () => {
     expect(render(<Toggle />).container).toMatchSnapshot()
@@ -210,8 +217,34 @@ describe('Toggle', () => {
         variant="switch"
       />,
     )
-    expect(shadows()).toHaveLength(2)
+    // Its own, and the line around it under a mouse and under a finger
+    expect(shadows()).toHaveLength(3)
   })
+
+  it.each([false, true])(
+    'shows a press as a mouse over it with a value of %p, unless it is disabled',
+    (value) => {
+      const toggle = (disabled: boolean) => (
+        <Toggle
+          colors={{ switchHoverOutline: 'pink' }}
+          disabled={disabled}
+          value={value}
+        />
+      )
+      const { getByRole, rerender } = render(toggle(false))
+      const bar = getByRole('switch')
+      for (const part of [bar, bar.firstElementChild!]) {
+        expect(looks(part, '_c_active')).toHaveLength(1)
+        expect(looks(part, '_c_active')).toEqual(looks(part, '_c_hover'))
+      }
+
+      rerender(toggle(true))
+      expect(looks(bar.firstElementChild!, '_c_active')).toEqual([])
+      expect(
+        [...bar.classList].filter((name) => name.includes('_c_active')),
+      ).toEqual([expect.stringContaining('_c_not_lp__lb_aria-disabled')])
+    },
+  )
 
   it.each([
     [undefined, false],

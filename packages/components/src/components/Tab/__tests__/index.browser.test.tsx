@@ -252,16 +252,19 @@ describe('Tab', () => {
     )
   })
 
-  it('leaves the look of a disabled tab alone on hover', () => {
-    const { getByRole } = render(<Tabs defaultValue="account" />)
+  it.each(['_c_hover', '_c_active'])(
+    'has a look for %s only on a tab it can select',
+    (state) => {
+      const { getByRole } = render(<Tabs defaultValue="account" />)
+      const has = (name: string) =>
+        getByRole('tab', { name }).className.includes(state)
 
-    expect(getByRole('tab', { name: 'Profile' }).className).toContain(
-      '_c_hover',
-    )
-    expect(getByRole('tab', { name: 'Billing' }).className).not.toContain(
-      '_c_hover',
-    )
-  })
+      expect(has('Profile')).toBe(true)
+      // Disabled, and selected already
+      expect(has('Billing')).toBe(false)
+      expect(has('Account')).toBe(false)
+    },
+  )
 
   it('holds the bold width of each run of text', () => {
     const count = 3

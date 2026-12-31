@@ -10,6 +10,14 @@ const marks = (container: HTMLElement) =>
     (svg) => !svg.parentElement!.className.includes('scale'),
   )
 
+/** What it changes to in a state */
+const looks = (element: Element, state: string) =>
+  [...element.classList]
+    .filter((name) => name.includes(state))
+    // The state is on it, or on the input before it
+    .map((name) => name.split(/-(?:_|input_)/)[0])
+    .sort()
+
 describe('Checkbox', () => {
   it('should render basic checkbox', () => {
     const { container } = render(
@@ -508,6 +516,31 @@ describe('Checkbox', () => {
       )
       expect(getByRole('checkbox').matches(':checked')).toBe(checked)
       expect(marks(container)).toHaveLength(has ? 1 : 0)
+    },
+  )
+
+  it.each([
+    ['box', false],
+    ['box', true],
+    ['check', false],
+    ['check', true],
+  ] as const)(
+    'shows a press on a %s with checked %p as a mouse over it',
+    (variant, checked) => {
+      const { getByRole } = render(
+        <Checkbox checked={checked} readOnly variant={variant} />,
+      )
+      const input = getByRole('checkbox')
+      const changed = [input, input.nextElementSibling!].filter((part) => {
+        expect(looks(part, '_c_active')).toEqual(looks(part, '_c_hover'))
+        return looks(part, '_c_active').length > 0
+      })
+      // The box itself, or the check without one
+      expect(changed).toEqual([
+        variant === 'box' ? input : input.nextElementSibling!,
+      ])
+      for (const name of changed[0]!.classList)
+        if (name.includes('_c_active')) expect(name).toContain('_c_disabled')
     },
   )
 

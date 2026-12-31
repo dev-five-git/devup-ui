@@ -226,6 +226,21 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             pointerEvents="none"
             pos="absolute"
             selectors={{
+              // What a mouse is over, for a finger as well
+              '&:active:not(:checked, :indeterminate, :disabled, :focus-visible)':
+                {
+                  bg:
+                    !alone &&
+                    'var(--containerHover, light-dark(#F4F4F6, #43434C))',
+                  boxShadow:
+                    !alone &&
+                    'inset 0 0 0 0 var(--primary, #634AF8), inset 0 0 0 1.5px var(--inputIcon, light-dark(#75757F, #93939B))',
+                },
+              '&:is(:checked, :indeterminate):active:not(:disabled)': {
+                boxShadow:
+                  !alone &&
+                  'inset 0 0 0 24px var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848))), inset 0 0 0 1.5px transparent',
+              },
               '&:disabled:not(:checked, :indeterminate)': {
                 bg:
                   !alone &&
@@ -286,6 +301,15 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             }
             pointerEvents="none"
             pos="relative"
+            selectors={{
+              'input:active:not(:disabled) + &': {
+                color:
+                  alone &&
+                  (filled
+                    ? 'var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848)))'
+                    : 'var(--inputIcon, light-dark(#75757F, #93939B))'),
+              },
+            }}
             styleOrder={1}
             zIndex="1"
           >
