@@ -7,11 +7,16 @@ import {
   useState,
 } from 'react'
 
+import { leaveBehind, type LeaveMotion } from './leaveBehind'
 import { prefersReducedMotion } from './prefersReducedMotion'
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect'
 
-/** Whether what was open is still on its way out, for the milliseconds its motion takes */
-export function useLeaving(open: boolean, duration: number): boolean {
+/** Whether what was open is still on its way out, for the milliseconds its motion takes, or `reduced` where motion is */
+export function useLeaving(
+  open: boolean,
+  duration: number,
+  reduced = 0,
+): boolean {
   const [wasOpen, setWasOpen] = useState(open)
   const [leaving, setLeaving] = useState(false)
 
@@ -23,10 +28,10 @@ export function useLeaving(open: boolean, duration: number): boolean {
     if (!leaving) return
     const timer = setTimeout(
       () => setLeaving(false),
-      prefersReducedMotion() ? 0 : duration,
+      prefersReducedMotion() ? reduced : duration,
     )
     return () => clearTimeout(timer)
-  }, [duration, leaving])
+  }, [duration, leaving, reduced])
 
   return leaving
 }
@@ -35,13 +40,23 @@ const stopPropagation = (event: Event) => event.stopPropagation()
 
 /**
  * Opens a dialog as a modal while its component is mounted. The page behind it does not scroll, and
- * focus, which `focus` moves into the dialog, goes back where it was.
+ * focus, which `focus` moves into the dialog, goes back where it was. Taken away while it is open or
+ * still `leaving`, it goes with `motion` all the same.
  */
 export function useModal(
   dialogRef: RefObject<HTMLDialogElement | null>,
   focus: (dialog: HTMLDialogElement) => void,
+  leaving: boolean,
+  motion: LeaveMotion,
 ): void {
   const focusRef = useRef(focus)
+  const motionRef = useRef(motion)
+  /** When it began to go */
+  const leftAtRef = useRef<number>(undefined)
+
+  useBrowserLayoutEffect(() => {
+    leftAtRef.current = leaving ? performance.now() : undefined
+  }, [leaving])
 
   useBrowserLayoutEffect(() => {
     const dialog = dialogRef.current
@@ -62,6 +77,12 @@ export function useModal(
     focusRef.current(dialog)
 
     return () => {
+      const leftAt = leftAtRef.current
+      leaveBehind(
+        dialog,
+        motionRef.current,
+        leftAt === undefined ? undefined : performance.now() - leftAt,
+      )
       dialog.close?.()
       dialog.removeEventListener('wheel', stopPropagation)
       dialog.removeEventListener('touchmove', stopPropagation)

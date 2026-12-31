@@ -214,9 +214,9 @@ describe('Confirm', () => {
   })
 
   it.each([
-    [false, 159],
-    [true, 0],
-  ])('goes after its motion, with reduced motion %p', (reduced, until) => {
+    [false, 160],
+    [true, 100],
+  ])('goes after its motion, with reduced motion %p', (reduced, takes) => {
     spyOn(window, 'matchMedia').mockImplementation(
       (query) => ({ matches: reduced, media: query }) as MediaQueryList,
     )
@@ -225,11 +225,9 @@ describe('Confirm', () => {
 
     rerender(<Page open={false} />)
     expect(dialog().className).toContain('160ms')
-    if (until) {
-      pass(until)
-      expect(dialog()).toBeInTheDocument()
-    }
-    pass(reduced ? 0 : 1)
+    pass(takes - 1)
+    expect(dialog()).toBeInTheDocument()
+    pass(1)
     expect(screen.queryByRole('alertdialog', { hidden: true })).toBeNull()
   })
 

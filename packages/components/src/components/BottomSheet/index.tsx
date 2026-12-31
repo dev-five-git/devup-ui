@@ -19,6 +19,7 @@ import {
 
 import { mergeRefs } from '../../utils/dom'
 import { IconCheck } from '../../utils/icons'
+import { REDUCED_LEAVE } from '../../utils/leaveBehind'
 import {
   dismissEvents,
   useLeaving,
@@ -46,6 +47,12 @@ const fadeOut = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
 const half = () => css({ flex: 1, minW: '0', px: '4px', styleOrder: 2 })
 /** Milliseconds a closed sheet takes to go */
 const LEAVE = 200
+/** How it goes, from where it was dragged */
+const MOTION = {
+  duration: LEAVE,
+  from: { transform: 'translateY(var(--sheetDrag, 0px))' },
+  to: { transform: 'translateY(100%)' },
+}
 
 export interface BottomSheetOption {
   value: string
@@ -105,7 +112,7 @@ export interface BottomSheetProps extends Omit<
 /** A modal sheet at the bottom of the screen, with something to read, a button or things to pick from */
 export const BottomSheet = forwardRef<HTMLDialogElement, BottomSheetProps>(
   function BottomSheet({ open, ...props }, ref) {
-    const leaving = useLeaving(open, LEAVE)
+    const leaving = useLeaving(open, LEAVE, REDUCED_LEAVE)
 
     if (!open && !leaving) return null
     return <Sheet ref={ref} {...props} leaving={leaving} />
@@ -149,24 +156,37 @@ const Sheet = forwardRef<
     if (!leaving) dialogRef.current?.style.removeProperty('--sheetDrag')
   }, [leaving])
 
-  useModal(dialogRef, (dialog) => {
-    const picked =
-      dialog.querySelector<HTMLElement>('[aria-current=true]') ??
-      dialog.querySelector<HTMLElement>('[data-option]:not(:disabled)')
-    ;(picked ?? dialog).focus()
-  })
+  useModal(
+    dialogRef,
+    (dialog) => {
+      const picked =
+        dialog.querySelector<HTMLElement>('[aria-current=true]') ??
+        dialog.querySelector<HTMLElement>('[data-option]:not(:disabled)')
+      ;(picked ?? dialog).focus()
+    },
+    leaving,
+    MOTION,
+  )
 
   return (
     <Box
       ref={mergeRefs(ref, dialogRef)}
       _backdrop={{
-        _motionReduce: { animation: 'none' },
+        _motionReduce: {
+          animation: leaving
+            ? `${fadeOut} 100ms linear forwards`
+            : `${fadeIn} 100ms linear`,
+        },
         animation: leaving
           ? `${fadeOut} 200ms ease-in forwards`
           : `${fadeIn} 240ms ease-out`,
         bg: 'var(--sheetBackdrop, #00000080)',
       }}
-      _motionReduce={{ animation: 'none' }}
+      _motionReduce={{
+        animation: leaving
+          ? `${fadeOut} 100ms linear forwards`
+          : `${fadeIn} 100ms linear`,
+      }}
       animation={
         leaving
           ? `${sheetOut} 200ms ease-in forwards`
