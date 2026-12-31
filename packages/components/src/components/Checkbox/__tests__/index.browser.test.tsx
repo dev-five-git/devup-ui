@@ -511,6 +511,18 @@ describe('Checkbox', () => {
     },
   )
 
+  it.each(['box', 'check'] as const)(
+    'keeps the mark of a %s off the line of the text, which would move it down',
+    (variant) => {
+      const { container } = render(
+        <Checkbox checked readOnly variant={variant} />,
+      )
+      const all = [...container.querySelectorAll('svg')]
+      expect(all.length).toBeGreaterThan(0)
+      for (const svg of all) expect(svg).toHaveClass('display-0-block--1')
+    },
+  )
+
   describe('for some of a list', () => {
     const line = (container: HTMLElement) =>
       marks(container).map((svg) =>

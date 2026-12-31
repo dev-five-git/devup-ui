@@ -78,6 +78,7 @@ const config = (name) => ({
 })
 const compiler = webpack([config('a'), config('b')])
 const served = {}
+const errors = {}
 let compiles = 0
 let lastDone = Date.now()
 let running = 0
@@ -89,7 +90,9 @@ for (const child of compiler.compilers) {
     running -= 1
     compiles += 1
     lastDone = Date.now()
-    assert(!stats.hasErrors(), stats.toString('errors-only'))
+    // A file can be read while it is being written. The watch then compiles it
+    // again, so only the errors it settles with count
+    errors[child.name] = stats.hasErrors() ? stats.toString('errors-only') : ''
     served[child.name] = Object.fromEntries(
       [...(globalThis.__devupUiServedCss.get(stats.compilation) ?? [])].map(
         ([path, css]) => [relative(fixture, path).replaceAll('\\', '/'), css],
@@ -113,6 +116,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 /** Every stylesheet each watch served last is the one the engine holds */
 function assertCurrent(step) {
   for (const name of ['a', 'b']) {
+    assert(!errors[name], `${step}: ${name} has errors\n${errors[name]}`)
     assert(Object.keys(served[name]).length > 0, `${name} serves nothing`)
     for (const [path, css] of Object.entries(served[name]))
       assert.equal(
