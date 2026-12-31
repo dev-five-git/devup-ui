@@ -175,7 +175,7 @@ async function main() {
     assert.equal(Object.keys(modules).length, 5)
     const css = wasm.getCss(null, false)
     assert(css.includes('blue'))
-    assert(!css.includes('chartreuse'))
+    assert(!css.includes('salmon'))
     const assets = lastStats
       ? Object.fromEntries(
           lastStats.compilation

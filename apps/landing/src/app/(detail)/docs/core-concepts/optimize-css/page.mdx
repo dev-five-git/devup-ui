@@ -14,8 +14,9 @@ export const metadata = {
 # Optimize CSS
 
 Devup UI extracts styles at build time, normalizes supported values, and reuses
-identical atomic rules. It is not a general-purpose CSS minifier: do not assume
-that every decimal or shorthand will be reduced.
+identical atomic rules. Values that mean the same take one form, so they share one
+class. It is not a general-purpose CSS minifier: do not assume that every value
+will be reduced.
 
 Each input below is a standalone source file. With the build plugin configured,
 the shown CSS was emitted by an isolated extraction with an empty theme (`{}`)
@@ -46,12 +47,13 @@ const units = (
 Generated CSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.e{aspect-ratio:16/9}.d{aspect-ratio:5/1}.a{margin:0 0 0 0}.b{padding:16.0000px}.c{width:0}.h{width:100%}.g{width:16rem}.f{width:64px}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.e{aspect-ratio:16/9}.d{aspect-ratio:5/1}.a{margin:0}.b{padding:16px}.c{width:0}.h{width:100%}.g{width:16rem}.f{width:64px}
 ```
 
-- Zero lengths lose their units here, but the four margin values remain
-  `0 0 0 0`; they are not collapsed into one value.
-- The explicit decimal string `16.0000px` is preserved, not shortened to `16px`.
+- Zero lengths lose their units here, and the four equal margin values collapse
+  into one `0`.
+- The decimal string `16.0000px` is shortened to `16px`. Times take the shorter of
+  `s` and `ms`, so `100ms` becomes `.1s`.
 - The integer aspect ratio `500/100` reduces to `5/1`, while `16/9` is unchanged.
 - Numeric width uses Devup UI's scale: `16` becomes `64px`. Explicit `rem` and
   percentage units are preserved. Unitless properties such as `opacity` and
@@ -84,10 +86,11 @@ const colors = (
 Generated CSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.d{background:#000}.a{background:#F00}.b{background:#FF000080}.c{background:#FFF}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.d{background:#000}.b{background:#FF000080}.c{background:#FFF}.a{background:red}
 ```
 
-RGB red, six-digit red, and fully opaque eight-digit red share `#F00`. White and
+RGB red, six-digit red, and fully opaque eight-digit red share `red`, the shortest
+form of the color. White and
 black likewise shorten to `#FFF` and `#000`, including their opaque-alpha forms.
 The RGBA input with alpha `0.5` emits `#FF000080`, as does the equivalent hex
 input in this fixture. Its alpha byte `80` cannot be shortened to a repeated
@@ -181,7 +184,7 @@ const repeated = <div>
 Generated CSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.a{background:red}.b{color:white}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.a{background:red}.b{color:#FFF}
 ```
 
 These three elements share two rules. Reuse reduces repeated CSS without adding

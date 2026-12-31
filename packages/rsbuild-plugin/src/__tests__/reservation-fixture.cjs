@@ -22,7 +22,7 @@ function prepare(root, watch = false) {
   put(
     root,
     'src/unused.js',
-    'import { globalCss } from "@devup-ui/react"; globalCss({".unused":{color:"chartreuse"}})',
+    'import { globalCss } from "@devup-ui/react"; globalCss({".unused":{color:"salmon"}})',
   )
   put(
     root,

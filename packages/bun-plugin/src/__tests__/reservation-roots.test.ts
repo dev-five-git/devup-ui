@@ -71,7 +71,7 @@ it.each(['build', 'runtime'])(
         mkdirSync(join(root, directory), { recursive: true })
         writeFileSync(
           join(root, directory, 'stale.ts'),
-          'import {css} from "@devup-ui/react"; export const stale=css({color:"chartreuse"});',
+          'import {css} from "@devup-ui/react"; export const stale=css({color:"salmon"});',
         )
       }
       writeFileSync(

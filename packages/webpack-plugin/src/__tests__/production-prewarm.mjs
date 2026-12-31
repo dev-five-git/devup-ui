@@ -98,11 +98,11 @@ try {
   )
   write(
     'src/unreachable.tsx',
-    'import { Box } from "@devup-ui/react"; export const unused = <Box color="goldenrod"/>',
+    'import { Box } from "@devup-ui/react"; export const unused = <Box color="orchid"/>',
   )
   write(
     'node_modules/design-system/child.tsx',
-    'import { Box } from "@devup-ui/react"; export const child = <Box color="cyan"/>',
+    'import { Box } from "@devup-ui/react"; export const child = <Box color="teal"/>',
   )
   write('node_modules/design-system/package.json', '{"main":"index.js"}')
   write('node_modules/design-system/index.js', 'export * from "./child"')
@@ -141,7 +141,7 @@ try {
   ])
   assert.deepEqual(configured[1], configured[0])
   assert.deepEqual(configured[2], configured[0])
-  assert.doesNotMatch(sheet(), /maroon|cyan|goldenrod/)
+  assert.doesNotMatch(sheet(), /maroon|teal|orchid/)
   for (const singleCss of [false, true]) {
     // Given the complete set, including an external file hidden by a Next query.
     const productionPrewarmFiles = [
@@ -149,12 +149,12 @@ try {
       'node_modules/design-system/child.tsx',
     ]
     let compiler = apply({ productionPrewarmFiles, singleCss })
-    assert.doesNotMatch(sheet(), /maroon|cyan|goldenrod/)
+    assert.doesNotMatch(sheet(), /maroon|teal|orchid/)
     await prepare(compiler)
     const css = sheet()
     assert.match(css, /color:maroon/)
-    assert.match(css, /color:cyan/)
-    assert.doesNotMatch(css, /goldenrod/)
+    assert.match(css, /color:teal/)
+    assert.doesNotMatch(css, /orchid/)
     const code = productionPrewarmFiles.map((file) => extract(file, singleCss))
     await close(compiler)
     // When the same engine is reset by another compiler with reordered duplicate paths.
@@ -180,12 +180,12 @@ try {
   let compiler = apply({}, './src/page.tsx')
   await prepare(compiler)
   assert.match(sheet(), /maroon/)
-  assert.doesNotMatch(sheet(), /cyan|goldenrod/)
+  assert.doesNotMatch(sheet(), /teal|orchid/)
   await close(compiler)
   // When the complete set is explicitly empty, then even that entry is not prewarmed.
   compiler = apply({ productionPrewarmFiles: [] }, './src/page.tsx')
   await prepare(compiler)
-  assert.doesNotMatch(sheet(), /maroon|cyan|goldenrod/)
+  assert.doesNotMatch(sheet(), /maroon|teal|orchid/)
   await close(compiler)
   compiler = apply({ watch: true, productionPrewarmFiles: ['src/page.tsx'] })
   await prepare(compiler)
@@ -226,7 +226,7 @@ try {
     // Given a valid file sorted before the failing file, initialization partially extracts.
     write(
       'a-valid.tsx',
-      'import { Box } from "@devup-ui/react"; export const c = <Box color="chartreuse" insetX="19px"/>',
+      'import { Box } from "@devup-ui/react"; export const c = <Box color="salmon" insetX="19px"/>',
     )
     // When run preparation rejects (a file it cannot read) or warns (one it
     // cannot extract), the returned compiler still needs awaited shutdown.
@@ -245,14 +245,14 @@ try {
         console.warn = warn
       }
     }
-    assert.match(sheet(), /chartreuse/)
+    assert.match(sheet(), /salmon/)
     assert.match(sheet(), /left:19px/)
     await close(compiler)
     // Then an unrelated generic build resets the partial styles and engine options.
     compiler = apply({}, './src/page.tsx')
     await prepare(compiler)
     assert.match(sheet(), /maroon/)
-    assert.doesNotMatch(sheet(), /chartreuse|failed|left:19px/)
+    assert.doesNotMatch(sheet(), /salmon|failed|left:19px/)
     const cleanOutput = codeExtract(
       'clean.tsx',
       'import { Box } from "@devup-ui/react"; export const c = <Box insetX="23px"/>',

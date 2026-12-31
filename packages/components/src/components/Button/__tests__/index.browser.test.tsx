@@ -183,8 +183,8 @@ describe('Button', () => {
     const { container } = render(<Button variant="ghost" {...props} />)
     expect(stableAnimations(container)).toMatchSnapshot()
     expect(container.querySelector('button')).toHaveClass(
-      'background-0-transparent--1',
-      'border-color-0-transparent--1',
+      'background-0-_h_0000--1',
+      'border-color-0-_h_0000--1',
     )
   })
 

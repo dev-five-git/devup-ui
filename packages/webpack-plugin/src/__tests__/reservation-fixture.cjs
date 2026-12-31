@@ -46,7 +46,7 @@ export const entry = [css({ display: 'grid' }), child, dist];`,
   )
   put(
     'src/Unused.js',
-    `import { globalCss } from '@devup-ui/react'; globalCss({ '.unused': { color: 'magenta' } });`,
+    `import { globalCss } from '@devup-ui/react'; globalCss({ '.unused': { color: 'orchid' } });`,
   )
   put(
     'src/Invalid.js',

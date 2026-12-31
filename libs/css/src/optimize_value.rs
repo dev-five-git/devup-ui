@@ -1173,6 +1173,7 @@ mod tests {
     #[case("scale", &["1.5 1.5", "1.5"], "1.5")]
     #[case("translate", &["10px 0px", "10px"], "10px")]
     #[case("font-weight", &["bold", "700", "BOLD"], "700")]
+    #[case("font-weight", &["bold !important", "700!important"], "700!important")]
     #[case("font-weight", &["normal", "400"], "400")]
     #[case("opacity", &["50%", "0.5", ".50"], ".5")]
     #[case("opacity", &["100%", "1"], "1")]
@@ -1195,6 +1196,10 @@ mod tests {
 
     #[rstest]
     #[case("background-size", "10px 10px")]
+    #[case("padding", "1px 1px 1px 1px 1px")]
+    #[case("color", "rgb(1,2,3,4,5)")]
+    #[case("color", "hsl(1rad 100% 50%)")]
+    #[case("content", "`a;` b")]
     #[case("background-position", "10px 10px")]
     #[case("padding", "var(--a) var(--a)")]
     #[case("place-content", "baseline baseline")]

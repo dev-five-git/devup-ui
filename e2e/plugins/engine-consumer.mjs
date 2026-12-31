@@ -1009,11 +1009,8 @@ async function consumeRsbuild(context) {
     assert.equal(children.length, 1)
     const assets = assetsOf(children[0].compilation)
     const css = selected.getCss(null, false)
-    assert.match(css, /cyan/)
-    assert.match(
-      css,
-      revisionColor === 'goldenrod' ? /goldenrod/ : /rebeccapurple/,
-    )
+    assert.match(css, /aqua/)
+    assert.match(css, revisionColor === 'goldenrod' ? /#DAA520/ : /#639/)
     for (const [path, value] of served) {
       assert.equal(
         value,
@@ -1506,7 +1503,7 @@ export function prepareBunFixture(directory, customShorthands = true) {
     )
   put(
     join(directory, 'src/Unused.ts'),
-    'import {css} from "@devup-ui/react"; export const unused=css({color:"magenta"});',
+    'import {css} from "@devup-ui/react"; export const unused=css({color:"orchid"});',
   )
 }
 
@@ -1555,7 +1552,7 @@ async function consumeBun(context) {
   const snapshot = (assets, sources) => {
     const state = compilerState(selected)
     assert.equal(state.residual, 0)
-    assert(!state.css.includes('magenta'))
+    assert(!state.css.includes('orchid'))
     for (const [name, source] of Object.entries(sources)) {
       assert(typeof source === 'string' && source.length > 0, name)
       assert.doesNotMatch(
@@ -1666,7 +1663,7 @@ async function consumeBun(context) {
         .filter(([name]) => name.endsWith('.css'))
         .map(([, text]) => text)
         .join('\n')
-      assert(css.includes('19px') && !css.includes('magenta'))
+      assert(css.includes('19px') && !css.includes('orchid'))
       for (const file of entries) {
         const classes = /\bcls\s*=\s*["']([^"']+)["']/
           .exec(sources[file])?.[1]
@@ -2890,8 +2887,8 @@ export async function consume({
         .filter(([path]) => path.endsWith('.css'))
         .map(([, content]) => content)
         .join('\n')
-      assert.match(shippedCss, /cyan/)
-      assert.match(shippedCss, /goldenrod|rebeccapurple/)
+      assert.match(shippedCss, /aqua|#0ff\b/i)
+      assert.match(shippedCss, /#daa520|#639\b/i)
       return {
         outputs: Object.fromEntries(
           [...outputs].sort(([a], [b]) => a.localeCompare(b)),

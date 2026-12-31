@@ -41,11 +41,11 @@ const units = (
 生成されたCSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.e{aspect-ratio:16/9}.d{aspect-ratio:5/1}.a{margin:0 0 0 0}.b{padding:16.0000px}.c{width:0}.h{width:100%}.g{width:16rem}.f{width:64px}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.e{aspect-ratio:16/9}.d{aspect-ratio:5/1}.a{margin:0}.b{padding:16px}.c{width:0}.h{width:100%}.g{width:16rem}.f{width:64px}
 ```
 
-- この例では、0の長さから単位が取り除かれますが、4つのmarginの値は`0 0 0 0`のまま残り、1つの値にはまとめられません。
-- 明示的な小数の文字列`16.0000px`は、`16px`に短縮されず、そのまま維持されます。
+- この例では、0の長さから単位が取り除かれ、同じ値である4つのmarginは1つの`0`にまとめられます。
+- 小数の文字列`16.0000px`は`16px`に短縮されます。時間は`s`と`ms`のうち短い方が使われるため、`100ms`は`.1s`になります。
 - 整数のアスペクト比`500/100`は`5/1`に約分され、`16/9`は変わりません。
 - 数値のwidthにはDevup UIのスケールが使われるため、`16`は`64px`になります。明示的な`rem`とパーセントの単位は、そのまま維持されます。`opacity`や`aspectRatio`のような単位のないプロパティには、この4倍のスケールは適用されません。
 
@@ -74,10 +74,10 @@ const colors = (
 生成されたCSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.d{background:#000}.a{background:#F00}.b{background:#FF000080}.c{background:#FFF}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.d{background:#000}.b{background:#FF000080}.c{background:#FFF}.a{background:red}
 ```
 
-RGBの赤、6桁の赤、完全に不透明な8桁の赤は、すべて`#F00`を共有します。白と黒も同様に、不透明なアルファの形式を含めて`#FFF`と`#000`に短縮されます。アルファが`0.5`のRGBAの入力は`#FF000080`を出力し、この例の同等のhexの入力も同じ結果になります。アルファのバイト`80`は、同じhexの数字の繰り返しではないため、短縮できません。特に、`#f000`は半透明の赤ではなく、完全に透明な赤を意味します。
+RGBの赤、6桁の赤、完全に不透明な8桁の赤は、すべて最も短い表記である`red`を共有します。白と黒も同様に、不透明なアルファの形式を含めて`#FFF`と`#000`に短縮されます。アルファが`0.5`のRGBAの入力は`#FF000080`を出力し、この例の同等のhexの入力も同じ結果になります。アルファのバイト`80`は、同じhexの数字の繰り返しではないため、短縮できません。特に、`#f000`は半透明の赤ではなく、完全に透明な赤を意味します。
 
 ## グローバルCSSの抽出
 
@@ -161,7 +161,7 @@ const repeated = <div>
 生成されたCSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.a{background:red}.b{color:white}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.a{background:red}.b{color:#FFF}
 ```
 
 これら3つの要素は、2つのルールを共有します。再利用により、ランタイムのスタイリング用JavaScriptを追加することなく、繰り返されるCSSを減らせます。上の例は観察された出力を説明するだけであり、すべての値について、可能な限り最も短い表現を保証するものではありません。

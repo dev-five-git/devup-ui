@@ -13,7 +13,7 @@ module.exports = function snapshot(stats, fixture, extracts) {
       wasm.getCss(number, false),
     ),
   ].join('\n')
-  assert(!css.includes('magenta'), 'unused scratch CSS must not leak')
+  assert(!css.includes('orchid'), 'unused scratch CSS must not leak')
   return {
     transformed: { ...state.transformed },
     classes: JSON.parse(wasm.exportClassMap()),

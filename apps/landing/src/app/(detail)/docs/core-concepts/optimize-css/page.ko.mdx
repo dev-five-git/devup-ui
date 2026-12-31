@@ -46,12 +46,13 @@ const units = (
 생성된 CSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.e{aspect-ratio:16/9}.d{aspect-ratio:5/1}.a{margin:0 0 0 0}.b{padding:16.0000px}.c{width:0}.h{width:100%}.g{width:16rem}.f{width:64px}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.e{aspect-ratio:16/9}.d{aspect-ratio:5/1}.a{margin:0}.b{padding:16px}.c{width:0}.h{width:100%}.g{width:16rem}.f{width:64px}
 ```
 
-- 이 예시에서 0 길이는 단위가 제거되지만, 네 개의 margin 값은
-  `0 0 0 0`으로 남으며 하나의 값으로 합쳐지지 않습니다.
-- 명시적인 소수 문자열 `16.0000px`는 `16px`로 줄어들지 않고 그대로 유지됩니다.
+- 이 예시에서 0 길이는 단위가 제거되고, 같은 값인 네 개의 margin은
+  하나의 `0`으로 합쳐집니다.
+- 소수 문자열 `16.0000px`는 `16px`로 줄어듭니다. 시간은 `s`와 `ms` 중 짧은 쪽을
+  사용하므로 `100ms`는 `.1s`가 됩니다.
 - 정수 종횡비 `500/100`은 `5/1`로 약분되며, `16/9`는 바뀌지 않습니다.
 - 숫자 width는 Devup UI의 스케일을 사용하므로 `16`은 `64px`가 됩니다. 명시적인 `rem`과
   퍼센트 단위는 그대로 유지됩니다. `opacity`나 `aspectRatio` 같은
@@ -83,10 +84,10 @@ const colors = (
 생성된 CSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.d{background:#000}.a{background:#F00}.b{background:#FF000080}.c{background:#FFF}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.d{background:#000}.b{background:#FF000080}.c{background:#FFF}.a{background:red}
 ```
 
-RGB 빨강, 6자리 빨강, 완전 불투명한 8자리 빨강은 모두 `#F00`을 공유합니다. 흰색과
+RGB 빨강, 6자리 빨강, 완전 불투명한 8자리 빨강은 모두 가장 짧은 표기인 `red`를 공유합니다. 흰색과
 검은색도 마찬가지로 불투명 알파 형식을 포함해 `#FFF`와 `#000`으로 축약됩니다.
 알파가 `0.5`인 RGBA 입력은 `#FF000080`을 출력하며, 이 예제의 동등한 hex
 입력도 같습니다. 알파 바이트 `80`은 같은 hex 숫자 하나를 반복한 형태로
@@ -180,7 +181,7 @@ const repeated = <div>
 생성된 CSS:
 
 ```text
-/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.a{background:red}.b{color:white}
+/*! devup-ui v1.0.82 | Apache License 2.0 | https://devup-ui.com */.a{background:red}.b{color:#FFF}
 ```
 
 이 세 요소는 두 규칙을 공유합니다. 재사용은 런타임 스타일링용 JavaScript를
