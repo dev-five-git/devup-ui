@@ -181,6 +181,12 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
       py={!isDefault && { sm: '5px', md: '6px', lg: '8px' }[size]}
       role="switch"
       selectors={{
+        // What a mouse is over, for a finger as well
+        '&:active:not([aria-disabled=true])': {
+          color: resultValue
+            ? 'var(--primaryHoverBg, var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848))))'
+            : 'var(--hoverBg, var(--inputIcon, light-dark(#75757F, #93939B)))',
+        },
         '&[aria-disabled=true]': {
           cursor: 'not-allowed',
           color: colors?.disabledBg && 'var(--disabledBg)',
@@ -213,6 +219,12 @@ export const Toggle = forwardRef<HTMLDivElement, ToggleProps>(function Toggle(
       w={{ sm: '28px', md: '36px', lg: '50px' }[size]}
     >
       <Box
+        _groupActive={
+          !disabled &&
+          colors?.switchHoverOutline && {
+            boxShadow: '0 0 0 4px var(--switchHoverOutline)',
+          }
+        }
         _media={{
           '(hover: hover)': {
             _groupHover: !disabled &&
