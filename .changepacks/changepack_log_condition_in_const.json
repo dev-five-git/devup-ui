@@ -1,0 +1,16 @@
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "bindings/devup-ui-binding/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-x64-gnu/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-arm64-gnu/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-x64-musl/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-arm64-musl/package.json": "Patch",
+    "bindings/devup-ui-binding-darwin-x64/package.json": "Patch",
+    "bindings/devup-ui-binding-darwin-arm64/package.json": "Patch",
+    "bindings/devup-ui-binding-win32-x64-msvc/package.json": "Patch",
+    "bindings/devup-ui-binding-win32-arm64-msvc/package.json": "Patch"
+  },
+  "note": "A theme token is no longer lost when the condition that picks it is first put in a `const` (#1338). With `const line = on ? '0 0 0 2px $primary' : '0 0 0 1px $control'`, `<Box boxShadow={line} />` set a CSS variable to that text at runtime, where a browser reads no token, so the shadow was gone without an error. The style prop now gets the classes the condition gives when it is written in the prop, by comparing `line` with each value: `line === '0 0 0 2px $primary' ? 'a' : 'b'`. This holds for `&&` and nested conditions, inside selectors, responsive arrays and spread objects, and for a `const` that names another one. Where a branch is only known at runtime, as in `on ? '$primary' : color`, the token gets its class and the rest stays a CSS variable. A `styleOrder` read from such a `const` no longer stops the build.",
+  "date": "2026-12-31T02:00:00.000Z"
+}
