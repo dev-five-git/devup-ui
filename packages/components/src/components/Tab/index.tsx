@@ -7,6 +7,7 @@ import {
   createContext,
   forwardRef,
   type KeyboardEvent,
+  useCallback,
   useContext,
   useEffect,
   useId,
@@ -78,10 +79,11 @@ export const Tab = forwardRef<HTMLDivElement, TabProps>(function Tab(
     setInnerValue(next)
     onValueChange?.(next)
   }
-  // Without a default, the first enabled tab to mount is selected, quietly
-  const selectFirst = (first: string) => {
+  // Without a default, the first enabled tab to mount is selected, quietly.
+  // The same function on every render, as each tab calls it in an effect
+  const selectFirst = useCallback((first: string) => {
     setInnerValue((current) => current ?? first)
-  }
+  }, [])
 
   return (
     <TabContext.Provider
@@ -159,6 +161,7 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
     const underlineRef = useRef<Underline>(undefined)
     const [moreBefore, setMoreBefore] = useState(false)
     const [moreAfter, setMoreAfter] = useState(false)
+    const moreRef = useRef({ before: false, after: false })
 
     // Before the new tab is painted with its underline
     useBrowserLayoutEffect(() => {
@@ -185,8 +188,15 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         const { clientWidth, scrollLeft, scrollWidth } = list
         // Scroll positions can stop a fraction of a pixel short of the end, and
         // go below 0 where a row pulled past its start bounces back
-        setMoreBefore(scrollLeft > 1)
-        setMoreAfter(scrollWidth - clientWidth > Math.max(scrollLeft, 0) + 1)
+        const before = scrollLeft > 1
+        const after = scrollWidth - clientWidth > Math.max(scrollLeft, 0) + 1
+        // Only what has changed. This runs after every render, and React can
+        // queue an update for the same value too. Typing in a panel without a
+        // pause then piles them up until React throws and the key is lost
+        const more = moreRef.current
+        if (before !== more.before) setMoreBefore(before)
+        if (after !== more.after) setMoreAfter(after)
+        moreRef.current = { before, after }
       }
       update()
       list.addEventListener('scroll', update, { passive: true })
