@@ -11,6 +11,7 @@ import {
 } from 'react'
 
 import { IconChevronDown, IconX } from '../../utils/icons'
+import { REDUCED_LEAVE } from '../../utils/leaveBehind'
 import { dismissEvents, useLeaving, useModal } from '../../utils/modal'
 import { pageFont } from '../../utils/pageFont'
 import { prefersReducedMotion } from '../../utils/prefersReducedMotion'
@@ -29,6 +30,12 @@ const fadeIn = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
 const fadeOut = keyframes({ from: { opacity: 1 }, to: { opacity: 0 } })
 /** Milliseconds a closed panel takes to go */
 const LEAVE = 200
+/** How it goes */
+const MOTION = {
+  duration: LEAVE,
+  from: { transform: 'none' },
+  to: { transform: 'translateX(100%)' },
+}
 /** Milliseconds pages take to unfold */
 const UNFOLD = 200
 
@@ -119,7 +126,7 @@ export interface HeaderPanelProps extends HeaderPart {
 
 /** The items under each other, over the whole screen or at the end of it, where there is no room for the bar */
 export function HeaderPanel({ open, ...props }: HeaderPanelProps) {
-  const leaving = useLeaving(open, LEAVE)
+  const leaving = useLeaving(open, LEAVE, REDUCED_LEAVE)
   return open || leaving ? <Panel {...props} leaving={leaving} /> : null
 }
 
@@ -146,7 +153,7 @@ function Panel({
     const start = items.find((item) => item.items && holds(item, current))
     return start && keyOf(start)
   })
-  useModal(dialogRef, () => closeRef.current?.focus())
+  useModal(dialogRef, () => closeRef.current?.focus(), leaving, MOTION)
 
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timerRef.current), [])
@@ -155,13 +162,21 @@ function Panel({
     <Box
       ref={dialogRef}
       _backdrop={{
-        _motionReduce: { animation: 'none' },
+        _motionReduce: {
+          animation: leaving
+            ? `${fadeOut} 100ms linear forwards`
+            : `${fadeIn} 100ms linear`,
+        },
         animation: leaving
           ? `${fadeOut} 200ms ease-in forwards`
           : `${fadeIn} 240ms ease-out`,
         bg: '#00000080',
       }}
-      _motionReduce={{ animation: 'none' }}
+      _motionReduce={{
+        animation: leaving
+          ? `${fadeOut} 100ms linear forwards`
+          : `${fadeIn} 100ms linear`,
+      }}
       animation={
         leaving
           ? `${slideOut} 200ms ease-in forwards`

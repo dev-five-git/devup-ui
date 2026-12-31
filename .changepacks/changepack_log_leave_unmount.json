@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "`BottomSheet`, `Confirm`, the panel of `Header` and the dialog of `ColorPicker` go with their motion where they are taken away while still open, as when picking something in a sheet opens another page. They vanished at once before, as their motion ran only where `open` turned false. What was open now goes over the new page, which does not wait for it, and cannot be pressed or read on its way. With reduced motion they now fade in and out for 100ms in their place, where they came and went at once.",
+  "date": "2026-12-31T13:20:00.000Z"
+}
