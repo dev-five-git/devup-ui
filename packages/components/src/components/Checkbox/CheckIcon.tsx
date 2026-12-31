@@ -1,3 +1,5 @@
+import { css } from '@devup-ui/react'
+
 /** A check, or a line for some of many, in the middle of a box of 20px; larger where there is no box around it */
 export function CheckIcon({
   alone,
@@ -12,6 +14,8 @@ export function CheckIcon({
   return (
     <svg
       aria-hidden="true"
+      // On a line of text, it would be lower the higher that line is
+      className={css({ display: 'block', styleOrder: 1 })}
       fill="none"
       height="20"
       stroke="currentColor"
