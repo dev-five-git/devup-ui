@@ -1198,6 +1198,7 @@ mod tests {
     #[case("background-size", "10px 10px")]
     #[case("padding", "1px 1px 1px 1px 1px")]
     #[case("color", "rgb(1,2,3,4,5)")]
+    #[case("color", "#12345")]
     #[case("color", "hsl(1rad 100% 50%)")]
     #[case("content", "`a;` b")]
     #[case("background-position", "10px 10px")]
