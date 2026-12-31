@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "`Tab`, `Toggle` and `Checkbox` show that they are pressed on a phone, where nothing changed while a finger was on them",
-  "date": "2026-12-31T19:45:00.000Z"
-}
