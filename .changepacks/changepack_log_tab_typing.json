@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "Typing without a pause in a field inside `Tab` no longer loses a key. `Tab` and `TabList` set the same state again after every render, and where 50 keys came before React got to those updates, it threw \"Maximum update depth exceeded\" and dropped the key. This could happen with a key held down on a slow page. They now set state only when it changes.",
-  "date": "2026-12-31T11:00:00.000Z"
-}
