@@ -146,7 +146,7 @@ impl<'a> Inline<'_, 'a> {
                 self.choose(&mut branch.alternate, props);
             }
             Expression::LogicalExpression(branch) => {
-                if branch.operator == LogicalOperator::Coalesce {
+                if branch.operator != LogicalOperator::And {
                     self.choose(&mut branch.left, props);
                 }
                 self.choose(&mut branch.right, props);

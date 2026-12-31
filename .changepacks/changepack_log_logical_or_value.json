@@ -1,0 +1,16 @@
+{
+  "changes": {
+    "bindings/devup-ui-wasm/package.json": "Patch",
+    "bindings/devup-ui-binding/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-x64-gnu/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-arm64-gnu/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-x64-musl/package.json": "Patch",
+    "bindings/devup-ui-binding-linux-arm64-musl/package.json": "Patch",
+    "bindings/devup-ui-binding-darwin-x64/package.json": "Patch",
+    "bindings/devup-ui-binding-darwin-arm64/package.json": "Patch",
+    "bindings/devup-ui-binding-win32-x64-msvc/package.json": "Patch",
+    "bindings/devup-ui-binding-win32-arm64-msvc/package.json": "Patch"
+  },
+  "note": "`a || b` in a style gives the value of `a` (#1340). `<Box bg={color || 'red'} />` wrote only the fallback, so the element had no background where `color` was set. It now gives what `color ? color : 'red'` gives, in selectors, responsive arrays, spread objects and `css()` as well, and `a` is evaluated once. Where the left side can only be a boolean, as in `a === b || '1px'`, the output stays as it was, as `true` is no style. A left side whose styles the build cannot read, as in `_hover={hover || { bg: 'red' }}` or `css({ bg: color || 'red' })`, was dropped without a word and now stops the build with the message `??` gives there. For a flag, write `_hover={!disabled && { bg: 'red' }}`.",
+  "date": "2026-12-31T04:00:00.000Z"
+}

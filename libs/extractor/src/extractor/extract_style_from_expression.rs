@@ -905,73 +905,64 @@ pub(super) fn extract_projected<'a>(
                 )
             }
             Expression::LogicalExpression(logical) => {
-                projection.conditional(logical.operator == LogicalOperator::Coalesce);
-                let res = Some(Box::new(ExtractStyleProp::StaticArray(
-                    projection
-                        .extract(
-                            inputs,
-                            name,
-                            &mut logical.right,
-                            (level, selector, locate),
-                            literal_handling,
-                            prepare,
-                        )
-                        .styles,
-                )));
-                match logical.operator {
-                    LogicalOperator::Or => ExtractResult {
-                        styles: vec![ExtractStyleProp::Conditional {
-                            condition: logical.left.clone_in(ast_builder.allocator()),
-                            consequent: None,
-                            alternate: res,
-                        }],
-                        ..ExtractResult::default()
-                    },
-                    LogicalOperator::And => ExtractResult {
-                        styles: vec![ExtractStyleProp::Conditional {
-                            condition: logical.left.clone_in(ast_builder.allocator()),
-                            consequent: res,
-                            alternate: None,
-                        }],
-                        ..ExtractResult::default()
-                    },
-                    LogicalOperator::Coalesce => ExtractResult {
-                        styles: vec![ExtractStyleProp::Conditional {
-                            condition: Expression::new_logical_expression(
-                                SPAN,
-                                Expression::new_binary_expression(
-                                    SPAN,
-                                    logical.left.clone_in(ast_builder.allocator()),
-                                    BinaryOperator::StrictInequality,
-                                    Expression::new_null_literal(SPAN, ast_builder),
-                                    ast_builder,
-                                ),
-                                LogicalOperator::And,
-                                Expression::new_binary_expression(
-                                    SPAN,
-                                    logical.left.clone_in(ast_builder.allocator()),
-                                    BinaryOperator::StrictInequality,
-                                    Expression::new_identifier(SPAN, "undefined", ast_builder),
-                                    ast_builder,
-                                ),
-                                ast_builder,
-                            ),
-                            consequent: Some(Box::new(ExtractStyleProp::StaticArray(
-                                projection
-                                    .extract(
-                                        inputs,
-                                        name,
-                                        &mut logical.left,
-                                        (level, selector, locate),
-                                        literal_handling,
-                                        prepare,
-                                    )
-                                    .styles,
-                            ))),
-                            alternate: res,
-                        }],
-                        ..ExtractResult::default()
-                    },
+                // `a || b` and `a ?? b` give `a` where they do not give `b`
+                let gives_left = match logical.operator {
+                    LogicalOperator::And => false,
+                    LogicalOperator::Or => !crate::const_fold::only_true(&logical.left),
+                    LogicalOperator::Coalesce => true,
+                };
+                projection.conditional(gives_left);
+                let mut side = |value: &mut Expression<'a>| {
+                    Box::new(ExtractStyleProp::StaticArray(
+                        projection
+                            .extract(
+                                inputs,
+                                name,
+                                value,
+                                (level, selector, locate),
+                                literal_handling,
+                                prepare,
+                            )
+                            .styles,
+                    ))
+                };
+                let right = Some(side(&mut logical.right));
+                let condition = if logical.operator == LogicalOperator::Coalesce {
+                    Expression::new_logical_expression(
+                        SPAN,
+                        Expression::new_binary_expression(
+                            SPAN,
+                            logical.left.clone_in(ast_builder.allocator()),
+                            BinaryOperator::StrictInequality,
+                            Expression::new_null_literal(SPAN, ast_builder),
+                            ast_builder,
+                        ),
+                        LogicalOperator::And,
+                        Expression::new_binary_expression(
+                            SPAN,
+                            logical.left.clone_in(ast_builder.allocator()),
+                            BinaryOperator::StrictInequality,
+                            Expression::new_identifier(SPAN, "undefined", ast_builder),
+                            ast_builder,
+                        ),
+                        ast_builder,
+                    )
+                } else {
+                    logical.left.clone_in(ast_builder.allocator())
+                };
+                let left = gives_left.then(|| side(&mut logical.left));
+                let (consequent, alternate) = if logical.operator == LogicalOperator::And {
+                    (right, None)
+                } else {
+                    (left, right)
+                };
+                ExtractResult {
+                    styles: vec![ExtractStyleProp::Conditional {
+                        condition,
+                        consequent,
+                        alternate,
+                    }],
+                    ..ExtractResult::default()
                 }
             }
             Expression::ArrayExpression(array) => {

@@ -66,6 +66,19 @@ fn inlined(code: &str) -> String {
     "<Box bg={@ ?? 'red'} />",
     &[("c === \"$primary\"", "on")]
 )]
+#[case::or(
+    "on ? '$primary' : undefined",
+    "<Box bg={@ || 'red'} />",
+    &[("c === \"$primary\"", "on")]
+)]
+#[case::or_in_selector(
+    "on && '$primary'",
+    "<Box _hover={{ bg: @ || '$control' }} />",
+    &[
+        ("(c === \"$primary\" ? \"$primary\" : undefined) ?", "on && \"$primary\" ?"),
+        ("c === \"$primary\"", "on")
+    ]
+)]
 #[case::nothing("on ? '$primary' : undefined", "<Box bg={@} />", &[("c === \"$primary\"", "on")])]
 #[case::null("on ? null : '$primary'", "<Box bg={@} />", &[("c === null", "on")])]
 #[case::numbers("on ? 4 : 8", "<Box w={@} />", &[("c === 4", "on")])]
@@ -217,7 +230,7 @@ fn a_const_is_compared_with_what_it_may_hold(
     "const c = on ? 'a' : 'b';",
     "<Box bg={c === \"a\" ? \"red\" : \"blue\"} />"
 )]
-#[case::tested("const c = on ? 'a' : null;", "<Box bg={c || \"red\"} />")]
+#[case::tested("const c = on ? 'a' : null;", "<Box bg={c && \"red\"} />")]
 #[case::key(
     "const c = on ? 'a' : 'b';",
     "<Box bg={{ a: \"red\", b: \"blue\" }[c]} />"
