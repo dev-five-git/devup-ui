@@ -27,6 +27,9 @@ impl<'a> Inline<'_, 'a> {
                 inline.reading_styles(styles, |inline| {
                     inline.reading_objects(root || styles, |inline| match property {
                         ObjectPropertyKind::ObjectProperty(property) if root || styles => {
+                            if styles {
+                                inline.choose(&mut property.value, false);
+                            }
                             inline.visit_expression(&mut property.value);
                             if property.shorthand
                                 && !matches!(property.value, Expression::Identifier(_))
@@ -35,6 +38,7 @@ impl<'a> Inline<'_, 'a> {
                             }
                         }
                         ObjectPropertyKind::SpreadProperty(spread) if styles => {
+                            inline.choose(&mut spread.argument, true);
                             inline.style_spread(&mut spread.argument);
                         }
                         property => inline.visit_object_property_kind(property),

@@ -8,7 +8,7 @@ use super::{Inlined, inline_constants};
 use crate::ExtractOption;
 use crate::css_prop::CssProp;
 
-fn inline(code: &str) -> (String, Inlined) {
+pub(super) fn inline(code: &str) -> (String, Inlined) {
     let allocator = Allocator::default();
     let mut program = Parser::new(&allocator, code, SourceType::tsx())
         .parse()

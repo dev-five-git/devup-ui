@@ -54,6 +54,7 @@ mod safety_tests;
 mod imported_css_root;
 
 mod change_presence;
+mod choices;
 mod stylesheet_exports;
 
 #[derive(Clone, Debug)]
@@ -970,11 +971,14 @@ fn inline_in<'a>(
                 symbols.extend(symbol.get().map(|symbol| (symbol, constant.clone())));
             }
         }
-        let mut pending = declarations;
-        pending.retain(|symbol, _| {
-            read.symbols.contains(symbol)
-                && scoping.symbol_scope_id(*symbol) != scoping.root_scope_id()
-        });
+        let mut pending: FxHashMap<_, _> = declarations
+            .iter()
+            .filter(|(symbol, _)| {
+                read.symbols.contains(symbol)
+                    && scoping.symbol_scope_id(**symbol) != scoping.root_scope_id()
+            })
+            .map(|(symbol, init)| (*symbol, init))
+            .collect();
         loop {
             let values = ConstantReads {
                 scoping,
@@ -1083,6 +1087,22 @@ fn inline_in<'a>(
         .into_iter()
         .filter_map(|(span, address)| px.contains_key(&(span.start, span.end)).then_some(address))
         .collect();
+    // Before the objects declared below the top level join the constants: code
+    // may change one, which only counting its reads tells
+    let values = ConstantReads {
+        scoping,
+        initialization: &initialization,
+        symbols: &symbols,
+        local_ends: &local_ends,
+        deferred: &deferred,
+    };
+    let choices: FxHashMap<_, _> = declarations
+        .iter()
+        .filter(|(symbol, _)| read.symbols.contains(symbol) && !symbols.contains_key(symbol))
+        .filter_map(|(symbol, init)| {
+            choices::Choice::read(init, &declarations, &values).map(|choice| (*symbol, choice))
+        })
+        .collect();
     let mut declared = Vec::new();
     for symbol in scoping.symbol_ids() {
         if scoping.symbol_scope_id(symbol) != scoping.root_scope_id()
@@ -1098,6 +1118,7 @@ fn inline_in<'a>(
         }
     }
     if !symbols.is_empty()
+        || !choices.is_empty()
         || !shapes.is_empty()
         || !invalid.is_empty()
         || reads_math
@@ -1111,6 +1132,7 @@ fn inline_in<'a>(
             scoping,
             initialization: &initialization,
             symbols: &symbols,
+            choices: &choices,
             copy_symbols: &copy_symbols,
             style_object_symbols: &style_object_symbols,
             shapes: &shapes,
@@ -3078,6 +3100,9 @@ struct Inline<'s, 'a> {
     scoping: &'s Scoping,
     initialization: &'s initialization::Initialization,
     symbols: &'s FxHashMap<SymbolId, Constant>,
+    /// The bindings holding one of a few constants, which only running the
+    /// code tells
+    choices: &'s FxHashMap<SymbolId, choices::Choice>,
     /// Only bindings whose every original read is an object-copy site may be
     /// substituted into native pass-through spreads.
     copy_symbols: &'s FxHashSet<SymbolId>,
@@ -3125,19 +3150,22 @@ struct ConstantReads<'s> {
 }
 
 impl ConstantReads<'_> {
+    /// The binding `identifier` reads, unless it reads it before it holds its
+    /// value
+    fn initialized(&self, identifier: &IdentifierReference<'_>) -> Option<SymbolId> {
+        let reference = identifier.reference_id.get()?;
+        let symbol = self.scoping.get_reference(reference).symbol_id()?;
+        (self.initialization.allows(identifier)
+            && self.local_ends.get(&symbol).is_none_or(|end| {
+                identifier.span.start >= *end || self.deferred.contains(&reference)
+            }))
+        .then_some(symbol)
+    }
+
     fn constant(&self, expression: &Expression<'_>) -> Option<Constant> {
         match expression {
             Expression::Identifier(identifier) => {
-                let reference = identifier.reference_id.get()?;
-                let symbol = self.scoping.get_reference(reference).symbol_id()?;
-                if !self.initialization.allows(identifier)
-                    || self.local_ends.get(&symbol).is_some_and(|end| {
-                        identifier.span.start < *end && !self.deferred.contains(&reference)
-                    })
-                {
-                    return None;
-                }
-                self.symbols.get(&symbol).cloned()
+                self.symbols.get(&self.initialized(identifier)?).cloned()
             }
             Expression::StaticMemberExpression(member) if self.is_global_math(&member.object) => {
                 math_constant(member.property.name.as_str())
@@ -3211,6 +3239,22 @@ impl ConstantReads<'_> {
                 }
             }
             _ => crate::utils::js_number_literal(expression).map(Constant::Number),
+        })
+    }
+
+    /// Whether a condition reading `expression` holds, when it is a constant
+    /// read or a literal
+    fn holds(&self, expression: &Expression<'_>) -> Option<bool> {
+        Some(match self.operand(expression)? {
+            Constant::String(text) => !text.is_empty(),
+            Constant::Number(number) => number != 0.0 && !number.is_nan(),
+            Constant::Null | Constant::Undefined => false,
+            Constant::Bool(value) => value,
+            Constant::Style(Some(styles)) => styles
+                .iter()
+                .any(|style| !matches!(style, crate::ExtractStyleValue::LayerOrder(_))),
+            Constant::Style(None) => return None,
+            _ => true,
         })
     }
 
@@ -3339,20 +3383,8 @@ impl<'a> Inline<'_, 'a> {
         self.values().operand(expression)
     }
 
-    /// Whether a condition reading `expression` holds, when it is a constant
-    /// read or a literal
     fn holds(&self, expression: &Expression<'a>) -> Option<bool> {
-        Some(match self.operand(expression)? {
-            Constant::String(text) => !text.is_empty(),
-            Constant::Number(number) => number != 0.0 && !number.is_nan(),
-            Constant::Null | Constant::Undefined => false,
-            Constant::Bool(value) => value,
-            Constant::Style(Some(styles)) => styles
-                .iter()
-                .any(|style| !matches!(style, crate::ExtractStyleValue::LayerOrder(_))),
-            Constant::Style(None) => return None,
-            _ => true,
-        })
+        self.values().holds(expression)
     }
 
     /// The side of a condition or of `&&`, `||` or `??` a constant or literal
@@ -3934,6 +3966,9 @@ impl<'a> VisitMut<'a> for Inline<'_, 'a> {
                 continue;
             }
             let objects = styled && component_style_object_attribute(attribute);
+            if objects {
+                self.choose_attribute(attribute);
+            }
             self.reading_styles(objects, |inline| {
                 inline
                     .reading_objects(objects, |inline| inline.visit_jsx_attribute_item(attribute));
@@ -3983,6 +4018,8 @@ impl<'a> VisitMut<'a> for Inline<'_, 'a> {
     }
 }
 
+#[cfg(test)]
+mod choices_tests;
 #[cfg(test)]
 mod exact_edge_tests;
 #[cfg(test)]
