@@ -26,7 +26,10 @@ The root preparer prints its unique temporary evidence directory. It retains the
 production `.node`, generated entry, build profiles, child records and `run.json`
 with commands, process IDs, statuses, durations and the addon hash. Runtime addon
 profiles inherit tarpaulin's `%m`/`%p` path under its own target profile directory.
-No report is replaced or manually merged. Full-source JSON is produced only by
+No report is merged. `settle.mjs` settles the XML report before the 100 percent is
+checked: since 1.100, rustc records no count for the line that opens a block, such as
+the head of a match arm, which tarpaulin reports as never run. Such a line counts only
+when the line that can only run after it ran. Full-source JSON is produced only by
 the private evidence experiment, outside the linted repository root. Ordinary Node and the installed
 latest stable Rust/tarpaulin are used on Windows and Linux.
 
