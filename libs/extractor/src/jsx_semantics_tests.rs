@@ -20,6 +20,7 @@ mod evaluation_edges;
 mod factory_order;
 mod forwarded;
 mod gate_edges;
+mod logical_values;
 mod ordered;
 mod pass_through;
 mod pass_through_edges;

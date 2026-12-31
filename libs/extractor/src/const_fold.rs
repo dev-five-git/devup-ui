@@ -234,6 +234,30 @@ impl<'a> Fold<'_, 'a> {
     }
 }
 
+/// Whether `expression` can be no other truthy value than `true`, which gives
+/// no style: `a === b || '1px'` has a style only where it gives `'1px'`
+pub(crate) fn only_true(expression: &Expression<'_>) -> bool {
+    match unwrap_syntax_only(expression) {
+        Expression::BooleanLiteral(_) => true,
+        Expression::UnaryExpression(unary) => {
+            matches!(
+                unary.operator,
+                UnaryOperator::LogicalNot | UnaryOperator::Delete
+            )
+        }
+        Expression::BinaryExpression(binary) => {
+            binary.operator.is_equality()
+                || binary.operator.is_compare()
+                || binary.operator.is_relational()
+        }
+        Expression::LogicalExpression(logical) => {
+            only_true(&logical.right)
+                && (logical.operator == LogicalOperator::And || only_true(&logical.left))
+        }
+        _ => false,
+    }
+}
+
 /// Whether the literal `value` is truthy
 pub(crate) fn truthiness(value: &Expression<'_>) -> Option<bool> {
     match unwrap_syntax_only(value) {

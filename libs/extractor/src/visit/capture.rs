@@ -314,11 +314,24 @@ impl<'a> DevupVisitor<'a> {
                     self.capture_css_logical(value, captured);
                     return;
                 }
+                let only_true = logical.operator == oxc_syntax::operator::LogicalOperator::Or
+                    && crate::const_fold::only_true(&logical.left);
                 let right_is_constant = reach(&self.bindings, &logical.right) == Reach::Constant;
                 if right_is_constant {
                     self.capture_leaf(&mut logical.left, captured);
                 } else {
                     self.capture_logical(logical, captured);
+                }
+                // The name it is read by tells no more that it gives no style
+                if only_true && !crate::const_fold::only_true(&logical.left) {
+                    for _ in 0..2 {
+                        logical.left = Expression::new_unary_expression(
+                            SPAN,
+                            oxc_syntax::operator::UnaryOperator::LogicalNot,
+                            logical.left.take_in(&self.ast),
+                            &self.ast,
+                        );
+                    }
                 }
                 false
             }
