@@ -1,9 +1,9 @@
 'use client'
 
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { useId } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import {
   IconChevronDown,
   IconChevronsUpDown,

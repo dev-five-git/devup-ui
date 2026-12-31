@@ -16,7 +16,7 @@ expression: sort_styles(styles)
     Static(
         ExtractStaticStyle {
             property: "--tw-shadow",
-            value: "0 10px 15px -3px var(--tw-shadow-color,rgb(0 0 0 / .1)),0 4px 6px -4px var(--tw-shadow-color,rgb(0 0 0 / .1))",
+            value: "0 10px 15px -3px var(--tw-shadow-color,#0000001A),0 4px 6px -4px var(--tw-shadow-color,#0000001A)",
             level: 0,
             selector: Some(
                 At {
@@ -36,7 +36,7 @@ expression: sort_styles(styles)
     Static(
         ExtractStaticStyle {
             property: "--tw-shadow",
-            value: "0 4px 6px -1px var(--tw-shadow-color,rgb(0 0 0 / .1)),0 2px 4px -2px var(--tw-shadow-color,rgb(0 0 0 / .1))",
+            value: "0 4px 6px -1px var(--tw-shadow-color,#0000001A),0 2px 4px -2px var(--tw-shadow-color,#0000001A)",
             level: 0,
             selector: None,
             style_order: None,
@@ -136,7 +136,7 @@ expression: sort_styles(styles)
     Static(
         ExtractStaticStyle {
             property: "transition-duration",
-            value: "200ms",
+            value: ".2s",
             level: 0,
             selector: None,
             style_order: None,
@@ -146,7 +146,7 @@ expression: sort_styles(styles)
     Static(
         ExtractStaticStyle {
             property: "transition-duration",
-            value: "var(--tw-duration,150ms)",
+            value: "var(--tw-duration,.15s)",
             level: 0,
             selector: None,
             style_order: None,

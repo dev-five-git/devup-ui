@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, Flex, Input } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -10,6 +9,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { mergeRefs } from '../../utils/dom'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'

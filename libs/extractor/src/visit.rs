@@ -5231,7 +5231,7 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
             if let (Some(kind), Some(order)) = (&element_kind, &order) {
                 for (start, code, requirement) in &order.hidden_styles {
                     self.errors
-                        .push((*start, element_error(&kind.to_string(), code, requirement)));
+                        .push((*start, element_error(kind.name(), code, requirement)));
                 }
             }
             let css = self.take_jsx_css_prop(it, element_kind.is_some());
@@ -5258,7 +5258,7 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                 // Pre-scan: detect conditional styleOrder before extract_style_from_expression
                 // consumes the property (which only handles static values)
                 let parsed_style_order = self.prescan_style_order(
-                    &kind.to_string(),
+                    kind.name(),
                     unwrap_syntax_only(it.arguments[1].to_expression()),
                 );
 
@@ -5321,7 +5321,7 @@ impl<'a> VisitMut<'a> for DevupVisitor<'a> {
                             (
                                 if offset == 0 { it.span.start } else { offset },
                                 element_error(
-                                    &kind.to_string(),
+                                    kind.name(),
                                     &code,
                                     requirement.unwrap_or(STYLE_OBJECT),
                                 ),

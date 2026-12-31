@@ -1,7 +1,6 @@
 'use client'
 
 import { css, Flex } from '@devup-ui/react'
-import clsx from 'clsx'
 import {
   ComponentPropsWithoutRef,
   createContext,
@@ -10,6 +9,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { IconMinus, IconPlus } from '../../utils/icons'
 import { Button } from '../Button'
 import { Input, type InputProps } from '../Input'

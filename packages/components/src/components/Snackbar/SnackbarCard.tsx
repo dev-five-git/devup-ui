@@ -1,10 +1,10 @@
 'use client'
 
 import { Box, Button, Flex, keyframes } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { type ComponentProps, forwardRef } from 'react'
 
 import type { SnackbarAction, SnackbarType } from '../../contexts/useSnackbar'
+import { clsx } from '../../utils/clsx'
 import {
   IconCircleAlert,
   IconCircleCheck,

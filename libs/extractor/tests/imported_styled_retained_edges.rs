@@ -200,7 +200,7 @@ fn scalar_and_rule_lookups_when_staged_keep_native_selection_and_property_units(
     );
     let base = BASE.replace(
         "color:'green'",
-        "color:'green',lineHeight:[null,1.25],_hover:{color:[null,'yellow']}",
+        "color:'green',lineHeight:[null,1.25],_hover:{color:[null,'wheat']}",
     );
     let observation = r"
 const app=modules['/src/app.ts'];const before=[app.trace.slice(),modules['/src/base.ts'].trace.slice()];
@@ -208,7 +208,7 @@ const scenarios=[[false,'b'],[true,'a'],[true,'b'],[true,'missing'],[true,'throw
 const normalize=values=>values.map(value=>typeof value==='number'?String(value):value);
 const expected=scenarios.map(([enabled,key])=>{const trace=[];const state={get key(){trace.push('key');return {toString(){trace.push('coerce');if(key==='throw')throw new Error('stop');return key;}};}};
 try{const rules={...((trace.push('guard'),enabled)?{opacity:({a:0.5,b:{nested:'raw'}})[state.key],lineHeight:[({a:1.5,b:1.7})[state.key],null,2.5],_hover:({a:{color:['red',null,'orange']},b:{color:['blue',null,'purple']}})[state.key]}:{}),p:(trace.push('spacing'),2),margin:(trace.push('pixels'),2)};
-const responsive=[0,1,2].map(level=>[normalize([rules.lineHeight?.[level]??[null,1.25][level]].filter(v=>v!=null)),[rules._hover?.color[level]??[null,'yellow'][level]].filter(v=>v!=null)]);
+const responsive=[0,1,2].map(level=>[normalize([rules.lineHeight?.[level]??[null,1.25][level]].filter(v=>v!=null)),[rules._hover?.color[level]??[null,'wheat'][level]].filter(v=>v!=null)]);
 return [[rules.opacity==null?[]:normalize([rules.opacity]),rules._hover?[rules._hover.color[0]]:[],['8px'],[LONGHAND],['green'],responsive],trace];}catch(error){return [error.message,trace];}});
 const actual=scenarios.map(([on,key])=>{app.set(on,key);try{const e=render(jsx(app.Card,{}));return [[normalize(values(e,'opacity')),values(e,'color',0,'&:hover'),normalize(values(e,'padding')),normalize(values(e,'margin')),values(e,'color'),[0,1,2].map(level=>[normalize(values(e,'line-height',level)),values(e,'color',level,'&:hover')])],app.trace.slice()];}catch(error){return [error.message,app.trace.slice()];}});
 JSON.stringify([before,actual,expected,modules['/src/base.ts'].trace]);

@@ -1,8 +1,8 @@
 import { Box, css, Input } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import type { ComponentProps, Ref } from 'react'
 
 import { clearSquare } from '../../utils/clearSquare'
+import { clsx } from '../../utils/clsx'
 import { IconSearch, IconX } from '../../utils/icons'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'

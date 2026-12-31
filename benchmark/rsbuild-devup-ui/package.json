@@ -14,8 +14,8 @@
   },
   "devDependencies": {
     "@devup-ui/rsbuild-plugin": "workspace:^",
-    "@rsbuild/core": "^2.3.10",
-    "@rsbuild/plugin-react": "^2.1.1",
+    "@rsbuild/core": "^2.4.0",
+    "@rsbuild/plugin-react": "^2.1.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.1.2"

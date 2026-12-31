@@ -1,9 +1,9 @@
 'use client'
 
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { nameOf, type TableColumn } from './types'
 
 const line = css({

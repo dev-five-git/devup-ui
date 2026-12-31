@@ -1,10 +1,90 @@
-use bimap::BiHashMap;
-use rustc_hash::{FxBuildHasher, FxHashMap};
+use rustc_hash::FxHashMap;
+use serde::de::{MapAccess, Visitor};
+use serde::{Deserialize, Deserializer};
+use std::sync::Arc;
 
 /// File numbers: file key <-> number, probed for every file-scoped class name.
 ///
 /// Hashed with `FxHash` on both sides; exports sort it, so only lookup cost changes.
-pub type FileMap = BiHashMap<String, usize, FxBuildHasher, FxBuildHasher>;
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct FileMap {
+    nums: FxHashMap<Arc<str>, usize>,
+    names: FxHashMap<usize, Arc<str>>,
+}
+
+impl FileMap {
+    #[must_use]
+    pub fn num(&self, filename: &str) -> Option<usize> {
+        self.nums.get(filename).copied()
+    }
+
+    #[must_use]
+    pub fn filename(&self, num: usize) -> Option<&str> {
+        self.names.get(&num).map(AsRef::as_ref)
+    }
+
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.nums.len()
+    }
+
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.nums.is_empty()
+    }
+
+    /// Every file with its number, in no order
+    pub fn iter(&self) -> impl Iterator<Item = (&str, usize)> {
+        self.nums.iter().map(|(filename, num)| (&**filename, *num))
+    }
+
+    /// Pair `filename` and `num`, ending the pairs either was in
+    pub fn insert(&mut self, filename: &str, num: usize) {
+        let filename: Arc<str> = filename.into();
+        if let Some(old) = self.nums.insert(Arc::clone(&filename), num) {
+            self.names.remove(&old);
+        }
+        if let Some(old) = self.names.insert(num, filename) {
+            self.nums.remove(&old);
+        }
+    }
+}
+
+impl FromIterator<(String, usize)> for FileMap {
+    fn from_iter<I: IntoIterator<Item = (String, usize)>>(pairs: I) -> Self {
+        let mut map = Self::default();
+        for (filename, num) in pairs {
+            map.insert(&filename, num);
+        }
+        map
+    }
+}
+
+/// Pairs are inserted in the order the host gives them, and none is reserved for a
+/// length it only claims.
+impl<'de> Deserialize<'de> for FileMap {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        deserializer.deserialize_map(FileMapVisitor)
+    }
+}
+
+struct FileMapVisitor;
+
+impl<'de> Visitor<'de> for FileMapVisitor {
+    type Value = FileMap;
+
+    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("a map")
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut entries: A) -> Result<FileMap, A::Error> {
+        let mut map = FileMap::default();
+        while let Some((filename, num)) = entries.next_entry::<String, usize>()? {
+            map.insert(&filename, num);
+        }
+        Ok(map)
+    }
+}
 
 /// Real filename -> bucket-root filename, probed per class name under atom hoisting.
 pub type CanonicalMap = FxHashMap<String, String>;
@@ -66,7 +146,7 @@ where
 
 /// for test
 pub fn reset_file_map() {
-    with_file_map_mut(FileMap::clear);
+    set_file_map(FileMap::default());
 }
 
 pub fn set_file_map(new_map: FileMap) {
@@ -85,7 +165,7 @@ pub fn get_file_num_by_filename(filename: &str) -> usize {
     // file. Probe under the shared read guard first (no exclusive lock / no
     // RefCell::borrow_mut contention); only fall back to the write guard on a
     // genuine miss.
-    if let Some(file_num) = with_file_map(|map| map.get_by_left(filename).copied()) {
+    if let Some(file_num) = with_file_map(|map| map.num(filename)) {
         crate::numbering_order::observe();
         return file_num;
     }
@@ -93,11 +173,11 @@ pub fn get_file_num_by_filename(filename: &str) -> usize {
     with_file_map_mut(|map| {
         // Re-check under the write lock in case another registration slipped in
         // during the brief unlocked window between the two guards.
-        if let Some(&file_num) = map.get_by_left(filename) {
+        if let Some(file_num) = map.num(filename) {
             file_num
         } else {
             let file_num = map.len();
-            map.insert(filename.to_string(), file_num);
+            map.insert(filename, file_num);
             crate::slot_reservation::record_insert();
             file_num
         }
@@ -120,11 +200,7 @@ pub fn seed_file_numbers(files: &[String]) {
 }
 #[must_use]
 pub fn get_filename_by_file_num(file_num: usize) -> String {
-    with_file_map(|map| {
-        map.get_by_right(&file_num)
-            .map_or_default(String::as_str)
-            .to_string()
-    })
+    with_file_map(|map| map.filename(file_num).unwrap_or_default().to_string())
 }
 
 // CANONICAL_MAP: real filename -> bucket-root filename. Populated by a build-time
@@ -274,13 +350,29 @@ mod tests {
     fn test_set_and_get_file_map() {
         let _state = crate::test_state::TestStateGuard::new();
         let mut test_map = FileMap::default();
-        test_map.insert("test-key".to_string(), 42);
+        test_map.insert("test-key", 42);
         set_file_map(test_map.clone());
         let got = get_file_map();
-        assert_eq!(got.get_by_left("test-key"), Some(&42));
-        assert_eq!(got.get_by_right(&42), Some(&"test-key".to_string()));
+        assert_eq!(got.num("test-key"), Some(42));
+        assert_eq!(got.filename(42), Some("test-key"));
         assert_eq!(get_file_num_by_filename("test-key"), 42);
         assert_eq!(get_filename_by_file_num(42), "test-key");
+    }
+
+    #[test]
+    fn test_file_map_pairs_are_unique() {
+        let mut map = FileMap::default();
+        for (filename, num) in [("a", 0), ("a", 0), ("b", 1)] {
+            map.insert(filename, num);
+        }
+        assert_eq!(
+            (map.len(), map.num("a"), map.filename(0)),
+            (2, Some(0), Some("a"))
+        );
+        // A new number for `a` frees 0, and `b` loses 1 to it
+        map.insert("a", 1);
+        assert_eq!(map.iter().collect::<Vec<_>>(), [("a", 1)]);
+        assert_eq!((map.filename(0), map.filename(1)), (None, Some("a")));
     }
 
     #[test]
@@ -288,7 +380,7 @@ mod tests {
     fn test_reset_file_map() {
         let _state = crate::test_state::TestStateGuard::new();
         let mut test_map = FileMap::default();
-        test_map.insert("reset-key".to_string(), 1);
+        test_map.insert("reset-key", 1);
         set_file_map(test_map);
         reset_file_map();
         let got = get_file_map();

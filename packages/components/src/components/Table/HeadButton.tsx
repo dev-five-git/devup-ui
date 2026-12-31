@@ -1,13 +1,13 @@
 'use client'
 
 import { Box, Button } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentPropsWithoutRef,
   forwardRef,
   type ReactNode,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { pageFont } from '../../utils/pageFont'
 
 interface HeadButtonProps extends ComponentPropsWithoutRef<'button'> {

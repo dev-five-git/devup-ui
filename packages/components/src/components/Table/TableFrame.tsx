@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type FocusEvent,
   type PointerEvent,
@@ -10,6 +9,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { slimScrollbar } from '../../utils/scrollbar'
 import { useBrowserLayoutEffect } from '../../utils/useBrowserLayoutEffect'
 import { Tooltip } from '../Tooltip'

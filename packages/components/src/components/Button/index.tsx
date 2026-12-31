@@ -8,10 +8,10 @@ import {
   type DevupThemeTypography,
   Flex,
 } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { forwardRef, useEffect, useRef } from 'react'
 
 import { announce } from '../../utils/announce'
+import { clsx } from '../../utils/clsx'
 import { mergeRefs } from '../../utils/dom'
 import { pageFont } from '../../utils/pageFont'
 import { IconSpinner } from './IconSpinner'

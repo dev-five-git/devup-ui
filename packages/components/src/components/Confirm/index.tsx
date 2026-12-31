@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, Center, css, Flex, keyframes } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -10,6 +9,7 @@ import {
   useRef,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { mergeRefs } from '../../utils/dom'
 import { IconInfo, IconTrash2 } from '../../utils/icons'
 import { REDUCED_LEAVE } from '../../utils/leaveBehind'

@@ -1,638 +1,704 @@
 use std::borrow::Cow;
 
-use crate::constant::{
-    COLOR_HASH, DOT_ZERO_RE, F_DOT_RE, F_RGB_RE, F_RGBA_RE, F_SPACE_RE, INNER_TRIM_RE, NUM_TRIM_RE,
-    RM_MINUS_ZERO_RE, ZERO_PERCENT_FUNCTION, ZERO_RE,
+use crate::canonical_shorthand::{optimize_keyword, optimize_shorthand};
+use crate::color::{optimize_color_name, parse_color_function, parse_hex, push_color, takes_color};
+use crate::quoted::string_end;
+
+const LENGTH_UNITS: phf::Set<&str> = phf::phf_set! {
+    "px", "cm", "mm", "q", "in", "pc", "pt",
+    "em", "rem", "ex", "rex", "cap", "rcap", "ch", "rch", "ic", "ric", "lh", "rlh",
+    "vw", "vh", "vi", "vb", "vmin", "vmax",
+    "svw", "svh", "svi", "svb", "svmin", "svmax",
+    "lvw", "lvh", "lvi", "lvb", "lvmin", "lvmax",
+    "dvw", "dvh", "dvi", "dvb", "dvmin", "dvmax",
+    "cqw", "cqh", "cqi", "cqb", "cqmin", "cqmax",
 };
-use crate::quoted;
+const ANGLE_UNITS: [&str; 4] = ["deg", "grad", "rad", "turn"];
+const OTHER_UNITS: [&str; 10] = ["", "%", "s", "ms", "fr", "x", "dpi", "dpcm", "dppx", "hz"];
+/// Math functions taking lengths, where a bare `0` beside a length is invalid
+const LENGTH_MATH: [&str; 12] = [
+    "abs",
+    "atan2",
+    "calc",
+    "calc-size",
+    "clamp",
+    "hypot",
+    "max",
+    "min",
+    "mod",
+    "rem",
+    "round",
+    "sign",
+];
+/// Math functions taking plain numbers
+const NUMBER_MATH: [&str; 10] = [
+    "acos", "asin", "atan", "cos", "exp", "log", "pow", "sin", "sqrt", "tan",
+];
+/// Parts of the names of the properties where `0%` is not `0`: a percentage of an
+/// indefinite size behaves as `auto`, and some properties take percentages only
+const PERCENT_PROPERTIES: [&str; 8] = [
+    "height", "size", "basis", "flex", "grid", "stretch", "adjust", "override",
+];
 
-/// (symbol, ";{symbol}", ";{symbol})") — compile-time constants, zero probe allocation
-const SEMI_SUFFIXES: [(&str, &str, &str); 2] = [("", ";", ";)"), ("`", ";`", ";`)")];
+/// The math function around a value
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Math {
+    Outside,
+    /// Computes a number, a time or an angle: a bare `0` is complete
+    Number,
+    /// May compute a length: a bare `0` needs a unit
+    Length,
+}
 
-// What one scan of a value finds. Every mutating pass of `rewrite` syntactically
-// REQUIRES at least one of these bytes to fire:
-//   - var() wrap: leading `--` (⇒ `DOUBLE_DASH`)
-//   - INNER_TRIM_RE `\(\s*([^)]*?)\s*\)`: a `(`
-//   - RM_MINUS_ZERO_RE `-0(px|…|\)|,)`: a `0`
-//   - NUM_TRIM_RE `(\d(unit)?)\s+(\d)`: ASCII whitespace
-//   - F_SPACE_RE `\s*,\s*` (gated on `contains(',')`): a `,`
-//   - F_RGBA_RE / F_RGB_RE (gated on `contains("rgba(")`/`contains("rgb(")`): a `(`
-//   - COLOR_HASH `#([0-9a-zA-Z]+)`: a `#`
-//   - DOT_ZERO_RE / F_DOT_RE / ZERO_RE / ZERO_PERCENT (all inside `has_zero`): a `0`
-//   - SEMI_SUFFIXES strip: a `;`
-//   - unbalanced-paren fixup: a `(` or `)`
-// so a value with NONE of them set is provably returned byte-for-byte unchanged
-// and can be borrowed instead of copied into a fresh `String`.
-// `SPACE` (a literal `' '`) is tracked separately from `WS` (any ASCII whitespace)
-// because the var()-wrap condition only rejects `' '`/`,`. `QUOTE` (a `'` or `"`)
-// routes the value through `optimize_quoted`.
+/// What a zero may lose in the function (or the value itself) being read
 #[derive(Clone, Copy)]
-struct Flags(u16);
-
-impl Flags {
-    const SPACE: u16 = 1;
-    const WS: u16 = 1 << 1;
-    const COMMA: u16 = 1 << 2;
-    const OPEN_PAREN: u16 = 1 << 3;
-    const CLOSE_PAREN: u16 = 1 << 4;
-    const DOUBLE_DASH: u16 = 1 << 5;
-    const SEMI: u16 = 1 << 6;
-    const HASH: u16 = 1 << 7;
-    const ZERO: u16 = 1 << 8;
-    const QUOTE: u16 = 1 << 9;
-    /// Every flag a pass keys off; the others only route (`SPACE`, `QUOTE`)
-    const MUTATING: u16 = Self::WS
-        | Self::COMMA
-        | Self::OPEN_PAREN
-        | Self::CLOSE_PAREN
-        | Self::DOUBLE_DASH
-        | Self::SEMI
-        | Self::HASH
-        | Self::ZERO;
-
-    /// ONE pre-scan of `trimmed` for every byte flag the passes key off
-    fn scan(trimmed: &str) -> Self {
-        let mut flags = 0;
-        let mut prev_dash = false;
-        for b in trimmed.bytes() {
-            flags |= match b {
-                b' ' => Self::SPACE | Self::WS,
-                b'\t' | b'\n' | b'\x0C' | b'\r' => Self::WS,
-                b',' => Self::COMMA,
-                b'(' => Self::OPEN_PAREN,
-                b')' => Self::CLOSE_PAREN,
-                b';' => Self::SEMI,
-                b'#' => Self::HASH,
-                b'0' => Self::ZERO,
-                b'\'' | b'"' => Self::QUOTE,
-                b'-' if prev_dash => Self::DOUBLE_DASH,
-                _ => 0,
-            };
-            prev_dash = b == b'-';
-        }
-        Self(flags)
-    }
-
-    const fn has(self, flag: u16) -> bool {
-        self.0 & flag != 0
-    }
-
-    /// No pass can modify the value, so the caller may borrow it. A leading `--`
-    /// raises `DOUBLE_DASH` (two consecutive dashes), so the var()-wrap path can
-    /// never be skipped by this early return.
-    const fn is_inert(self) -> bool {
-        !self.has(Self::MUTATING)
-    }
+struct Scope {
+    /// `0px` is `0`
+    length: bool,
+    /// `0%` is `0`
+    percent: bool,
+    /// `0deg` is `0`
+    angle: bool,
+    math: Math,
 }
 
+/// `value` in its shortest equivalent form
+#[must_use]
 pub fn optimize_value(value: &str) -> Cow<'_, str> {
-    let trimmed = quoted::trim_css(value);
-    let flags = Flags::scan(trimmed);
-
-    // FAST PATH: no flag set ⇒ no pass can modify `trimmed`, so hand the caller a
-    // borrow of the trimmed input. This covers the dominant plain values (`red`,
-    // `14px`, `$primary`, `1.3s`) with zero allocation.
-    if flags.is_inert() {
-        return Cow::Borrowed(trimmed);
-    }
-    if flags.has(Flags::QUOTE) {
-        return optimize_quoted(trimmed);
-    }
-    Cow::Owned(rewrite(trimmed, flags))
+    optimize_property_value("", value)
 }
 
-/// Optimize the text around the quoted strings of `trimmed`, which are data and
-/// stay byte-for-byte as written: each stands for one inert character while the
-/// passes run, so the text beside it is optimized as if the string were one word
-fn optimize_quoted(trimmed: &str) -> Cow<'_, str> {
-    let (masked, spans) = quoted::mask(trimmed);
-    let flags = Flags::scan(&masked);
-    if flags.is_inert() {
-        return Cow::Borrowed(trimmed);
-    }
-    Cow::Owned(quoted::unmask(&rewrite(&masked, flags), &spans))
-}
-
-/// Run every optimization pass over `trimmed`, which holds no quoted string
-fn rewrite(trimmed: &str, flags: Flags) -> String {
-    let has_space = flags.has(Flags::SPACE);
-    let has_comma = flags.has(Flags::COMMA);
-    let pre_open_paren = flags.has(Flags::OPEN_PAREN);
-    let pre_close_paren = flags.has(Flags::CLOSE_PAREN);
-    let has_double_dash = flags.has(Flags::DOUBLE_DASH);
-    let saw_semi = flags.has(Flags::SEMI);
-    let mut ret = String::with_capacity(trimmed.len() + 8);
-
-    // Wrap CSS custom property names in var() when used as values
-    // e.g., "--var-0" becomes "var(--var-0)". Probe `trimmed` up front so the
-    // buffer is built FORWARD (`var(` + trimmed + `)`) instead of pushing
-    // `trimmed` then `insert_str(0, "var(")` — the latter memmoves the whole
-    // buffer right by 4 bytes on every custom-prop value. Output is byte-identical.
-    // `--`-prefixed values are wrapped in `var()` only when they hold no space and no
-    // comma; both flags come from the single pre-scan above.
-    let wrapped_custom_prop = trimmed.starts_with("--") && !has_space && !has_comma;
-    if wrapped_custom_prop {
-        ret.push_str("var(");
-        ret.push_str(trimmed);
-        ret.push(')');
-    } else {
-        ret.push_str(trimmed);
+/// `value` of `property` in its shortest equivalent form.
+///
+/// The property tells whether a zero can lose its unit: `flex: 1 0px` is not
+/// `flex: 1 0`, and a custom property
+/// may be read inside `calc()`, where a unitless zero is not a length.
+#[must_use]
+pub fn optimize_property_value<'a>(property: &str, value: &'a str) -> Cow<'a, str> {
+    let trimmed = crate::quoted::trim_css(value);
+    let color = takes_color(property);
+    if is_plain(trimmed) {
+        let keyword = if color {
+            optimize_color_name(trimmed)
+        } else {
+            optimize_keyword(property, trimmed)
+        };
+        return Cow::Borrowed(keyword.unwrap_or(trimmed));
     }
 
-    // Derive the post-wrap flags the passes below gate on from the pre-scan:
-    // the var() wrap only adds `var(` + `)` — one `(`, one `)`, no `;` — so
-    //   - `has_open_paren` / `may_have_paren` are seeded `true` by the wrap,
-    //   - `saw_semi` is unchanged by the wrap (folded before any regex pass runs;
-    //     no later replacement can introduce a `;`: every one either inserts fixed
-    //     literals with no `;` (INNER_TRIM `(${1})`, F_SPACE `,`, F_RGBA/F_RGB/
-    //     COLOR_HASH hex, F_DOT `${1}.${2}`, ZERO `${1}0`, ZERO_PERCENT `%`) or
-    //     re-emits bytes captured FROM `ret` (RM_MINUS_ZERO `0${1}`, NUM_TRIM
-    //     `${1} ${3}`, DOT_ZERO `${1}0${2}`)).
-    // The paren flags are only ever allowed to *skip* when provably paren-free:
-    // seeded `true` on any `(`/`)` present (or the var()-wrap) and never cleared —
-    // the rgba/rgb hex replacements only REMOVE parens, so leaving the flag set
-    // there is conservative (runs a redundant scan, never misses a needed fix).
-    let has_open_paren = wrapped_custom_prop || pre_open_paren;
-    let may_have_paren = wrapped_custom_prop || pre_open_paren || pre_close_paren;
-
-    // When the var()-wrap above fired, the value started with `--`, so the flag is
-    // trivially true. Otherwise a value can still carry an interior `--` (e.g. a
-    // pre-wrapped `var(--x)`), captured by `has_double_dash` above. INNER_TRIM_RE only
-    // wraps its capture in parens and cannot add or remove `--`, so the flag stays valid
-    // across that step (the fold runs before it, same as the old `contains("--")` did).
-    let has_custom_prop = wrapped_custom_prop || has_double_dash;
-
-    // Use Cow-aware replacement: only allocate when regex matches.
-    // INNER_TRIM_RE = `\(\s*([^)]*?)\s*\)` requires a `(` to match; the only code
-    // that can introduce a `(` before here is the var() wrap above. Probe the
-    // post-wrap buffer so we skip the regex-engine setup on the common no-paren
-    // values (`red`, `14px`, `$primary`, `0px`) — matching the existing
-    // `if ret.contains(',')` / `if ret.contains("rgba(")` guard style below.
-    // Every match keeps what it encloses and only drops the whitespace right
-    // inside its parentheses, so it changes nothing where whitespace neither
-    // follows a `(` nor precedes a `)`.
-    if has_open_paren && pads_parenthesis(ret.as_bytes()) {
-        let replaced = INNER_TRIM_RE.replace_all(&ret, "(${1})");
-        if let std::borrow::Cow::Owned(s) = replaced {
-            ret = s;
-        }
-    }
-
-    // Skip RM_MINUS_ZERO_RE for values containing CSS custom property references
-    // to preserve names like --var-0 (the -0 should not be converted to 0)
-    // Every match starts with `-0`.
-    if !has_custom_prop && ret.contains("-0") {
-        let replaced = RM_MINUS_ZERO_RE.replace_all(&ret, "0${1}");
-        if let std::borrow::Cow::Owned(s) = replaced {
-            ret = s;
-        }
-    }
-    // NUM_TRIM_RE = `(\d(unit)?)\s+(\d)` needs `\s+` to match. `value` was
-    // trim()-ed above so only interior whitespace can remain; a value with none
-    // (`red`, `14px`, `0px`, `$primary`) can never match — skip the regex pass.
-    // `\s` in regex_lite is ASCII-only (`[ \t\n\r\x0b\x0c]`), so an ASCII byte
-    // scan is a sound (and cheaper, non-Unicode) gate matching the sibling scans.
-    // A match only changes the whitespace it joins numbers across into one
-    // space, so it changes nothing where every whitespace is a lone space.
-    if ret.bytes().any(|b| b.is_ascii_whitespace()) && uneven_space(ret.as_bytes()) {
-        let replaced = NUM_TRIM_RE.replace_all(&ret, "${1} ${3}");
-        if let std::borrow::Cow::Owned(s) = replaced {
-            ret = s;
-        }
-    }
-
-    // A match only drops the whitespace around a comma.
-    if ret.contains(',') && pads_comma(ret.as_bytes()) {
-        let replaced = F_SPACE_RE.replace_all(&ret, ",");
-        if let std::borrow::Cow::Owned(s) = replaced {
-            ret = s;
-        }
-    }
-    if ret.contains("rgba(") {
-        let replaced = F_RGBA_RE.replace_all(&ret, |c: &regex_lite::Captures| {
-            match (
-                c[1].parse::<i32>(),
-                c[2].parse::<i32>(),
-                c[3].parse::<i32>(),
-                c[4].parse::<f32>(),
-            ) {
-                (Ok(r), Ok(g), Ok(b), Ok(a)) => format!(
-                    "#{:02X}{:02X}{:02X}{:02X}",
-                    r,
-                    g,
-                    b,
-                    (a * 255.0).round() as i32
-                ),
-                _ => c[0].to_string(),
-            }
-        });
-        if let std::borrow::Cow::Owned(s) = replaced {
-            ret = s;
-        }
-    }
-    if ret.contains("rgb(") {
-        let replaced = F_RGB_RE.replace_all(&ret, |c: &regex_lite::Captures| {
-            match (
-                c[1].parse::<i32>(),
-                c[2].parse::<i32>(),
-                c[3].parse::<i32>(),
-            ) {
-                (Ok(r), Ok(g), Ok(b)) => format!("#{r:02X}{g:02X}{b:02X}"),
-                _ => c[0].to_string(),
-            }
-        });
-        if let std::borrow::Cow::Owned(s) = replaced {
-            ret = s;
-        }
-    }
-    // Detect `#` and `0` in a SINGLE byte pass, replacing the two back-to-back
-    // full-string `contains('#')` / `contains('0')` scans below. Both booleans
-    // gate the same branches as before, so output is byte-identical; the fold
-    // just avoids a redundant O(n) traversal on every value (e.g. `14px` used to
-    // pay two scans to find neither, `#FF0000` two scans that overlap).
-    // Also track `.` in the same byte pass: DOT_ZERO_RE (`(\b|,)-?0\.0+([^\d])`)
-    // and F_DOT_RE (`(\b|,)0\.(\d+)`) both syntactically REQUIRE a literal `.` to
-    // match, so a dot-free value (`0px`, `#FF0000`, `10px 0`, `translate(0px, 0px)`)
-    // can never match either — yet the `has_zero` block used to run both full
-    // regex `replace_all` passes on every zero-bearing value. Gate them on
-    // `has_dot` so the common no-dot zero values skip two NFA executions. Output
-    // is byte-identical: neither regex can alter a string with no `.`.
-    let (has_hash, has_zero, has_dot) = ret.bytes().fold((false, false, false), |(h, z, d), b| {
-        (h || b == b'#', z || b == b'0', d || b == b'.')
-    });
-    if has_hash {
-        let replaced = COLOR_HASH.replace_all(&ret, |c: &regex_lite::Captures| {
-            if c.get(0)
-                .is_some_and(|m| in_url(&ret.as_bytes()[..m.start()]))
-            {
-                c[0].to_string()
-            } else {
-                optimize_color(&c[1])
-            }
-        });
-        if let std::borrow::Cow::Owned(s) = replaced {
-            ret = s;
-        }
-    }
-    if has_zero {
-        // DOT_ZERO_RE and F_DOT_RE both require a `.`; keep them first (preserving
-        // the original replacement order) but only when a `.` is present.
-        // Both read a `0.`, which the first can leave behind, so each probes
-        // the value as it is when it runs.
-        if has_dot {
-            if ret.contains("0.") {
-                let replaced = DOT_ZERO_RE.replace_all(&ret, "${1}0${2}");
-                if let std::borrow::Cow::Owned(s) = replaced {
-                    ret = s;
-                }
-            }
-            if ret.contains("0.") {
-                let replaced = F_DOT_RE.replace_all(&ret, "${1}.${2}");
-                if let std::borrow::Cow::Owned(s) = replaced {
-                    ret = s;
-                }
-            }
-        }
-        // Every match is a `0` followed by a unit.
-        if zero_before_unit(ret.as_bytes()) {
-            let mut math = MathScan::default();
-            let replaced = ZERO_RE.replace_all(&ret, |c: &regex_lite::Captures| {
-                // A math function takes a length or a percentage and no bare
-                // `0` beside it: `calc(1px - var(--a,0))` is not valid.
-                let (start, end) = c.get(0).map_or((0, 0), |zero| (zero.start(), zero.end()));
-                // The last digit of a decimal such as `1.0px` is no zero
-                if c[1].is_empty() && ret[..start].ends_with('.') {
-                    return c[0].to_string();
-                }
-                let unit = if math.holds(ret.as_bytes(), end) {
-                    &c[2]
-                } else {
-                    ""
-                };
-                format!("{}0{unit}", &c[1])
-            });
-            if let std::borrow::Cow::Owned(s) = replaced {
-                ret = s;
-            }
-        }
-
-        // Every ZERO_PERCENT_FUNCTION token ends in '(', so a value with no '('
-        // can never match. Skip the lowercase allocation and scan entirely on the
-        // common no-paren path (colors like #FF0000, plain lengths like `10px 0`).
-        // When a '(' is present, allocate the lowercase copy once and let the
-        // per-token `lower.match_indices(f)` loop below no-op on non-matching tokens —
-        // that loop already performs the definitive scan, so a separate
-        // case-insensitive pre-scan (formerly `any(contains_ci)`) would only
-        // duplicate the work it does.
-        if ret.contains('(') {
-            // Lowercase ONCE for case-insensitive function-name matching. The
-            // previous version re-lowercased `ret` after every modified token
-            // (a full-string heap allocation per math function), which is pure
-            // churn on multi-function values like `clamp(...) + min(...)`.
-            //
-            // Instead, collect every zero position to convert across ALL matched
-            // functions against this single immutable `lower`, then apply them to
-            // `ret` in one back-to-front pass. This is byte-identical to the old
-            // per-token refresh: replacements only ever insert a `%` immediately
-            // after a top-level `0`, and a convertible `0` is by construction never
-            // digit-adjacent (a `0` next to another digit is skipped), so an
-            // inserted `%` can never sit beside another convertible `0` nor change
-            // any later depth/zero scan. Applying the collected indices highest-first
-            // keeps every earlier (lower) index valid despite the +1 byte growth.
-            let lower = ret.to_lowercase();
-            let bytes = lower.as_bytes();
-            let mut zero_idx: Vec<usize> = Vec::with_capacity(2);
-            for f in &ZERO_PERCENT_FUNCTION {
-                for (start, _) in lower.match_indices(f) {
-                    if start
-                        .checked_sub(1)
-                        .is_some_and(|before| is_word(bytes[before]))
-                    {
-                        continue;
-                    }
-                    let index = start + f.len();
-                    let mut depth: i32 = 0;
-                    for i in index..bytes.len() {
-                        match bytes[i] {
-                            b'(' => depth += 1,
-                            b')' if depth == 0 => break,
-                            b')' => depth -= 1,
-                            b'0' if depth == 0
-                                && (i == 0 || !bytes[i - 1].is_ascii_digit())
-                                // One with a unit is complete as it is
-                                && bytes
-                                    .get(i + 1)
-                                    .is_none_or(|&next| !next.is_ascii_alphanumeric() && next != b'%') =>
-                            {
-                                zero_idx.push(i);
-                            }
-                            _ => {}
-                        }
-                    }
-                }
-            }
-            if !zero_idx.is_empty() {
-                // Apply highest-index-first so earlier indices stay valid as each
-                // `0` grows to `0%` (+1 byte). Dedup guards against the same top-level
-                // `0` being collected by two overlapping function matches.
-                zero_idx.sort_unstable();
-                zero_idx.dedup();
-                for i in zero_idx.iter().rev() {
-                    ret.replace_range((*i)..=(*i), "0%");
-                }
-            }
-        }
-    }
-    // remove ; from dynamic value. Every SEMI_SUFFIXES entry contains `;`, so a
-    // value with no `;` can never match — skip the 4 strip_suffix probes entirely.
-    // `saw_semi` was folded from the SAME post-wrap byte scan above (no later pass can
-    // add a `;`), so this reuses that result instead of a fresh `contains(';')` scan.
-    //
-    // Do NOT `break` after a match. A template value can arrive carrying BOTH an
-    // inner `;` before its closing backtick AND the appended statement terminator —
-    // e.g. ``` `${color};`; ```. Entry 0 (`;`) strips the bare terminator, leaving
-    // `` `${color};` `` whose inner `;` only the backtick entry can strip. The
-    // suffixes are therefore NOT mutually exclusive at the end of such a value, so
-    // every entry must get a turn (a premature `break` regressed the
-    // `remove_semicolon` case). At most one strip fires per entry, and any strip
-    // leaves `ret` ending in `str_symbol`/`)`, so the pass still terminates.
-    //
-    // A `'` or `"` string never reaches this pass: it is masked, so a `;` inside one
-    // is data and only the `;` after it is a terminator.
-    if saw_semi {
-        for (str_symbol, suffix_without_paren, suffix_with_paren) in SEMI_SUFFIXES {
-            if let Some(stripped) = ret.strip_suffix(suffix_without_paren) {
-                let base = stripped.trim_end_matches(';');
-                let mut new_ret = String::with_capacity(base.len() + str_symbol.len());
-                new_ret.push_str(base);
-                new_ret.push_str(str_symbol);
-                ret = new_ret;
-            } else if let Some(stripped) = ret.strip_suffix(suffix_with_paren) {
-                let base = stripped.trim_end_matches(';');
-                let mut new_ret = String::with_capacity(base.len() + str_symbol.len() + 1);
-                new_ret.push_str(base);
-                new_ret.push_str(str_symbol);
-                new_ret.push(')');
-                ret = new_ret;
-            }
-        }
-    }
-
-    // Single pass to detect unbalanced parens: accumulate depth over the whole
-    // string while tracking whether any paren was seen. This folds the former
-    // two-probe guard (`ret.contains('(') || ret.contains(')')` — up to two full
-    // byte scans) into the SAME loop that already scans every byte, so the common
-    // no-paren values (`red`, `14px`, `$primary`, `0px`, `#FF0000`) pay exactly
-    // one scan instead of two, and the `saw_paren` fast-out preserves the "no
-    // paren ⇒ no mutation" behavior. Byte-identical output.
-    //
-    // `may_have_paren` gates the scan entirely: it was seeded `true` for any value
-    // that ever held a `(` or `)` (and only ever set, never cleared), so a `false`
-    // flag PROVES `ret` is paren-free and the scan can only ever no-op. The common
-    // paren-free values skip this whole-string traversal.
-    if may_have_paren {
-        let mut depth: i32 = 0;
-        let mut saw_paren = false;
-        for b in ret.bytes() {
-            if b == b'(' {
-                depth += 1;
-                saw_paren = true;
-            } else if b == b')' {
-                depth -= 1;
-                saw_paren = true;
-            }
-        }
-        if saw_paren {
-            if depth < 0 {
-                ret.insert_str(0, &"(".repeat(depth.unsigned_abs() as usize));
-            } else if depth > 0 {
-                for _ in 0..depth {
-                    ret.push(')');
-                }
-            }
-        }
-    }
-    ret
-}
-
-/// Whether `byte` is whitespace to a regex: `\s` is ASCII `[\t\n\v\f\r ]`
-const fn is_regex_space(byte: u8) -> bool {
-    matches!(byte, b'\t' | b'\n' | b'\x0B' | b'\x0C' | b'\r' | b' ')
-}
-
-/// Whether whitespace follows a `(` of `bytes` or precedes a `)`
-fn pads_parenthesis(bytes: &[u8]) -> bool {
-    bytes.windows(2).any(|pair| {
-        (pair[0] == b'(' && is_regex_space(pair[1])) || (is_regex_space(pair[0]) && pair[1] == b')')
-    })
-}
-
-/// Whether whitespace is beside a comma of `bytes`
-fn pads_comma(bytes: &[u8]) -> bool {
-    bytes.windows(2).any(|pair| {
-        (pair[0] == b',' && is_regex_space(pair[1])) || (is_regex_space(pair[0]) && pair[1] == b',')
-    })
-}
-
-/// Whether the end of `bytes` is in an unquoted `url()`, where a `#` starts the
-/// case-sensitive id of `url(#id)` or `url(file.svg#id)` and no color
-fn in_url(bytes: &[u8]) -> bool {
-    bytes
-        .iter()
-        .rposition(|byte| matches!(byte, b'(' | b')'))
-        .is_some_and(|last| {
-            bytes[last] == b'(' && bytes[..last].to_ascii_lowercase().ends_with(b"url")
-        })
-}
-
-/// Whether `bytes` holds whitespace other than lone spaces
-fn uneven_space(bytes: &[u8]) -> bool {
-    bytes
-        .iter()
-        .any(|&byte| is_regex_space(byte) && byte != b' ')
-        || bytes
-            .windows(2)
-            .any(|pair| is_regex_space(pair[0]) && is_regex_space(pair[1]))
-}
-
-/// Whether a `0` of `bytes` starts a word and is followed by the first letter
-/// of a unit `ZERO_RE` drops (`px`, `em`, `rem`, `vh`, `%`, `dvh`, `mm`, `cm`,
-/// `in`, `lh`, ...): whatever comes before its `0`, a match puts it at the
-/// start, after a `-`, or after one of `,`, `(`, whitespace or another
-/// boundary, none of which is an ASCII word character
-fn zero_before_unit(bytes: &[u8]) -> bool {
-    bytes.iter().enumerate().any(|(index, &byte)| {
-        byte == b'0'
-            && bytes
-                .get(index + 1)
-                .is_some_and(|unit| b"perv%dmcil".contains(unit))
-            && index
-                .checked_sub(1)
-                .is_none_or(|before| !is_word(bytes[before]))
-    })
-}
-
-/// Follows the parentheses of a value from its start, to tell what is in a math
-/// function (`calc()`, `max()`, ...) at any depth, as in the `var()` of one
-#[derive(Default)]
-struct MathScan {
-    /// Where the scan is
-    index: usize,
-    /// How many parentheses are open there
-    depth: usize,
-    /// How many were open before the outermost math function that is open there
-    math: Option<usize>,
-}
-
-impl MathScan {
-    /// Whether the end of `bytes[..end]` is in a math function. An `end` is
-    /// never before the one of the last call.
-    fn holds(&mut self, bytes: &[u8], end: usize) -> bool {
-        while self.index < end {
-            match bytes[self.index] {
-                b'(' => {
-                    if self.math.is_none() && opens_math(&bytes[..=self.index]) {
-                        self.math = Some(self.depth);
-                    }
-                    self.depth += 1;
-                }
-                b')' => {
-                    self.depth = self.depth.saturating_sub(1);
-                    if self.math == Some(self.depth) {
-                        self.math = None;
-                    }
-                }
-                _ => {}
-            }
-            self.index += 1;
-        }
-        self.math.is_some()
-    }
-}
-
-/// Whether `bytes` end in the name of a math function and its `(`, and not in
-/// a longer name such as `minmax(`
-fn opens_math(bytes: &[u8]) -> bool {
-    ZERO_PERCENT_FUNCTION.iter().any(|name| {
-        bytes.len().checked_sub(name.len()).is_some_and(|start| {
-            bytes[start..].eq_ignore_ascii_case(name.as_bytes())
-                && !bytes[..start].last().is_some_and(|&before| is_word(before))
-        })
-    })
-}
-
-/// Whether `byte` is a word character to a regex: `\w` is ASCII `[0-9A-Za-z_]`
-const fn is_word(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_'
-}
-
-fn optimize_color(value: &str) -> String {
-    // `value` is an ASCII hex capture (`COLOR_HASH` = `#([0-9a-fA-F]+)`), so
-    // ASCII-only uppercasing is correct and skips the Unicode-aware casing tables.
-    // Build the result in one pass into a fresh buffer seeded with '#', so the
-    // collapse branches push the final bytes directly and we avoid both the
-    // clear/re-push churn and the front `insert(0, '#')` memmove.
-    let bytes = value.as_bytes();
-    let mut out = String::with_capacity(value.len() + 1);
-    out.push('#');
-
-    // Uppercase a single ASCII hex byte (a-f -> A-F, digits/A-F unchanged).
-    let up = |b: u8| b.to_ascii_uppercase();
-
-    match bytes.len() {
-        6 if bytes[0].eq_ignore_ascii_case(&bytes[1])
-            && bytes[2].eq_ignore_ascii_case(&bytes[3])
-            && bytes[4].eq_ignore_ascii_case(&bytes[5]) =>
+    // A custom property name used as a value: `--x` is `var(--x)`
+    if trimmed.starts_with("--") {
+        let name = trimmed.trim_end_matches(';');
+        if !name
+            .bytes()
+            .any(|b| b.is_ascii_whitespace() || matches!(b, b',' | b'('))
         {
-            out.push(up(bytes[0]) as char);
-            out.push(up(bytes[2]) as char);
-            out.push(up(bytes[4]) as char);
+            return Cow::Owned(format!("var({name})"));
         }
-        8 => {
-            // Collapse the two former `len()==8` arms into one, evaluating each
-            // pair-equality and the trailing-alpha opacity ONCE. Order is preserved:
-            // the nibble-duplication collapse (`#RRGGBBAA→#RGB(A)`) is still tried
-            // BEFORE the opaque `#RRGGBBFF→#RRGGBB` collapse, so load-bearing cases
-            // like `#ff0000ff → #F00` stay byte-identical. Previously a non-nibble
-            // opaque color re-ran the opacity check after the four failed
-            // `eq_ignore_ascii_case` comparisons; now `alpha_opaque` is computed once.
-            let alpha_opaque = up(bytes[6]) == b'F' && up(bytes[7]) == b'F';
-            if bytes[0].eq_ignore_ascii_case(&bytes[1])
-                && bytes[2].eq_ignore_ascii_case(&bytes[3])
-                && bytes[4].eq_ignore_ascii_case(&bytes[5])
-                && bytes[6].eq_ignore_ascii_case(&bytes[7])
-            {
-                out.push(up(bytes[0]) as char);
-                out.push(up(bytes[2]) as char);
-                out.push(up(bytes[4]) as char);
-                // A trailing `F` alpha pair (fully opaque) collapses away entirely.
-                // `bytes[6]==bytes[7]` here, so `alpha_opaque` == `up(bytes[6])=='F'`.
-                if !alpha_opaque {
-                    out.push(up(bytes[6]) as char);
-                }
-            } else if alpha_opaque {
-                for &b in &bytes[..6] {
-                    out.push(up(b) as char);
-                }
-            } else {
-                for &b in bytes {
-                    out.push(up(b) as char);
-                }
+    }
+
+    let custom = property.starts_with("--");
+    let keeps_units = custom || property == "flex";
+    let mut optimizer = Optimizer {
+        src: trimmed,
+        pos: 0,
+        out: String::with_capacity(trimmed.len() + 8),
+        property,
+        color,
+        glued: true,
+        scope: Scope {
+            length: !keeps_units,
+            percent: !keeps_units && !PERCENT_PROPERTIES.iter().any(|p| property.contains(p)),
+            angle: false,
+            math: Math::Outside,
+        },
+        outer_scopes: Vec::new(),
+        depth: 0,
+        unterminated: false,
+    };
+    optimizer.run();
+    let mut optimized = optimizer.finish();
+    optimize_shorthand(property, &mut optimized);
+    Cow::Owned(optimized)
+}
+
+/// Whether nothing in `value` can be shortened, so it is borrowed. Every rewrite needs
+/// one of these bytes: a time only shortens from `ms`, or from a fraction with a `0`.
+fn is_plain(value: &str) -> bool {
+    let mut previous = 0;
+    for byte in value.bytes() {
+        if byte.is_ascii_whitespace()
+            || matches!(byte, b',' | b'(' | b')' | b';' | b'#' | b'0' | b'+' | b'!')
+            || (byte == b'-' && previous == b'-')
+            || (matches!(byte, b's' | b'S') && matches!(previous, b'm' | b'M'))
+        {
+            return false;
+        }
+        previous = byte;
+    }
+    true
+}
+
+struct Optimizer<'a> {
+    src: &'a str,
+    pos: usize,
+    out: String,
+    property: &'a str,
+    /// Names are colors
+    color: bool,
+    /// The last token was `(` or `,`: whitespace after it goes
+    glued: bool,
+    /// The innermost scope
+    scope: Scope,
+    /// The scopes around it
+    outer_scopes: Vec<Scope>,
+    /// `(` minus `)`
+    depth: i32,
+    /// A string never closes, so parentheses can't be balanced after it
+    unterminated: bool,
+}
+
+impl Optimizer<'_> {
+    fn run(&mut self) {
+        let src = self.src;
+        while self.pos < src.len() {
+            let start = self.pos;
+            self.skip_whitespace();
+            let Some(byte) = self.peek(0) else { break };
+            let is_operator = self.is_operator(byte);
+            if self.pos > start && !self.glued && !is_operator && !matches!(byte, b',' | b')') {
+                self.out.push(' ');
             }
-        }
-        4 if up(bytes[3]) == b'F' => {
-            for &b in &bytes[..3] {
-                out.push(up(b) as char);
-            }
-        }
-        _ => {
-            for &b in bytes {
-                out.push(up(b) as char);
+            self.glued = false;
+            match byte {
+                _ if is_operator => {
+                    self.push_byte();
+                    self.glued = true;
+                }
+                b',' => {
+                    self.push_byte();
+                    self.glued = true;
+                }
+                b'(' => self.open(""),
+                b')' => {
+                    self.push_byte();
+                    self.depth -= 1;
+                    if let Some(scope) = self.outer_scopes.pop() {
+                        self.scope = scope;
+                    }
+                }
+                b';' => {
+                    // Only the `;` ending the value goes
+                    if src[self.pos..]
+                        .bytes()
+                        .all(|b| matches!(b, b';' | b')') || b.is_ascii_whitespace())
+                    {
+                        self.pos += 1;
+                    } else {
+                        self.push_byte();
+                    }
+                }
+                b'"' | b'\'' => {
+                    let end = string_end(src.as_bytes(), self.pos, byte);
+                    self.unterminated = end == src.len() && !closes_string(src, self.pos);
+                    self.push_until(end);
+                }
+                b'`' => self.template(),
+                b'/' if self.peek(1) == Some(b'*') => {
+                    let end = src[self.pos + 2..]
+                        .find("*/")
+                        .map_or(src.len(), |end| self.pos + end + 4);
+                    self.push_until(end);
+                }
+                b'#' => self.hash(),
+                _ if self.starts_number() => self.number(),
+                _ if byte == b'$' || is_name_byte(byte) => self.name(),
+                _ => self.push_byte(),
             }
         }
     }
 
-    out
+    /// Whether `byte`, the next one, needs no whitespace around it
+    fn is_operator(&self, byte: u8) -> bool {
+        !self.is_custom()
+            && match byte {
+                b'/' => self.peek(1) != Some(b'*'),
+                b'*' => self.scope.math != Math::Outside,
+                b'!' => true,
+                _ => false,
+            }
+    }
+
+    fn finish(mut self) -> String {
+        if !self.unterminated {
+            if self.depth < 0 {
+                self.out
+                    .insert_str(0, &"(".repeat(self.depth.unsigned_abs() as usize));
+            }
+            for _ in 0..self.depth {
+                self.out.push(')');
+            }
+        }
+        self.out
+    }
+
+    /// Whether the value is of a custom property
+    fn is_custom(&self) -> bool {
+        self.property.starts_with("--")
+    }
+
+    fn peek(&self, offset: usize) -> Option<u8> {
+        self.src.as_bytes().get(self.pos + offset).copied()
+    }
+
+    fn skip_whitespace(&mut self) {
+        while self.peek(0).as_ref().is_some_and(u8::is_ascii_whitespace) {
+            self.pos += 1;
+        }
+    }
+
+    /// Copy a template literal as written, without the `;` ending the CSS value it holds
+    fn template(&mut self) {
+        let end = string_end(self.src.as_bytes(), self.pos, b'`');
+        let text = &self.src[self.pos..end];
+        let ends_value = self.src[end..]
+            .bytes()
+            .all(|b| matches!(b, b';' | b')') || b.is_ascii_whitespace());
+        match text.strip_suffix('`') {
+            Some(text) if ends_value && text.ends_with(';') => {
+                self.out.push_str(text.trim_end_matches(';'));
+                self.out.push('`');
+            }
+            _ => self.out.push_str(text),
+        }
+        self.pos = end;
+    }
+
+    /// Copy an ASCII byte
+    fn push_byte(&mut self) {
+        self.push_until(self.pos + 1);
+    }
+
+    fn push_until(&mut self, end: usize) {
+        self.out.push_str(&self.src[self.pos..end]);
+        self.pos = end;
+    }
+
+    /// Copy everything up to the next separator as written
+    fn push_run(&mut self) {
+        let end = self.src[self.pos..]
+            .find(|c: char| {
+                c.is_ascii_whitespace() || matches!(c, ',' | '(' | ')' | ';' | '"' | '\'' | '/')
+            })
+            .map_or(self.src.len(), |end| self.pos + end);
+        self.push_until(end);
+    }
+
+    /// The end of the name starting at `start`
+    fn name_end(&self, start: usize, dots: bool) -> usize {
+        let bytes = self.src.as_bytes();
+        let mut end = start;
+        while let Some(&byte) = bytes.get(end) {
+            if byte == b'\\' {
+                end += 1;
+                end += self.src[end..].chars().next().map_or(0, char::len_utf8);
+            } else if is_name_byte(byte) || (dots && byte == b'.') {
+                end += 1;
+            } else {
+                break;
+            }
+        }
+        end
+    }
+
+    fn name(&mut self) {
+        let start = self.pos;
+        let token = self.peek(0) == Some(b'$');
+        let end = self.name_end(start + usize::from(token), token);
+        let name = &self.src[start..end];
+        if self.color
+            && self.src.as_bytes().get(end) != Some(&b'(')
+            && let Some(color) = optimize_color_name(name)
+        {
+            self.out.push_str(color);
+            self.pos = end;
+            return;
+        }
+        self.push_until(end);
+        match self.peek(0) {
+            // `unicode-range`
+            Some(b'+') if name.eq_ignore_ascii_case("u") => self.push_run(),
+            Some(b'(') => {
+                let name = lowercase(name);
+                match &*name {
+                    "url" | "src" | "attr" => self.url(),
+                    "rgb" | "rgba" | "hsl" | "hsla" | "cubic-bezier"
+                        if self.replace_function(&name) => {}
+                    _ => self.open(&name),
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Copy `(…)` of a `url` or an `attr` as written, without the whitespace around it
+    fn url(&mut self) {
+        let end = closing_paren(self.src, self.pos);
+        let address = self.src[self.pos + 1..end.unwrap_or(self.src.len())].trim();
+        self.out.push('(');
+        self.out.push_str(address);
+        self.out.push(')');
+        self.pos = end.map_or(self.src.len(), |end| end + 1);
+    }
+
+    /// Replace the function `name`, whose name was just copied, with the color or the
+    /// easing keyword it computes
+    fn replace_function(&mut self, name: &str) -> bool {
+        let end = closing_paren(self.src, self.pos).unwrap_or(self.src.len());
+        let arguments = &self.src[self.pos + 1..end];
+        let start = self.out.len() - name.len();
+        if name == "cubic-bezier" {
+            let Some(keyword) = easing_keyword(arguments) else {
+                return false;
+            };
+            self.out.truncate(start);
+            self.out.push_str(keyword);
+        } else {
+            let Some(rgba) = parse_color_function(name, arguments) else {
+                return false;
+            };
+            self.out.truncate(start);
+            push_color(&mut self.out, rgba, self.color);
+        }
+        self.pos = self.src.len().min(end + 1);
+        true
+    }
+
+    fn open(&mut self, name: &str) {
+        let scope = self.scope_of(name);
+        self.outer_scopes.push(self.scope);
+        self.scope = scope;
+        self.push_byte();
+        self.depth += 1;
+        self.glued = true;
+    }
+
+    /// The scope inside the `(` at the current position, opened by the function `name`
+    fn scope_of(&self, name: &str) -> Scope {
+        let outer = self.scope;
+        if LENGTH_MATH.contains(&name) || NUMBER_MATH.contains(&name) {
+            let math = if NUMBER_MATH.contains(&name) {
+                Math::Number
+            } else if outer.math != Math::Outside {
+                outer.math
+            } else if self.may_hold_length() {
+                Math::Length
+            } else {
+                Math::Number
+            };
+            return Scope {
+                length: false,
+                percent: false,
+                angle: false,
+                math,
+            };
+        }
+        if name.is_empty() {
+            let math = if outer.math == Math::Length && self.is_factor() {
+                Math::Number
+            } else {
+                outer.math
+            };
+            return Scope { math, ..outer };
+        }
+        if self.is_custom() {
+            return outer;
+        }
+        if matches!(name, "var" | "env") {
+            // The fallback may stand for a number
+            let math = if outer.math == Math::Length {
+                Math::Number
+            } else {
+                outer.math
+            };
+            return Scope { math, ..outer };
+        }
+        let gradient = name.ends_with("linear-gradient");
+        let transform = ["rotate", "skew", "scale"]
+            .iter()
+            .any(|prefix| name.starts_with(prefix));
+        Scope {
+            length: !(name.starts_with("--") || name == "if"),
+            percent: gradient || name.ends_with("radial-gradient") || name.starts_with("translate"),
+            angle: gradient || transform || name == "hue-rotate",
+            math: Math::Outside,
+        }
+    }
+
+    /// Whether the parentheses at the current position are multiplied or divided
+    fn is_factor(&self) -> bool {
+        self.follows_operator()
+            || closing_paren(self.src, self.pos)
+                .is_some_and(|end| starts_with_operator(&self.src[end + 1..]))
+    }
+
+    fn follows_operator(&self) -> bool {
+        self.out.trim_end().ends_with(['*', '/'])
+    }
+
+    /// Whether the math function at the current position can compute a length: it holds
+    /// a length, a percentage or something unknown, not only numbers, times or angles
+    fn may_hold_length(&self) -> bool {
+        let end = closing_paren(self.src, self.pos).unwrap_or(self.src.len());
+        let bytes = self.src.as_bytes();
+        let mut index = self.pos + 1;
+        while index < end {
+            let byte = bytes[index];
+            if byte == b'%' || byte == b'$' {
+                return true;
+            }
+            if !is_name_byte(byte) {
+                index += 1;
+                continue;
+            }
+            let word_end = self.name_end(index, false);
+            let word = self.src[index..word_end].to_ascii_lowercase();
+            let unit = word.trim_start_matches(|c: char| c.is_ascii_digit());
+            let is_unknown_function = bytes.get(word_end) == Some(&b'(')
+                && !LENGTH_MATH.contains(&word.as_str())
+                && !NUMBER_MATH.contains(&word.as_str());
+            if is_unknown_function || (unit.len() < word.len() && LENGTH_UNITS.contains(unit)) {
+                return true;
+            }
+            index = word_end;
+        }
+        false
+    }
+
+    fn hash(&mut self) {
+        let end = self.name_end(self.pos + 1, false);
+        let name = &self.src[self.pos + 1..end];
+        if let Some(rgba) = parse_hex(name) {
+            push_color(&mut self.out, rgba, self.color);
+            self.pos = end;
+        } else {
+            self.push_until(end);
+        }
+    }
+
+    fn starts_number(&self) -> bool {
+        let sign = usize::from(matches!(self.peek(0), Some(b'+' | b'-')));
+        let digit = |offset| self.peek(offset).as_ref().is_some_and(u8::is_ascii_digit);
+        digit(sign) || (self.peek(sign) == Some(b'.') && digit(sign + 1))
+    }
+
+    fn number(&mut self) {
+        let bytes = self.src.as_bytes();
+        let digits_end = |mut end: usize| {
+            while bytes.get(end).is_some_and(u8::is_ascii_digit) {
+                end += 1;
+            }
+            end
+        };
+        let sign = match bytes[self.pos] {
+            sign @ (b'+' | b'-') => Some(sign),
+            _ => None,
+        };
+        let int_start = self.pos + usize::from(sign.is_some());
+        let int_end = digits_end(int_start);
+        let mut end = int_end;
+        if bytes.get(int_end) == Some(&b'.') {
+            let frac_end = digits_end(int_end + 1);
+            if frac_end > int_end + 1 {
+                end = frac_end;
+            }
+        }
+        let unit_end = if bytes.get(end) == Some(&b'%') {
+            end + 1
+        } else if bytes.get(end) == Some(&b'-')
+            && !bytes.get(end + 1).is_some_and(u8::is_ascii_alphabetic)
+        {
+            end
+        } else {
+            self.name_end(end, false)
+        };
+        let unit = lowercase(&self.src[end..unit_end]);
+        let is_length = LENGTH_UNITS.contains(&*unit);
+        let is_angle = ANGLE_UNITS.contains(&&*unit);
+
+        // Not a number on its own (`1.0.0`, `1-0`, `gray.100`), an exponent or an unknown unit
+        if !(is_length || is_angle || OTHER_UNITS.contains(&&*unit))
+            || bytes.get(unit_end) == Some(&b'.')
+            || self
+                .out
+                .bytes()
+                .last()
+                .is_some_and(|b| is_name_byte(b) || b == b'%')
+        {
+            self.push_run();
+            return;
+        }
+
+        let int = self.src[int_start..int_end].trim_start_matches('0');
+        let frac = self.src[(int_end + 1).min(end)..end].trim_end_matches('0');
+        let scope = self.scope;
+        let follows_operator = self.follows_operator();
+        self.pos = unit_end;
+        let is_time = matches!(&*unit, "s" | "ms") && !self.is_custom();
+
+        if int.is_empty() && frac.is_empty() {
+            self.out.push('0');
+            if unit.is_empty() {
+                if scope.math == Math::Length
+                    && !follows_operator
+                    && !starts_with_operator(&self.src[self.pos..])
+                {
+                    self.out.push('%');
+                }
+            } else if is_time {
+                self.out.push('s');
+            } else if !(is_length && scope.length
+                || is_angle && scope.angle
+                || unit == "%" && scope.percent)
+            {
+                self.out.push_str(&unit);
+            }
+            return;
+        }
+
+        match sign {
+            Some(b'-') => self.out.push('-'),
+            // `1px +2px` in a math function is not `1px 2px`
+            Some(_) if scope.math != Math::Outside => self.out.push('+'),
+            _ => {}
+        }
+        if is_time {
+            self.out.push_str(&shortest_time(int, frac, unit == "ms"));
+        } else if self.property.ends_with("opacity") && unit == "%" && self.outer_scopes.is_empty()
+        {
+            let (int, frac) = shift_point(int, frac, 2);
+            push_number(&mut self.out, &int, &frac);
+        } else {
+            push_number(&mut self.out, int, frac);
+            self.out.push_str(&unit);
+        }
+    }
+}
+
+fn lowercase(text: &str) -> Cow<'_, str> {
+    if text.bytes().any(|b| b.is_ascii_uppercase()) {
+        Cow::Owned(text.to_ascii_lowercase())
+    } else {
+        Cow::Borrowed(text)
+    }
+}
+
+const fn is_name_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'\\') || !byte.is_ascii()
+}
+
+fn starts_with_operator(rest: &str) -> bool {
+    rest.trim_start().starts_with(['*', '/'])
+}
+
+fn push_number(out: &mut String, int: &str, frac: &str) {
+    out.push_str(int);
+    if !frac.is_empty() {
+        out.push('.');
+        out.push_str(frac);
+    }
+}
+
+/// A time in the shorter of `s` and `ms`, in `s` when both are as long.
+///
+/// Equal times share one form. The digits only move across the point, so no precision is lost.
+fn shortest_time(int: &str, frac: &str, is_ms: bool) -> String {
+    let mut seconds = String::new();
+    let mut millis = String::new();
+    if is_ms {
+        let (whole, rest) = shift_point(int, frac, 3);
+        push_number(&mut seconds, &whole, &rest);
+        push_number(&mut millis, int, frac);
+    } else {
+        let padded = format!("{frac:0<3}");
+        let (whole, rest) = padded.split_at(3);
+        let whole = format!("{int}{whole}");
+        push_number(&mut seconds, int, frac);
+        push_number(&mut millis, whole.trim_start_matches('0'), rest);
+    }
+    if seconds.len() <= millis.len() + 1 {
+        seconds.push('s');
+        seconds
+    } else {
+        millis.push_str("ms");
+        millis
+    }
+}
+
+/// The digits of a number divided by `10^places`
+fn shift_point(int: &str, frac: &str, places: usize) -> (String, String) {
+    let padded = format!("{int:0>places$}");
+    let (whole, rest) = padded.split_at(padded.len() - places);
+    let rest = format!("{rest}{frac}");
+    (whole.to_string(), rest.trim_end_matches('0').to_string())
+}
+
+/// The keyword of the `cubic-bezier()` with these arguments, when it has one
+fn easing_keyword(arguments: &str) -> Option<&'static str> {
+    let points: Vec<f64> = arguments
+        .split(',')
+        .map(|point| point.trim().parse().ok())
+        .collect::<Option<_>>()?;
+    [
+        ("ease", [0.25, 0.1, 0.25, 1.0]),
+        ("linear", [0.0, 0.0, 1.0, 1.0]),
+        ("ease-in", [0.42, 0.0, 1.0, 1.0]),
+        ("ease-out", [0.0, 0.0, 0.58, 1.0]),
+        ("ease-in-out", [0.42, 0.0, 0.58, 1.0]),
+    ]
+    .into_iter()
+    .find_map(|(keyword, curve)| (points == curve).then_some(keyword))
+}
+
+/// Whether the string whose quote is at `start` has a closing quote
+const fn closes_string(src: &str, start: usize) -> bool {
+    let bytes = src.as_bytes();
+    let mut index = start + 1;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'\\' => index += 1,
+            byte if byte == bytes[start] => return true,
+            _ => {}
+        }
+        index += 1;
+    }
+    false
+}
+
+/// The `)` closing the `(` at `open`
+fn closing_paren(src: &str, open: usize) -> Option<usize> {
+    let bytes = src.as_bytes();
+    let mut depth = 0;
+    let mut index = open;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'\\' => index += 1,
+            quote @ (b'"' | b'\'') => {
+                index = string_end(bytes, index, quote);
+                continue;
+            }
+            b'(' => depth += 1,
+            b')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(index);
+                }
+            }
+            _ => {}
+        }
+        index += 1;
+    }
+    None
 }
 
 #[cfg(test)]
@@ -703,7 +769,7 @@ mod tests {
         "max(0px, calc(3px - var(--room, 0px)))",
         "max(0px,calc(3px - var(--room,0px)))"
     )]
-    #[case("calc((0px + 10px) * 2)", "calc((0px + 10px) * 2)")]
+    #[case("calc((0px + 10px) * 2)", "calc((0px + 10px)*2)")]
     #[case("calc(1px - -0px)", "calc(1px - 0px)")]
     #[case("max(0.0px, 1px)", "max(0px,1px)")]
     #[case("max(0%, 1px)", "max(0%,1px)")]
@@ -712,7 +778,7 @@ mod tests {
         "rotate(calc(0deg + var(--turn,0deg)))"
     )]
     #[case("calc(0s + 1s)", "calc(0s + 1s)")]
-    #[case("calc(-1px * var(--room, 0))", "calc(-1px * var(--room,0))")]
+    #[case("calc(-1px * var(--room, 0))", "calc(-1px*var(--room,0))")]
     // And has none outside of one
     #[case("translate(0px, min(0px, 10px))", "translate(0,min(0px,10px))")]
     #[case("translate(min(0px, 10px), 0px)", "translate(min(0px,10px),0)")]
@@ -769,20 +835,19 @@ mod tests {
     #[case("translate(0px) scale(0deg)", "translate(0) scale(0)")]
     #[case("translate(-0px) scale(-0deg)", "translate(0) scale(0)")]
     #[case("translate(-10px) scale(-10deg)", "translate(-10px) scale(-10deg)")]
-    // rgba/rgb fallback paths when channel parsing fails
-    // i32 overflow for r/g/b (> i32::MAX = 2_147_483_647) → falls back to original
-    #[case("rgba(2147483648,0,0,0.5)", "rgba(2147483648,0,0,.5)")]
-    #[case("rgb(2147483648,0,0)", "rgb(2147483648,0,0)")]
+    // a channel past its end is at its end
+    #[case("rgba(2147483648,0,0,0.5)", "#FF000080")]
+    #[case("rgb(2147483648,0,0)", "#F00")]
     // f32 parse failure for alpha (".") → falls back to original
     #[case("rgba(255,0,0,.)", "rgba(255,0,0,.)")]
     // whitespace other than a space between values
     #[case("10px\t20px", "10px 20px")]
     #[case("1px\n2px", "1px 2px")]
-    #[case("1.0px", "1.0px")]
-    #[case("10.0%", "10.0%")]
-    #[case("1.0rem 2.0em", "1.0rem 2.0em")]
-    #[case("calc(1.0px + 0px)", "calc(1.0px + 0px)")]
-    #[case("1.0px 0px", "1.0px 0")]
+    #[case("1.0px", "1px")]
+    #[case("10.0%", "10%")]
+    #[case("1.0rem 2.0em", "1rem 2em")]
+    #[case("calc(1.0px + 0px)", "calc(1px + 0px)")]
+    #[case("1.0px 0px", "1px 0")]
     fn test_optimize_value(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
     }
@@ -886,125 +951,278 @@ mod tests {
     #[case(r#""red;";"#, r#""red;""#)]
     #[case(r"'red;';", "'red;'")]
     #[case("'한글' 0.5", "'한글' .5")]
-    #[case(r"'a\'b' 0.50", r"'a\'b' .50")]
+    #[case(r"'a\'b' 0.50", r"'a\'b' .5")]
     #[case(r#"("(" 0px"#, r#"("(" 0)"#)]
     fn test_text_around_quoted_strings_is_optimized(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
         assert_eq!(optimize_value(expected), expected);
     }
 
-    /// Values each gate of `rewrite` reads: where a gate is false, its pass must
-    /// give the value back unchanged
-    const GATED: [&str; 24] = [
-        "( 1px )",
-        "(1px)",
-        "a(b(c)",
-        "calc(1px +\t2px)",
-        "f(\x0B1)",
-        "f(1\x0C)",
-        "-0px",
-        "0px",
-        "1px 2px",
-        "1px  2px",
-        "1px\x0B2px",
-        "1px\r\n2px",
-        "a, b",
-        "a ,b",
-        "a,b",
-        "0.0px",
-        "0.5",
-        "10.5px",
-        "0.0.5",
-        "10px",
-        "0deg 0%",
-        "0 0",
-        "100ms",
-        "rgba(0,0,0,0.5)",
-    ];
-
-    #[test]
-    fn test_skipped_passes_change_nothing() {
-        for value in GATED {
-            let bytes = value.as_bytes();
-            if !pads_parenthesis(bytes) {
-                assert_eq!(INNER_TRIM_RE.replace_all(value, "(${1})"), value);
-            }
-            if !value.contains("-0") {
-                assert_eq!(RM_MINUS_ZERO_RE.replace_all(value, "0${1}"), value);
-            }
-            if !uneven_space(bytes) {
-                assert_eq!(NUM_TRIM_RE.replace_all(value, "${1} ${3}"), value);
-            }
-            if !pads_comma(bytes) {
-                assert_eq!(F_SPACE_RE.replace_all(value, ","), value);
-            }
-            if !value.contains("0.") {
-                assert_eq!(DOT_ZERO_RE.replace_all(value, "${1}0${2}"), value);
-                assert_eq!(F_DOT_RE.replace_all(value, "${1}.${2}"), value);
-            }
-            if !zero_before_unit(bytes) {
-                assert_eq!(ZERO_RE.replace_all(value, "${1}0"), value);
-            }
-        }
-    }
-
-    #[rstest]
-    #[case("( 1px)", true)]
-    #[case("(1px\t)", true)]
-    #[case("f(\x0B1)", true)]
-    #[case("(1px)", false)]
-    #[case("a (b", false)]
-    fn test_pads_parenthesis(#[case] value: &str, #[case] expected: bool) {
-        assert_eq!(pads_parenthesis(value.as_bytes()), expected);
-    }
-
-    #[rstest]
-    #[case("a, b", true)]
-    #[case("a\r,b", true)]
-    #[case("a,b", false)]
-    #[case("a b,c", false)]
-    fn test_pads_comma(#[case] value: &str, #[case] expected: bool) {
-        assert_eq!(pads_comma(value.as_bytes()), expected);
-    }
-
-    #[rstest]
-    #[case("1px 2px", false)]
-    #[case("1px  2px", true)]
-    #[case("1px\t2px", true)]
-    #[case("1px\x0B2px", true)]
-    #[case("1px", false)]
-    fn test_uneven_space(#[case] value: &str, #[case] expected: bool) {
-        assert_eq!(uneven_space(value.as_bytes()), expected);
-    }
-
-    #[rstest]
-    #[case("0px", true)]
-    #[case("1px -0em", true)]
-    #[case("a,0%", true)]
-    #[case("é0px", true)]
-    #[case("10%", false)]
-    #[case("100ms", false)]
-    #[case("x_0px", false)]
-    #[case("0 0", false)]
-    #[case("0", false)]
-    fn test_zero_before_unit(#[case] value: &str, #[case] expected: bool) {
-        assert_eq!(zero_before_unit(value.as_bytes()), expected);
-    }
-
     #[rstest]
     #[case("( 1px  ,  2px )", "(1px,2px)")]
-    #[case("a(b( c )", "a(b( c))")]
+    #[case("a(b( c )", "a(b(c))")]
     #[case("1px2px", "1px2px")]
-    #[case("0.0.5", ".5")]
+    #[case("0.0.5", "0.0.5")]
     #[case("1px , -0px", "1px,0")]
-    #[case("f(1)", "f(1)")]
+    #[case("f(\x0B1)", "f(\x0B1)")]
     #[case("1px  2px", "1px 2px")]
     #[case("a ,b", "a,b")]
-    #[case("calc( 1px +  -0px )", "calc(1px +  0px)")]
+    #[case("calc( 1px +  -0px )", "calc(1px + 0px)")]
     #[case("rgba( 0 , 0 , 0 , 0.50 )", "#00000080")]
     #[case("0.0px 0.5em", "0 .5em")]
     #[case("translate( 0px, -0% )", "translate(0,0)")]
     fn test_gated_passes_still_run(#[case] input: &str, #[case] expected: &str) {
         assert_eq!(optimize_value(input), expected);
+    }
+
+    #[rstest]
+    // numbers
+    #[case("1.0px", "1px")]
+    #[case("10.0px", "10px")]
+    #[case("1.50em", "1.5em")]
+    #[case("1.0", "1")]
+    #[case("0.0", "0")]
+    #[case("0.50", ".5")]
+    #[case("00.5px", ".5px")]
+    #[case("-1.0px", "-1px")]
+    #[case("+.5px", ".5px")]
+    #[case("100px", "100px")]
+    #[case("1.05px", "1.05px")]
+    #[case("1e3px", "1e3px")]
+    #[case("1.0.0", "1.0.0")]
+    #[case("1-0", "1-0")]
+    #[case("16/9", "16/9")]
+    #[case("gray.100", "gray.100")]
+    #[case("a-2.0", "a-2.0")]
+    #[case("repeat(2, minmax(0, 1fr))", "repeat(2,minmax(0,1fr))")]
+    #[case("url(#clip0_1)", "url(#clip0_1)")]
+    #[case("U+0025-00FF, u+4??", "U+0025-00FF,u+4??")]
+    #[case("1.0foo", "1.0foo")]
+    // zero units
+    #[case("0svh", "0")]
+    #[case("0ch", "0")]
+    #[case("0cqw", "0")]
+    #[case("0Q", "0")]
+    #[case("0PX", "0")]
+    #[case("0fr", "0fr")]
+    #[case("0deg", "0deg")]
+    #[case("rotate(0turn)", "rotate(0)")]
+    #[case("minmax(0px, 1fr)", "minmax(0,1fr)")]
+    // times
+    #[case("100ms", ".1s")]
+    #[case("150ms", ".15s")]
+    #[case("1000ms", "1s")]
+    #[case("1500ms", "1.5s")]
+    #[case("125ms", ".125s")]
+    #[case("50ms", ".05s")]
+    #[case("75ms", "75ms")]
+    #[case(".075s", "75ms")]
+    #[case("5ms", "5ms")]
+    #[case(".5ms", ".5ms")]
+    #[case("0.001s", "1ms")]
+    #[case("0ms", "0s")]
+    #[case("0s", "0s")]
+    #[case("-200ms", "-.2s")]
+    #[case("200MS", ".2s")]
+    #[case(
+        "opacity 200ms ease-in 0ms, color 1.0s",
+        "opacity .2s ease-in 0s,color 1s"
+    )]
+    // whitespace
+    #[case("1px  solid \n  red", "1px solid red")]
+    #[case("translate( calc( 1px + 2px ) , 0 )", "translate(calc(1px + 2px),0)")]
+    #[case("10px  !important", "10px!important")]
+    // strings, urls and names are not numbers or colors
+    #[case("\"0px  0.5, #aabbcc\"", "\"0px  0.5, #aabbcc\"")]
+    #[case("'it\\'s  0px'", "'it\\'s  0px'")]
+    #[case("\"open  0px (", "\"open  0px (")]
+    #[case("url(img-0px.png)", "url(img-0px.png)")]
+    #[case("url(a.svg#ffaabb)", "url(a.svg#ffaabb)")]
+    #[case("url( \"a  0.5px.png\" )", "url(\"a  0.5px.png\")")]
+    #[case("url(a.png", "url(a.png)")]
+    #[case("var(--delay-100ms)", "var(--delay-100ms)")]
+    #[case("$gap.0.50  $x", "$gap.0.50 $x")]
+    #[case("a\\ \\ b", "a\\ \\ b")]
+    #[case("#header", "#header")]
+    #[case("/*  0px  */ 0px", "/*  0px  */ 0")]
+    #[case("red; blue", "red; blue")]
+    // colors
+    #[case("rgb(300, 0, 0)", "#F00")]
+    #[case("rgba(0, 0, 0, 2)", "#000")]
+    #[case("rgb(255 0 0)", "#F00")]
+    #[case("rgb(255 0 0 / 50%)", "#FF000080")]
+    #[case("rgb(100% 0% 0% / .5)", "#FF000080")]
+    #[case("rgb(255 0 0 / var(--a))", "rgb(255 0 0/var(--a))")]
+    #[case("rgb(from red r g b)", "rgb(from red r g b)")]
+    #[case("rgb(255 0)", "rgb(255 0)")]
+    #[case("rgb(1deg 0 0)", "rgb(1deg 0 0)")]
+    #[case("rgb(none 0 0)", "rgb(none 0 0)")]
+    #[case("hsl(120deg 100% 50%)", "#0F0")]
+    #[case("hsl(-240, 100%, 50%)", "#0F0")]
+    #[case("hsl(.5turn 100% 50%)", "#0FF")]
+    #[case("hsla(0, 100%, 50%, 0.5)", "#FF000080")]
+    #[case("hsl(0 100 50 / 0)", "#F000")]
+    #[case("hsl(var(--h) 100% 50%)", "hsl(var(--h) 100% 50%)")]
+    #[case("hsl(0 50px 50%)", "hsl(0 50px 50%)")]
+    #[case("rgb(255, 0, 0", "#F00")]
+    #[case("rgba(255, 0, 0)", "#F00")]
+    #[case("url(a\\).0.50.png)", "url(a\\).0.50.png)")]
+    #[case("0.", "0.")]
+    #[case("rgba(255, 0, 0, 50%)", "#FF000080")]
+    #[case("hsl(0, 0%, 50%)", "#808080")]
+    #[case("color-mix(in srgb, red 0%, blue)", "color-mix(in srgb,red 0%,blue)")]
+    #[case(
+        "linear-gradient(0deg, red 0%, blue 100%)",
+        "linear-gradient(0,red 0,blue 100%)"
+    )]
+    #[case(
+        "conic-gradient(red 0%, blue 0deg)",
+        "conic-gradient(red 0%,blue 0deg)"
+    )]
+    #[case("linear(0 0%, 1 100%)", "linear(0 0%,1 100%)")]
+    // math functions
+    #[case("calc(1px + 0px)", "calc(1px + 0px)")]
+    #[case("calc(100% - 0.0px)", "calc(100% - 0px)")]
+    #[case("max(0, 0.5)", "max(0,.5)")]
+    #[case("calc(0 * 1px)", "calc(0*1px)")]
+    #[case("calc(100% / 3)", "calc(100%/3)")]
+    #[case("calc(-1 * -1px)", "calc(-1*-1px)")]
+    #[case("12px / 1.50 Arial", "12px/1.5 Arial")]
+    #[case("calc(1px * (0 + 1))", "calc(1px*(0 + 1))")]
+    #[case("calc((0 + 1) * 1px)", "calc((0 + 1)*1px)")]
+    #[case("calc(1px * sin(0))", "calc(1px*sin(0))")]
+    #[case("calc(1px * tan(0))", "calc(1px*tan(0))")]
+    #[case("calc(1px +0.5px)", "calc(1px +.5px)")]
+    #[case("max(0, 100ms)", "max(0,.1s)")]
+    #[case("max(0, var(--x))", "max(0%,var(--x))")]
+    #[case("max(0, $gap)", "max(0%,$gap)")]
+    #[case("min(0, 1px) max(0, 2px)", "min(0%,1px) max(0%,2px)")]
+    #[case("--fn(0px)", "--fn(0px)")]
+    fn test_optimize_tokens(#[case] input: &str, #[case] expected: &str) {
+        let optimized = optimize_value(input);
+        assert_eq!(optimized, expected);
+        assert_eq!(optimize_value(&optimized), expected, "not idempotent");
+    }
+
+    #[rstest]
+    #[case("flex", "1 0px", "1 0px")]
+    #[case("flex", "1 1 0%", "1")]
+    #[case("flex", "2 1 0%", "2")]
+    #[case("flex", "1 0 0%", "1 0 0%")]
+    #[case("flex", "1 1 auto", "auto")]
+    #[case("flex", "0 0 auto", "none")]
+    #[case("flex", "initial", "0 1 auto")]
+    #[case("flex", "1 1 0%!important", "1!important")]
+    #[case("flex-basis", "0%", "0%")]
+    #[case("flex-basis", "0px", "0")]
+    #[case("height", "0%", "0%")]
+    #[case("min-height", "0px", "0")]
+    #[case("grid-template-rows", "0% 1fr", "0% 1fr")]
+    #[case("font-stretch", "0%", "0%")]
+    #[case("ascent-override", "0%", "0%")]
+    #[case("background-position", "0% 0px", "0 0")]
+    #[case("--gap", "0px", "0px")]
+    #[case("--gap", "var(--x, 0px)", "var(--x,0px)")]
+    #[case("--gap", "0%", "0%")]
+    #[case("--delay", "300ms", "300ms")]
+    #[case("--delay", "0ms", "0ms")]
+    #[case("--gap", "1.0px", "1px")]
+    fn test_optimize_property_value(
+        #[case] property: &str,
+        #[case] input: &str,
+        #[case] expected: &str,
+    ) {
+        assert_eq!(optimize_property_value(property, input), expected);
+    }
+
+    // Values with one meaning have one form, so they share one class
+    #[rstest]
+    #[case("color", &["#F00", "red", "RED", "#f00", "#ff0000", "#FF0000FF", "rgb(255,0,0)", "rgb(255 0 0)", "hsl(0 100% 50%)"], "red")]
+    #[case("background", &["white", "White", "#fff", "#FFFFFF", "rgb(255, 255, 255)"], "#FFF")]
+    #[case("background-color", &["transparent", "#0000", "#00000000", "rgba(0,0,0,0)"], "#0000")]
+    #[case("color", &["black", "#000", "#000000"], "#000")]
+    #[case("color", &["blue", "#00f", "#0000ff"], "blue")]
+    #[case("color", &["fuchsia", "magenta", "#ff00ff"], "#F0F")]
+    #[case("color", &["cyan", "aqua", "#0ff"], "aqua")]
+    #[case("color", &["gray", "grey", "#808080"], "gray")]
+    #[case("color", &["currentcolor", "currentColor", "CURRENTCOLOR"], "currentColor")]
+    #[case("border", &["1px solid black", "1px  solid #000000", "1.0px solid #000"], "1px solid #000")]
+    #[case("-webkit-text-fill-color", &["white", "#fff"], "#FFF")]
+    #[case("box-shadow", &["0 0 1px black, 0 0 2px white", "0px 0px 1px #000,0 0 2px #fff"], "0 0 1px #000,0 0 2px #FFF")]
+    #[case("background", &["linear-gradient(white, black)", "linear-gradient(#fff,#000)"], "linear-gradient(#FFF,#000)")]
+    #[case("color", &["var(--white, white)", "var(--white,#fff)"], "var(--white,#FFF)")]
+    #[case("color", &["white !important", "#fff!important", "white!important"], "#FFF!important")]
+    #[case("padding", &["10px", "10px 10px", "10px 10px 10px", "10px 10px 10px 10px"], "10px")]
+    #[case("padding", &["1px 2px", "1px 2px 1px", "1px 2px 1px 2px"], "1px 2px")]
+    #[case("margin", &["1px 2px 3px", "1px 2px 3px 2px"], "1px 2px 3px")]
+    #[case("margin", &["1px 2px 3px 4px"], "1px 2px 3px 4px")]
+    #[case("margin", &["0 auto", "0px auto 0 auto"], "0 auto")]
+    #[case("margin", &["10px 10px !important", "10px!important"], "10px!important")]
+    #[case("margin", &["calc(1px + 2px) calc(1px + 2px)"], "calc(1px + 2px)")]
+    #[case("margin", &["$gap $gap"], "$gap")]
+    #[case("inset", &["0", "0 0 0 0"], "0")]
+    #[case("border-color", &["white #fff", "white"], "#FFF")]
+    #[case("border-radius", &["5px 5px 5px 5px", "5px / 5px", "5px"], "5px")]
+    #[case("border-radius", &["1px 1px / 2px 2px", "1px/2px"], "1px/2px")]
+    #[case("border-top-left-radius", &["5px 5px", "5px"], "5px")]
+    #[case("gap", &["8px 8px", "8px"], "8px")]
+    #[case("padding-inline", &["8px 8px", "8px"], "8px")]
+    #[case("overflow", &["hidden hidden", "hidden"], "hidden")]
+    #[case("place-items", &["center center", "center"], "center")]
+    #[case("background-position", &["center center", "center"], "center")]
+    #[case("scale", &["1.5 1.5", "1.5"], "1.5")]
+    #[case("translate", &["10px 0px", "10px"], "10px")]
+    #[case("font-weight", &["bold", "700", "BOLD"], "700")]
+    #[case("font-weight", &["normal", "400"], "400")]
+    #[case("opacity", &["50%", "0.5", ".50"], ".5")]
+    #[case("opacity", &["100%", "1"], "1")]
+    #[case("opacity", &["0%", "0"], "0")]
+    #[case("transition-timing-function", &["ease", "cubic-bezier(0.25, 0.1, 0.25, 1.0)"], "ease")]
+    #[case("transition", &["all .2s linear", "all 200ms cubic-bezier(0,0,1,1)"], "all .2s linear")]
+    #[case("transition-timing-function", &["ease-in-out", "cubic-bezier(.42,0,.58,1)"], "ease-in-out")]
+    #[case("aspect-ratio", &["16 / 9", "16/9"], "16/9")]
+    fn test_equal_values_share_one_form(
+        #[case] property: &str,
+        #[case] values: &[&str],
+        #[case] expected: &str,
+    ) {
+        for value in values {
+            let optimized = optimize_property_value(property, value);
+            assert_eq!(optimized, expected, "{property}: {value}");
+            assert_eq!(optimize_property_value(property, &optimized), expected);
+        }
+    }
+
+    #[rstest]
+    #[case("background-size", "10px 10px")]
+    #[case("background-position", "10px 10px")]
+    #[case("padding", "var(--a) var(--a)")]
+    #[case("place-content", "baseline baseline")]
+    #[case("flex", "1 1")]
+    #[case("grid-area", "1/1/1/1")]
+    #[case("transform-origin", "0 0")]
+    #[case("font-family", "Black,White")]
+    #[case("animation-name", "white")]
+    #[case("grid-area", "red")]
+    #[case("transition", "color .2s")]
+    #[case("--color", "white")]
+    #[case("content", "\"white  #ffffff\"")]
+    #[case("background", "url(white.png)")]
+    #[case("color", "$white")]
+    #[case("font-weight", "bolder")]
+    #[case("fill", "url(#red)")]
+    #[case("color", "attr(red)")]
+    #[case("transition-timing-function", "cubic-bezier(0,0,1,.5)")]
+    fn test_different_values_stay(#[case] property: &str, #[case] value: &str) {
+        assert_eq!(optimize_property_value(property, value), value);
+    }
+
+    #[rstest]
+    #[case("red")]
+    #[case("14px")]
+    #[case("1.3s")]
+    #[case("$primary")]
+    fn test_plain_values_are_borrowed(#[case] input: &str) {
+        assert!(matches!(optimize_value(input), Cow::Borrowed(_)));
     }
 }

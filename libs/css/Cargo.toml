@@ -14,8 +14,6 @@ workspace = true
 [dependencies]
 phf = { version = "0.14.0", features = ["macros"] }
 serde = { version = "1.0.230", features = ["derive"] }
-regex-lite = "0.1.9"
-bimap = { version = "0.6.3" }
 rustc-hash = "2.1.5"
 
 [dev-dependencies]

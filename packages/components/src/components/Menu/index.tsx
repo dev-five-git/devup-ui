@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, Text } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   type ElementType,
@@ -12,6 +11,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { IconChevronDown } from '../../utils/icons'
 import { pageFont } from '../../utils/pageFont'
 

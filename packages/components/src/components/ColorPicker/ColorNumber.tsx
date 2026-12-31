@@ -1,7 +1,7 @@
 import { Box, css, Flex, Input } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import { forwardRef, type MouseEvent, useId, useRef, useState } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { iosText } from '../../utils/iosText'
 import { pageFont } from '../../utils/pageFont'
 import { frame } from './frame'

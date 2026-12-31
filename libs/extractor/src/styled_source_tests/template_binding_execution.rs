@@ -4,7 +4,7 @@ use serial_test::serial;
 
 #[rstest]
 #[case::surviving("", "orange")]
-#[case::covered("border-color:black;", "black")]
+#[case::covered("border-color:bisque;", "bisque")]
 #[serial]
 fn scalar_callbacks_interleave_once_when_captured_mixin_separates_them(
     #[case] later: &str,
@@ -80,7 +80,7 @@ fn inherited_template_branches_rebind_when_attrs_and_retargeted_extensions_share
     #[values(false, true)] single_css: bool,
 ) {
     // Given: inherited and own captures reserve colliding authored names and retain attrs.
-    let source = "const trace=[];function make(__devupRecord0){const Base=styled.div.attrs({role:'button'})`${(p,unused=(trace.push(__devupRecord0),0))=>p.on?{color:p.tone,margin:p.margin}:{color:'black'}};`;const Child=styled(Base)`${(p,__devupRecord1=(trace.push('child'),0))=>p.on?{opacity:p.opacity}:null};`;return Child.withComponent('aside');}const Card=make('base');const defined=trace.slice();const App=ref=>jsx(Card,{on:true,tone:'blue',margin:3,opacity:0.5,ref,children:'child',className:'caller',style:{color:'olive'},forwardedAs:'header'});";
+    let source = "const trace=[];function make(__devupRecord0){const Base=styled.div.attrs({role:'button'})`${(p,unused=(trace.push(__devupRecord0),0))=>p.on?{color:p.tone,margin:p.margin}:{color:'bisque'}};`;const Child=styled(Base)`${(p,__devupRecord1=(trace.push('child'),0))=>p.on?{opacity:p.opacity}:null};`;return Child.withComponent('aside');}const Card=make('base');const defined=trace.slice();const App=ref=>jsx(Card,{on:true,tone:'blue',margin:3,opacity:0.5,ref,children:'child',className:'caller',style:{color:'olive'},forwardedAs:'header'});";
     // When: the retargeted renderer evaluates both inherited and own original callbacks.
     let observed = execute_in_mode(
         "test.ts",

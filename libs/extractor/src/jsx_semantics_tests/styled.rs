@@ -2,7 +2,7 @@ use super::*;
 use serial_test::serial;
 
 const CARD: &str =
-    "import { Box, styled } from '@devup-ui/react';\nconst Card = styled(Box, { bg: 'white' });\n";
+    "import { Box, styled } from '@devup-ui/react';\nconst Card = styled(Box, { bg: 'violet' });\n";
 
 fn card(element: &str) -> ExtractOutput {
     output(&format!("{CARD}export const a = (props) => {element};"))
@@ -83,7 +83,7 @@ fn the_component_keeps_rendering_its_theme_attrs_and_ref() {
         element["props"]["className"]
             .as_str()
             .is_some_and(
-                |classes| classes.contains("background-0-white--255") && classes.ends_with(" own")
+                |classes| classes.contains("background-0-violet--255") && classes.ends_with(" own")
             ),
         "{}",
         output.code
@@ -128,7 +128,7 @@ fn a_component_extending_a_styled_one_takes_the_style_props_too() {
 #[serial]
 fn a_styled_component_of_a_tag_keeps_passing_what_it_always_did() {
     let rendered = code(
-        "import { styled } from '@devup-ui/react';\nconst Card = styled('div', { bg: 'white' });\nexport const a = (props) => <Card id=\"x\" color=\"red\" {...props} />;",
+        "import { styled } from '@devup-ui/react';\nconst Card = styled('div', { bg: 'violet' });\nexport const a = (props) => <Card id=\"x\" color=\"red\" {...props} />;",
     );
 
     assert!(rendered.contains("id=\"x\""), "{rendered}");

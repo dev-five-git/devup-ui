@@ -1,11 +1,9 @@
-use strum_macros::{Display, EnumIter, EnumString};
-
 use crate::extract_style::{
     extract_static_style::ExtractStaticStyle, extract_style_value::ExtractStyleValue,
 };
 
 /// devup-ui export variable kind
-#[derive(Debug, PartialEq, Eq, Clone, EnumIter, Display, EnumString)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 pub enum ExportVariableKind {
     Box,
     Text,
@@ -19,6 +17,38 @@ pub enum ExportVariableKind {
 }
 
 impl ExportVariableKind {
+    pub const ALL: [Self; 9] = [
+        Self::Box,
+        Self::Text,
+        Self::Button,
+        Self::Input,
+        Self::Flex,
+        Self::VStack,
+        Self::Center,
+        Self::Image,
+        Self::Grid,
+    ];
+
+    /// The name the package exports the component by
+    pub const fn name(&self) -> &'static str {
+        match self {
+            Self::Box => "Box",
+            Self::Text => "Text",
+            Self::Button => "Button",
+            Self::Input => "Input",
+            Self::Flex => "Flex",
+            Self::VStack => "VStack",
+            Self::Center => "Center",
+            Self::Image => "Image",
+            Self::Grid => "Grid",
+        }
+    }
+
+    /// The component the package exports as `name`
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.name() == name)
+    }
+
     /// Convert the kind to a tag
     pub const fn to_tag(&self) -> &'static str {
         match self {
@@ -87,11 +117,19 @@ impl ExportVariableKind {
     }
 }
 
+impl std::str::FromStr for ExportVariableKind {
+    type Err = ();
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Self::from_name(name).ok_or(())
+    }
+}
+
 impl TryFrom<String> for ExportVariableKind {
     type Error = ();
 
     fn try_from(value: String) -> Result<Self, Self::Error> {
-        value.parse().map_err(|_| ())
+        value.parse()
     }
 }
 

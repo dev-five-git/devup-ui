@@ -6366,6 +6366,33 @@ e(o, { className: "a", bg: variable, style: { color: "blue" }, ...props })
 
     #[test]
     #[serial]
+    fn test_template_values_keep_their_meaning() {
+        for (css, expected) in [
+            (r#"content:"abc""#, r#""\"abc\"""#),
+            ("content:''", r#""''""#),
+            (r#"content:"0px 0.5""#, r#""\"0px 0.5\"""#),
+            ("width:1.0px", r#""1px""#),
+            ("flex:1 0px", r#""1 0px""#),
+            ("--gap:0px", r#""0px""#),
+        ] {
+            reset_class_map();
+            reset_file_map();
+            let output = extract(
+                "test.tsx",
+                &format!("import {{ css }} from '@devup-ui/react';\nexport const a = css`{css}`;"),
+                ExtractOption::default(),
+            )
+            .unwrap();
+            let styles = format!("{:?}", output.styles);
+            assert!(
+                styles.contains(&format!("value: {expected}")),
+                "{css}\n{styles}"
+            );
+        }
+    }
+
+    #[test]
+    #[serial]
     fn optimize_aspect_ratio() {
         reset_class_map();
         reset_file_map();
@@ -16578,7 +16605,7 @@ const Button = styled.button({ bg: 'red' })
     fn test_styled_extension_composes_base() {
         let code = readable_code(
             "import {styled} from '@devup-ui/core'
-const Base = styled.button`color: red; background: white; &:hover { color: red; }`
+const Base = styled.button`color: red; background: violet; &:hover { color: red; }`
 const Ext = styled(Base)`color: blue; &:hover { color: blue; }`
 const Obj = styled.div({ color: 'red', p: 2 })
 const ObjExt = styled(Obj)({ color: 'blue' })
@@ -16593,7 +16620,7 @@ const Ordered = styled.div({ color: 'red', styleOrder: 3 })",
             (
                 "Ext",
                 "\"button\"",
-                Some("color-0-blue-_a__c_hover-255 color-0-blue--255 background-0-white--255"),
+                Some("color-0-blue-_a__c_hover-255 color-0-blue--255 background-0-violet--255"),
             ),
             (
                 "ObjExt",
@@ -17223,7 +17250,7 @@ export const d = css(ordered, danger, called);",
             "import { css } from '@devup-ui/react';
 const leaf = css({ color: ['orange', 'red', 'purple'], p: 2, _hover: { color: ['orange', 'red', 'purple'] }, styleOrder: 3 });
 const middle = css(leaf, { color: ['blue', null, 'green'], margin: 3, _hover: { color: ['blue', null, 'green'] } });
-export const base = css(middle, { color: ['cyan', null, null, null, 'pink'], _hover: { color: 'cyan' } });",
+export const base = css(middle, { color: ['coral', null, null, null, 'pink'], _hover: { color: 'coral' } });",
             ExtractOption { single_css, ..ExtractOption::default() },
             false,
             &resolver,
@@ -17234,13 +17261,13 @@ export const base = css(middle, { color: ['cyan', null, null, null, 'pink'], _ho
             &output.code,
             "base",
             &[
-                "color-0-cyan--255",
+                "color-0-coral--255",
                 "color-1-red--3",
                 "color-2-green--255",
                 "color-4-pink--255",
                 "padding-0-8px--3",
                 "margin-0-12px--255",
-                "color-0-cyan-_a__c_hover-255",
+                "color-0-coral-_a__c_hover-255",
                 "color-1-red-_a__c_hover-3",
                 "color-2-green-_a__c_hover-255",
             ],
@@ -17254,8 +17281,8 @@ export const base = css(middle, { color: ['cyan', null, null, null, 'pink'], _ho
         &["/src/a.ts", "/src/b.ts"][..])
     )]
     #[case::four_modules(
-        "import { css } from '@devup-ui/react'; import { base as child } from './c'; export const base = css(child, { color: 'purple', bg: 'yellow' });",
-        (&["color-0-purple--255", "background-0-yellow--255", "padding-0-8px--255", "margin-0-12px--255"][..],
+        "import { css } from '@devup-ui/react'; import { base as child } from './c'; export const base = css(child, { color: 'purple', bg: 'wheat' });",
+        (&["color-0-purple--255", "background-0-wheat--255", "padding-0-8px--255", "margin-0-12px--255"][..],
         &["/src/a.ts", "/src/b.ts", "/src/c.ts"][..])
     )]
     #[serial]
@@ -17322,8 +17349,8 @@ export const base = css(middle, { color: ['cyan', null, null, null, 'pink'], _ho
 import { seed } from './a';
 import { renamed as child } from './b';
 const alias = child;
-const local = css(seed, alias, seed, child, { color: ['cyan', null, null, null, 'pink'], _hover: { color: 'cyan' } });
-export const base = css(local, { bg: 'white' });",
+const local = css(seed, alias, seed, child, { color: ['coral', null, null, null, 'pink'], _hover: { color: 'coral' } });
+export const base = css(local, { bg: 'violet' });",
             ExtractOption { single_css, ..ExtractOption::default() },
             false,
             &resolver,
@@ -17334,16 +17361,16 @@ export const base = css(local, { bg: 'white' });",
             &output.code,
             "base",
             &[
-                "color-0-cyan--255",
+                "color-0-coral--255",
                 "color-1-red--3",
                 "color-2-green--255",
                 "color-4-pink--255",
                 "padding-0-8px--3",
                 "margin-0-12px--255",
-                "color-0-cyan-_a__c_hover-255",
+                "color-0-coral-_a__c_hover-255",
                 "color-1-red-_a__c_hover-3",
                 "color-2-green-_a__c_hover-255",
-                "background-0-white--255",
+                "background-0-violet--255",
             ],
         );
         let mut dependencies: Vec<_> = output.dependencies.iter().map(String::as_str).collect();
@@ -17476,11 +17503,11 @@ export const base = css(local, { bg: 'white' });",
             ("/src/a.ts", "import { css } from '@devup-ui/react'; export const seed = css({ color: 'red', p: 2 });"),
             ("/src/b.ts", "import { css } from '@devup-ui/react'; import { seed as importedbase } from './a'; export const base = css(importedbase, null, undefined, false, { color: 'blue' });"),
         ],
-        &["color-0-blue--255", "padding-0-8px--255", "background-0-white--255"]
+        &["color-0-blue--255", "padding-0-8px--255", "background-0-violet--255"]
     )]
     #[case::zero_arguments(
         &[("/src/b.ts", "import { css } from '@devup-ui/react'; export const base = css();")],
-        &["background-0-white--255"]
+        &["background-0-violet--255"]
     )]
     #[serial]
     fn test_css_imported_native_chain_known_absent_parts(
@@ -17496,7 +17523,7 @@ export const base = css(local, { bg: 'white' });",
         // When the terminal composes the imported definition.
         let output = extract_with_modules(
             "/src/terminal.ts",
-            "import { css } from '@devup-ui/react'; import { base as child } from './b'; export const base = css(child, { bg: 'white' });",
+            "import { css } from '@devup-ui/react'; import { base as child } from './b'; export const base = css(child, { bg: 'violet' });",
             ExtractOption {
                 single_css,
                 ..ExtractOption::default()
@@ -18946,7 +18973,7 @@ const result = stylex.props(styles.dynamic(o, d));",
             ("width", "0"),
             ("height", "16"),
             ("line-height", "1.5"),
-            ("transition-duration", "300ms"),
+            ("transition-duration", ".3s"),
             ("--size", "4"),
             ("left", "1.3333px"),
             ("top", "2px"),
@@ -23742,7 +23769,7 @@ export const d = <Box transitionDuration={300} animationDelay={0.5} counterReset
             "\"true-undefined\"",
             "\"8px\"",
             "\"4px\"",
-            "\"300ms\"",
+            "\".3s\"",
             "\".5ms\"",
         ] {
             assert!(styles.contains(value), "{value}\n{styles}");
@@ -24214,7 +24241,7 @@ export const K = styled.div(base, cond && { color: 'blue' }, { margin: 1 });",
     fn test_styled_conditional_spread_exact_w38m(#[case] single_css: bool) {
         reset_class_map();
         reset_file_map();
-        let code = r"import {styled} from '@devup-ui/react';const __devupForwardRef=render=>render;const Card=styled('div',{_focus:{color:(trace.push('before'),true)?'green':'navy'},...((trace.push('spread'),true)?{color:'red',_active:{color:'yellow'}}:{color:'purple',_active:{color:'orange'}}),color:'purple',_visited:{color:(trace.push('between'),true)?'silver':'black'},...((trace.push('spread'),true)?{color:'red',_active:{color:'yellow'}}:{color:'purple',_active:{color:'orange'}}),color:'orange',_disabled:{color:(trace.push('after'),true)?'gray':'pink'},_hover:`color:blue`});trace.push('built');const a=Card({get stop(){trace.push('get');return true}},null);const b=Card({get stop(){trace.push('get');return false}},null);
+        let code = r"import {styled} from '@devup-ui/react';const __devupForwardRef=render=>render;const Card=styled('div',{_focus:{color:(trace.push('before'),true)?'green':'navy'},...((trace.push('spread'),true)?{color:'red',_active:{color:'wheat'}}:{color:'purple',_active:{color:'orange'}}),color:'purple',_visited:{color:(trace.push('between'),true)?'silver':'bisque'},...((trace.push('spread'),true)?{color:'red',_active:{color:'wheat'}}:{color:'purple',_active:{color:'orange'}}),color:'orange',_disabled:{color:(trace.push('after'),true)?'gray':'pink'},_hover:`color:blue`});trace.push('built');const a=Card({get stop(){trace.push('get');return true}},null);const b=Card({get stop(){trace.push('get');return false}},null);
 ";
         let output = extract(
             "test.tsx",
@@ -24230,9 +24257,9 @@ export const K = styled.div(base, cond && { color: 'blue' }, { margin: 1 });",
             vec![("orange", "color", None, 0)],
         );
         for (selector, values) in [
-            ("&:active", vec!["orange", "yellow"]),
+            ("&:active", vec!["orange", "wheat"]),
             ("&:focus", vec!["green", "navy"]),
-            ("&:visited", vec!["black", "silver"]),
+            ("&:visited", vec!["bisque", "silver"]),
             ("&:disabled", vec!["gray", "pink"]),
             ("&:hover", vec!["blue"]),
         ] {

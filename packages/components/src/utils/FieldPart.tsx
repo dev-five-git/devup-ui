@@ -1,7 +1,7 @@
 import { Input } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import type { ComponentProps } from 'react'
 
+import { clsx } from './clsx'
 import { iosText } from './iosText'
 import { pageFont } from './pageFont'
 

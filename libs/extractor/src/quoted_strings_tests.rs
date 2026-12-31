@@ -71,9 +71,9 @@ fn boxed(props: &str) -> String {
     r#""color: #ff0000; gap: 0.50px""#
 )]
 #[case::escaped_quote(r#"content={"'it\\'s 0.5'"}"#, "content", r"'it\'s 0.5'")]
-#[case::around_string(r#"content="'a' 0.50 'b'""#, "content", "'a' .50 'b'")]
+#[case::around_string(r#"content="'a' 0.50 'b'""#, "content", "'a' .5 'b'")]
 #[case::unquoted_number("opacity={0.5}", "opacity", ".5")]
-#[case::unquoted_color(r##"color="#ff0000""##, "color", "#F00")]
+#[case::unquoted_color(r##"color="#ff0000""##, "color", "red")]
 #[serial]
 fn box_props_keep_quoted_strings(
     #[case] props: &str,
@@ -96,7 +96,7 @@ fn box_props_keep_quoted_strings(
 #[case::family_list("font-family: 'A, B', sans-serif", "font-family", "'A, B',sans-serif")]
 #[case::family_quote("font-family: 'say \"hi\"', b", "font-family", "'say \"hi\"',b")]
 #[case::family_escape(r"font-family: 'It\'s two', b", "font-family", r"'It\'s two',b")]
-#[case::around_string("margin: 0px 'x' 0px", "margin", "0 'x' 0")]
+#[case::around_string("margin: 0px 'x' 1px", "margin", "0 'x' 1px")]
 fn templates_keep_quoted_strings(
     #[case] css: &str,
     #[case] property: &str,

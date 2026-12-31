@@ -75,24 +75,24 @@ fn error(filename: &str, code: &str) -> String {
 #[rstest]
 #[case("calc.add('1px', '2px')", "calc(1px + 2px)")]
 #[case("calc.subtract('100%', '4px', '2px')", "calc(100% - 4px - 2px)")]
-#[case("calc.multiply('var(--x)', 2)", "calc(var(--x) * 2)")]
-#[case("calc.divide('100%', 3)", "calc(100% / 3)")]
-#[case("calc.negate('4px')", "calc(4px * -1)")]
-#[case("calc.add(calc.multiply('2px', 3), '1px')", "calc((2px * 3) + 1px)")]
+#[case("calc.multiply('var(--x)', 2)", "calc(var(--x)*2)")]
+#[case("calc.divide('100%', 3)", "calc(100%/3)")]
+#[case("calc.negate('4px')", "calc(4px*-1)")]
+#[case("calc.add(calc.multiply('2px', 3), '1px')", "calc((2px*3) + 1px)")]
 #[case(
     "calc('10px').add('5px').multiply(2).toString()",
-    "calc((10px + 5px) * 2)"
+    "calc((10px + 5px)*2)"
 )]
-#[case("calc('10px').negate().toString()", "calc(10px * -1)")]
+#[case("calc('10px').negate().toString()", "calc(10px*-1)")]
 #[case(
     "calc('1px').add(2).divide(3, calc.subtract('1px', '-2px')).toString()",
-    "calc((1px + 2) / 3 / (1px - -2px))"
+    "calc((1px + 2)/3/(1px - -2px))"
 )]
 #[case(
     "calc(-1.5).subtract(calc('1px').add('2px')).toString()",
     "calc(-1.5 - (1px + 2px))"
 )]
-#[case("`${calc('1rem').multiply(2)}`", "calc(1rem * 2)")]
+#[case("`${calc('1rem').multiply(2)}`", "calc(1rem*2)")]
 #[case("calc.add('var(--calc-gap)', `1px`)", "calc(var(---gap) + 1px)")]
 #[case("calc.add(true, 1e21)", "calc(true + 1e+21)")]
 #[case("calc.add('1px', '2px').toString()", "calc(1px + 2px)")]

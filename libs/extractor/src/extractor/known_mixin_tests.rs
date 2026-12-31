@@ -137,7 +137,7 @@ fn layered_metadata_keeps_later_atom_when_known_mixins_share_layer() {
     use crate::extract_style::extract_static_style::ExtractStaticStyle;
     use oxc_ast_visit::VisitMut;
     let allocator = oxc_allocator::Allocator::default();
-    let source = "import { styled } from '@devup-ui/react'; import { first, second, theme } from './layers'; export const Choice = styled.div`${first}; ${theme}; ${second}; color: black;`;";
+    let source = "import { styled } from '@devup-ui/react'; import { first, second, theme } from './layers'; export const Choice = styled.div`${first}; ${theme}; ${second}; color: bisque;`;";
     let mut program = oxc_parser::Parser::new(&allocator, source, oxc_span::SourceType::tsx())
         .parse()
         .program;
@@ -189,7 +189,7 @@ fn layered_metadata_keeps_later_atom_when_known_mixins_share_layer() {
     assert_eq!(
         layers,
         [
-            (None, "black".into()),
+            (None, "bisque".into()),
             (Some("base".into()), "blue".into()),
             (Some("theme".into()), "green".into())
         ]

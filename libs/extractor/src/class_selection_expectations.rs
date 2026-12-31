@@ -38,18 +38,18 @@ pub fn expected(case: usize, state: State, single_css: bool) -> Vec<Meaning> {
     let mut result = Vec::new();
     let color = match case {
         1 | 5 | 6 | 7 | 12 | 23 | 25 | 33 => "azure",
-        2 | 3 | 19 | 20 | 24 | 26 | 28 | 30 | 31 | 34 => "yellow",
+        2 | 3 | 19 | 20 | 24 | 26 | 28 | 30 | 31 | 34 => "wheat",
         4 => "green",
         8 => {
             if on {
                 "azure"
             } else {
-                "yellow"
+                "wheat"
             }
         }
         9 | 13 | 21 => {
             if on {
-                "yellow"
+                "wheat"
             } else {
                 "azure"
             }
@@ -58,7 +58,7 @@ pub fn expected(case: usize, state: State, single_css: bool) -> Vec<Meaning> {
             if on {
                 "pink"
             } else {
-                "yellow"
+                "wheat"
             }
         }
         11 => {
@@ -74,7 +74,7 @@ pub fn expected(case: usize, state: State, single_css: bool) -> Vec<Meaning> {
         18 => "gold",
         22 => match state.ext {
             External::Null | External::Undefined => "azure",
-            External::Zero | External::Text(_) => "yellow",
+            External::Zero | External::Text(_) => "wheat",
         },
         27 => {
             if on {
@@ -87,7 +87,7 @@ pub fn expected(case: usize, state: State, single_css: bool) -> Vec<Meaning> {
             if on {
                 if state.other { "a" } else { "b" }
             } else {
-                "yellow"
+                "wheat"
             }
         }
         32 => "pink",
@@ -108,7 +108,7 @@ pub fn expected(case: usize, state: State, single_css: bool) -> Vec<Meaning> {
         result.push(Meaning::Declaration(hover));
     }
     if color == "azure" || matches!(case, 2 | 14 | 18) {
-        result.push(declaration("background", "black"));
+        result.push(declaration("background", "bisque"));
     }
     match case {
         12 => match state.ext {

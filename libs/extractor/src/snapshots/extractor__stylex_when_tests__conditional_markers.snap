@@ -10,5 +10,5 @@ export const f = (on) => ({ className: `a-b a-c ${on ? "a-a" : ""} ${on ? "x-def
 export const g = { className: "a-a x-default-marker a-b a-c" };
 export const h = (extra) => ({ className: `a-b a-c ${[extra()].flat(Infinity).filter(Boolean).join(" ")}` });
 
-Static(ExtractStaticStyle { property: "color", value: "black", level: 0, selector: None, style_order: None, layer: None })
+Static(ExtractStaticStyle { property: "color", value: "#000", level: 0, selector: None, style_order: None, layer: None })
 Static(ExtractStaticStyle { property: "color", value: "red", level: 0, selector: Some(Selector("&&:where(.a-a:hover *)")), style_order: None, layer: None })

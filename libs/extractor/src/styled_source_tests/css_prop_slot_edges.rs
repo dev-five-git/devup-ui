@@ -62,7 +62,7 @@ fn css_prop_slot_composes_inherited_fixed_styles_when_retargeted_then_extended(
     let app = element(filename, &css_props(filename, "{color:'blue'}", ""));
     let base = CAPTURED.replace("const Card=", "const Base=");
     let source = format!(
-        "{base}const Mid=Base.withComponent('section');const Card=styled(Mid)({{backgroundColor:'black'}});const App=()=>{app};"
+        "{base}const Mid=Base.withComponent('section');const Card=styled(Mid)({{backgroundColor:'bisque'}});const App=()=>{app};"
     );
     // When: only the final component renders, not its unused siblings.
     let result = execute(
@@ -78,7 +78,7 @@ fn css_prop_slot_composes_inherited_fixed_styles_when_retargeted_then_extended(
             true,
             "section",
             ["blue"],
-            ["black"],
+            ["bisque"],
             [],
             ["controller", "leaf"]
         ])
@@ -95,7 +95,7 @@ fn css_prop_slot_is_absent_when_extension_loses_fixed_native_capability(#[case] 
     // Given: each extension invalidates a different eligibility condition.
     let base = CAPTURED.replace("const Card=", "const Base=");
     let source = format!(
-        "{base}const Target='aside';{extension}const App=()=>jsx(Card,{{css:{{padding:'4px'}},tone:'black'}});"
+        "{base}const Target='aside';{extension}const App=()=>jsx(Card,{{css:{{padding:'4px'}},tone:'bisque'}});"
     );
     // When: the original non-overlapping retained-target lowering executes.
     let result = execute(
@@ -118,7 +118,7 @@ fn css_prop_slot_orders_selector_breakpoint_atoms_when_later_parts_overlap(#[cas
     // Given: fixed responsive/selector styles overlap only in the same composition key.
     let base = CAPTURED.replace(
         "color:'green'",
-        "color:['green','yellow'],_hover:{color:'orange'}",
+        "color:['green','wheat'],_hover:{color:'orange'}",
     );
     let app = element(filename, &css_props(filename, "responsive", ""));
     let source = format!(
@@ -152,7 +152,7 @@ fn css_prop_slot_retains_responsive_base_when_raw_arrays_are_fallbacks(#[case] f
     // Given: raw Emotion fallback arrays overlap a captured responsive Devup base.
     let base = CAPTURED.replace(
         "color:'green'",
-        "color:['green','yellow'],_hover:{color:'orange'}",
+        "color:['green','wheat'],_hover:{color:'orange'}",
     );
     let app = element(
         filename,
@@ -175,7 +175,7 @@ fn css_prop_slot_retains_responsive_base_when_raw_arrays_are_fallbacks(#[case] f
         serde_json::json!([
             true,
             ["blue;color:pink"],
-            ["yellow"],
+            ["wheat"],
             ["purple"],
             [],
             ["controller", "leaf"]

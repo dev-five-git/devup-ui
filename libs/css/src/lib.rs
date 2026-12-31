@@ -3,7 +3,9 @@ pub mod at_rule;
 mod atom_counter_tests;
 pub mod atom_hoist;
 pub mod atom_name;
+mod canonical_shorthand;
 pub mod class_map;
+mod color;
 mod constant;
 pub mod debug;
 pub mod engine_state;
@@ -41,7 +43,7 @@ use crate::constant::{FUNCTIONAL_PSEUDOS, GLOBAL_ENUM_STYLE_PROPERTY, GLOBAL_STY
 use crate::debug::is_debug;
 use crate::file_map::get_file_num_by_filename;
 use crate::num_to_nm_base::{num_to_nm_base, push_nm_base};
-use crate::optimize_value::optimize_value;
+use crate::optimize_value::optimize_property_value;
 use crate::style_selector::StyleSelector;
 use crate::utils::to_kebab_case;
 
@@ -599,7 +601,9 @@ pub fn sheet_to_classname(
     // `optimize_value` returns `Cow`: unmodifiable values (`red`, `14px`,
     // `$primary`) borrow straight from `value` with zero allocation, and the
     // key/result builders below only ever read `&optimized` as `&str`.
-    let optimized = value.map_or(Cow::Borrowed(""), optimize_value);
+    let optimized = value.map_or(Cow::Borrowed(""), |value| {
+        optimize_property_value(property.trim(), value)
+    });
     if atom_hoist::is_atom_hoist() {
         let scope = atom_name::scope(filename);
         let value = match value {

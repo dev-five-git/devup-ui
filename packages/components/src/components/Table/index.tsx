@@ -1,7 +1,6 @@
 'use client'
 
 import { Box, css } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   type ElementType,
@@ -14,6 +13,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { IconCircleAlert, IconPackage } from '../../utils/icons'
 import { Button } from '../Button'
 import { layOut } from './columns'

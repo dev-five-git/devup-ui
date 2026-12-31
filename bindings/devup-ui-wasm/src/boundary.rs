@@ -1,4 +1,4 @@
-use serde::de::{DeserializeOwned, MapAccess, Visitor};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
 use std::marker::PhantomData;
 use wasm_bindgen::prelude::*;
@@ -6,27 +6,9 @@ use wasm_bindgen::prelude::*;
 /// File slots grow only from decoded entries, never a JavaScript length hint.
 pub(crate) struct FileMap(pub(crate) css::file_map::FileMap);
 
-struct FileMapVisitor;
-
-impl<'de> Visitor<'de> for FileMapVisitor {
-    type Value = FileMap;
-
-    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("a map")
-    }
-
-    fn visit_map<A: MapAccess<'de>>(self, mut entries: A) -> Result<FileMap, A::Error> {
-        let mut map = css::file_map::FileMap::default();
-        while let Some((file, index)) = entries.next_entry::<String, usize>()? {
-            map.insert(file, index);
-        }
-        Ok(FileMap(map))
-    }
-}
-
 impl<'de> Deserialize<'de> for FileMap {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        deserializer.deserialize_map(FileMapVisitor)
+        css::file_map::FileMap::deserialize(deserializer).map(Self)
     }
 }
 
@@ -143,8 +125,8 @@ mod tests {
         // When the common body constructs a real Serde deserializer and decodes FileMap.
         let Observed(FileMap(map)) = native().decode(source, 7).map_err(|cause| cause.0)?;
         // Then decoded entries and the complete success-only lifecycle survive.
-        assert_eq!(map.get_by_left("a"), Some(&7));
-        assert_eq!(map.get_by_left("b"), Some(&9));
+        assert_eq!(map.num("a"), Some(7));
+        assert_eq!(map.num("b"), Some(9));
         EVENTS.with_borrow(|events| {
             assert_eq!(*events, ["begin:7", "construct", "deserialize", "end"]);
         });
@@ -224,7 +206,7 @@ mod tests {
         let FileMap(map) = FileMap::deserialize(deserializer)?;
         // Then the real entry is retained without reserving the advertised capacity.
         assert_eq!(map.len(), 1);
-        assert_eq!(map.get_by_left("a"), Some(&7));
+        assert_eq!(map.num("a"), Some(7));
         Ok(())
     }
 
@@ -236,7 +218,7 @@ mod tests {
         let FileMap(map) = serde_json::from_str(source)?;
         // Then only the last surviving bimap pair remains.
         assert_eq!(map.len(), 1);
-        assert_eq!(map.get_by_left("c"), Some(&3));
+        assert_eq!(map.num("c"), Some(3));
         Ok(())
     }
 

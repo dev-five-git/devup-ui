@@ -1,5 +1,4 @@
 import { Box, keyframes } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   type Dispatch,
@@ -12,6 +11,7 @@ import {
   useState,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { mergeRefs } from '../../utils/dom'
 import { IconChevronDown } from '../../utils/icons'
 import { useLeaving } from '../../utils/modal'

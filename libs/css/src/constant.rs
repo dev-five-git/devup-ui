@@ -1,7 +1,4 @@
-use crate::utils::compile_regex;
 use phf::{phf_map, phf_set};
-use regex_lite::Regex;
-use std::sync::LazyLock;
 
 pub(super) const SELECTOR_ORDER: [(&str, u8); 6] = [
     (":hover", 0),
@@ -239,65 +236,6 @@ pub(super) static PSEUDO_CLASSES: phf::Set<&str> = phf_set! {
     "where",
     "xr-overlay"
 };
-
-pub(super) static ZERO_PERCENT_FUNCTION: phf::Set<&str> = phf_set! {
-    "abs(",
-    "acos(",
-    "asin(",
-    "atan(",
-    "atan2(",
-    "calc(",
-    "calc-size(",
-    "clamp(",
-    "cos(",
-    "exp(",
-    "hypot(",
-    "log(",
-    "max(",
-    "min(",
-    "mod(",
-    "pow(",
-    "rem(",
-    "round(",
-    "sign(",
-    "sin(",
-    "sqrt(",
-    "tan(",
-};
-
-pub(super) static F_SPACE_RE: LazyLock<Regex> = LazyLock::new(|| compile_regex(r"\s*,\s*"));
-pub(super) static CSS_FUNCTION_RE: LazyLock<Regex> =
-    LazyLock::new(|| compile_regex(r"^[a-zA-Z-]+(\(.*\))"));
-
-pub(super) static CSS_COMMENT_RE: LazyLock<Regex> =
-    LazyLock::new(|| compile_regex(r"/\*[\s\S]*?\*/"));
-
-pub(super) static F_DOT_RE: LazyLock<Regex> = LazyLock::new(|| compile_regex(r"(\b|,)0\.(\d+)"));
-pub(super) static DOT_ZERO_RE: LazyLock<Regex> =
-    LazyLock::new(|| compile_regex(r"(\b|,)-?0\.0+([^\d])"));
-
-pub(super) static COLOR_HASH: LazyLock<Regex> = LazyLock::new(|| compile_regex(r"#([0-9a-zA-Z]+)"));
-pub(super) static INNER_TRIM_RE: LazyLock<Regex> =
-    LazyLock::new(|| compile_regex(r"\(\s*([^)]*?)\s*\)"));
-
-pub(super) static RM_MINUS_ZERO_RE: LazyLock<Regex> = LazyLock::new(|| {
-    compile_regex(r"-0(px|em|rem|vh|vw|%|dvh|dvw|vmax|vmin|mm|cm|in|pt|pc|lh|ic|deg|\)|,)")
-});
-
-pub(super) static NUM_TRIM_RE: LazyLock<Regex> = LazyLock::new(|| {
-    compile_regex(r"(\d(px|em|rem|vh|vw|%|dvh|dvw|vmax|vmin|mm|cm|in|pt|pc|lh|ic|deg)?)\s+(\d)")
-});
-pub(super) static ZERO_RE: LazyLock<Regex> = LazyLock::new(|| {
-    compile_regex(
-        r"(\b|,|\(|^|\s)-?0(px|em|rem|vh|vw|%|dvh|dvw|vmax|vmin|mm|cm|in|pt|pc|lh|ic|deg)",
-    )
-});
-
-pub(super) static F_RGBA_RE: LazyLock<Regex> =
-    LazyLock::new(|| compile_regex(r"rgba\((\d+),(\d+),(\d+),(\d*\.?\d*)\)"));
-
-pub(super) static F_RGB_RE: LazyLock<Regex> =
-    LazyLock::new(|| compile_regex(r"rgb\((\d+),(\d+),(\d+)\)"));
 
 pub(super) static N_BASE_ARRAY: [u8; 27] = *b"abcdefghijklmnopqrstuvwxyz_";
 

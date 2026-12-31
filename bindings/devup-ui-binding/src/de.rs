@@ -139,7 +139,6 @@ impl<'de> de::Deserializer<'de> for De<'_, '_> {
     }
 }
 /// A serialized usize is wasm32-sized on every native host, with usize diagnostics.
-#[derive(PartialEq, Eq, Hash)]
 pub(crate) struct Wasm32Index(pub(crate) usize);
 struct IndexVisitor;
 impl<'value> Visitor<'value> for IndexVisitor {
@@ -162,5 +161,32 @@ impl<'value> Visitor<'value> for IndexVisitor {
 impl<'de> serde::Deserialize<'de> for Wasm32Index {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         deserializer.deserialize_newtype_struct("Wasm32Index", IndexVisitor)
+    }
+}
+
+/// File slots, paired in the order the host gives them.
+pub struct FileMap(pub css::file_map::FileMap);
+
+impl<'de> de::Deserialize<'de> for FileMap {
+    fn deserialize<D: de::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        deserializer.deserialize_map(FileMapVisitor)
+    }
+}
+
+struct FileMapVisitor;
+
+impl<'de> Visitor<'de> for FileMapVisitor {
+    type Value = FileMap;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a map")
+    }
+
+    fn visit_map<A: de::MapAccess<'de>>(self, mut entries: A) -> Result<FileMap, A::Error> {
+        let mut map = css::file_map::FileMap::default();
+        while let Some((file, index)) = entries.next_entry::<String, Wasm32Index>()? {
+            map.insert(&file, index.0);
+        }
+        Ok(FileMap(map))
     }
 }

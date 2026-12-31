@@ -1,8 +1,8 @@
 'use client'
 
 import { Box, css, keyframes } from '@devup-ui/react'
-import { clsx } from 'clsx'
 
+import { clsx } from '../../utils/clsx'
 import { nameOf, type TableColumn } from './types'
 
 const pulse = keyframes({ from: { opacity: 1 }, to: { opacity: 0.4 } })

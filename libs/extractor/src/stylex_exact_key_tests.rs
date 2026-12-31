@@ -140,7 +140,7 @@ mod stylex_exact_keys {
     #[case::multi_key(("", "(trace.push('once'), true) && s.base", "[\"once\"]", "[\"blue\",\"red\"]"))]
     #[case::two_conditions(("", "(trace.push('first'), true) && s.base, (trace.push('second'), true) && s.later", "[\"first\",\"second\"]", "[\"blue\",\"green\"]"))]
     #[case::same_key_order(("", "(trace.push('first'), true) && s.later, (trace.push('second'), true) && s.later", "[\"first\",\"second\"]", "[\"green\"]"))]
-    #[case::full_override(("", "(trace.push('overridden'), true) && s.base, s.full", "[\"overridden\"]", "[\"black\",\"green\"]"))]
+    #[case::full_override(("", "(trace.push('overridden'), true) && s.base, s.full", "[\"overridden\"]", "[\"bisque\",\"green\"]"))]
     #[case::empty_selected(("", "(trace.push('empty'), true) && s.empty", "[\"empty\"]", "[]"))]
     #[case::empty_sides(("", "(trace.push('empty'), true) ? s.empty : s.empty", "[\"empty\"]", "[]"))]
     #[case::equal_sides(("", "(trace.push('equal'), true) ? s.base : s.base", "[\"equal\"]", "[\"blue\",\"red\"]"))]
@@ -159,7 +159,7 @@ mod stylex_exact_keys {
         let (setup, arguments, expected_trace, expected_values) = sample;
         let attribute = if api == "props" { "className" } else { "class" };
         let source = format!(
-            "import * as sx from '@stylexjs/stylex'; import {{jsx}} from 'react/jsx-runtime'; const s=sx.create({{base:{{color:'red',backgroundColor:'blue'}},later:{{color:'green'}},full:{{color:'green',backgroundColor:'black'}},empty:{{}},clear:{{color:null,backgroundColor:null}}}}); function render() {{ {setup} const out=sx.{api}({arguments}); return jsx('div', {{className:out.{attribute}}}); }}"
+            "import * as sx from '@stylexjs/stylex'; import {{jsx}} from 'react/jsx-runtime'; const s=sx.create({{base:{{color:'red',backgroundColor:'blue'}},later:{{color:'green'}},full:{{color:'green',backgroundColor:'bisque'}},empty:{{}},clear:{{color:null,backgroundColor:null}}}}); function render() {{ {setup} const out=sx.{api}({arguments}); return jsx('div', {{className:out.{attribute}}}); }}"
         );
 
         // When: the existing native Boa renderer executes the extracted call.
@@ -181,7 +181,7 @@ mod stylex_exact_keys {
     }
 
     #[rstest]
-    #[case::inherited(("s.base,", "[\"red\",\"white\"]", "[\"black\",\"blue\"]"))]
+    #[case::inherited(("s.base,", "[\"red\",\"violet\"]", "[\"bisque\",\"blue\"]"))]
     #[case::absent(("", "[\"red\"]", "[\"blue\"]"))]
     #[serial]
     fn alternate_only_key_preserves_winners_when_conditional_namespaces_are_disjoint(
@@ -194,7 +194,7 @@ mod stylex_exact_keys {
         reset_file_map();
         let attribute = if api == "props" { "className" } else { "class" };
         let source = format!(
-            "import * as sx from '@stylexjs/stylex'; import {{jsx}} from 'react/jsx-runtime'; const s=sx.create({{base:{{color:'black',backgroundColor:'white'}},left:{{color:'red'}},right:{{backgroundColor:'blue'}}}}); function tick(label,value){{trace.push(label);return value;}} function render(on){{const out=sx.{api}({}tick('branch',on)?s.left:s.right);return jsx('div',{{className:out.{attribute}}});}}",
+            "import * as sx from '@stylexjs/stylex'; import {{jsx}} from 'react/jsx-runtime'; const s=sx.create({{base:{{color:'bisque',backgroundColor:'violet'}},left:{{color:'red'}},right:{{backgroundColor:'blue'}}}}); function tick(label,value){{trace.push(label);return value;}} function render(on){{const out=sx.{api}({}tick('branch',on)?s.left:s.right);return jsx('div',{{className:out.{attribute}}});}}",
             sample.0
         );
 

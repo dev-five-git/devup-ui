@@ -7,7 +7,6 @@ import {
   Flex,
   keyframes,
 } from '@devup-ui/react'
-import { clsx } from 'clsx'
 import {
   type ComponentProps,
   forwardRef,
@@ -17,6 +16,7 @@ import {
   useRef,
 } from 'react'
 
+import { clsx } from '../../utils/clsx'
 import { mergeRefs } from '../../utils/dom'
 import { IconCheck } from '../../utils/icons'
 import { REDUCED_LEAVE } from '../../utils/leaveBehind'
