@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "packages/components/package.json": "Patch"
-  },
-  "note": "`matchTriggerWidth` of `SelectContainer` opens the list under the trigger and as wide as it",
-  "date": "2027-01-01T01:30:00.000Z"
-}
