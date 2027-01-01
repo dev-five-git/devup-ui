@@ -234,6 +234,25 @@ engine selection. Configuration, reservation, transforms and delayed callbacks
 use the same selected compiler. Neither engine supports concurrent independent
 builds in one process; Vite environments within a build share its compiler state.
 
+## Browser targets
+
+The stylesheets go through the tool Vite minifies CSS with, so `build.cssTarget`
+(or `build.target`) adds the vendor prefixes those browsers need, as it does for
+any other CSS of the app: `maskImage` also emits `-webkit-mask-image` for
+`chrome111`. Like Vite, this runs where `build.cssMinify` is on.
+
+`light-dark()`, which themes with a dark variant use, is kept as written. To have
+it rewritten for browsers without it, include it. The page then needs a
+`color-scheme`, which such a theme sets:
+
+```ts
+import { Features } from 'lightningcss'
+
+export default defineConfig({
+  css: { lightningcss: { include: Features.LightDark } },
+})
+```
+
 ## License banner
 
 Every emitted stylesheet starts with a

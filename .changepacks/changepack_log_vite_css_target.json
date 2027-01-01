@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/vite-plugin/package.json": "Patch"
+  },
+  "note": "The stylesheets follow `build.cssTarget` (or `build.target`), as any other CSS of a Vite app does (#1356). `maskImage` shipped without `-webkit-mask-image`, so masks were plain boxes in browsers before Chrome 120, though the target named them. They now go through the tool Vite minifies CSS with, where `build.cssMinify` is on, and their file names change with the target. `light-dark()` stays as written unless `css.lightningcss.include` asks for it",
+  "date": "2027-01-02T00:00:00.000Z"
+}

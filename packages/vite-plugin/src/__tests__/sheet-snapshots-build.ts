@@ -31,7 +31,7 @@ put(
 )
 put(
   'src/shared.js',
-  `import { css } from '@devup-ui/react'\n${style('shared', 'blue')}`,
+  `import { css } from '@devup-ui/react'\n${style('shared', 'navy')}`,
 )
 put(
   'src/server.js',
@@ -82,7 +82,7 @@ const css = (environment: string) => {
       .map((file) => [
         // Drop the content hash
         file.replace(/-[\w-]{8}\.css$/, '.css'),
-        readFileSync(join(dir, file), 'utf8').replace(/\/\*!.*?\*\//, ''),
+        readFileSync(join(dir, file), 'utf8').replace(/\/\*!.*?\*\/\n?/, ''),
       ]),
   )
 }

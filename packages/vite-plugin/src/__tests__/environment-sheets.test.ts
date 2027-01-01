@@ -177,9 +177,9 @@ it.each(['single', 'split'])(
     }
     for (const output of [clientFirst, ssrFirst]) {
       expect(output.client.join()).toContain('color:red')
-      expect(output.client.join()).toContain('color:blue')
+      expect(output.client.join()).toContain('color:navy')
       expect(output.server.join()).toContain('color:green')
-      expect(output.server.join()).toContain('color:blue')
+      expect(output.server.join()).toContain('color:navy')
     }
   },
   120_000,

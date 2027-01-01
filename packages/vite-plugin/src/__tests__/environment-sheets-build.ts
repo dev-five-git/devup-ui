@@ -31,7 +31,7 @@ put(
 )
 put(
   'src/shared.js',
-  `import { css } from '@devup-ui/react'\n${style('shared', 'blue')}`,
+  `import { css } from '@devup-ui/react'\n${style('shared', 'navy')}`,
 )
 // Only the server renders this module, so only the ssr build extracts it
 put(
