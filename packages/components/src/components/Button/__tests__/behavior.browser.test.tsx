@@ -1,5 +1,6 @@
 import { describe, expect, it, jest, mock } from 'bun:test'
-import { act, fireEvent, render } from 'bun-test-env-dom'
+import { act, createEvent, fireEvent, render } from 'bun-test-env-dom'
+import { createRef, type MouseEvent } from 'react'
 
 import { Button } from '../index'
 
@@ -219,6 +220,11 @@ describe('Button looks', () => {
     },
   )
 
+  it('has its text on the line of what is beside it, also with an icon', () => {
+    const { getByText } = render(<Button icon={<svg />}>Save</Button>)
+    expect(classesOf(getByText('Save'), 'align-self-')[0]).toContain('baseline')
+  })
+
   it('has less room beside an icon', () => {
     const { getByRole, rerender } = render(<Button>Save</Button>)
     const before = () => classesOf(getByRole('button'), 'padding-left-')[0]
@@ -227,5 +233,184 @@ describe('Button looks', () => {
     expect(before()).toContain('11px')
     rerender(<Button loading>Save</Button>)
     expect(before()).toContain('11px')
+  })
+})
+
+describe('Button asChild', () => {
+  const looksOf = (element: Element) =>
+    [...element.classList].filter(
+      // What a button has by itself
+      (name) =>
+        !/^(align-items|display|text-align|text-decoration)-/.test(name),
+    )
+
+  it.each([
+    [{ variant: 'primary' }],
+    [{ icon: <svg />, size: 'lg' }],
+    [{ danger: true, ellipsis: true, size: 'sm' }],
+    [{ loading: true, disableWhileLoading: false }],
+  ] as const)('is a link that looks like a button with %p', (props) => {
+    const { container } = render(
+      <>
+        <Button {...props}>Plans</Button>
+        <Button {...props} asChild>
+          <a href="#plans">Plans</a>
+        </Button>
+      </>,
+    )
+    const [button, link] = container.children
+
+    expect(link.tagName).toBe('A')
+    expect(link).toHaveAttribute('href', '#plans')
+    expect(link).not.toHaveAttribute('type')
+    expect(link).not.toHaveAttribute('disabled')
+    expect(link).not.toHaveAttribute('aria-disabled')
+    expect(link).toHaveAccessibleName('Plans')
+    expect(looksOf(link)).toEqual(looksOf(button))
+    expect(link.innerHTML).toBe(button.innerHTML)
+  })
+
+  it('is a square with only an icon', () => {
+    const { container } = render(
+      <>
+        <Button aria-label="Home" icon={<svg />} />
+        <Button asChild icon={<svg />}>
+          <a aria-label="Home" href="#home" />
+        </Button>
+      </>,
+    )
+    const [button, link] = container.children
+
+    expect(looksOf(link)).toEqual(looksOf(button))
+    expect(link.innerHTML).toBe(button.innerHTML)
+  })
+
+  it('has the props of both, and those of the link where both have one', () => {
+    const buttonRef = createRef<HTMLButtonElement>()
+    const linkRef = createRef<HTMLAnchorElement>()
+    const { getByRole } = render(
+      <Button
+        ref={buttonRef}
+        asChild
+        className="from-button"
+        colors={{ primary: 'teal' }}
+        id="button"
+        style={{ height: 30, width: 80 }}
+        title="Plans and prices"
+      >
+        <a
+          ref={linkRef}
+          className="from-link"
+          href="#plans"
+          id="link"
+          style={{ width: 90 }}
+        >
+          Plans
+        </a>
+      </Button>,
+    )
+    const link = getByRole('link')
+
+    expect(link).toHaveClass('from-button', 'from-link')
+    expect(link.id).toBe('link')
+    expect(link.title).toBe('Plans and prices')
+    expect(link.style.getPropertyValue('--primary')).toBe('teal')
+    expect([link.style.height, link.style.width]).toEqual(['30px', '90px'])
+    expect(buttonRef.current as HTMLElement | null).toBe(link)
+    expect(linkRef.current as HTMLElement | null).toBe(link)
+  })
+
+  it.each([
+    [false, ['link', 'button']],
+    [true, ['link']],
+  ])(
+    'tells the link of a press first, which prevents it: %p',
+    (prevents, told) => {
+      const calls: string[] = []
+      const { getByRole } = render(
+        <Button asChild onClick={() => calls.push('button')}>
+          <a
+            href="#plans"
+            onClick={(event) => {
+              calls.push('link')
+              if (prevents) event.preventDefault()
+            }}
+          >
+            Plans
+          </a>
+        </Button>,
+      )
+      fireEvent.click(getByRole('link'))
+      expect(calls).toEqual(told)
+    },
+  )
+
+  it.each([
+    [{ disabled: true }, 'not-allowed', true],
+    [{ disabled: true, loading: true }, 'not-allowed', true],
+    [{ loading: true }, 'wait', false],
+  ])(
+    'goes nowhere with %p, by a middle click either',
+    (props, cursor, faded) => {
+      const onClick = mock((event: MouseEvent) => event.preventDefault())
+      const { getByRole } = render(
+        <Button {...props} asChild onClick={onClick} variant="primary">
+          <a href="#plans" onAuxClick={onClick} onClick={onClick}>
+            Plans
+          </a>
+        </Button>,
+      )
+      const link = getByRole('link')
+
+      for (const name of ['click', 'auxclick']) {
+        const event = createEvent(name, link, {
+          bubbles: true,
+          cancelable: true,
+        })
+        fireEvent(link, event)
+        expect(event.defaultPrevented).toBe(true)
+      }
+      expect(onClick).not.toHaveBeenCalled()
+      expect(link).toHaveAttribute('aria-disabled', 'true')
+      // A link is never `:disabled`, and has the look by itself
+      const own = (start: string) =>
+        classesOf(link, start).filter((name) => name.endsWith('--1'))
+      expect(own('cursor-')).toEqual([expect.stringContaining(cursor)])
+      expect(own('color-')[0].includes('--inputDisabledText')).toBe(faded)
+      expect(own('background-')[0].includes('--inputDisabledBg')).toBe(faded)
+      expect(link.className).not.toContain('_c_hover')
+    },
+  )
+
+  it.each([
+    [{}, '--border_cm_light-dark_lp__h_D4D4D9', '--inputBackground'],
+    [
+      { disabled: true },
+      '--border_cm_light-dark_lp__h_E6E6E9',
+      'inputDisabledBg',
+    ],
+    // As the build writes `transparent`
+    [{ disabled: true, variant: 'ghost' }, '-_h_0000-', '-_h_0000-'],
+  ] as const)(
+    'has the line and the background of %p',
+    (props, line, behind) => {
+      const { getByRole } = render(
+        <Button {...props} asChild>
+          <a href="#plans">Plans</a>
+        </Button>,
+      )
+      const own = (start: string) =>
+        classesOf(getByRole('link'), start).filter((name) =>
+          name.endsWith('--1'),
+        )
+      expect(own('border-color-')).toEqual([expect.stringContaining(line)])
+      expect(own('background-')).toEqual([expect.stringContaining(behind)])
+    },
+  )
+
+  it('refuses a child that is not an element', () => {
+    expect(() => render(<Button asChild>Plans</Button>)).toThrow(
+      'Button with asChild requires a single element',
+    )
   })
 })

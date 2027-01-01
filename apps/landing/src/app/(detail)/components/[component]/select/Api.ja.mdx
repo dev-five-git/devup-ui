@@ -140,6 +140,13 @@ selectにコンテキストを提供するルートコンポーネントです�
       default: "`'Back'`",
     },
     {
+      property: 'matchTriggerWidth',
+      description:
+        'リストをトリガーのすぐ下に、トリガーと同じ幅で開くかどうか。指定しない場合の幅は216pxで、選択肢がそれより長ければその分広がります。選択肢から開くサブメニューには適用されません',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'x',
       description: 'ドロップダウンの位置の水平オフセット',
       type: '`number`',

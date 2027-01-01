@@ -2,7 +2,7 @@ import { Tab, TabList, TabPanel, TabTrigger } from '@devup-ui/components'
 
 /**
  * **Colors**
- * Use the `colors` prop of `TabList` to change the selected tab (`primary`), the other tabs (`text`), the disabled ones (`disabledText`) and the focus ring (`focus`).
+ * Use the `colors` prop of `TabList` to change the selected tab (`primary`), the other tabs (`text`, and `textHover` under the mouse or pressed), the disabled ones (`disabledText`) and the focus ring (`focus`).
  */
 export default function Colors() {
   return (

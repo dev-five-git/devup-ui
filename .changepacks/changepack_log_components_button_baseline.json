@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "A `Button` with an icon is on the same line as the text and the buttons beside it, where it was 4px off in Chrome",
+  "date": "2027-01-01T01:35:00.000Z"
+}

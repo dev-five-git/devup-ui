@@ -65,6 +65,13 @@ import { PropsTable } from '@/components/PropsTable'
       default: "`'Loading'`",
     },
     {
+      property: 'asChild',
+      description:
+        'ボタンの代わりに、中の要素1つをボタンの見た目で描画するかどうか。別のページへのリンクに使います。同じ属性が両方にある場合は、中の要素のものが使われます',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'ellipsis',
       description:
         'ボタンのテキストを省略記号で切り詰めるかどうか。テキストを切り詰めるには、ボタンに幅が指定されている必要があります。',

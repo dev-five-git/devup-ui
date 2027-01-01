@@ -8,15 +8,28 @@ import {
   type DevupThemeTypography,
   Flex,
 } from '@devup-ui/react'
-import { forwardRef, useEffect, useRef } from 'react'
+import {
+  forwardRef,
+  isValidElement,
+  type MouseEvent,
+  type ReactElement,
+  type Ref,
+  useEffect,
+  useRef,
+} from 'react'
 
 import { announce } from '../../utils/announce'
 import { clsx } from '../../utils/clsx'
-import { mergeRefs } from '../../utils/dom'
+import { elementRef, loadedChild, mergeRefs } from '../../utils/dom'
 import { pageFont } from '../../utils/pageFont'
 import { IconSpinner } from './IconSpinner'
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  /**
+   * Draws the one element in it in place of a button, as a link that looks like one. Its own props
+   * go over those given here
+   */
+  asChild?: boolean
   /** `ghost` has no line around it, and nothing behind it until it is under the mouse */
   variant?: 'primary' | 'default' | 'ghost'
   colors?: {
@@ -47,14 +60,53 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   loadingLabel?: string
 }
 
+/** What a button reads of the element drawn in place of it */
+type ChildProps = React.HTMLAttributes<HTMLElement>
+
+const prevent = (event: MouseEvent) => event.preventDefault()
+
+/** The element in a button, with the props of both */
+function readChild(
+  children: React.ReactNode,
+  props: React.ButtonHTMLAttributes<HTMLButtonElement>,
+  blocked: boolean,
+) {
+  const child = loadedChild(children)
+  if (!isValidElement<ChildProps>(child)) {
+    throw new Error('Button with asChild requires a single element')
+  }
+  const { children: content, className, ...own } = child.props
+  return {
+    type: (child as ReactElement<ChildProps>).type,
+    ref: elementRef(child) as Ref<HTMLButtonElement>,
+    content,
+    className,
+    props: {
+      ...props,
+      ...own,
+      style: { ...props.style, ...own.style },
+      // A link cannot be disabled, and goes where it goes by a middle click as well
+      ...(blocked
+        ? { onClick: prevent, onAuxClick: prevent }
+        : {
+            onClick: (event: MouseEvent<HTMLButtonElement>) => {
+              own.onClick?.(event)
+              if (!event.defaultPrevented) props.onClick?.(event)
+            },
+          }),
+    },
+  }
+}
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(
     {
+      asChild = false,
       variant = 'default',
       type = 'button',
       colors,
       danger = false,
-      children,
+      children: childrenProp,
       size = 'md',
       className,
       icon,
@@ -72,6 +124,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const blocked = !!disabled || (loading && disableWhileLoading)
     // It keeps its colors while it waits, unless it is disabled anyway
     const waiting = loading && blocked && !disabled
+    const child = asChild ? readChild(childrenProp, props, blocked) : undefined
+    const children = child ? child.content : childrenProp
+    // What `:disabled` is for a button
+    const off = !!child && blocked
+    const faded = off && !waiting
     const look = danger ? 'danger' : variant
     const large = size === 'lg' || size === 'xl'
     const square = !!icon && (children === undefined || children === null)
@@ -81,7 +138,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     }, [loading, loadingLabel])
     return (
       <DevupButton
-        ref={mergeRefs(ref, buttonRef)}
         // A browser takes one that is disabled as pressed as well
         _active={
           !blocked && {
@@ -138,7 +194,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         _media={{
           '(hover: hover)': {
             selectors: {
-              '&:hover:not(:active, :disabled)': {
+              '&:hover:not(:active, :disabled)': !off && {
                 bg: {
                   primary:
                     'var(--primaryHover, hsl(from var(--primary, #634AF8) calc(h + 2) calc(s * 0.761) calc(l * 0.848)))',
@@ -153,42 +209,52 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           },
         }}
         _motionReduce={{ transition: 'none' }}
+        // A button has what is in it in the middle by itself, or from the top where it has no room for it
+        alignItems={child && 'safe center'}
         aria-busy={loading || undefined}
         aria-disabled={blocked || undefined}
+        as={(child ? child.type : 'button') as 'button'}
         bg={
-          {
-            primary: 'var(--primary, #634AF8)',
-            default:
-              'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))',
-            ghost: 'transparent',
-            danger: 'var(--errorSolid, var(--error, #DB0F50))',
-          }[look]
+          faded && look !== 'ghost'
+            ? 'var(--inputDisabledBg, light-dark(#F4F4F6, #2A2A32))'
+            : {
+                primary: 'var(--primary, #634AF8)',
+                default:
+                  'var(--inputBackground, var(--inputBg, light-dark(#FFFFFF, #1B1B21)))',
+                ghost: 'transparent',
+                danger: 'var(--errorSolid, var(--error, #DB0F50))',
+              }[look]
         }
         borderColor={
-          {
-            primary: 'transparent',
-            default: 'var(--border, light-dark(#D4D4D9, #595963))',
-            ghost: 'transparent',
-            danger: 'transparent',
-          }[look]
+          faded && look === 'default'
+            ? 'var(--border, light-dark(#E6E6E9, #43434C))'
+            : {
+                primary: 'transparent',
+                default: 'var(--border, light-dark(#D4D4D9, #595963))',
+                ghost: 'transparent',
+                danger: 'transparent',
+              }[look]
         }
         borderRadius="8px"
         borderStyle="solid"
         borderWidth="1px"
         boxSizing="border-box"
-        className={clsx(pageFont, className)}
+        className={clsx(pageFont, className, child?.className)}
         color={
-          {
-            primary: 'var(--onPrimary, #FFF)',
-            default: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
-            ghost: square
-              ? 'var(--buttonIcon, var(--inputIcon, light-dark(#75757F, #93939B)))'
-              : 'var(--text, light-dark(#1B1B21, #FAFAFB))',
-            danger: '#FFF',
-          }[look]
+          faded
+            ? 'var(--inputDisabledText, light-dark(#93939B, #595963))'
+            : {
+                primary: 'var(--onPrimary, #FFF)',
+                default: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
+                ghost: square
+                  ? 'var(--buttonIcon, var(--inputIcon, light-dark(#75757F, #93939B)))'
+                  : 'var(--text, light-dark(#1B1B21, #FAFAFB))',
+                danger: '#FFF',
+              }[look]
         }
-        cursor="pointer"
-        disabled={blocked}
+        cursor={off ? (waiting ? 'wait' : 'not-allowed') : 'pointer'}
+        disabled={child ? undefined : blocked}
+        display={child && 'inline-flex'}
         fontSize={large ? '16px' : '14px'}
         fontWeight="600"
         letterSpacing="-0.02em"
@@ -230,10 +296,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           primaryActive: colors?.primary && 'initial',
           primaryHover: colors?.primary && 'initial',
         }}
+        textAlign={child && 'center'}
+        textDecoration={child && 'none'}
         transition="background-color 0.25s, border-color 0.25s, box-shadow 0.25s"
-        type={type}
+        type={child ? undefined : type}
         typography={typography}
-        {...props}
+        {...(child ? child.props : props)}
+        // After the spread, which has the ref of a child in React 19
+        ref={mergeRefs(ref, buttonRef, child?.ref)}
       >
         <Flex
           alignItems="center"
@@ -270,6 +340,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           )}
           {!square && (
             <Box
+              // What is beside the button is on the line of its text, and not on that of its icon
+              alignSelf="baseline"
               className={
                 ellipsis
                   ? css({
