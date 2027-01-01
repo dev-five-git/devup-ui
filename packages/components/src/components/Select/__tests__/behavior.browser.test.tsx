@@ -183,6 +183,44 @@ describe('SelectContainer position', () => {
   })
 })
 
+describe('SelectContainer matchTriggerWidth', () => {
+  it.each([
+    [false, '', '20px', '144px', 'min-width-0-216px-'],
+    [true, '80.5px', '60px', '134px', 'min-width-0-0-'],
+  ])(
+    'goes by the trigger in a select with more in it with %p',
+    (matchTriggerWidth, width, left, top, least) => {
+      const { container } = render(
+        <Select
+          containerProps={{ matchTriggerWidth }}
+          options={[{ value: 'a' }]}
+        >
+          Pick
+        </Select>,
+      )
+      const root = container.firstElementChild as HTMLElement
+      const trigger = root.querySelector<HTMLElement>('[aria-haspopup]')!
+      for (const [element, x, height, width] of [
+        [root, 20, 40, 300],
+        [trigger, 60, 30, 80.5],
+      ] as const) {
+        element.getBoundingClientRect = () =>
+          ({ x, left: x, y: 100, top: 100, height, width }) as DOMRect
+        Object.defineProperty(element, 'offsetWidth', {
+          value: Math.round(width),
+        })
+      }
+      fireEvent.click(trigger)
+      const box = root.querySelector<HTMLElement>('[data-select-box]')!
+
+      expect(box.style.width).toBe(width)
+      expect(box.style.left).toBe(left)
+      expect(box.style.top).toBe(top)
+      expect(box.className).toContain(least)
+    },
+  )
+})
+
 describe('SelectTrigger asChild', () => {
   withFakeTimers()
   it('opens the select as the child handles its own click, and honors a prevented event', () => {

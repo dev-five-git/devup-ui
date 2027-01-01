@@ -139,6 +139,13 @@ select에 컨텍스트를 제공하는 루트 컴포넌트입니다.
       default: "`'Back'`",
     },
     {
+      property: 'matchTriggerWidth',
+      description:
+        '목록을 트리거 바로 아래에 트리거와 같은 너비로 열지 여부. 쓰지 않으면 너비는 216px이고, 옵션이 더 길면 그만큼 넓어집니다. 옵션에서 여는 하위 메뉴에는 적용되지 않습니다',
+      type: '`boolean`',
+      default: '`false`',
+    },
+    {
       property: 'x',
       description: '드롭다운 위치의 가로 오프셋',
       type: '`number`',

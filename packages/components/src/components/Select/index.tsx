@@ -414,6 +414,11 @@ interface SelectContainerProps extends ComponentPropsWithoutRef<'div'> {
   onConfirm?: () => void
   /** What the button back to the list around this one does, for a screen reader */
   backLabel?: string
+  /**
+   * Whether the list is under the trigger alone and as wide as it, and not 216px wide or as wide as
+   * its options. One that opens from an option is beside it, and is not
+   */
+  matchTriggerWidth?: boolean
   x?: number
   y?: number
 }
@@ -427,6 +432,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
       confirmButtonText = '완료',
       onConfirm,
       backLabel = 'Back',
+      matchTriggerWidth = false,
       x = 0,
       y = 0,
       onBlur,
@@ -510,13 +516,21 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
       // 요소가 움직일 때마다(스크롤, 리사이즈 등) 위치를 갱신하도록 이벤트를 등록합니다.
       const updatePosition = () => {
         if (around) return updateNested(around)
+        // The select can have more in it than its trigger, and be wider
+        const anchor =
+          (matchTriggerWidth &&
+            combobox.querySelector<HTMLElement>('[aria-haspopup=listbox]')) ||
+          combobox
         const {
           height,
+          width,
           x: comboboxX,
           y: comboboxY,
           top,
           left,
-        } = combobox.getBoundingClientRect()
+        } = anchor.getBoundingClientRect()
+        // First, as the options are taller where their text has less room
+        if (matchTriggerWidth) el.style.width = `${width}px`
 
         // The container is fixed to the viewport, so it collides with the viewport
         const under = window.innerHeight - (top + height + GAP + y) - MARGIN
@@ -537,12 +551,12 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         }
 
         if (isOverflowRight)
-          el.style.left = `${Math.max(comboboxX - el.offsetWidth + combobox.offsetWidth, 0) + x}px`
+          el.style.left = `${Math.max(comboboxX - el.offsetWidth + anchor.offsetWidth, 0) + x}px`
         else el.style.left = `${comboboxX + x}px`
 
         settle(el, {
           left: isOverflowRight
-            ? Math.max(comboboxX - el.offsetWidth + combobox.offsetWidth, 0) + x
+            ? Math.max(comboboxX - el.offsetWidth + anchor.offsetWidth, 0) + x
             : comboboxX + x,
           ...(isOverflowBottom
             ? { bottom: comboboxY - GAP }
@@ -564,7 +578,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         if (around) around.style.visibility = ''
       }
       // The way back takes room from the list
-    }, [shown, ref, x, y, nested, covers])
+    }, [shown, ref, x, y, nested, covers, matchTriggerWidth])
 
     // Opening moves focus to the selected option, or the first one
     useEffect(() => {
@@ -646,7 +660,7 @@ export const SelectContainer = forwardRef<HTMLDivElement, SelectContainerProps>(
         fontSize={!hasTypography && '14px'}
         letterSpacing={!hasTypography && '-0.02em'}
         lineHeight={!hasTypography && '20px'}
-        minW={nested ? '160px' : '216px'}
+        minW={nested ? '160px' : matchTriggerWidth ? '0' : '216px'}
         // The line around it is a part of the 4px
         p="3px"
         pointerEvents={leaving ? 'none' : undefined}

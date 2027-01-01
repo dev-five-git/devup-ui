@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "`asChild` of `Button` draws the element in it, such as a link, with the look of a button",
+  "date": "2027-01-01T01:30:00.000Z"
+}

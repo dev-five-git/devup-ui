@@ -102,6 +102,8 @@ export interface TabListProps extends Omit<ComponentProps<'div'>, 'role'> {
     /** `primary` where it is text or an icon, which is lighter in the dark theme. `primary` without it */
     primaryText?: string
     text?: string
+    /** `text` of a tab that is under the mouse, or pressed. That of the theme without it */
+    textHover?: string
     disabledText?: string
     focus?: string
   }
@@ -265,6 +267,7 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
           primaryLine: colors?.primary && 'initial',
           primaryText: colors?.primaryText ?? colors?.primary,
           tabText: colors?.text,
+          tabTextHover: colors?.textHover,
           inputDisabledText: colors?.disabledText,
           primaryFocus: colors?.focus ?? (colors?.primary && 'initial'),
           tabFadeBefore: moreBefore ? '48px' : '0px',
@@ -306,7 +309,8 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
         _active={
           !disabled &&
           !selected && {
-            color: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
+            color:
+              'var(--tabTextHover, var(--text, light-dark(#1B1B21, #FAFAFB)))',
           }
         }
         _after={{
@@ -338,7 +342,8 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
           '(hover: hover)': {
             _hover: !disabled &&
               !selected && {
-                color: 'var(--text, light-dark(#1B1B21, #FAFAFB))',
+                color:
+                  'var(--tabTextHover, var(--text, light-dark(#1B1B21, #FAFAFB)))',
               },
           },
         }}

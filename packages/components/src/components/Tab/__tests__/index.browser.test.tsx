@@ -266,6 +266,22 @@ describe('Tab', () => {
     },
   )
 
+  it('takes a color for a tab under the mouse, and has it pressed as well', () => {
+    const { getByRole } = render(<Tabs defaultValue="account" />)
+    const colors = ['_c_hover', '_c_active'].map((state) =>
+      [...getByRole('tab', { name: 'Profile' }).classList]
+        .find((name) => name.startsWith('color-') && name.includes(state))
+        ?.replace(/^color-\d+-(.+?)-_.*$/, '$1'),
+    )
+
+    // The text of the theme without one
+    expect(colors[0]).toStartWith('var_lp_--tabTextHover_cm_var_lp_--text_cm_')
+    expect(colors[1]).toBe(colors[0])
+    expect(getByRole('tablist').getAttribute('style')).not.toContain(
+      '--tabTextHover',
+    )
+  })
+
   it('holds the bold width of each run of text', () => {
     const count = 3
     const { container, getByRole } = render(
@@ -494,6 +510,7 @@ describe('Tab', () => {
           colors={{
             primary: 'red',
             text: 'gray',
+            textHover: 'black',
             disabledText: 'silver',
             focus: 'blue',
           }}
@@ -511,6 +528,7 @@ describe('Tab', () => {
 
     expect(style).toContain('--primary: red')
     expect(style).toContain('--tabText: gray')
+    expect(style).toContain('--tabTextHover: black')
     expect(style).toContain('--inputDisabledText: silver')
     expect(style).toContain('--primaryFocus: blue')
     expect(rootRef.current).toHaveClass('root')

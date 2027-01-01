@@ -1,0 +1,7 @@
+{
+  "changes": {
+    "packages/components/package.json": "Patch"
+  },
+  "note": "`colors.textHover` of `TabList` is the color of a tab that is under the mouse or pressed. It was always that of the theme, which can be the color of a tab at rest",
+  "date": "2027-01-01T01:30:00.000Z"
+}
