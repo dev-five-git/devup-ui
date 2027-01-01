@@ -54,6 +54,7 @@ import {
   createBuildTransforms,
 } from './build-transforms'
 import { createCompiledDependencies } from './compiled-dependencies'
+import { cssTargetKey, finishCss, requireFromVite } from './css-target'
 import { dropEmptySheets } from './empty-sheets'
 import { createEnvironmentSheets } from './environment-sheets'
 import {
@@ -814,6 +815,7 @@ export function DevupUI({
   let restoreForwardedCss:
     ((outputBundle: ForwardableBundle) => void) | undefined
   let isServe = false
+  let isRolldown = false
   // The dev server watches cssDir, so every write is an update signal. A
   // module transformed again writes its sheet again, and the reload that
   // signal causes transforms it once more: signal only a changed sheet.
@@ -969,14 +971,15 @@ export function DevupUI({
     [...tailwindFiles, ...activeTailwindFiles].some(
       (tailwindFile) => resolve(tailwindFile) === resolve(file),
     )
-  /** The finished sheet of the first devup-ui CSS file among `names`. */
+  /** What the sheet of the first devup-ui CSS file among `names` is named by. */
   function getFinishedSheet(names: readonly string[]): string | undefined {
     const cssName = names
       .map(getDevupCssChunkName)
       .find((name) => name !== undefined)
     return cssName === undefined
       ? undefined
-      : compiler.getCss(getFileNumByFilename(cssName), false)
+      : compiler.getCss(getFileNumByFilename(cssName), false) +
+          cssTargetKey(resolvedConfig)
   }
   function writeCssFile(fileName: string, css: string): Promise<void> {
     if (writtenCss.get(fileName) === css) return Promise.resolve()
@@ -1339,6 +1342,7 @@ export function DevupUI({
         this.addWatchFile(dependency)
     },
     config(this: { meta?: ConfigHookMeta } | void, userConfig: UserConfig) {
+      isRolldown = this?.meta?.rolldownVersion !== undefined
       const theme = loadDefaultTheme(userConfig?.root)
       const define: Record<string, string> = {}
       if (theme) {
@@ -1524,6 +1528,8 @@ export function DevupUI({
       const cssFiles = new Set<string>()
       const emptySheets = new Set<string>()
       const sheets = environmentSheets.emit(this.environment?.name ?? 'client')
+      const config = this.environment?.config ?? resolvedConfig
+      const load = requireFromVite(projectRoot)
 
       // `load` can only snapshot the sheet as it stood when the module was
       // pulled in, and module order varies per build, so the emitted asset was
@@ -1538,7 +1544,7 @@ export function DevupUI({
         if (!('source' in asset)) continue
         const fileNum = getFileNumByFilename(cssName)
         const source = compiler.getCss(fileNum, false)
-        asset.source = source
+        asset.source = finishCss(source, config, load, isRolldown)
         sheets.set(fileNum, source)
         cssFiles.add(file)
         if (source === '') emptySheets.add(file)
